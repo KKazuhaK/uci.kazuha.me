@@ -29,11 +29,14 @@ topics:
 - [16. Quick Reference & Top 5 Things to Remember](#16-quick-reference--top-5-things-to-remember)
 
 > UCI CS 121 / IN4MATX 141: Information Retrieval — Prof. Alberto Krone-Martins, Fall 2026, week of Oct 28
-> Built from the Lecture 13 and 14 slides (the YuJa videos are not included; the in-class Lecture 12.5 deck wasn't posted yet). Organized by concept, not by lecture.
+> Built from the Lecture 12.5 (in class), 13 and 14 slides (the YuJa videos are not included). Lecture 12.5 also replays the term-document incidence matrix (L12.5 p24–36), a crawling review (p41–77, merged into [Week 3](week-03.en-US.md)) and the duplicate-detection review (p78–98, see [Week 4](week-04.en-US.md)). Organized by concept, not by lecture.
 > 📖 Readings this week: [Croft et al., Ch 4 up to and including §4.4](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf) · [Manning, Raghavan & Schütze, *Introduction to IR*, Ch 1](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf)
 
 > 📅 **Class logistics**: Assignment 2 (web crawler) is due **Friday, Oct 30, 9:00 pm**.
 > Online Quiz 2 is next Wednesday, **Nov 4**, in class on your laptop (opens 7:00 pm, 35 minutes).
+
+> A2 deployment ran until **Friday, Oct 30, 9 pm**; you must crawl during the deployment period, and **every group goes to an oral interview** with a TA. The A2 server was offline about 4 h over two weeks, so **48 h** were granted to compensate (L12.5 p6–7). Problems with teammates: a private email to the professor, CC the teaching team (p9).
+> Assignment 3's prompt opens later this week — you develop it **from scratch, no skeleton code**; **A3 group creation on Canvas only until this weekend** (L12.5 p13–14).
 
 ---
 
@@ -113,6 +116,8 @@ Building the list (L13 p14): a stopword list can be made from the highest-freque
 ## 5. Stemming
 
 Stemming is also called **conflation**. Words are made of **morphemes** (L13 p15):
+
+> 🗣️ **In class** (L12.5 p18): stemming, or conflation, exists so that **fishes, fish and fishing point to the same documents**.
 
 - **Stems** are the core units.
 - **Affixes** are the units that adhere to stems. In "stems", STEM is the stem and S is the affix.
@@ -243,6 +248,18 @@ The **Krovetz stemmer** (L13 p26–27) is a **hybrid** of algorithmic and dictio
 2. If not, the word is checked for suffixes that could be removed.
 3. After removal, the dictionary is checked again.
 
+```mermaid
+flowchart TD
+  w0["Word"] --> d1{"In the dictionary?"}
+  d1 -- yes --> keep["Leave it alone, or replace it with its exception"]
+  d1 -- no --> suf["Remove a suffix that could be removed"]
+  suf --> d2{"In the dictionary now?"}
+  d2 -- yes --> word["Output that dictionary word"]
+  d2 -- no --> suf
+```
+
+(The loop back is one reading of "checked for suffixes … checked again": the slide lists the three steps without saying what happens when the second check fails.)
+
 Its advantage: it usually produces **words, not stems**. It has a lower false positive rate and a somewhat higher false negative rate (depending on the size and curation of the dictionary). For search, effectiveness is comparable.
 
 The slides' comparison on one text (L13 p28–29):
@@ -281,6 +298,8 @@ Two questions (L14 p7–8, p18): **what is a phrase?** and **how are phrases rec
 ## 9. Part-of-Speech Tagging
 
 POS taggers use **statistical / machine-learning models** of text to predict the syntactic tag of each word (L14 p9). Example tags:
+
+> 🗣️ **In class** (L12.5 p19): POS tagging asks **what the function of the word is** in the text — verb? adverb?
 
 | Tag | Meaning | Tag | Meaning |
 |---|---|---|---|
@@ -387,6 +406,8 @@ The most frequent trigram in English on the web is **"all rights reserved"**; in
 ## 11. Document Structure and Markup
 
 **Some parts of a document are more important than others** (L14 p20–21). The document parser recognizes structure from markup such as HTML tags:
+
+> 🗣️ **In class** (L12.5 p20): markup is **additional information about how the words are represented** in the document — "will be important later on! After all, a **title or bold word** should be more important in the ranking than a word that just appears in the body…"
 
 - **Headers, anchor text and bolded text** are all likely to contain important text.
 - **Metadata** can also be important.

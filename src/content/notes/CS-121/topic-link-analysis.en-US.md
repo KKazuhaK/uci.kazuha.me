@@ -64,6 +64,15 @@ The circularity is turned into an **iterative computation**. The hope: if hubs A
 
 Picture the root set as an inner region and the base set as a box around it that also holds the linked neighbours; the in-links (and out-links) of the root set come from a **connectivity server**.
 
+```mermaid
+flowchart LR
+  q["Query: browser"] --> ti["Text index"] --> root["Root set: pages containing browser"]
+  root --> base["Base set = root set + pages that point to it + pages it points to"]
+  cs["Connectivity server: in-links, out-links"] --> base
+  base --> it["Iterate on the base set's links: h(x) ← Σ a(y), a(x) ← Σ h(y), scale down"]
+  it --> out["Top hubs, top authorities"]
+```
+
 **Connectivity server**: support for fast queries on the web graph — **which URLs point to a given URL? Which URLs does a given URL point to?**
 
 - Stores mappings **in memory** from URL → outlinks and URL → inlinks.

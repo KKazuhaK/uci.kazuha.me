@@ -157,6 +157,15 @@ $f_i$ is a **document feature function**, $g_i$ is a **query feature function**,
 
 Only features present on **both** sides contribute, giving a **document score of 303.01** (worked out in [§2.3](#23-practice)).
 
+```mermaid
+flowchart LR
+  D["Document D: Fred's Tropical Fish Shop"] --> f["f_i(D): fish 9.7 · tropical 4.2 · tropical fish 22.1 · incoming links 14 · update count 3 · (seaweed 8.2, surfboards 4.2)"]
+  Q["Query Q: tropical fish"] --> g["g_i(Q): fish 5.2 · tropical 3.4 · tropical fish 9.9 · incoming links 1.2 · update count 0.9 · (chichlids 1.2, barbs 0.7)"]
+  f --> m["Multiply the matching pairs: 50.44 + 14.28 + 218.79 + 16.8 + 2.7"]
+  g --> m
+  m --> R["R(Q, D) = 303.01"]
+```
+
 > 💡 **Key Insight**: Ranking is a sum over features of (query weight × document value). The index's job is to make the $f_i(D)$ cheap to find — which is why postings can carry counts, positions, extents and scores ([Inverted Indexes & Index Construction](topic-indexing.en-US.md)). Every model in this chapter — tf-idf, cosine, the aggregate formula of [§6.4](#64-aggregate-scores-a-real-engines-formula) — is a particular choice of the $g_i$ and $f_i$.
 
 > 📘 **Going further**: [Croft §5.2 Abstract Model of Ranking (book p. 126)](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf)
@@ -406,6 +415,10 @@ The term-document matrix has gone through three versions: **incidence** (0/1, §
 The first thing that comes to mind is the distance between two points (= between the end points of the two vectors): **Euclidean distance?** It's **a bad idea**, because Euclidean distance is **large for vectors of different lengths** — and **queries and documents usually have very different lengths**.
 
 **The picture**: two axes, JEALOUS (x) and GOSSIP (y), both from 0 to 1. $d_1$ points almost straight up (mostly *gossip*), $d_3$ almost flat (mostly *jealous*), and $q$ and $d_2$ point in nearly the same direction (both terms, in similar proportion) — but $d_2$ is a much longer arrow that runs off the unit square. The Euclidean distance between $q$ and $d_2$ is **large even though the distribution of terms in $q$ and in $d_2$ is very similar**.
+
+```viz web-demo
+{"title": "Distance vs. angle (schematic)", "html": "<svg viewBox=\"0 0 300 230\" width=\"300\" height=\"230\" font-family=\"sans-serif\" font-size=\"12\">\n<defs><marker id=\"a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\"/></marker></defs>\n<line x1=\"30\" y1=\"200\" x2=\"290\" y2=\"200\" stroke=\"#888\"/><text x=\"240\" y=\"220\">JEALOUS</text>\n<line x1=\"30\" y1=\"200\" x2=\"30\" y2=\"10\" stroke=\"#888\"/><text x=\"36\" y=\"18\">GOSSIP</text>\n<line x1=\"30\" y1=\"200\" x2=\"55\" y2=\"30\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"60\" y=\"34\" fill=\"#2563eb\">d1</text>\n<line x1=\"30\" y1=\"200\" x2=\"270\" y2=\"185\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"262\" y=\"178\" fill=\"#2563eb\">d3</text>\n<line x1=\"30\" y1=\"200\" x2=\"95\" y2=\"152\" stroke=\"#d97706\" stroke-width=\"3\" marker-end=\"url(#a)\"/><text x=\"99\" y=\"160\" fill=\"#d97706\">q</text>\n<line x1=\"30\" y1=\"200\" x2=\"200\" y2=\"50\" stroke=\"#16a34a\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"204\" y=\"48\" fill=\"#16a34a\">d2</text>\n<line x1=\"95\" y1=\"152\" x2=\"200\" y2=\"50\" stroke=\"#dc2626\" stroke-dasharray=\"4 3\"/><text x=\"150\" y=\"112\" fill=\"#dc2626\">large distance</text>\n<text x=\"108\" y=\"180\" fill=\"#555\">small angle between q and d2</text>\n</svg>", "height": 250, "source": "none"}
+```
 
 The same point as a ranking: on axes term1/term2, $q$ sits near (1, 1); $d_1$ lies further out **on the same line** through the origin as $q$, while $d_2$ is closer to $q$ as a point but off in a steeper direction. **By Euclidean tf-idf: $d_2, d_1$. By cosine: $d_1, d_2$.**
 
@@ -766,6 +779,16 @@ A free text query from the user may in fact **spawn one or more queries** to the
 3. If we **still have < $K$ docs**, run the **vector space query** *rising interest rates*.
 4. **Rank matching docs by vector space scoring.**
 
+```mermaid
+flowchart TD
+  a["Phrase query: rising interest rates"] --> c1{"≥ K docs?"}
+  c1 -- no --> b["Two phrase queries: rising interest · interest rates"] --> c2{"≥ K docs?"}
+  c2 -- no --> v["Vector space query: rising interest rates"]
+  c1 -- yes --> r["Rank the matching docs by vector space score"]
+  c2 -- yes --> r
+  v --> r
+```
+
 This sequence is issued by a **query parser** — some method that transforms a user query into a **stream of multiple queries**. Phrase queries need the positional index ([Inverted Indexes & Index Construction](topic-indexing.en-US.md)). Each step relaxes the query only when the stricter one yields fewer than $K$ docs — the same fallback logic as tiered indexes ([Query Processing & Efficient Top-K](topic-query-processing.en-US.md)).
 
 ### 6.4 Aggregate scores: a real engine's formula
@@ -809,6 +832,7 @@ flowchart LR
 ```
 
 The scoring parameters are learned (**MLR**, machine-learned ranking) from a **training set**.
+
 
 > 📝 **Practice**: [§6.6](#66-practice)
 

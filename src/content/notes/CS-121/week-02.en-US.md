@@ -216,6 +216,14 @@ So 41.2% give up by the end of the first page and 67.0% by the end of the second
 | Verbal form | What are EPA rules on noise pollution? |
 | Query | EPA Sound Pollution |
 
+```mermaid
+flowchart LR
+  t["Task: stop the noisy fan in the courtyard"] --> n["Info need: EPA regulations"]
+  n --> v["Verbal form: What are EPA rules on noise pollution?"]
+  v --> q["Query: EPA Sound Pollution"]
+  q --> se["Search engine"]
+```
+
 **Answering the need behind the query** (L4 p46–47). The query is often an **imprecise indicator** of what the user wants. What can we do?
 
 - Design retrieval models and mathematical definitions of the **relevance score** that are generic, albeit not ideal for every specific topic (relevance and retrieval models: [Week 1, section 6](week-01.en-US.md#6-the-core-issue-relevance-and-retrieval-models))

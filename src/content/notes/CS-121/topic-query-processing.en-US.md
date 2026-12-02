@@ -121,7 +121,7 @@ Why the smaller pointer may move: if `p1[i] < p2[j]`, the other list has already
 
 ### 2.2 Skip pointers
 
-"You can also add **skip pointers**" to a postings list. In the standard figure, *Brutus* `2 4 8 16 32 64 128` has skips 2 → 16 → 128 and *Caesar* `1 2 3 5 8 13 21 34` has skips 1 → 5 → 21. A skip pointer lets the merge **jump over a run of postings** when the skip target is still not larger than the other list's current docID. The result is the same (`2 8`); fewer postings are read. Skips only pay off on long lists: here is a merge with evenly spaced skips (about $\sqrt{n}$ apart) on a 100-posting list against a 3-posting list:
+"You can also add **skip pointers**" to a postings list. In the standard figure, *Brutus* `2 4 8 16 32 64 128` has skips 2 → 16 → 128 and *Caesar* `1 2 3 5 8 13 21 34` has skips 1 → 5 → 21. A skip pointer lets the merge **jump over a run of postings** when the skip target is still not larger than the other list's current docID. The result is always the same (`2 8`). On these two lists **no skip pays off** — every target overshoots (5 > 2, 21 > 8, 128 > 21), so the merge takes 11 steps with or without skips. Skips only pay off on long lists: here is a merge with evenly spaced skips (about $\sqrt{n}$ apart) on a 100-posting list against a 3-posting list:
 
 ```python
 import math
@@ -164,6 +164,10 @@ print(intersect_skips(long_list, short_list, add_skips(len(long_list))))
 ```text
 ([60, 130, 190], 95)
 ([60, 130, 190], 28)
+```
+
+```viz postings-intersect
+{"title": "Brutus AND Caesar with skip pointers every 3 postings", "lists": "2 4 8 16 32 64 128 | 1 2 3 5 8 13 21 34", "terms": "Brutus, Caesar", "skip": 3, "interactive": true}
 ```
 
 Same answer, 28 comparisons instead of 95.
@@ -539,6 +543,14 @@ print(conjunctive(query, index, 10))
 - **Likely $\tau' > \mu_{tree}$**: $\tau'$ is the score of a document that contains **both** query terms.
 - So we can **safely skip over all gray postings**: the *tree* postings need to be read only for the first few documents and for documents that also contain *eucalyptus*; every other *tree* posting is skipped: a tree-only document scores at most $\mu_{tree} < \tau'$ and can't enter the top 3.
 
+```mermaid
+flowchart TD
+  a["Score documents until the top k = 3 are full; τ′ = the lowest of their scores"] --> b{"τ′ > μ_tree ?"}
+  b -- "yes (likely: τ′ comes from a doc with both terms)" --> c["Skip every tree posting of a doc without eucalyptus: it scores at most μ_tree < τ′"]
+  b -- no --> d["Keep scoring tree-only documents"]
+  c --> e["Same top 3 as full evaluation: MaxScore is safe"]
+```
+
 A small illustration (invented counts: 40 documents contain *tree* with count 1–3, and three of them also contain *eucalyptus*):
 
 ```python
@@ -716,6 +728,15 @@ The basic cosine algorithm **already only considers docs containing at least one
 
 **Scores are only computed for docs 8, 16 and 32** (the boxed postings). If you only want to show **2 docs** to the user, that's enough; if you need more, **iterate** and also compute scores for docs with **2** query terms.
 
+```mermaid
+flowchart LR
+  N["All N docs"] --> one["Docs with ≥ 1 query term (what basic cosine already scores)"]
+  one --> el["Index elimination: high-idf terms only; docs with many of the terms (e.g. ≥ 3 of 4)"]
+  el --> A["Contender set A, K < |A| ≪ N"]
+  A --> sc["Full cosine scores for A only"]
+  sc --> heap["Heap → top K"]
+```
+
 > ⚠️ **Pitfall**: "At least 3 of 4" isn't AND: doc 8 lacks Calpurnia and doc 16 lacks Caesar, and both are scored. It's a threshold on how many lists a doc appears in, which a document-at-a-time traversal counts for free.
 
 > 📘 **Going further**: [IIR Ch 7 (index elimination, inexact top K)](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf) · [Croft §5.7.3 Optimization Techniques (book p. 170)](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf)
@@ -768,6 +789,14 @@ for need in (3, 2):
 - **Precompute** for each dictionary term $t$ the $r$ docs of **highest weight** in $t$'s postings. Call this the **champion list** for $t$ (aka **fancy list** or **top docs** for $t$).
 - $r$ has to be chosen **at index build time**. Thus it's possible that $r < K$: the query asks for more results than any one champion list holds.
 - At query time, **only compute the complete scores for docs in the champion list of some query term**, then pick the $K$ top-scoring docs from amongst these.
+
+```mermaid
+flowchart LR
+  pt["Postings of term t, by weight"] -->|"index time: keep the r best"| ch["Champion list of t (r fixed at build time)"]
+  q["Query terms"] --> u["Union of the query terms' champion lists"]
+  ch --> u
+  u --> s["Complete scores for those docs only"] --> k["Top K"]
+```
 
 An illustration with $r = 2$ (invented weights; the score of a document is the sum of its weights for the query terms *car insurance*):
 
@@ -910,6 +939,16 @@ We only want to compute scores for docs for which $\mathrm{wf}_{t,d}$ (the weigh
 
 High and low lists (§9.4) are the two-tier case.
 
+```mermaid
+flowchart TD
+  q["Query"] --> t1["Tier 1 postings (most important)"]
+  t1 --> c1{"≥ K docs?"}
+  c1 -- yes --> top["Top K: stop"]
+  c1 -- no --> t2["Add tier 2"] --> c2{"≥ K docs?"}
+  c2 -- yes --> top
+  c2 -- no --> t3["Add tier 3 …"] --> top
+```
+
 > 📘 **Going further**: [IIR Ch 7 Computing scores in a complete search system](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf)
 
 ## 12. Distributed Query Evaluation and Query Caching
@@ -926,6 +965,21 @@ Distributing the query **speeds up query processing significantly**.
 | Query | the director sends **a copy of the query to every** index server; each returns its **top-k** | in most cases the data for a query is **not on a single machine**; one server (usually the one with the **longest inverted list**) processes the query, the others **send it their information** |
 | Results | the director **merges** them into one ranked list | final results sent to the director |
 | Watch out | **collection statistics should be shared** for effective ranking | moving list data between servers |
+
+```mermaid
+flowchart TB
+  subgraph DD["Document distribution"]
+    d1["Director"] -->|"copy of the query"| s1["Index server 1: all terms, docs 1…n"]
+    d1 -->|"copy of the query"| s2["Index server 2: all terms, docs n+1…2n"]
+    s1 -->|"top-k"| d1m["Director merges into one ranked list"]
+    s2 -->|"top-k"| d1m
+  end
+  subgraph TD["Term distribution"]
+    d2["Director"] --> big["Server with the longest inverted list processes the query"]
+    o1["Server holding another query term's list"] -->|"sends its list"| big
+    big -->|"final results"| d2r["Director"]
+  end
+```
 
 > ⚠️ **Pitfall**: With document distribution, each server only sees its own documents. If each computed df from its fraction, the same document would get different scores on different servers; that's why collection statistics must be shared.
 

@@ -225,6 +225,16 @@ A sample row:
 
 `anchor:` is a column group; each linking site gets its own column holding its anchor text — the "add new anchor text" update from §3.1.
 
+```mermaid
+flowchart LR
+  T["One logical table: one row per web page, row key = URL"] -->|"split by row-key range"| t1["Tablet 1"] & t2["Tablet 2"] & t3["Tablet …"]
+  t1 --> s1["Tablet server"]
+  t2 --> s2["Tablet server"]
+  t3 --> s3["Tablet server"]
+  s1 & s2 & s3 <--> fs[("Replicated shared file system: tablet data + transaction log")]
+  fs -.->|"a server crashes: another reads the tablet and log, takes over"| s2
+```
+
 Advantages and drawbacks:
 
 - **No query language**: no complex queries to optimize.

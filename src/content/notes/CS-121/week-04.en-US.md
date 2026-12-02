@@ -25,7 +25,7 @@ topics:
 - [13. Quick Reference & Top 5 Things to Remember](#13-quick-reference--top-5-things-to-remember)
 
 > UCI CS 121 / IN4MATX 141: Information Retrieval — Prof. Alberto Krone-Martins, Fall 2026, week of Oct 21
-> Built from the Lecture 10, 11 and 12 slides (the YuJa videos are not included). **Provisional**: the in-class Lecture 9.5 deck wasn't posted yet, so its in-class emphasis and tips are missing. Organized by concept, not by lecture.
+> Built from the Lecture 9.5 (in class), 10, 11 and 12 slides (the YuJa videos are not included). Lecture 9.5 was "a quick overview of text similarity" before Quiz 1: it replays the checksum, fingerprint and Simhash slides of L11–L12 (L9.5 p3–21), so its pages are cited next to them. Organized by concept, not by lecture.
 > Slides credit Profs. C. Lopes, A. Krone-Martins, C. Manning, P. Nayak, H. Schütze and others, and Addison Wesley for the textbook figures.
 > 📖 Readings this week: [Croft et al., *Search Engines: IR in Practice*, Ch 3 Crawls and Feeds, and Ch 4 Processing Text up to and including §4.4](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf)
 
@@ -212,6 +212,16 @@ The slide's row for `www.example.com`:
 | `www.example.com` | document text | example | click here | example site |
 
 `anchor:` is a column group; each linking site gets its own column holding its anchor text — the "add new anchor text" update from §4.
+
+```mermaid
+flowchart LR
+  T["One logical table: one row per web page, row key = URL"] -->|"split by row-key range"| t1["Tablet 1"] & t2["Tablet 2"] & t3["Tablet …"]
+  t1 --> s1["Tablet server"]
+  t2 --> s2["Tablet server"]
+  t3 --> s3["Tablet server"]
+  s1 & s2 & s3 <--> fs[("Replicated shared file system: tablet data + transaction log")]
+  fs -.->|"a server crashes: another reads the tablet and log, takes over"| s2
+```
 
 Advantages and drawbacks (L11 p17):
 
@@ -438,6 +448,12 @@ AP89's most frequent words ($P_r$ in %):
 | but | 140,880 | 25 | 0.38 | 0.094 | people | 68,988 | 50 | 0.19 | 0.093 |
 
 "Biggest variations: highest frequency words — but if you keep digging…": $r \cdot P_r$ swings from 0.056 to 0.140 in the top 10, then settles between 0.081 and 0.096 from rank 11 to 50, close to Zipf's $c \approx 0.1$.
+
+```viz web-demo
+{"title": "AP89's top 50 words against Zipf's law (L12 p38)", "html": "<div id=\"chart\"></div>", "js": "const pct = [6.49, 2.8, 2.6, 2.39, 2.32, 2.27, 1.35, 0.98, 0.93, 0.79, 0.78, 0.67, 0.65, 0.6, 0.56, 0.56, 0.52, 0.51, 0.49, 0.42,\n  0.41, 0.41, 0.4, 0.38, 0.38, 0.37, 0.35, 0.34, 0.31, 0.3, 0.3, 0.28, 0.28, 0.27, 0.25, 0.25, 0.24, 0.23, 0.23, 0.22,\n  0.22, 0.22, 0.22, 0.21, 0.2, 0.19, 0.19, 0.19, 0.19, 0.19];   // the table's P_r (%) column\nconst pts = pct.map((p, i) => ({r: i + 1, P: p / 100, src: 'AP89 (table)'}));\nconst line = [];\nfor (let r = 1; r <= 50; r++) line.push({r: r, P: 0.1 / r, src: 'Zipf: P = 0.1 / r'});\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 280, height: 220,\n  config: {legend: {orient: 'bottom'}},\n  layer: [\n    {data: {values: line}, mark: {type: 'line', color: '#999'}, encoding: {x: {field: 'r', type: 'quantitative', scale: {type: 'log'}, title: 'rank r (log)'}, y: {field: 'P', type: 'quantitative', scale: {type: 'log'}, title: 'P_r (log)'}, color: {field: 'src', type: 'nominal', title: null}}},\n    {data: {values: pts}, mark: {type: 'point', filled: true, size: 30}, encoding: {x: {field: 'r', type: 'quantitative', scale: {type: 'log'}}, y: {field: 'P', type: 'quantitative', scale: {type: 'log'}}, color: {field: 'src', type: 'nominal'}}}\n  ]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 300, "tab": "js"}
+```
+
+On log-log axes Zipf's law is a straight line of slope −1. The top ranks scatter around it (the, of, and, in), and from rank ~11 the points hug it — the "close to 0.1" of the table.
 
 **Zipf's law for AP89** (L12 p39) is a **log-log** plot: probability ($10^{-8}$ to 1) against rank (1 to $10^6$), with the Zipf line $P_r = 0.1/r$ (a straight line, slope −1) and the AP89 points. The points follow the line through the middle ranks, sit **below** it at the very top ranks (the first few words), and **fall away** below it for ranks past ~10,000, ending in flat steps of rare words. **Note the problems at high and low frequencies.** Words that occur only once are **hapax legomena** (ἅπαξ λεγόμενον, "said once") — 70,064 of AP89's 198,763 words, about 35%.
 

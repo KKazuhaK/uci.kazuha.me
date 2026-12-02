@@ -199,6 +199,8 @@ The basic algorithm is **theoretically correct** but **seriously lacking in prac
 
 L6.5's agenda says the duplicate and noise ideas get "more math later" in the course.
 
+> 🗣️ **In class** (L12.5 p4–5, the Week 5 in-class deck, over a *Star Trek* "Kobayashi Maru" screen — the no-win scenario): **something will try to break your crawler if you launch at a large enough scale** — network errors, broken HTML/XML, server disconnections, corrupted payloads, EOF and other exceptions, corrupted transfers, empty payloads, unpredictable response times, slow/unresponsive servers. Plan for every one of them.
+
 ---
 
 ## 5. Politeness and Performance
@@ -327,6 +329,12 @@ The figure (L9 p17 · L6.5 p31–32), on one time axis: crawl, updates, crawl, u
 | More updates before the next crawl | stays 0 | keeps growing (it counts from the *first* missed change) |
 | Next crawl | back to 1 | back to 0 |
 
+A schematic of the slide's timeline (no scale on the time axis; the slide gives none):
+
+```viz web-demo
+{"title": "Freshness vs. age for one page (schematic, after L9 p17)", "html": "<div id=\"chart\"></div>", "js": "const ev = [[0, 'crawl'], [2, 'update'], [4, 'update'], [6, 'crawl'], [8, 'update'], [10, 'crawl']];\nconst fresh = [], age = [];\nfor (let t = 0; t <= 10.001; t += 0.05) {\n  const x = +t.toFixed(2);\n  const stale = (x >= 2 && x < 6) || (x >= 8 && x < 10);\n  fresh.push({t: x, v: stale ? 0 : 1});\n  age.push({t: x, v: x >= 2 && x < 6 ? x - 2 : (x >= 8 && x < 10 ? x - 8 : 0)});\n}\nconst xenc = {field: 't', type: 'quantitative', axis: {labels: false, ticks: false, title: 'time →'}};\nfunction panel(vals, title, color) {\n  return {width: 280, height: 90, layer: [\n    {data: {values: vals}, mark: {type: 'line', interpolate: 'step-after', color: color}, encoding: {x: xenc, y: {field: 'v', type: 'quantitative', title: title, axis: title === 'age' ? {labels: false, ticks: false} : {values: [0, 1]}}}},\n    {data: {values: ev.map(e => ({t: e[0]}))}, mark: {type: 'rule', strokeDash: [3, 3], color: '#bbb'}, encoding: {x: {field: 't', type: 'quantitative'}}}\n  ]};\n}\nconst fp = panel(fresh, 'freshness', '#2563eb');\nfp.layer.push({data: {values: ev.map(e => ({t: e[0], e: e[1]}))}, mark: {type: 'text', dy: -4, baseline: 'bottom', fontSize: 10}, encoding: {x: {field: 't', type: 'quantitative'}, y: {datum: 1}, text: {field: 'e'}}});\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', vconcat: [fp, panel(age, 'age', '#d97706')]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 300, "tab": "js"}
+```
+
 Freshness is a yes/no step; age measures **how long** the copy has been out of date.
 
 ### 8.3 Expected age
@@ -340,6 +348,10 @@ $P(\text{page changed at time } x)$ is the probability the page changed at time 
 $$\text{Age}(\lambda, t) = \int_0^t \lambda e^{-\lambda x}\,(t - x)\,dx = t - \frac{1 - e^{-\lambda t}}{\lambda}$$
 
 (The closed form is mine, checked numerically.) L9 p21 plots it for $\lambda = 1/7$ (one change per week), $t$ from 0 to ≈ 7 days: the curve bends **upward** — 0.26 at $t = 2$, 0.95 at $t = 4$, 1.97 at $t = 6$, $7/e \approx 2.58$ at $t = 7$.
+
+```viz web-demo
+{"title": "Expected age for λ = 1/7 (L9 p21)", "html": "<div id=\"chart\"></div>", "js": "const lambda = 1 / 7;\nconst vals = [];\nfor (let t = 0; t <= 7.0001; t += 0.1) {\n  const x = +t.toFixed(1);\n  vals.push({t: x, age: x - (1 - Math.exp(-lambda * x)) / lambda});\n}\nfor (const t of [2, 4, 6, 7]) console.log('t =', t, '→ age', (t - (1 - Math.exp(-lambda * t)) / lambda).toFixed(2));\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 280, height: 200,\n  data: {values: vals}, mark: {type: 'line', color: '#d97706'},\n  encoding: {x: {field: 't', type: 'quantitative', title: 'days since last crawl (t)'},\n             y: {field: 'age', type: 'quantitative', title: 'expected age (days)'}}};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 290, "tab": "js"}
+```
 
 > 💡 **Key Insight**: "The older a page gets, the more it costs not to crawl it" (L9 p21): expected age grows *faster* than linearly, so each extra day of waiting costs more than the last — sooner for pages with a large $\lambda$.
 
@@ -358,6 +370,15 @@ Three reasons to use multiple computers for crawling (L9 p22):
 3. It **reduces the locally required resources** in general.
 
 Distributed crawlers may use a **hash function to assign URLs** to computers/threads, computed on the **host part** of each URL — so one crawler owns each host and can keep it polite. L9 p23–24 shows `CrawlerThread` five times, each with `(frontier)` highlighted: **the frontier information should be shared** (one seen-set, one politeness state).
+
+```mermaid
+flowchart LR
+  u["URL found while crawling"] --> h["hash(host part of the URL)"]
+  h -->|"host A"| c1["Crawler 1: owns host A, keeps it polite"]
+  h -->|"host B"| c2["Crawler 2: owns host B"]
+  h -->|"host C"| c3["Crawler 3: owns host C"]
+  c1 & c2 & c3 <-.->|"shared frontier information"| f[("Frontier: seen URLs, per-host state")]
+```
 
 > 🔗 **Go deeper**: [Croft §3.2.7 Distributed Crawling (book p. 44)](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf)
 
@@ -436,6 +457,13 @@ Before the first `<item>` is the **feed channel info**; each `<item>` is **item 
 Also **find out the site's crawling policy** and **contact the web admins** (L8 p5). The example is GitHub's §5 "Scraping and API Usage Restrictions": researchers may scrape public, non-personal information *if* their publications are open access; archivists may scrape public data; scraping for spam or to sell user personal information (to recruiters, headhunters, job boards) is forbidden; all use must follow GitHub's Privacy Statement.
 
 **Ethics is bigger than law** (L8 p6): *Laws* is a small circle inside the large circle of *Ethical Issues*.
+
+```mermaid
+flowchart TB
+  subgraph eth["Ethical issues (the large circle)"]
+    law["Laws (a small circle inside)"]
+  end
+```
 
 **The Web and the law** (L8 p7–14). The Web is only ~30 years old — a "Wild Wild West (or Wild Wild Web…)" with very few laws, untested or outdated, so **your own judgments and actions matter**. It was born at CERN for physics research: Tim Berners-Lee's 1989 proposal addresses the loss of information about complex evolving systems at CERN with a distributed hypertext system. The ~1993 first website is still online (p9), and p10 shows a 1993 NeXT screenshot.
 
@@ -533,6 +561,8 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     # Keep the remaining code here unchanged.
 ```
+
+- **Quiz hint** (L12.5 p77, the Week 5 in-class deck): review and make sure you understand what **your A2 crawler** is doing — its behavior, the **HTTP status codes** it gets, etc.
 
 
 ---

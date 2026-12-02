@@ -266,6 +266,10 @@ ranks 11-50: r*P_r from 0.076 to 0.090
 
 Across the 50 words, $r \cdot P_r$ ranges from 0.053 to 0.128 in the top 10 (the biggest swings are at the very top: "of" 0.053, "in" 0.128), then settles between 0.076 and 0.090 from rank 11 to 50 — close to Zipf's $c \approx 0.1$.
 
+```viz web-demo
+{"title": "AP89's top 50 words against Zipf's law", "html": "<div id=\"chart\"></div>", "js": "const freq = [2420778, 1045733, 968882, 892429, 865644, 847825, 504593, 363865, 347072, 293027,\n  291947, 250919, 245843, 223846, 210064, 209586, 195621, 189451, 181714, 157300,\n  153913, 152576, 149749, 142285, 140880, 136007, 130322, 127493, 116364, 111024,\n  111021, 103943, 102949, 99503, 92983, 92005, 88786, 87286, 84638, 83449,\n  81796, 80385, 80245, 76388, 75165, 72045, 71956, 71082, 70266, 68988];\nconst total = 39749179;   // total word occurrences in AP89\nconst pts = freq.map((f, i) => ({r: i + 1, P: f / total, src: 'AP89'}));\nconst line = [];\nfor (let r = 1; r <= 50; r++) line.push({r: r, P: 0.1 / r, src: 'Zipf: P = 0.1 / r'});\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 280, height: 220,\n  config: {legend: {orient: 'bottom'}},\n  layer: [\n    {data: {values: line}, mark: {type: 'line', color: '#999'}, encoding: {x: {field: 'r', type: 'quantitative', scale: {type: 'log'}, title: 'rank r (log)'}, y: {field: 'P', type: 'quantitative', scale: {type: 'log'}, title: 'P_r (log)'}, color: {field: 'src', type: 'nominal', title: null}}},\n    {data: {values: pts}, mark: {type: 'point', filled: true, size: 30}, encoding: {x: {field: 'r', type: 'quantitative', scale: {type: 'log'}}, y: {field: 'P', type: 'quantitative', scale: {type: 'log'}}, color: {field: 'src', type: 'nominal'}}}\n  ]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 300, "tab": "js"}
+```
+
 On a **log-log** plot of probability ($10^{-8}$ to 1) against rank (1 to $10^6$), the Zipf line $P_r = 0.1/r$ is a straight line of slope −1. The AP89 points follow it through the middle ranks, sit **below** it at the very top ranks (the first few words), and **fall away** below it for ranks past ~10,000, ending in flat steps of rare words. **Note the problems at high and low frequencies.** Words that occur only once are **hapax legomena** (ἅπαξ λεγόμενον, "said once") — 70,064 of AP89's 198,763 words, about 35%.
 
 > ⚠️ **Pitfall**: A published version of this table lists $P_r$ values about 6% higher than the ones above ("the" = 6.49%, not 6.09%, which would put $r \cdot P_r$ in 0.081–0.096 for ranks 11–50). Those numbers are consistent with a total of about 37.3 million occurrences (2,420,778 / 0.0649), not the 39,749,179 stated in the statistics table. Always recompute from the frequencies and the stated total; the Zipf conclusion (roughly constant $r \cdot P_r$ in the middle, bending at both ends) does not change.
@@ -436,6 +440,18 @@ The **Krovetz stemmer** is a **hybrid** of algorithmic and dictionary. It rests 
 1. The word is checked in the dictionary. If it's there, it's left alone or replaced with its "exception".
 2. If not, the word is checked for suffixes that could be removed.
 3. After removal, the dictionary is checked again.
+
+```mermaid
+flowchart TD
+  w0["Word"] --> d1{"In the dictionary?"}
+  d1 -- yes --> keep["Leave it alone, or replace it with its exception"]
+  d1 -- no --> suf["Remove a suffix that could be removed"]
+  suf --> d2{"In the dictionary now?"}
+  d2 -- yes --> word["Output that dictionary word"]
+  d2 -- no --> suf
+```
+
+(The loop back is one reading of "checked for suffixes … checked again": the three steps don't say what happens when the second check fails.)
 
 Its advantage: it usually produces **words, not stems**. It has a lower false positive rate and a somewhat higher false negative rate (depending on the size and curation of the dictionary). For search, effectiveness is comparable.
 
@@ -640,6 +656,8 @@ A window of n words fits in $1000 - n + 1$ positions: 999 bigrams, 998 trigrams,
 ## 7. Document Structure and Markup
 
 **Some parts of a document are more important than others.** The document parser recognizes structure from markup such as HTML tags:
+
+This structure will matter for ranking: a word in a **title or in bold** should count for more than one that only appears in the body.
 
 - **Headers, anchor text and bolded text** are all likely to contain important text.
 - **Metadata** can also be important.

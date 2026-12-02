@@ -32,7 +32,7 @@ topics:
 
 > 📅 **Class logistics**: **Online Quiz 3** in class on **Wednesday, Nov 18** — bring your laptop. Rules (L20.5 p47): open slides and open books; **no internet, no LLMs, no help from friends**. Anyone caught gets a **zero** and may be reported to campus (the classroom wifi is monitored).
 > Assignment 2 grades will be on Canvas later this week (L20.5 p2).
-> Assignment 3 Milestone 3 (ranked search) is due **Friday, Nov 27, 11:59 pm**.
+> Assignment 3 Milestone 3 (ranked search) is due **Monday, Nov 30, 11:59 pm** (Canvas; first announced for Friday, Nov 27).
 > Next week (Nov 25): Lectures 23–25 — faster scoring, static quality, PageRank/HITS, evaluation.
 
 ---
@@ -111,6 +111,10 @@ Week 7 ended with tf-idf ([Week 7 §18.3](week-07.en-US.md#183-tf-idf)): $w_{t,d
 **Formalizing proximity** (L21 p15–18). The first thing that comes to mind is the distance between two points (= between the end points of the two vectors): **Euclidean distance?** It's **a bad idea**, because Euclidean distance is **large for vectors of different lengths** — and **queries and documents usually have very different lengths**.
 
 **The picture** (L21 p19): two axes, JEALOUS (x) and GOSSIP (y), both from 0 to 1. $d_1$ points almost straight up (mostly *gossip*), $d_3$ almost flat (mostly *jealous*), and $q$ and $d_2$ point in nearly the same direction (both terms, in similar proportion) — but $d_2$ is a much longer arrow that runs off the unit square. The Euclidean distance between $q$ and $d_2$ is **large even though the distribution of terms in $q$ and in $d_2$ is very similar**.
+
+```viz web-demo
+{"title": "Distance vs. angle (schematic of L21 p19; no coordinates on the slide)", "html": "<svg viewBox=\"0 0 300 230\" width=\"300\" height=\"230\" font-family=\"sans-serif\" font-size=\"12\">\n<defs><marker id=\"a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\"/></marker></defs>\n<line x1=\"30\" y1=\"200\" x2=\"290\" y2=\"200\" stroke=\"#888\"/><text x=\"240\" y=\"220\">JEALOUS</text>\n<line x1=\"30\" y1=\"200\" x2=\"30\" y2=\"10\" stroke=\"#888\"/><text x=\"36\" y=\"18\">GOSSIP</text>\n<line x1=\"30\" y1=\"200\" x2=\"55\" y2=\"30\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"60\" y=\"34\" fill=\"#2563eb\">d1</text>\n<line x1=\"30\" y1=\"200\" x2=\"270\" y2=\"185\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"262\" y=\"178\" fill=\"#2563eb\">d3</text>\n<line x1=\"30\" y1=\"200\" x2=\"95\" y2=\"152\" stroke=\"#d97706\" stroke-width=\"3\" marker-end=\"url(#a)\"/><text x=\"99\" y=\"160\" fill=\"#d97706\">q</text>\n<line x1=\"30\" y1=\"200\" x2=\"200\" y2=\"50\" stroke=\"#16a34a\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"204\" y=\"48\" fill=\"#16a34a\">d2</text>\n<line x1=\"95\" y1=\"152\" x2=\"200\" y2=\"50\" stroke=\"#dc2626\" stroke-dasharray=\"4 3\"/><text x=\"150\" y=\"112\" fill=\"#dc2626\">large distance</text>\n<text x=\"108\" y=\"180\" fill=\"#555\">small angle between q and d2</text>\n</svg>", "height": 250, "source": "none"}
+```
 
 L22 p7 makes the same point as a ranking: on axes term1/term2, $q$ sits near (1, 1); $d_1$ lies further out **on the same line** through the origin as $q$, while $d_2$ is closer to $q$ as a point but off in a steeper direction. **By Euclidean tf-idf: $d_2, d_1$. By cosine: $d_1, d_2$.**
 
@@ -418,6 +422,17 @@ The basic cosine algorithm **already only considers docs containing at least one
 | Calpurnia | 13 **16** **32** |
 
 **Scores are only computed for docs 8, 16 and 32** (the boxed postings). If you only want to show **2 docs** to the user, that's enough; if you need more, **iterate** and also compute scores for docs with **2** query terms.
+
+How the pruning steps of §9–§12 fit together:
+
+```mermaid
+flowchart LR
+  N["All N docs"] --> one["Docs with ≥ 1 query term (what basic cosine already scores)"]
+  one --> el["Index elimination: high-idf terms only; docs with many of the terms (e.g. ≥ 3 of 4)"]
+  el --> A["Contender set A, K < |A| ≪ N"]
+  A --> sc["Full cosine scores for A only"]
+  sc --> heap["Heap → top K"]
+```
 
 > ⚠️ **Pitfall**: "At least 3 of 4" isn't AND — doc 8 lacks Calpurnia and doc 16 lacks Caesar, and both are scored. It's a threshold on how many lists a doc appears in, which a document-at-a-time traversal counts for free.
 

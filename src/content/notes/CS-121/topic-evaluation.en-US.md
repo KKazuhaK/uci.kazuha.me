@@ -136,6 +136,15 @@ of success of this therapy, and any laws or regulations governing it.
 - **Duplicates are removed.**
 - Documents are presented in some **random order** to the relevance judges.
 
+```mermaid
+flowchart LR
+  e1["Engine 1: top k"] --> pool["Merge into a pool"]
+  e2["Engine 2: top k"] --> pool
+  e3["Engine …: top k"] --> pool
+  pool --> dd["Remove duplicates"] --> sh["Random order"] --> j["Relevance judges"]
+  j --> q["Judgments: many per query, still incomplete; documents never pooled are never judged"]
+```
+
 Pooling produces a **large number of relevance judgments for each query, although still incomplete** — and studies have shown that **comparisons are accurate**.
 
 > ⚠️ **Pitfall**: Only pooled documents get judged, so a relevant document that no participating system ranked in its top $k$ is never judged. That is why pooled judgments are "still incomplete": good for **comparing** systems, not a complete list of the relevant documents.

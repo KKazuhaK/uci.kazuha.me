@@ -235,6 +235,23 @@ Search engineers (L3 p8) either **develop and maintain search engines** or **des
 3. A second store, the **ad indices**, feeds the results page too — the sponsored results next to the organic ones.
 4. Behind it all, the **web spider** (crawler) walks **the Web** — pages linking to pages — and hands pages to the **indexer**, which builds the **indices** the queries run against.
 
+The final frame (L1 p49 · L3 p14) as one diagram:
+
+```mermaid
+flowchart LR
+  subgraph behind["Behind the dashed line: done before any query"]
+    web["The Web"] <-->|"fetch, follow links"| spider["Web spider (crawler)"]
+    spider --> indexer["Indexer"] --> idx[("Indices")]
+    ads[("Ad indices")]
+  end
+  user["User"] -->|"types a query"| box["Search box"]
+  box -->|query| idx
+  box -->|query| ads
+  idx -->|"organic results"| res["Search results page"]
+  ads -->|"sponsored results"| res
+  res --> user
+```
+
 > 💡 **Key Insight**: The user only ever touches the query side. Everything left of the dashed line — crawling, indexing — happened before the query was typed, which is why the results come back in under a second.
 
 ---

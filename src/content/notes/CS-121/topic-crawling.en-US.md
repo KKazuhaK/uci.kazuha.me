@@ -383,6 +383,8 @@ CNN's `index.xml` is a **sitemap index**: a `<sitemapindex>` listing more sitema
 
 The basic algorithm is **theoretically correct** but **seriously lacking in practice**. It:
 
+At a large enough scale, something **will** try to break your crawler — a no-win scenario to plan for: network errors, broken HTML/XML, server disconnections, corrupted payloads, EOF and other exceptions, corrupted transfers, empty payloads, unpredictable response times, slow/unresponsive servers.
+
 | # | Problem | Covered in |
 |---|---|---|
 | 1 | Will upset web admins (impolite) — it's abusing the web servers | [§7](#7-politeness-and-performance) |
@@ -570,6 +572,10 @@ On one time axis — crawl, updates, crawl, update, crawl:
 | More updates before the next crawl | stays 0 | keeps growing (it counts from the *first* missed change) |
 | Next crawl | back to 1 | back to 0 |
 
+```viz web-demo
+{"title": "Freshness vs. age for one page (schematic)", "html": "<div id=\"chart\"></div>", "js": "const ev = [[0, 'crawl'], [2, 'update'], [4, 'update'], [6, 'crawl'], [8, 'update'], [10, 'crawl']];\nconst fresh = [], age = [];\nfor (let t = 0; t <= 10.001; t += 0.05) {\n  const x = +t.toFixed(2);\n  const stale = (x >= 2 && x < 6) || (x >= 8 && x < 10);\n  fresh.push({t: x, v: stale ? 0 : 1});\n  age.push({t: x, v: x >= 2 && x < 6 ? x - 2 : (x >= 8 && x < 10 ? x - 8 : 0)});\n}\nconst xenc = {field: 't', type: 'quantitative', axis: {labels: false, ticks: false, title: 'time →'}};\nfunction panel(vals, title, color) {\n  return {width: 280, height: 90, layer: [\n    {data: {values: vals}, mark: {type: 'line', interpolate: 'step-after', color: color}, encoding: {x: xenc, y: {field: 'v', type: 'quantitative', title: title, axis: title === 'age' ? {labels: false, ticks: false} : {values: [0, 1]}}}},\n    {data: {values: ev.map(e => ({t: e[0]}))}, mark: {type: 'rule', strokeDash: [3, 3], color: '#bbb'}, encoding: {x: {field: 't', type: 'quantitative'}}}\n  ]};\n}\nconst fp = panel(fresh, 'freshness', '#2563eb');\nfp.layer.push({data: {values: ev.map(e => ({t: e[0], e: e[1]}))}, mark: {type: 'text', dy: -4, baseline: 'bottom', fontSize: 10}, encoding: {x: {field: 't', type: 'quantitative'}, y: {datum: 1}, text: {field: 'e'}}});\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', vconcat: [fp, panel(age, 'age', '#d97706')]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 300, "tab": "js"}
+```
+
 Freshness is a yes/no step; age measures **how long** the copy has been out of date.
 
 ### 10.3 Expected age
@@ -581,6 +587,10 @@ $$\text{Age}(\lambda, t) = \int_0^t P(\text{page changed at time } x)\,(t - x)\,
 $P(\text{page changed at time } x)$ is the probability the page changed at time $x$; $(t - x)$ is the time between that change and now — how long the copy has been stale. Updates follow a **Poisson process** on average (Cho & Garcia-Molina, 2003), so the time to the next update is **exponential** with mean change frequency $\lambda$ (changes per day):
 
 $$\text{Age}(\lambda, t) = \int_0^t \lambda e^{-\lambda x}\,(t - x)\,dx = t - \frac{1 - e^{-\lambda t}}{\lambda}$$
+
+```viz web-demo
+{"title": "Expected age for λ = 1/7", "html": "<div id=\"chart\"></div>", "js": "const lambda = 1 / 7;\nconst vals = [];\nfor (let t = 0; t <= 7.0001; t += 0.1) {\n  const x = +t.toFixed(1);\n  vals.push({t: x, age: x - (1 - Math.exp(-lambda * x)) / lambda});\n}\nfor (const t of [2, 4, 6, 7]) console.log('t =', t, '→ age', (t - (1 - Math.exp(-lambda * t)) / lambda).toFixed(2));\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 280, height: 200,\n  data: {values: vals}, mark: {type: 'line', color: '#d97706'},\n  encoding: {x: {field: 't', type: 'quantitative', title: 'days since last crawl (t)'},\n             y: {field: 'age', type: 'quantitative', title: 'expected age (days)'}}};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 290, "tab": "js"}
+```
 
 For $\lambda = 1/7$ (one change per week) and $t$ from 0 to about 7 days, the curve bends **upward**: 0.26 at $t = 2$, 0.95 at $t = 4$, 1.97 at $t = 6$, $7/e \approx 2.58$ at $t = 7$. A numeric integration agrees with the closed form:
 
@@ -645,6 +655,15 @@ Three reasons to use multiple computers for crawling:
 3. It **reduces the locally required resources** in general.
 
 Distributed crawlers may use a **hash function to assign URLs** to computers/threads, computed on the **host part** of each URL — so one crawler owns each host and can keep it polite. The `CrawlerThread` pseudocode ([§3.2](#32-the-loop-the-frontier-and-the-pseudocode)) takes the `frontier` as its argument for a reason: **the frontier information should be shared** (one seen-set, one politeness state).
+
+```mermaid
+flowchart LR
+  u["URL found while crawling"] --> h["hash(host part of the URL)"]
+  h -->|"host A"| c1["Crawler 1: owns host A, keeps it polite"]
+  h -->|"host B"| c2["Crawler 2: owns host B"]
+  h -->|"host C"| c3["Crawler 3: owns host C"]
+  c1 & c2 & c3 <-.->|"shared frontier information"| f[("Frontier: seen URLs, per-host state")]
+```
 
 > 📘 **Going further**: [Croft §3.2.7 Distributed Crawling](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf)
 
@@ -723,6 +742,13 @@ Also **find out the site's crawling policy** and **contact the web admins**. An 
 ### 13.2 Ethics is bigger than law
 
 *Laws* is a small circle inside the large circle of *Ethical Issues*: much that is legal is still unethical.
+
+```mermaid
+flowchart TB
+  subgraph eth["Ethical issues (the large circle)"]
+    law["Laws (a small circle inside)"]
+  end
+```
 
 ### 13.3 The Web and the law
 

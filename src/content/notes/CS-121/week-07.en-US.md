@@ -39,7 +39,7 @@ topics:
 
 > 📅 **Class logistics**: **No in-person class on Wednesday, Nov 11** (Veterans Day) — the lectures are the videos.
 > Assignment 3 Milestone 2 (Boolean AND search) is due **Friday, Nov 13, 11:59 pm**.
-> Next week: Online Quiz 3 in class on **Wednesday, Nov 18** (bring your laptop); Milestone 3 (ranked search) is due **Friday, Nov 27, 11:59 pm**.
+> Next week: Online Quiz 3 in class on **Wednesday, Nov 18** (bring your laptop); Milestone 3 (ranked search) is due **Monday, Nov 30, 11:59 pm** (Canvas; first announced for Friday, Nov 27).
 
 ---
 
@@ -108,6 +108,18 @@ L17 p12–15 builds one picture. Index A holds `aardvark 2 3 4 5` and `apple 2 4
 | actor | 15 42 68 |
 | apple | 2 4 |
 
+The whole external algorithm of §2.1–2.2 as one picture:
+
+```mermaid
+flowchart LR
+  D["Documents"] --> B1["Batch 1"] & B2["Batch 2"] & B3["Batch …"]
+  B1 --> H1["Hash table in memory"] -->|"sort by term, write"| P1[("Partial index 1")]
+  B2 --> H2["Hash table in memory"] -->|"sort by term, write"| P2[("Partial index 2")]
+  B3 --> H3["…"] --> P3[("Partial index …")]
+  P1 & P2 & P3 -->|"walk all in term order"| M["Merge: same term → concatenate postings (docIDs already increasing)"]
+  M --> F[("Final inverted index on disk")]
+```
+
 > 📝 **Practice**: [Worked Example 20.1](#201-merge-index-a-and-index-b-l17-p1215)
 
 ### 2.3 How to merge the sorted runs?
@@ -171,7 +183,11 @@ Recap: the Boolean model (AND, OR, NOT; each document a set of words; exact matc
 
 ### 3.1 Skip pointers
 
-"**You can also add skip pointers**" (L17 p26). In the slide's figure, *Brutus* `2 4 8 16 32 64 128` has skips 2 → 16 → 128 and *Caesar* `1 2 3 5 8 13 21 34` has skips 1 → 5 → 21. A skip pointer lets the merge jump over a run of postings when the skip target is still smaller than the other list's current docID. The result is the same (`2 8`); fewer postings are read.
+"**You can also add skip pointers**" (L17 p26). In the slide's figure, *Brutus* `2 4 8 16 32 64 128` has skips 2 → 16 → 128 and *Caesar* `1 2 3 5 8 13 21 34` has skips 1 → 5 → 21. A skip pointer lets the merge jump over a run of postings when the skip target is still **≤** the other list's current docID; if the target is bigger, jumping could skip a match, so the merge steps one posting as usual. The result is always the same (`2 8`). On the slide's own lists **no skip pays off** — every target overshoots (5 > 2, 21 > 8, 128 > 21) — so the demo takes 11 steps either way; try your own lists (longer runs between matches) in its input bar to see skips fire.
+
+```viz postings-intersect
+{"title": "Brutus AND Caesar with skip pointers every 3 postings (L17 p26)", "lists": "2 4 8 16 32 64 128 | 1 2 3 5 8 13 21 34", "terms": "Brutus, Caesar", "skip": 3, "interactive": true}
+```
 
 ### 3.2 Query optimization: process in order of increasing frequency
 
@@ -273,6 +289,15 @@ be: 1:17,19; 4:17,191,291,430,434; 5:14,19,101; ...
 
 In doc 4, *to* at 429 and 433 and *be* at 430 and 434 line up: the phrase can start at **position 429** (to 429, be 430, … to 433, be 434). The **same general method** works for **proximity searches** ("within $k$ words").
 
+```text
+doc 4       429   430   431   432   433   434
+            to    be    (or)  (not) to    be
+be − to:          +1                      +1      the two "to be" pairs
+be − be:          430 ──────── 4 ──────── 434     the two be's are 4 apart
+```
+
+(Positions 431 and 432 for *or* and *not* are what the phrase needs; the slide doesn't show those two lists.)
+
 > ⚠️ **Pitfall**: The *be* list on L17 p43 isn't the one on p39–42 (doc 1 is `17,19` there, and doc 5 differs) — they're two separate illustrations. Doc 4's positions agree in both.
 
 ### 5.2 Positional index size
@@ -317,6 +342,13 @@ As you construct the inverted index, create another **bookkeeping file with offs
 - words starting with "b" start at position 10035, words starting with "c" at 20457, etc.
 
 This **secondary index is much smaller** than the inverted index, so it will (usually) fit in memory. **Then: `seek(position)`.**
+
+```mermaid
+flowchart LR
+  q["Query term: apple"] --> sec["Secondary index in memory: ape → 1311, apple → 1345, … (or b → 10035, c → 20457, …)"]
+  sec -->|"seek(1345)"| inv[("Inverted index file on disk")]
+  inv -->|"read from there"| p["apple's postings"]
+```
 
 **Seek operations** (L18 p19–23), on the slide's `Test.txt`:
 
@@ -486,6 +518,19 @@ end procedure
 
 That's the architecture picture of L18 p51 and p53: a second, small **Index** box, then a **"Deleted Pages!"** store beside it.
 
+```mermaid
+flowchart LR
+  new["New pages, new versions of modified pages"] --> small[("Small index (in memory)")]
+  gone["Deleted pages, old versions of modified pages"] --> dl[("Delete list")]
+  q["Query"] --> main[("Main index")]
+  q --> small
+  main --> mr["Merge the result lists"]
+  small --> mr
+  dl -.->|"veto: filter out"| mr
+  mr --> r["Results"]
+  small -.->|"later, in a large batch: index merging (§2)"| main
+```
+
 > 🗣️ **In class** (L20.5 p28–30): the in-class version names this the **delayed updating strategy** — **temporary (and much smaller) auxiliary index structures** for **updated pages** ("Index n..") and **removed pages** ("Deleted Pages"), with a **veto system** between them and Ranking, so deleted pages are filtered out before results reach the UI.
 
 > 🔗 **Go deeper**: [Croft §5.6.4 Update (book p. 164)](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf) · [IIR Ch 4 (dynamic indexing)](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf)
@@ -504,6 +549,21 @@ That's the architecture picture of L18 p51 and p53: a second, small **Index** bo
 | Query | the director sends **a copy of the query to every** index server; each returns its **top-k** | in most cases the data for a query is **not on a single machine**; one server — usually the one with the **longest inverted list** — processes the query, the others **send it their information** |
 | Results | the director **merges** them into one ranked list | final results sent to the director |
 | Watch out | **collection statistics should be shared** for effective ranking | moving list data between servers |
+
+```mermaid
+flowchart TB
+  subgraph DD["Document distribution"]
+    d1["Director"] -->|"copy of the query"| s1["Index server 1: all terms, docs 1…n"]
+    d1 -->|"copy of the query"| s2["Index server 2: all terms, docs n+1…2n"]
+    s1 -->|"top-k"| d1m["Director merges into one ranked list"]
+    s2 -->|"top-k"| d1m
+  end
+  subgraph TD["Term distribution"]
+    d2["Director"] --> big["Server with the longest inverted list processes the query"]
+    o1["Server holding another query term's list"] -->|"sends its list"| big
+    big -->|"final results"| d2r["Director"]
+  end
+```
 
 > ⚠️ **Pitfall**: With document distribution, each server only sees its own documents. If each computed df from its fraction, the same document would get different scores on different servers — that's why collection statistics must be shared.
 
@@ -737,6 +797,14 @@ On *salt water tropical*, only document 1 has all three terms, so conjunctive pr
 - Assume $k = 3$; $\tau'$ is the lowest score after the first three documents.
 - **Likely $\tau' > \mu_{tree}$**: $\tau'$ is the score of a document that contains **both** query terms.
 - So we can **safely skip over all gray postings**: in the figure, the *tree* postings are white only for the first few documents and for documents that also contain *eucalyptus*; every other *tree* posting is gray — a tree-only document scores at most $\mu_{tree} < \tau'$ and can't enter the top 3.
+
+```mermaid
+flowchart TD
+  a["Score documents until the top k = 3 are full; τ′ = the lowest of their scores"] --> b{"τ′ > μ_tree ?"}
+  b -- "yes (likely: τ′ comes from a doc with both terms)" --> c["Skip every tree posting of a doc without eucalyptus: it scores at most μ_tree < τ′"]
+  b -- no --> d["Keep scoring tree-only documents"]
+  c --> e["Same top 3 as full evaluation: MaxScore is safe"]
+```
 
 **Other approaches** (L19 p61–66):
 

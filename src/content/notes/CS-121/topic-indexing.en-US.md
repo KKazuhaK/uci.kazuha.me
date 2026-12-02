@@ -647,6 +647,15 @@ be: 1:17,19; 4:17,191,291,430,434; 5:14,19,101; ...
 
 In doc 4, *to* at 429 and 433 and *be* at 430 and 434 line up: the phrase can start at **position 429** (to 429, be 430, … to 433, be 434). The **same general method** works for **proximity searches** ("within $k$ words").
 
+```text
+doc 4       429   430   431   432   433   434
+            to    be    (or)  (not) to    be
+be − to:          +1                      +1      the two "to be" pairs
+be − be:          430 ──────── 4 ──────── 434     the two be's are 4 apart
+```
+
+(Positions 431 and 432 for *or* and *not* are what the phrase needs; those two lists aren't shown.)
+
 > ⚠️ **Pitfall**: These two *be* lists are separate illustrations (doc 1 is `7, 18, …` in one and `17, 19` in the other, and doc 5 differs); only doc 4's positions agree in both. Don't try to combine them into one index.
 
 ### 5.3 Positional index size
@@ -781,6 +790,12 @@ Jeff Dean's **"Latency Numbers Every Programmer Should Know"** (2020 update):
 | Disk seek (up to) | 2,000,000 ns (2,000 µs) |
 | Send packet CA → Netherlands → CA | 150,000,000 ns (150,000 µs) |
 
+```viz web-demo
+{"title": "Latency numbers on a log scale", "html": "<div id=\"chart\"></div>", "js": "const rows = [\n  ['L1 cache reference', 1.5], ['L2 cache reference', 7], ['L3 cache reference', 25],\n  ['Mutex lock/unlock', 25], ['Main memory reference', 75], ['Send 4 KB, 100 Gbps HPC', 1040],\n  ['Compress 1 KB (Zippy)', 2000], ['Read 1 MB from memory', 3000], ['Send 4 KB, 10 Gbps ethernet', 10000],\n  ['Read 1 MB from SSD', 49000], ['Read 1 MB from HDD', 825000], ['Disk seek (up to)', 2000000],\n  ['Packet CA → NL → CA', 150000000]];\nconst vals = rows.map((r, i) => ({op: r[0], ns: r[1], lo: 1, k: i}));\nconsole.log('disk seek / memory reference =', 2000000 / 75, '(using the table\\'s upper ends)');\nconst x = {field: 'ns', type: 'quantitative', scale: {type: 'log', domain: [1, 300000000]}, title: 'nanoseconds (log scale)'};\nconst y = {field: 'op', type: 'nominal', sort: {field: 'k'}, title: null};\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 200, height: 300, data: {values: vals},\n  layer: [\n    {mark: {type: 'bar', color: '#93c5fd', height: 10}, encoding: {y: y, x: {field: 'lo', type: 'quantitative', scale: x.scale, title: x.title}, x2: {field: 'ns'}}},\n    {mark: {type: 'point', filled: true, color: '#2563eb', size: 50}, encoding: {y: y, x: {field: 'ns', type: 'quantitative'}, tooltip: [{field: 'op'}, {field: 'ns', format: ','}]}}\n  ]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 380, "tab": "js"}
+```
+
+Each bar is one row of the table; the ranges (L1–L3, main memory) are drawn at their upper end. Every step to the right is roughly a factor of ten, so the disk seek sits about 4½ orders of magnitude past a memory reference.
+
 So back to the indexer's `I ← HashTable()`: **could this be a file, directly?** **No.** Compare a disk seek of up to 2 ms with a 50–75 ns memory reference in the table above.
 
 **Use disk as "memory"?** Can we run the same algorithm on a larger collection, with disk instead of memory? **No**: accessing and modifying $T \approx 10^8$–$10^9$ records on disk means **too many disk seeks** (each up to 2 ms). **We need an external algorithm** ([§7](#7-external-construction-partial-indexes-and-merging)).
@@ -851,6 +866,16 @@ Index A holds `aardvark 2 3 4 5` and `apple 2 4`; Index B holds `aardvark 6 9` a
 | aardvark | 2 3 4 5 6 9 |
 | actor | 15 42 68 |
 | apple | 2 4 |
+
+```mermaid
+flowchart LR
+  D["Documents"] --> B1["Batch 1"] & B2["Batch 2"] & B3["Batch …"]
+  B1 --> H1["Hash table in memory"] -->|"sort by term, write"| P1[("Partial index 1")]
+  B2 --> H2["Hash table in memory"] -->|"sort by term, write"| P2[("Partial index 2")]
+  B3 --> H3["…"] --> P3[("Partial index …")]
+  P1 & P2 & P3 -->|"walk all in term order"| M["Merge: same term → concatenate postings (docIDs already increasing)"]
+  M --> F[("Final inverted index on disk")]
+```
 
 ### 7.3 How to merge the sorted runs?
 
@@ -945,6 +970,13 @@ As you construct the inverted index, create another **bookkeeping file with offs
 - words starting with "b" start at position 10035, words starting with "c" at 20457, etc.
 
 This **secondary index is much smaller** than the inverted index, so it will (usually) fit in memory. **Then: `seek(position)`.**
+
+```mermaid
+flowchart LR
+  q["Query term: apple"] --> sec["Secondary index in memory: ape → 1311, apple → 1345, … (or b → 10035, c → 20457, …)"]
+  sec -->|"seek(1345)"| inv[("Inverted index file on disk")]
+  inv -->|"read from there"| p["apple's postings"]
+```
 
 **Seek operations**, on a small test file:
 
@@ -1121,6 +1153,19 @@ end procedure
 - **Deletions** are handled with a **delete list**. **Modifications** = put the old version on the delete list + add the new version to the new-documents index.
 
 In the architecture picture this is a second, small **Index** box next to the main one, and a **"Deleted Pages"** store beside it. This is the **delayed updating strategy**: **temporary (and much smaller) auxiliary index structures** for **updated pages** and **removed pages**, with a **veto system** between them and ranking, so deleted pages are filtered out before results reach the user interface.
+
+```mermaid
+flowchart LR
+  new["New pages, new versions of modified pages"] --> small[("Small index (in memory)")]
+  gone["Deleted pages, old versions of modified pages"] --> dl[("Delete list")]
+  q["Query"] --> main[("Main index")]
+  q --> small
+  main --> mr["Merge the result lists"]
+  small --> mr
+  dl -.->|"veto: filter out"| mr
+  mr --> r["Results"]
+  small -.->|"later, in a large batch: index merging (§2)"| main
+```
 
 > 📘 **Going further**: [Croft §5.6.4 Update (book p. 164)](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf) · [IIR Ch 4 (dynamic indexing)](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf)
 

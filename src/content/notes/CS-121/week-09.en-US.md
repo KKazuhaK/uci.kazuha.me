@@ -36,11 +36,12 @@ topics:
 - [22. Quick Reference & Top 5 Things to Remember](#22-quick-reference--top-5-things-to-remember)
 
 > UCI CS 121 / IN4MATX 141: Information Retrieval — Prof. Alberto Krone-Martins, Fall 2026, week of Nov 25
-> Built from the Lecture 23, 24 and 25 slides (the YuJa videos are not included; the Schedule lists no X.5 deck this week). The decks are titled "Software Engineering 141 / Computer Science 121" — same course, cross-listed. Organized by concept, not by lecture.
+> Built from the Lecture 23, 24 and 25 slides, plus Lecture 22.5 — the in-class review of this week's link analysis and evaluation videos, which the Schedule doesn't list (the YuJa videos are not included). The decks are titled "Software Engineering 141 / Computer Science 121" — same course, cross-listed. Organized by concept, not by lecture.
 > Lecture 25 is "Search Engine Evaluation", which the Schedule's topic list puts in Week 10; it is in this week's deck list, so it is covered here as far as its slides go (up to precision, recall and fallout).
 > 📖 Readings this week: [Croft et al., §4.5 Link Analysis (book p. 104)](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf) · [Manning, Raghavan & Schütze, *Introduction to IR*, Ch 21 Link analysis](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf) · [The PageRank paper (Canvas)](https://canvas.eee.uci.edu/courses/87165/files/37013232/download) · [The original Google paper (Canvas)](https://canvas.eee.uci.edu/courses/87165/files/37013231/download)
 
-> 📅 **Class logistics**: Assignment 3 **Milestone 3** (ranked search) is due **Friday, Nov 27, 11:59 pm** (Thanksgiving week).
+> 📅 **Class logistics**: Assignment 3 **Milestone 3** (ranked search) is due **Monday, Nov 30, 11:59 pm** (Canvas; first announced for Friday, Nov 27) — schedule your interview as early as possible; **interviews are in person** (L22.5 p3).
+> Quiz 4: **no need to know how to calculate PageRank and HITS**, but you might need to know **the ideas behind them** (L22.5 p2).
 > Next week: **Online Quiz 4** in class on **Wednesday, Dec 2** (bring your laptop). Its topics: Search Engine Evaluation, Text classification, Recap.
 
 ---
@@ -70,6 +71,14 @@ L23 p3–4 replay the end of Lecture 22 — the **generic approach** (a contende
 - **Precompute** for each dictionary term $t$ the $r$ docs of **highest weight** in $t$'s postings. Call this the **champion list** for $t$ (aka **fancy list** or **top docs** for $t$).
 - $r$ has to be chosen **at index build time**. Thus it's possible that $r < K$ — the query asks for more results than any one champion list holds.
 - At query time, **only compute the complete scores for docs in the champion list of some query term**, then pick the $K$ top-scoring docs from amongst these.
+
+```mermaid
+flowchart LR
+  pt["Postings of term t, by weight"] -->|"index time: keep the r best"| ch["Champion list of t (r fixed at build time)"]
+  q["Query terms"] --> u["Union of the query terms' champion lists"]
+  ch --> u
+  u --> s["Complete scores for those docs only"] --> k["Top K"]
+```
 
 > ⚠️ **Pitfall**: $r$ is fixed when the index is built, $K$ comes with the query. If $r < K$ (and the champion lists barely overlap), you can't even fill a page of $K$ results from the champions alone.
 
@@ -207,6 +216,16 @@ Zones in the **postings** — one list for the term, each posting tagged with it
 
 High and low lists (§5.3) are the two-tier case.
 
+```mermaid
+flowchart TD
+  q["Query"] --> t1["Tier 1 postings (most important)"]
+  t1 --> c1{"≥ K docs?"}
+  c1 -- yes --> top["Top K: stop"]
+  c1 -- no --> t2["Add tier 2"] --> c2{"≥ K docs?"}
+  c2 -- yes --> top
+  c2 -- no --> t3["Add tier 3 …"] --> top
+```
+
 > 🔗 **Go deeper**: [IIR Ch 7 Computing scores in a complete search system](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf)
 
 ---
@@ -232,6 +251,16 @@ Let $w$ be the **smallest window** in a doc containing **all** query terms. For 
 2. If **< $K$ docs** contain the phrase *rising interest rates*, run the two phrase queries *rising interest* and *interest rates*.
 3. If we **still have < $K$ docs**, run the **vector space query** *rising interest rates*.
 4. **Rank matching docs by vector space scoring.**
+
+```mermaid
+flowchart TD
+  a["Phrase query: rising interest rates"] --> c1{"≥ K docs?"}
+  c1 -- no --> b["Two phrase queries: rising interest · interest rates"] --> c2{"≥ K docs?"}
+  c2 -- no --> v["Vector space query: rising interest rates"]
+  c1 -- yes --> r["Rank the matching docs by vector space score"]
+  c2 -- yes --> r
+  v --> r
+```
 
 This sequence is issued by a **query parser** — some method that transforms a user query into a **stream of multiple queries**. Phrase queries need the positional index of [Week 7 §5](week-07.en-US.md#5-positional-indexes).
 
@@ -262,6 +291,8 @@ flowchart LR
 ```
 
 The scoring parameters are learned (**MLR**, machine-learned ranking) from a **training set**.
+
+> 🗣️ **In class** (L22.5 p20–24): "How to put PageRank and the tf-idf part together when you are ranking?" — the in-class answer replays the aggregated score $S(q, D)$ of L21 p57, with $g(D)$ named as the place for PageRank or HITS: see [Week 8 §8](week-08.en-US.md#8-vector-space-ranking-summed-up-and-extended).
 
 ---
 
@@ -294,6 +325,15 @@ The circularity is turned into an **iterative computation**. "The hope" (L24 p11
 3. Call this the **base set**.
 
 The figure draws the root set as an inner region, with linked pages around it inside the base-set box: "Get in-links (and out-links) from a **connectivity server**".
+
+```mermaid
+flowchart LR
+  q["Query: browser"] --> ti["Text index"] --> root["Root set: pages containing browser"]
+  root --> base["Base set = root set + pages that point to it + pages it points to"]
+  cs["Connectivity server: in-links, out-links"] --> base
+  base --> it["Iterate on the base set's links: h(x) ← Σ a(y), a(x) ← Σ h(y), scale down"]
+  it --> out["Top hubs, top authorities"]
+```
 
 **Connectivity server** (L24 p16–18): support for fast queries on the web graph — **which URLs point to a given URL? Which URLs does a given URL point to?**
 
@@ -553,6 +593,15 @@ of success of this therapy, and any laws or regulations governing it.
 - **Duplicates are removed.**
 - Documents are presented in some **random order** to the relevance judges.
 
+```mermaid
+flowchart LR
+  e1["Engine 1: top k"] --> pool["Merge into a pool"]
+  e2["Engine 2: top k"] --> pool
+  e3["Engine …: top k"] --> pool
+  pool --> dd["Remove duplicates"] --> sh["Random order"] --> j["Relevance judges"]
+  j --> q["Judgments: many per query, still incomplete; documents never pooled are never judged"]
+```
+
 Pooling produces a **large number of relevance judgments for each query, although still incomplete** — and studies have shown that **comparisons are accurate**.
 
 > ⚠️ **Pitfall**: Only pooled documents get judged, so a relevant document that no participating system ranked in its top $k$ is never judged. That's why the slide says "still incomplete": pooled judgments are good for **comparing** systems, not a complete list of the relevant documents.
@@ -625,7 +674,7 @@ $$\text{Fallout} = \frac{|\overline{A} \cap B|}{|\overline{A}|}$$
 
 ## 20. In-class Notes & Assignment Tips
 
-**"Think MS3!"** (L23 p68): the first way to find the best combination of scoring signals is **user surveys — ask real people to use your search engine**, as Assignment 3 Milestone 3 (due Fri, Nov 27) has you do. For MS3's ranked search, the week offers champion lists, tiers or high/low lists (§3, §5.3, §8) for speed, and title zones (§7) and proximity (§9.1) as extra signals.
+**"Think MS3!"** (L23 p68): the first way to find the best combination of scoring signals is **user surveys — ask real people to use your search engine**, as Assignment 3 Milestone 3 (due Mon, Nov 30) has you do. For MS3's ranked search, the week offers champion lists, tiers or high/low lists (§3, §5.3, §8) for speed, and title zones (§7) and proximity (§9.1) as extra signals.
 
 ---
 

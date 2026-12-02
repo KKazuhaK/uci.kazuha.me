@@ -213,6 +213,21 @@ The story from the perspective of the user is built up in four steps. A dashed l
 3. A second store, the **ad indices**, feeds the results page too — the sponsored results next to the organic ones.
 4. Behind it all, the **web spider** (crawler) walks **the Web** — pages linking to pages — and hands pages to the **indexer**, which builds the **indices** the queries run against.
 
+```mermaid
+flowchart LR
+  subgraph behind["Behind the dashed line: done before any query"]
+    web["The Web"] <-->|"fetch, follow links"| spider["Web spider (crawler)"]
+    spider --> indexer["Indexer"] --> idx[("Indices")]
+    ads[("Ad indices")]
+  end
+  user["User"] -->|"types a query"| box["Search box"]
+  box -->|query| idx
+  box -->|query| ads
+  idx -->|"organic results"| res["Search results page"]
+  ads -->|"sponsored results"| res
+  res --> user
+```
+
 > 💡 **Key Insight**: The user only ever touches the query side. Everything behind the dashed line — crawling, indexing — happened before the query was typed, which is why the results come back in under a second.
 
 ### 5.2 Search engine architecture
@@ -375,6 +390,14 @@ The query is the last link of a chain, losing meaning at each step.
 | Info need | Info about EPA regulations |
 | Verbal form | What are EPA rules on noise pollution? |
 | Query | EPA Sound Pollution |
+
+```mermaid
+flowchart LR
+  t["Task: stop the noisy fan in the courtyard"] --> n["Info need: EPA regulations"]
+  n --> v["Verbal form: What are EPA rules on noise pollution?"]
+  v --> q["Query: EPA Sound Pollution"]
+  q --> se["Search engine"]
+```
 
 ### 7.5 Answering the need behind the query
 

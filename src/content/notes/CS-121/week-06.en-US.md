@@ -26,10 +26,11 @@ topics:
 - [13. Quick Reference & Top 5 Things to Remember](#13-quick-reference--top-5-things-to-remember)
 
 > UCI CS 121 / IN4MATX 141: Information Retrieval — Prof. Alberto Krone-Martins, Fall 2026, week of Nov 4
-> Built from the Lecture 15 and 16 slides (the YuJa videos are not included; the in-class Lecture 14.5 deck wasn't posted). Organized by concept, not by lecture.
+> Built from the Lecture 14.5 (in class), 15 and 16 slides (the YuJa videos are not included). Lecture 14.5 replays the incidence vectors, the inverted index, the merge, WestLaw, the ranking model and the in-memory indexer (L14.5 p15–32), so its pages are cited next to them. Organized by concept, not by lecture.
 > 📖 Readings this week: [Croft et al., Ch 5 Ranking with Indexes](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf) · [Manning, Raghavan & Schütze, *Introduction to IR*, Ch 2 and 4](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf)
 
-> 📅 **Class logistics**: Online Quiz 2 is in class on **Wednesday, Nov 4** (bring your laptop).
+> 📅 **Class logistics**: Online Quiz 2 is in class on **Wednesday, Nov 4** (bring your laptop): open books, open slides, open notes — **closed LLMs, search engines, friends** (L14.5 p34–35).
+> Assignment 2 late period (L14.5 p2–7, last frame): development until **Wednesday, Nov 4, 8:00 am**; late deployment from Nov 4, 11:59 pm until **Friday, Nov 6, 9:00 pm** — nothing is accepted after that, not even for reduced points. **All group members must come to the A2 interviews.** (The early frames carry May dates from an older offering; p7 is the final wording.)
 > Assignment 3 Milestone 1 (the indexer) is due **Friday, Nov 6**.
 > Next week: **no in-person class on Nov 11** (Veterans Day); Assignment 3 Milestone 2 is due **Friday, Nov 13**.
 
@@ -333,6 +334,15 @@ $f_i$ is a **document feature function**, $g_i$ is a **query feature function**,
 
 Only features present on **both** sides contribute, giving the slide's **document score 303.01**.
 
+```mermaid
+flowchart LR
+  D["Document D: Fred's Tropical Fish Shop"] --> f["f_i(D): fish 9.7 · tropical 4.2 · tropical fish 22.1 · incoming links 14 · update count 3 · (seaweed 8.2, surfboards 4.2)"]
+  Q["Query Q: tropical fish"] --> g["g_i(Q): fish 5.2 · tropical 3.4 · tropical fish 9.9 · incoming links 1.2 · update count 0.9 · (chichlids 1.2, barbs 0.7)"]
+  f --> m["Multiply the matching pairs: 50.44 + 14.28 + 218.79 + 16.8 + 2.7"]
+  g --> m
+  m --> R["R(Q, D) = 303.01"]
+```
+
 > 💡 **Key Insight**: Ranking is a sum over features of (query weight × document value). The index's job is to make the $f_i(D)$ cheap to find — which is why [§8](#8-richer-postings-counts-positions-extents-scores) puts more information into postings.
 
 > 📝 **Practice**: [Worked Example 12.5](#125-the-document-score-30301-l15-p45--l16-p8)
@@ -576,6 +586,12 @@ Jeff Dean's **"Latency Numbers Every Programmer Should Know"** (L16 p43, 2020 up
 | Disk seek (up to) | 2,000,000 ns (2,000 µs) |
 | Send packet CA → Netherlands → CA | 150,000,000 ns (150,000 µs) |
 
+```viz web-demo
+{"title": "Latency numbers on a log scale (L16 p43)", "html": "<div id=\"chart\"></div>", "js": "const rows = [\n  ['L1 cache reference', 1.5], ['L2 cache reference', 7], ['L3 cache reference', 25],\n  ['Mutex lock/unlock', 25], ['Main memory reference', 75], ['Send 4 KB, 100 Gbps HPC', 1040],\n  ['Compress 1 KB (Zippy)', 2000], ['Read 1 MB from memory', 3000], ['Send 4 KB, 10 Gbps ethernet', 10000],\n  ['Read 1 MB from SSD', 49000], ['Read 1 MB from HDD', 825000], ['Disk seek (up to)', 2000000],\n  ['Packet CA → NL → CA', 150000000]];\nconst vals = rows.map((r, i) => ({op: r[0], ns: r[1], lo: 1, k: i}));\nconsole.log('disk seek / memory reference =', 2000000 / 75, '(using the table\\'s upper ends)');\nconst x = {field: 'ns', type: 'quantitative', scale: {type: 'log', domain: [1, 300000000]}, title: 'nanoseconds (log scale)'};\nconst y = {field: 'op', type: 'nominal', sort: {field: 'k'}, title: null};\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 200, height: 300, data: {values: vals},\n  layer: [\n    {mark: {type: 'bar', color: '#93c5fd', height: 10}, encoding: {y: y, x: {field: 'lo', type: 'quantitative', scale: x.scale, title: x.title}, x2: {field: 'ns'}}},\n    {mark: {type: 'point', filled: true, color: '#2563eb', size: 50}, encoding: {y: y, x: {field: 'ns', type: 'quantitative'}, tooltip: [{field: 'op'}, {field: 'ns', format: ','}]}}\n  ]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 380, "tab": "js"}
+```
+
+Each bar is one row of the table; the ranges (L1–L3, main memory) are drawn at their upper end. Every step to the right is roughly a factor of ten, so the disk seek sits about 4½ orders of magnitude past a memory reference.
+
 So back to the indexer's `I ← HashTable()`: **could this be a file, directly?** (L16 p36, p44) **NO.** Compare a disk seek of up to 2 ms with a 50–75 ns memory reference in the table above.
 
 > 💡 **Key Insight**: A disk seek costs tens of thousands of memory references, and one large chunk transfers faster than many small ones (L16 p41). How to build an index that doesn't fit in memory comes next (Week 7 in the Schedule: distributed indexing).
@@ -601,7 +617,9 @@ So back to the indexer's `I ← HashTable()`: **could this be a file, directly?*
 
 **MS2: simple Boolean retrieval — AND only** (L16 p47). Every query's words are ANDed: `cristina lopes`, `eppstein Wikipedia`, `master of software engineering` each mean AND. **Required: a text interface.** Bonus points for a web GUI in MS3. No speed restrictions yet…
 
-**MS3: ranked retrieval** (L16 p48). **Scale up**; a completely different approach (covered in future lectures); may benefit from **positional information**. **Must perform under 300 ms**, ideally ~100 ms, with no penalty for anything under 300 ms. Add a **timer** to your code that prints the time between the arrival of the query and the production of the result (not counting the rendering of a web GUI).
+**MS3: ranked retrieval** (L16 p48 · L14.5 p11–12). **Scale up**; a completely different approach (covered in future lectures); may benefit from **positional information**. **Must perform under 300 ms**, ideally ~100 ms, with no penalty for anything under 300 ms. Add a **timer** to your code that prints the time between the arrival of the query and the production of the result (not counting the rendering of a web GUI).
+
+The in-class version (L14.5 p11–12) adds: under 300 ms is the rule, but **you can get down to ~5 ms using Cython** (how to get fast comes later in the course); **bonus points for a web GUI** in MS3 (check **flask** and/or **streamlit**); and **bonus points for a RAG-based question-answer GUI** — more about it two weeks later.
 
 > 💡 **Key Insight**: The milestones follow this week's slides — MS1's in-memory index is exactly [§9.1](#91-buildindex), MS2's AND is [§5](#5-query-processing-and-by-merging-postings), and MS3's scale-up is the problem of [§10](#10-scaling-index-construction-hardware-basics). Postings need doc id and frequency (or TF-IDF) at least ([§9.3](#93-what-a-posting-holds)).
 
