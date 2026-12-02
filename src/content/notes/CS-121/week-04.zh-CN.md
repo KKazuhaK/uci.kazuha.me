@@ -25,7 +25,7 @@ topics:
 - [13. 速查与必记的 5 件事](#13-速查与必记的-5-件事)
 
 > UCI CS 121 / IN4MATX 141: Information Retrieval — Prof. Alberto Krone-Martins, Fall 2026, week of Oct 21
-> 整理自 Lecture 10、11 和 12 的幻灯片（YuJa 视频未收录）。**暂定版**：课堂用的 Lecture 9.5 幻灯片尚未发布，因此其中的课堂重点和提示暂缺。按概念组织，而不是按讲次组织。
+> 整理自 Lecture 9.5（课堂）、10、11 和 12 的幻灯片（YuJa 视频未收录）。Lecture 9.5 是 Quiz 1 前的"文本相似度快速概览"：它重演了 L11–L12 的 checksum、fingerprint 和 Simhash 幻灯片（L9.5 p3–21），因此其页码紧挨着这些幻灯片引用。按概念组织，而不是按讲次组织。
 > 幻灯片致谢 Profs. C. Lopes、A. Krone-Martins、C. Manning、P. Nayak、H. Schütze 等教授；教材插图致谢 Addison Wesley。
 > 📖 本周阅读：[Croft et al.，*Search Engines: IR in Practice*，第 3 章 Crawls and Feeds，以及第 4 章 Processing Text 中直到 §4.4（含）的部分](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf)
 
@@ -212,6 +212,16 @@ information about tropical fish.
 | `www.example.com` | document text | example | click here | example site |
 
 `anchor:` 是一个列组；每个链接来源站点都有自己的一列，保存其锚文本——即 §4 中的"添加新锚文本"更新。
+
+```mermaid
+flowchart LR
+  T["逻辑上的一张表：每个网页一行，行键 = URL"] -->|"按行键范围划分"| t1["子表 1"] & t2["子表 2"] & t3["子表 …"]
+  t1 --> s1["子表服务器"]
+  t2 --> s2["子表服务器"]
+  t3 --> s3["子表服务器"]
+  s1 & s2 & s3 <--> fs[("复制的共享文件系统：子表数据 + 事务日志")]
+  fs -.->|"服务器崩溃：另一台读取子表和日志并接管"| s2
+```
 
 优缺点（L11 p17）：
 
@@ -438,6 +448,12 @@ AP89 最常见的词（$P_r$ 单位为 %）：
 | but | 140,880 | 25 | 0.38 | 0.094 | people | 68,988 | 50 | 0.19 | 0.093 |
 
 变化最大的是频率最高的词——但如果继续往下看：前 10 名中 $r \cdot P_r$ 在 0.056 到 0.140 之间摆动，然后从第 11 名到第 50 名稳定在 0.081 到 0.096 之间，接近 Zipf 的 $c \approx 0.1$。
+
+```viz web-demo
+{"title": "AP89 前 50 个词与 Zipf 定律（L12 p38）", "html": "<div id=\"chart\"></div>", "js": "const pct = [6.49, 2.8, 2.6, 2.39, 2.32, 2.27, 1.35, 0.98, 0.93, 0.79, 0.78, 0.67, 0.65, 0.6, 0.56, 0.56, 0.52, 0.51, 0.49, 0.42,\n  0.41, 0.41, 0.4, 0.38, 0.38, 0.37, 0.35, 0.34, 0.31, 0.3, 0.3, 0.28, 0.28, 0.27, 0.25, 0.25, 0.24, 0.23, 0.23, 0.22,\n  0.22, 0.22, 0.22, 0.21, 0.2, 0.19, 0.19, 0.19, 0.19, 0.19];   // the table's P_r (%) column\nconst pts = pct.map((p, i) => ({r: i + 1, P: p / 100, src: 'AP89 (table)'}));\nconst line = [];\nfor (let r = 1; r <= 50; r++) line.push({r: r, P: 0.1 / r, src: 'Zipf: P = 0.1 / r'});\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 280, height: 220,\n  config: {legend: {orient: 'bottom'}},\n  layer: [\n    {data: {values: line}, mark: {type: 'line', color: '#999'}, encoding: {x: {field: 'r', type: 'quantitative', scale: {type: 'log'}, title: 'rank r (log)'}, y: {field: 'P', type: 'quantitative', scale: {type: 'log'}, title: 'P_r (log)'}, color: {field: 'src', type: 'nominal', title: null}}},\n    {data: {values: pts}, mark: {type: 'point', filled: true, size: 30}, encoding: {x: {field: 'r', type: 'quantitative', scale: {type: 'log'}}, y: {field: 'P', type: 'quantitative', scale: {type: 'log'}}, color: {field: 'src', type: 'nominal'}}}\n  ]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 300, "tab": "js"}
+```
+
+在对数-对数坐标上，Zipf 定律是斜率为 −1 的直线。前几名的词（the、of、and、in）围绕该直线散落分布，从第 11 名起，数据点紧贴该直线——即表格中的"接近 0.1"。
 
 **AP89 的 Zipf 定律**（L12 p39）是一张**对数-对数图**：纵轴为概率（$10^{-8}$ 到 1），横轴为秩（1 到 $10^6$），图中有 Zipf 直线 $P_r = 0.1/r$（斜率为 −1 的直线）以及 AP89 的数据点。数据点在中间的秩段贴近该直线，在最靠前的几个秩处**低于**直线，而对超过约 10,000 的秩则**向下偏离**，最后形成罕见词的阶梯状平台。**注意高频和低频处的问题。**只出现一次的词称为 **hapax legomena**（希腊语 ἅπαξ λεγόμενον，意为"只说过一次"）——AP89 的 198,763 个词中有 70,064 个，约占 35%。
 

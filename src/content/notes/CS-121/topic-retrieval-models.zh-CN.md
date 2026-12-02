@@ -157,6 +157,15 @@ $f_i$ 是**文档特征函数**，$g_i$ 是**查询特征函数**，$i$ 遍历�
 
 只有在**两边**都出现的特征才有贡献，由此得到**文档分数 303.01**（在 [§2.3](#23-练习) 中计算）。
 
+```mermaid
+flowchart LR
+  D["文档 D：Fred's Tropical Fish Shop"] --> f["f_i(D)：fish 9.7 · tropical 4.2 · tropical fish 22.1 · 入链 14 · 更新次数 3 ·（seaweed 8.2, surfboards 4.2）"]
+  Q["查询 Q：tropical fish"] --> g["g_i(Q)：fish 5.2 · tropical 3.4 · tropical fish 9.9 · 入链 1.2 · 更新次数 0.9 ·（chichlids 1.2, barbs 0.7）"]
+  f --> m["将匹配的各对相乘：50.44 + 14.28 + 218.79 + 16.8 + 2.7"]
+  g --> m
+  m --> R["R(Q, D) = 303.01"]
+```
+
 > 💡 **关键洞见**：排序就是对各特征求和，每项为（查询权重 × 文档值）。索引的任务是让 $f_i(D)$ 易于获取——这就是 postings 可以携带计数、位置、范围与分数的原因（[倒排索引与索引构建](topic-indexing.zh-CN.md)）。本章中的每一个模型——tf-idf、余弦、[§6.4](#64-聚合分数一个真实引擎的公式) 中的聚合公式——都是对 $g_i$ 与 $f_i$ 的某种特定选择。
 
 > 📘 **延伸阅读**：[Croft §5.2 Abstract Model of Ranking（书中第 126 页）](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf)
@@ -406,6 +415,10 @@ insurance：集合频率 10440，文档频率 3997。try：集合频率 10422，
 人们首先想到的是两点之间的距离（即两个向量端点之间的距离）：**欧氏距离？** 这是**个坏主意**，因为欧氏距离对于**长度不同的向量**会很大——而**查询与文档的长度通常相差很大**。
 
 **示意图**：两个坐标轴，JEALOUS（x）与 GOSSIP（y），都在 0 到 1 之间。$d_1$ 几乎笔直朝上（主要是 *gossip*），$d_3$ 几乎平放（主要是 *jealous*），而 $q$ 与 $d_2$ 指向几乎相同的方向（两个词项以相近的比例出现）——但 $d_2$ 是一个长得多的箭头，冲出了单位正方形。即便 $q$ 与 $d_2$ 中词项的分布非常相似，它们之间的欧氏距离仍然**很大**。
+
+```viz web-demo
+{"title": "距离与夹角（示意图）", "html": "<svg viewBox=\"0 0 300 230\" width=\"300\" height=\"230\" font-family=\"sans-serif\" font-size=\"12\">\n<defs><marker id=\"a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\"/></marker></defs>\n<line x1=\"30\" y1=\"200\" x2=\"290\" y2=\"200\" stroke=\"#888\"/><text x=\"240\" y=\"220\">JEALOUS</text>\n<line x1=\"30\" y1=\"200\" x2=\"30\" y2=\"10\" stroke=\"#888\"/><text x=\"36\" y=\"18\">GOSSIP</text>\n<line x1=\"30\" y1=\"200\" x2=\"55\" y2=\"30\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"60\" y=\"34\" fill=\"#2563eb\">d1</text>\n<line x1=\"30\" y1=\"200\" x2=\"270\" y2=\"185\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"262\" y=\"178\" fill=\"#2563eb\">d3</text>\n<line x1=\"30\" y1=\"200\" x2=\"95\" y2=\"152\" stroke=\"#d97706\" stroke-width=\"3\" marker-end=\"url(#a)\"/><text x=\"99\" y=\"160\" fill=\"#d97706\">q</text>\n<line x1=\"30\" y1=\"200\" x2=\"200\" y2=\"50\" stroke=\"#16a34a\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"204\" y=\"48\" fill=\"#16a34a\">d2</text>\n<line x1=\"95\" y1=\"152\" x2=\"200\" y2=\"50\" stroke=\"#dc2626\" stroke-dasharray=\"4 3\"/><text x=\"150\" y=\"112\" fill=\"#dc2626\">large distance</text>\n<text x=\"108\" y=\"180\" fill=\"#555\">small angle between q and d2</text>\n</svg>", "height": 250, "source": "none"}
+```
 
 同一个点用排序来表达：在词项1/词项2 坐标轴上，$q$ 位于 (1, 1) 附近；$d_1$ 位于与 $q$ 经过原点的**同一条直线**上、更远的地方；而 $d_2$ 作为一个点离 $q$ 更近，但方向更陡。**按欧氏 tf-idf：$d_2, d_1$。按余弦：$d_1, d_2$。**
 
@@ -765,6 +778,16 @@ PaP WH 0.694
 2. 如果**少于 $K$ 个**文档包含短语 *rising interest rates*，则运行两个短语查询 *rising interest* 与 *interest rates*。
 3. 如果**仍然少于 $K$ 个**文档，则运行**向量空间查询** *rising interest rates*。
 4. **用向量空间打分对匹配的文档排序。**
+
+```mermaid
+flowchart TD
+  a["短语查询：rising interest rates"] --> c1{"≥ K 个文档？"}
+  c1 -- 否 --> b["两个短语查询：rising interest · interest rates"] --> c2{"≥ K 个文档？"}
+  c2 -- 否 --> v["向量空间查询：rising interest rates"]
+  c1 -- 是 --> r["按向量空间分数对匹配文档排序"]
+  c2 -- 是 --> r
+  v --> r
+```
 
 这一序列由**查询解析器**发出——它是一种把用户查询转换为**一连串多个查询**的方法。短语查询需要位置索引（[倒排索引与索引构建](topic-indexing.zh-CN.md)）。只有当更严格的查询得到的文档少于 $K$ 个时，每一步才会放宽查询——这与分层索引（[查询处理与高效 Top-K](topic-query-processing.zh-CN.md)）的回退逻辑相同。
 

@@ -26,10 +26,11 @@ topics:
 - [13. 速查与必记的 5 件事](#13-速查与必记的-5-件事)
 
 > UCI CS 121 / IN4MATX 141: Information Retrieval — Prof. Alberto Krone-Martins, Fall 2026, week of Nov 4
-> 整理自 Lecture 15 和 16 的幻灯片（YuJa 视频未收录；课堂用的 Lecture 14.5 幻灯片未发布）。按概念组织，而不是按讲次组织。
+> 整理自课堂上的 Lecture 14.5 以及 Lecture 15 和 16 的幻灯片（YuJa 视频未收录）。Lecture 14.5 回顾了关联向量、倒排索引、合并、WestLaw、排序模型和内存索引器（L14.5 p15–32），因此其页码紧跟在相应内容之后引用。按概念组织，而不是按讲次组织。
 > 📖 本周阅读：[Croft et al.，第 5 章 Ranking with Indexes](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf) · [Manning, Raghavan & Schütze，*Introduction to IR*，第 2 和第 4 章](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf)
 
-> 📅 **课程安排**：Online Quiz 2 在 **11 月 4 日（周三）** 课上进行（请带笔记本电脑）。
+> 📅 **课程安排**：Online Quiz 2 在 **11 月 4 日（周三）** 课上进行（请带笔记本电脑）：允许带书、带幻灯片、带笔记，**禁止使用 LLM、搜索引擎和问朋友**（L14.5 p34–35）。
+> Assignment 2 延迟期（L14.5 p2–7，最后一帧）：开发截止到 **11 月 4 日（周三）上午 8:00**；延迟部署从 11 月 4 日晚上 11:59 开始，到 **11 月 6 日（周五）晚上 9:00** 为止，之后不接受任何提交，即使是减分也不行。**所有小组成员都必须参加 A2 面试。**（前面几帧的五月日期来自旧课程；第 7 页是最终说明。）
 > Assignment 3 Milestone 1（索引器）截止时间为 **11 月 6 日（周五）**。
 > 下周：**11 月 11 日没有线下课**（退伍军人节）；Assignment 3 Milestone 2 截止时间为 **11 月 13 日（周五）**。
 
@@ -333,6 +334,15 @@ $f_i$ 是**文档特征函数**，$g_i$ 是**查询特征函数**，$i$ 遍历�
 
 只有两边都有的特征才参与计算，得到幻灯片中的**文档分数 303.01**。
 
+```mermaid
+flowchart LR
+  D["文档 D：Fred's Tropical Fish Shop"] --> f["f_i(D)：fish 9.7 · tropical 4.2 · tropical fish 22.1 · 入链 14 · 更新次数 3 ·（seaweed 8.2, surfboards 4.2）"]
+  Q["查询 Q：tropical fish"] --> g["g_i(Q)：fish 5.2 · tropical 3.4 · tropical fish 9.9 · 入链 1.2 · 更新次数 0.9 ·（chichlids 1.2, barbs 0.7）"]
+  f --> m["对匹配的特征对相乘：50.44 + 14.28 + 218.79 + 16.8 + 2.7"]
+  g --> m
+  m --> R["R(Q, D) = 303.01"]
+```
+
 > 💡 **关键见解**：排序是对各特征求和（查询权重 × 文档取值）。索引的作用是让 $f_i(D)$ 能被快速找到——这也是为什么[第 8 节](#8-更丰富的-postings计数位置区段与分数)要在 postings 中放入更多信息。
 
 > 📝 **练习**：[例题 12.5](#125-文档得分-30301l15-p45--l16-p8)
@@ -576,6 +586,12 @@ Jeff Dean 的 **"Latency Numbers Every Programmer Should Know"**（L16 p43，202
 | 磁盘寻道（最长） | 2,000,000 ns（2,000 µs） |
 | 发送数据包 CA → 荷兰 → CA | 150,000,000 ns（150,000 µs） |
 
+```viz web-demo
+{"title": "对数刻度下的延迟数据（L16 p43）", "html": "<div id=\"chart\"></div>", "js": "const rows = [\n  ['L1 cache reference', 1.5], ['L2 cache reference', 7], ['L3 cache reference', 25],\n  ['Mutex lock/unlock', 25], ['Main memory reference', 75], ['Send 4 KB, 100 Gbps HPC', 1040],\n  ['Compress 1 KB (Zippy)', 2000], ['Read 1 MB from memory', 3000], ['Send 4 KB, 10 Gbps ethernet', 10000],\n  ['Read 1 MB from SSD', 49000], ['Read 1 MB from HDD', 825000], ['Disk seek (up to)', 2000000],\n  ['Packet CA → NL → CA', 150000000]];\nconst vals = rows.map((r, i) => ({op: r[0], ns: r[1], lo: 1, k: i}));\nconsole.log('disk seek / memory reference =', 2000000 / 75, '(using the table\\'s upper ends)');\nconst x = {field: 'ns', type: 'quantitative', scale: {type: 'log', domain: [1, 300000000]}, title: 'nanoseconds (log scale)'};\nconst y = {field: 'op', type: 'nominal', sort: {field: 'k'}, title: null};\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 200, height: 300, data: {values: vals},\n  layer: [\n    {mark: {type: 'bar', color: '#93c5fd', height: 10}, encoding: {y: y, x: {field: 'lo', type: 'quantitative', scale: x.scale, title: x.title}, x2: {field: 'ns'}}},\n    {mark: {type: 'point', filled: true, color: '#2563eb', size: 50}, encoding: {y: y, x: {field: 'ns', type: 'quantitative'}, tooltip: [{field: 'op'}, {field: 'ns', format: ','}]}}\n  ]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 380, "tab": "js"}
+```
+
+每个条形对应表中的一行；区间值（L1–L3 缓存、主存）按上限绘制。向右每一步大致相差十倍，因此磁盘寻道比一次内存访问约高 4½ 个数量级。
+
 所以回到索引器的 `I ← HashTable()`：**它能直接是一个文件吗？**（L16 p36、p44）**不能。** 把最长 2 ms 的磁盘寻道与上表中 50–75 ns 的内存访问相比较即可。
 
 > 💡 **关键见解**：一次磁盘寻道的代价相当于数万次内存访问，而且传输一大块数据比传输许多小块快（L16 p41）。如何构建无法放入内存的索引，之后再讲（Schedule 中的第 7 周：分布式索引）。
@@ -601,7 +617,9 @@ Jeff Dean 的 **"Latency Numbers Every Programmer Should Know"**（L16 p43，202
 
 **MS2：简单的布尔检索——仅支持 AND**（L16 p47）。查询中的每个词都做 AND：`cristina lopes`、`eppstein Wikipedia`、`master of software engineering` 都表示 AND。**必需：文本界面。** MS3 中的 Web GUI 可获得额外加分。暂时没有速度要求……
 
-**MS3：排序检索**（L16 p48）。**扩大规模**；采用完全不同的方法（之后的课程会讲）；可能受益于位置信息。**必须在 300 ms 内完成**，最好约 100 ms，低于 300 ms 不扣分。在代码中加一个**计时器**，打印从查询到达到产生结果之间的时间（不计 Web GUI 的渲染时间）。
+**MS3：排序检索**（L16 p48 · L14.5 p11–12）。**扩大规模**；采用完全不同的方法（之后的课程会讲）；可能受益于位置信息。**必须在 300 ms 内完成**，最好约 100 ms，低于 300 ms 不扣分。在代码中加一个**计时器**，打印从查询到达到产生结果之间的时间（不计 Web GUI 的渲染时间）。
+
+课堂版本（L14.5 p11–12）补充：300 ms 仍是要求，但**用 Cython 可以降到约 5 ms**（如何做到快速，课程后面会讲）；MS3 的 **Web GUI 有额外加分**（可参考 **flask** 和/或 **streamlit**）；**基于 RAG 的问答 GUI 也有额外加分**，两周后会再讲。
 
 > 💡 **关键见解**：这些里程碑与本周的幻灯片相互对应——MS1 的内存索引正是[第 9.1 节](#91-buildindex)，MS2 的 AND 是[第 5 节](#5-查询处理用合并-postings-实现-and)，MS3 的扩大规模则是[第 10 节](#10-扩展索引构建硬件基础)的问题。postings 至少需要包含 doc id 和频率（或 TF-IDF）（[第 9.3 节](#93-一个-posting-包含什么)）。
 

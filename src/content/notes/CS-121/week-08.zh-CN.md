@@ -32,7 +32,7 @@ topics:
 
 > 📅 **课程安排**：**Online Quiz 3** 于 **11 月 18 日（周三）** 课上进行——请带笔记本电脑。规则（L20.5 p47）：可以看幻灯片和书；**不得上网、不得使用 LLM、不得请朋友帮忙**。被发现者记零分，并可能被上报学校（教室 wifi 受监控）。
 > Assignment 2 的成绩将于本周晚些时候在 Canvas 上公布（L20.5 p2）。
-> Assignment 3 Milestone 3（排序检索）截止时间为 **11 月 27 日（周五）晚 11:59**。
+> Assignment 3 Milestone 3（排序检索）截止时间为 **11 月 30 日（周一）晚 11:59**（Canvas；最初公布的是 11 月 27 日（周五））。
 > 下周（11 月 25 日）：Lectures 23–25——更快的打分、静态质量、PageRank/HITS、评价。
 
 ---
@@ -111,6 +111,10 @@ L22 p8 点明了本周的后半部分：**加速向量空间排序**，并**开�
 **把接近程度形式化**（L21 p15–18）。最先想到的是两点之间的距离（即两个向量终点之间的距离）：**欧氏距离？** 这是**一个坏主意**，因为欧氏距离对**长度不同的向量**会**很大**——而**查询和文档的长度通常相差很大**。
 
 **示意图**（L21 p19）：两个坐标轴，JEALOUS（x）与 GOSSIP（y），取值都在 0 到 1 之间。$d_1$ 几乎笔直向上（主要是 *gossip*），$d_3$ 几乎水平（主要是 *jealous*），而 $q$ 与 $d_2$ 指向几乎相同的方向（两个词项，比例相近）——但 $d_2$ 是一根长得多的箭头，伸出了单位正方形之外。$q$ 与 $d_2$ 之间的欧氏距离**很大**，尽管 $q$ 与 $d_2$ 中词项的分布非常相似。
+
+```viz web-demo
+{"title": "距离与夹角（L21 p19 示意图；幻灯片上没有坐标）", "html": "<svg viewBox=\"0 0 300 230\" width=\"300\" height=\"230\" font-family=\"sans-serif\" font-size=\"12\">\n<defs><marker id=\"a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\"/></marker></defs>\n<line x1=\"30\" y1=\"200\" x2=\"290\" y2=\"200\" stroke=\"#888\"/><text x=\"240\" y=\"220\">JEALOUS</text>\n<line x1=\"30\" y1=\"200\" x2=\"30\" y2=\"10\" stroke=\"#888\"/><text x=\"36\" y=\"18\">GOSSIP</text>\n<line x1=\"30\" y1=\"200\" x2=\"55\" y2=\"30\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"60\" y=\"34\" fill=\"#2563eb\">d1</text>\n<line x1=\"30\" y1=\"200\" x2=\"270\" y2=\"185\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"262\" y=\"178\" fill=\"#2563eb\">d3</text>\n<line x1=\"30\" y1=\"200\" x2=\"95\" y2=\"152\" stroke=\"#d97706\" stroke-width=\"3\" marker-end=\"url(#a)\"/><text x=\"99\" y=\"160\" fill=\"#d97706\">q</text>\n<line x1=\"30\" y1=\"200\" x2=\"200\" y2=\"50\" stroke=\"#16a34a\" stroke-width=\"2\" marker-end=\"url(#a)\"/><text x=\"204\" y=\"48\" fill=\"#16a34a\">d2</text>\n<line x1=\"95\" y1=\"152\" x2=\"200\" y2=\"50\" stroke=\"#dc2626\" stroke-dasharray=\"4 3\"/><text x=\"150\" y=\"112\" fill=\"#dc2626\">large distance</text>\n<text x=\"108\" y=\"180\" fill=\"#555\">small angle between q and d2</text>\n</svg>", "height": 250, "source": "none"}
+```
 
 L22 p7 用排序重复了同一个要点：在 term1/term2 坐标轴上，$q$ 位于 (1, 1) 附近。$d_1$ 位于过原点、与 $q$ **同一条直线**上、更远的位置；而 $d_2$ 作为一个点离 $q$ 更近，但方向更陡。**按欧氏 tf-idf：$d_2, d_1$。按余弦：$d_1, d_2$。**
 
@@ -418,6 +422,17 @@ L22（“Scoring and result assembly”，打分与结果组装）提出了如�
 | Calpurnia | 13 **16** **32** |
 
 **只为文档 8、16 和 32 计算分数**（即方框中的 postings）。如果只想向用户展示 **2 个文档**，这就够了；如果需要更多，就**迭代**，并同时为包含 **2 个**查询词项的文档计算分数。
+
+§9–§12 的剪枝步骤如何衔接：
+
+```mermaid
+flowchart LR
+  N["全部 N 个文档"] --> one["至少含 1 个查询词项的文档（基本余弦已会打分的集合）"]
+  one --> el["索引剪枝：只用高 idf 词项；包含其中多数词项的文档（例如 4 个中至少 3 个）"]
+  el --> A["候选集合 A，K < |A| ≪ N"]
+  A --> sc["只为 A 计算完整的余弦分数"]
+  sc --> heap["堆 → 前 K 个"]
+```
 
 > ⚠️ **易错点**：“至少 3 个（共 4 个）”不是 AND——文档 8 缺少 Calpurnia，文档 16 缺少 Caesar，两者都会被打分。它是对文档出现在几个列表中的阈值判断，而按文档处理的遍历可以免费地数出这个次数。
 

@@ -647,6 +647,15 @@ be: 1:17,19; 4:17,191,291,430,434; 5:14,19,101; ...
 
 在文档 4 中，*to* 位于 429 和 433，*be* 位于 430 和 434，两者正好对齐：短语可以从**位置 429** 开始（to 429、be 430、……、to 433、be 434）。**同样的通用方法**也适用于**邻近搜索**（"相距 $k$ 个词以内"）。
 
+```text
+doc 4       429   430   431   432   433   434
+            to    be    (or)  (not) to    be
+be − to:          +1                      +1      the two "to be" pairs
+be − be:          430 ──────── 4 ──────── 434     the two be's are 4 apart
+```
+
+（位置 431 和 432 分别是 *or* 和 *not* 的位置，短语需要它们；这两个词的列表未在此显示。）
+
 > ⚠️ **易错点**：这两个 *be* 列表只是两个独立的示例（文档 1 在一个列表中是 `7, 18, …`，在另一个中是 `17, 19`，文档 5 也不同）；只有文档 4 的位置在两者中一致。不要把它们合并成一个索引。
 
 ### 5.3 位置索引的大小
@@ -781,6 +790,12 @@ Jeff Dean 的 **"Latency Numbers Every Programmer Should Know"**（2020 年更�
 | 磁盘寻道（最长） | 2,000,000 ns（2,000 µs） |
 | 发送数据包 CA → 荷兰 → CA | 150,000,000 ns（150,000 µs） |
 
+```viz web-demo
+{"title": "对数刻度下的延迟数据", "html": "<div id=\"chart\"></div>", "js": "const rows = [\n  ['L1 cache reference', 1.5], ['L2 cache reference', 7], ['L3 cache reference', 25],\n  ['Mutex lock/unlock', 25], ['Main memory reference', 75], ['Send 4 KB, 100 Gbps HPC', 1040],\n  ['Compress 1 KB (Zippy)', 2000], ['Read 1 MB from memory', 3000], ['Send 4 KB, 10 Gbps ethernet', 10000],\n  ['Read 1 MB from SSD', 49000], ['Read 1 MB from HDD', 825000], ['Disk seek (up to)', 2000000],\n  ['Packet CA → NL → CA', 150000000]];\nconst vals = rows.map((r, i) => ({op: r[0], ns: r[1], lo: 1, k: i}));\nconsole.log('disk seek / memory reference =', 2000000 / 75, '(using the table\\'s upper ends)');\nconst x = {field: 'ns', type: 'quantitative', scale: {type: 'log', domain: [1, 300000000]}, title: 'nanoseconds (log scale)'};\nconst y = {field: 'op', type: 'nominal', sort: {field: 'k'}, title: null};\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 200, height: 300, data: {values: vals},\n  layer: [\n    {mark: {type: 'bar', color: '#93c5fd', height: 10}, encoding: {y: y, x: {field: 'lo', type: 'quantitative', scale: x.scale, title: x.title}, x2: {field: 'ns'}}},\n    {mark: {type: 'point', filled: true, color: '#2563eb', size: 50}, encoding: {y: y, x: {field: 'ns', type: 'quantitative'}, tooltip: [{field: 'op'}, {field: 'ns', format: ','}]}}\n  ]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 380, "tab": "js"}
+```
+
+每个条形对应表中的一行；区间值（L1–L3 缓存、主存）按上限绘制。向右每一步大致相差十倍，因此磁盘寻道比一次内存访问约高 4½ 个数量级。
+
 回到索引器中的 `I ← HashTable()`：**它能直接是一个文件吗？** **不能。** 把最长 2 ms 的磁盘寻道与上表中 50–75 ns 的内存访问相比，差距一目了然。
 
 **把磁盘当作"内存"用？** 能否在更大的集合上运行同样的算法，只是把磁盘换成内存？**不能**：在磁盘上访问和修改 $T \approx 10^8$–$10^9$ 条记录，意味着**过多的磁盘寻道**（每次最长 2 ms）。**我们需要一个外部算法**（见 [§7](#7-外部构建部分索引与合并)）。
@@ -851,6 +866,16 @@ procedure BuildIndex(D)
 | aardvark | 2 3 4 5 6 9 |
 | actor | 15 42 68 |
 | apple | 2 4 |
+
+```mermaid
+flowchart LR
+  D["文档"] --> B1["批次 1"] & B2["批次 2"] & B3["批次 …"]
+  B1 --> H1["内存中的哈希表"] -->|"按词项排序，写入"| P1[("部分索引 1")]
+  B2 --> H2["内存中的哈希表"] -->|"按词项排序，写入"| P2[("部分索引 2")]
+  B3 --> H3["…"] --> P3[("部分索引 …")]
+  P1 & P2 & P3 -->|"按词项顺序遍历全部"| M["合并：相同词项 → 拼接 postings（docID 已递增）"]
+  M --> F[("磁盘上的最终倒排索引")]
+```
 
 ### 7.3 如何合并有序的段？
 
@@ -945,6 +970,13 @@ apple [2, 4]
 - 以 "b" 开头的词从位置 10035 开始，以 "c" 开头的词从位置 20457 开始，等等。
 
 这个**二级索引比倒排索引小得多**，所以（通常）能放进内存。**然后调用 `seek(position)`。**
+
+```mermaid
+flowchart LR
+  q["查询词项：apple"] --> sec["内存中的二级索引：ape → 1311，apple → 1345，…（或 b → 10035，c → 20457，…）"]
+  sec -->|"seek(1345)"| inv[("磁盘上的倒排索引文件")]
+  inv -->|"从此处读取"| p["apple 的 postings"]
+```
 
 **Seek 操作**，使用一个小测试文件：
 
@@ -1121,6 +1153,19 @@ end procedure
 - **删除**通过一个**删除列表**处理。**修改** = 把旧版本放入删除列表 + 把新版本加入新文档索引。
 
 在架构图中，这就是主索引旁边的第二个小 **Index** 方框，以及一个 **"Deleted Pages"** 存储。这就是**延迟更新策略**（delayed updating strategy）：为**更新的页面**和**已删除的页面**分别建立**临时的（且小得多）辅助索引结构**，它们与排序模块之间设有**否决机制**（veto system），因此被删除的页面会在结果到达用户界面之前就被过滤掉。
+
+```mermaid
+flowchart LR
+  new["新页面，修改页面的新版本"] --> small[("小索引（内存中）")]
+  gone["已删除页面，修改页面的旧版本"] --> dl[("删除列表")]
+  q["查询"] --> main[("主索引")]
+  q --> small
+  main --> mr["合并结果列表"]
+  small --> mr
+  dl -.->|"否决：过滤掉"| mr
+  mr --> r["结果"]
+  small -.->|"稍后批量进行：索引合并（§2）"| main
+```
 
 > 📘 **延伸阅读**：[Croft §5.6.4 Update（书中第 164 页）](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf) · [IIR 第 4 章（动态索引）](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf)
 

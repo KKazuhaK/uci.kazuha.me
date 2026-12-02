@@ -266,6 +266,10 @@ ranks 11-50: r*P_r from 0.076 to 0.090
 
 在这 50 个词中，前 10 名的 $r \cdot P_r$ 在 0.053 到 0.128 之间（最大的波动出现在最顶端："of" 为 0.053，"in" 为 0.128），第 11 到第 50 名则稳定在 0.076 到 0.090 之间，接近 Zipf 的 $c \approx 0.1$。
 
+```viz web-demo
+{"title": "AP89 前 50 个词与 Zipf 定律", "html": "<div id=\"chart\"></div>", "js": "const freq = [2420778, 1045733, 968882, 892429, 865644, 847825, 504593, 363865, 347072, 293027,\n  291947, 250919, 245843, 223846, 210064, 209586, 195621, 189451, 181714, 157300,\n  153913, 152576, 149749, 142285, 140880, 136007, 130322, 127493, 116364, 111024,\n  111021, 103943, 102949, 99503, 92983, 92005, 88786, 87286, 84638, 83449,\n  81796, 80385, 80245, 76388, 75165, 72045, 71956, 71082, 70266, 68988];\nconst total = 39749179;   // total word occurrences in AP89\nconst pts = freq.map((f, i) => ({r: i + 1, P: f / total, src: 'AP89'}));\nconst line = [];\nfor (let r = 1; r <= 50; r++) line.push({r: r, P: 0.1 / r, src: 'Zipf: P = 0.1 / r'});\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 280, height: 220,\n  config: {legend: {orient: 'bottom'}},\n  layer: [\n    {data: {values: line}, mark: {type: 'line', color: '#999'}, encoding: {x: {field: 'r', type: 'quantitative', scale: {type: 'log'}, title: 'rank r (log)'}, y: {field: 'P', type: 'quantitative', scale: {type: 'log'}, title: 'P_r (log)'}, color: {field: 'src', type: 'nominal', title: null}}},\n    {data: {values: pts}, mark: {type: 'point', filled: true, size: 30}, encoding: {x: {field: 'r', type: 'quantitative', scale: {type: 'log'}}, y: {field: 'P', type: 'quantitative', scale: {type: 'log'}}, color: {field: 'src', type: 'nominal'}}}\n  ]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 300, "tab": "js"}
+```
+
 在**对数-对数图**上，概率（$10^{-8}$ 到 1）对秩（1 到 $10^6$）的关系中，Zipf 直线 $P_r = 0.1/r$ 是斜率为 −1 的直线。AP89 的数据点在中间秩段紧贴该直线，在最前面几个秩处**低于**直线，对超过约 10,000 的秩则**向下偏离**，最后形成罕见词的阶梯状平台。**注意高频和低频处的问题。**只出现一次的词称为 **hapax legomena**（希腊语 ἅπαξ λεγόμενον，意为"只说过一次"）：AP89 的 198,763 个词中有 70,064 个，约占 35%。
 
 > ⚠️ **易错点**：一个已发表版本的表格，其 $P_r$ 值比上面给出的高约 6%（"the" = 6.49%，而不是 6.09%；这会使第 11 到 50 名的 $r \cdot P_r$ 落在 0.081 到 0.096 之间）。那些数字与约 3730 万次的总数一致（2,420,778 / 0.0649），而不是统计表中给出的 39,749,179。应当始终根据频次和所给总数重新计算；Zipf 的结论（中间段 $r \cdot P_r$ 大致恒定，两端弯曲）并不会因此改变。
@@ -436,6 +440,18 @@ Step 1b:
 1. 先在词典中查找该词。若在词典中，则保持不变，或替换为它的"例外"形式。
 2. 若不在词典中，则检查它是否带有可以去掉的后缀。
 3. 去掉后缀之后，再次查询词典。
+
+```mermaid
+flowchart TD
+  w0["词"] --> d1{"在词典中？"}
+  d1 -- 是 --> keep["保持不变，或替换为它的例外形式"]
+  d1 -- 否 --> suf["去掉一个可去掉的后缀"]
+  suf --> d2{"现在在词典中？"}
+  d2 -- 是 --> word["输出该词典词"]
+  d2 -- 否 --> suf
+```
+
+（回环是对"检查后缀……再次检查"的一种理解：这三个步骤并未说明第二次检查失败时会怎样。）
 
 它的优势在于：通常产生的是**词，而不是词干**。其假阳性率较低，假阴性率则略高（取决于词典的大小和整理质量）。用于搜索时，两者效果相当。
 
@@ -640,6 +656,8 @@ n-gram 能带来的好处：
 ## 7. 文档结构与标记
 
 **文档的某些部分比其他部分更重要。** 文档解析器通过 HTML 标签之类的标记来识别结构：
+
+这种结构将影响排序：位于**标题或加粗处**的词，应比仅出现在正文中的词权重更高。
 
 - **标题、锚文本和加粗文本**很可能包含重要内容。
 - **元数据**也可能很重要。

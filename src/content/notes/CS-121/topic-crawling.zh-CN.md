@@ -383,6 +383,8 @@ CNN 的 `index.xml` 是一个 **sitemap 索引**：一个 `<sitemapindex>`，列
 
 基本算法**理论上是正确的**，但在实践中**严重不足**。它：
 
+在规模足够大时，总会有东西**会**试图搞垮你的爬虫——这是需要提前规划的“无解局面”：网络错误、损坏的 HTML/XML、服务器断开连接、损坏的负载、EOF 及其他异常、损坏的传输、空负载、响应时间不可预测、慢速或无响应的服务器。
+
 | # | 问题 | 参见 |
 |---|---|---|
 | 1 | 会惹恼网站管理员（不礼貌），它在滥用 Web 服务器 | [§7](#7-礼貌性与性能) |
@@ -570,6 +572,10 @@ curl --head https://www.ics.uci.edu/~algol/index.html
 | 下次爬取前又发生更新 | 保持为 0 | 继续增长（从*第一次错过的*变化开始计时） |
 | 下一次爬取 | 恢复为 1 | 恢复为 0 |
 
+```viz web-demo
+{"title": "单个页面的新鲜度与年龄（示意）", "html": "<div id=\"chart\"></div>", "js": "const ev = [[0, 'crawl'], [2, 'update'], [4, 'update'], [6, 'crawl'], [8, 'update'], [10, 'crawl']];\nconst fresh = [], age = [];\nfor (let t = 0; t <= 10.001; t += 0.05) {\n  const x = +t.toFixed(2);\n  const stale = (x >= 2 && x < 6) || (x >= 8 && x < 10);\n  fresh.push({t: x, v: stale ? 0 : 1});\n  age.push({t: x, v: x >= 2 && x < 6 ? x - 2 : (x >= 8 && x < 10 ? x - 8 : 0)});\n}\nconst xenc = {field: 't', type: 'quantitative', axis: {labels: false, ticks: false, title: 'time →'}};\nfunction panel(vals, title, color) {\n  return {width: 280, height: 90, layer: [\n    {data: {values: vals}, mark: {type: 'line', interpolate: 'step-after', color: color}, encoding: {x: xenc, y: {field: 'v', type: 'quantitative', title: title, axis: title === 'age' ? {labels: false, ticks: false} : {values: [0, 1]}}}},\n    {data: {values: ev.map(e => ({t: e[0]}))}, mark: {type: 'rule', strokeDash: [3, 3], color: '#bbb'}, encoding: {x: {field: 't', type: 'quantitative'}}}\n  ]};\n}\nconst fp = panel(fresh, 'freshness', '#2563eb');\nfp.layer.push({data: {values: ev.map(e => ({t: e[0], e: e[1]}))}, mark: {type: 'text', dy: -4, baseline: 'bottom', fontSize: 10}, encoding: {x: {field: 't', type: 'quantitative'}, y: {datum: 1}, text: {field: 'e'}}});\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', vconcat: [fp, panel(age, 'age', '#d97706')]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 300, "tab": "js"}
+```
+
 新鲜度是非真即假的阶跃；年龄衡量副本**过时了多久**。
 
 ### 10.3 期望年龄
@@ -581,6 +587,10 @@ $$\text{Age}(\lambda, t) = \int_0^t P(\text{page changed at time } x)\,(t - x)\,
 $P(\text{page changed at time } x)$ 是页面在时刻 $x$ 发生变化的概率；$(t - x)$ 是该变化与现在之间的时间，即副本已经过时了多久。平均而言，更新服从**泊松过程**（Cho & Garcia-Molina，2003），因此到下一次更新的时间服从**指数分布**，其均值为变化频率 $\lambda$（每天的变化次数）：
 
 $$\text{Age}(\lambda, t) = \int_0^t \lambda e^{-\lambda x}\,(t - x)\,dx = t - \frac{1 - e^{-\lambda t}}{\lambda}$$
+
+```viz web-demo
+{"title": "λ = 1/7 时的期望年龄", "html": "<div id=\"chart\"></div>", "js": "const lambda = 1 / 7;\nconst vals = [];\nfor (let t = 0; t <= 7.0001; t += 0.1) {\n  const x = +t.toFixed(1);\n  vals.push({t: x, age: x - (1 - Math.exp(-lambda * x)) / lambda});\n}\nfor (const t of [2, 4, 6, 7]) console.log('t =', t, '→ age', (t - (1 - Math.exp(-lambda * t)) / lambda).toFixed(2));\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 280, height: 200,\n  data: {values: vals}, mark: {type: 'line', color: '#d97706'},\n  encoding: {x: {field: 't', type: 'quantitative', title: 'days since last crawl (t)'},\n             y: {field: 'age', type: 'quantitative', title: 'expected age (days)'}}};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 290, "tab": "js"}
+```
 
 对于 $\lambda = 1/7$（每周一次变化），且 $t$ 从 0 到约 7 天，曲线**向上弯曲**：$t = 2$ 时为 0.26，$t = 4$ 时为 0.95，$t = 6$ 时为 1.97，$t = 7$ 时为 $7/e \approx 2.58$。数值积分与闭式解一致：
 
@@ -645,6 +655,15 @@ print(7 / exp(1))
 3. 它总体上**减少了本地所需的资源**。
 
 分布式爬虫可能会用**哈希函数**，根据 URL 的**主机部分**把 URL 分配给计算机或线程，这样每个主机只由一个爬虫负责，从而能保持礼貌。[§3.2](#32-循环待爬队列与伪代码) 中的 `CrawlerThread` 伪代码把 `frontier` 作为参数，是有原因的：**待爬队列的信息应当共享**（一个已见集合，一份礼貌性状态）。
+
+```mermaid
+flowchart LR
+  u["爬取时发现的 URL"] --> h["hash（URL 的主机部分）"]
+  h -->|"主机 A"| c1["爬虫 1：负责主机 A，保持礼貌"]
+  h -->|"主机 B"| c2["爬虫 2：负责主机 B"]
+  h -->|"主机 C"| c3["爬虫 3：负责主机 C"]
+  c1 & c2 & c3 <-.->|"共享的边界信息"| f[("边界：已见 URL、每主机状态")]
+```
 
 > 📘 **延伸阅读**：[Croft §3.2.7 Distributed Crawling](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf)
 
@@ -723,6 +742,13 @@ RSS 示例：
 ### 13.2 伦理比法律的范围更大
 
 *法律*只是*伦理问题*这个大圆圈中的一个小圆圈：很多合法的事情仍然是不道德的。
+
+```mermaid
+flowchart TB
+  subgraph eth["伦理问题（大圆）"]
+    law["法律（里面的小圆）"]
+  end
+```
 
 ### 13.3 Web 与法律
 

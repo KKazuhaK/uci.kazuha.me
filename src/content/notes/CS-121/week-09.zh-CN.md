@@ -36,11 +36,12 @@ topics:
 - [22. 速查与必记的 5 件事](#22-速查与必记的-5-件事)
 
 > UCI CS 121 / IN4MATX 141: Information Retrieval — Prof. Alberto Krone-Martins, Fall 2026, week of Nov 25
-> 整理自 Lecture 23、24 和 25 的幻灯片（YuJa 视频未收录；课程安排中本周没有 X.5 讲义）。幻灯片的标题是 "Software Engineering 141 / Computer Science 121"，即同一门课、交叉列课。内容按概念组织，而不是按讲次组织。
+> 整理自 Lecture 23、24 和 25 的幻灯片，外加 Lecture 22.5——课上对本周链接分析与评价视频的复习（课程安排中未列出；YuJa 视频未收录）。幻灯片的标题是 "Software Engineering 141 / Computer Science 121"，即同一门课、交叉列课。内容按概念组织，而不是按讲次组织。
 > Lecture 25 是 "Search Engine Evaluation"，课程安排的主题列表把它放在第 10 周；但它在本周的幻灯片清单中，因此这里覆盖到幻灯片所讲的部分（到精确率、召回率和误报率为止）。
 > 📖 本周阅读：[Croft et al.，§4.5 Link Analysis（书中第 104 页）](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf) · [Manning, Raghavan & Schütze，*Introduction to IR*，第 21 章 Link analysis](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf) · [PageRank 论文（Canvas）](https://canvas.eee.uci.edu/courses/87165/files/37013232/download) · [Google 原始论文（Canvas）](https://canvas.eee.uci.edu/courses/87165/files/37013231/download)
 
-> 📅 **课程安排**：Assignment 3 **Milestone 3**（排序检索）截止时间为 **11 月 27 日（周五）晚 11:59**（感恩节周）。
+> 📅 **课程安排**：Assignment 3 **Milestone 3**（排序检索）截止时间为 **11 月 30 日（周一）晚 11:59**（Canvas；最初公布的是 11 月 27 日（周五））——尽早预约面试时间；**面试为现场进行**（L22.5 p3）。
+> Quiz 4：**不需要会计算 PageRank 和 HITS**，但可能需要理解**它们背后的思想**（L22.5 p2）。
 > 下周：**Online Quiz 4** 于 **12 月 2 日（周三）** 课上进行（请带笔记本电脑）。其主题为：搜索引擎评价、文本分类、回顾。
 
 ---
@@ -70,6 +71,14 @@ L23 p3–4 重放了 Lecture 22 的结尾，包括**通用方法**（一个候�
 - **预先计算**：对每个词典词项 $t$，保存其 postings 中**权重最高**的 $r$ 个文档。称之为 $t$ 的**冠军列表**（又称 **fancy list**，或 $t$ 的 **top docs**）。
 - $r$ 必须在**建索引时**选定。因此可能出现 $r < K$：查询要求的结果数超过了任何一个冠军列表所能容纳的数量。
 - 查询时，**只对某个查询词项的冠军列表中的文档计算完整分数**，然后从中挑出得分最高的 $K$ 个文档。
+
+```mermaid
+flowchart LR
+  pt["词项 t 的 postings（按权重）"] -->|"建索引时：保留前 r 个"| ch["t 的冠军列表（r 在建索引时固定）"]
+  q["查询词项"] --> u["各查询词项冠军列表的并集"]
+  ch --> u
+  u --> s["只为这些文档计算完整分数"] --> k["前 K 个"]
+```
 
 > ⚠️ **易错点**：$r$ 在建索引时固定，$K$ 随查询而来。若 $r < K$（且冠军列表几乎不重叠），仅靠冠军列表甚至凑不满一页 $K$ 条结果。
 
@@ -207,6 +216,16 @@ $g(d)$ 是 $d$ 的静态质量；$\text{cosine}(q, d)$ 是它与查询的相关�
 
 高/低列表（§5.3）是两层的情形。
 
+```mermaid
+flowchart TD
+  q["查询"] --> t1["第 1 层 postings（最重要）"]
+  t1 --> c1{"≥ K 个文档？"}
+  c1 -- 是 --> top["前 K 个：停止"]
+  c1 -- 否 --> t2["加入第 2 层"] --> c2{"≥ K 个文档？"}
+  c2 -- 是 --> top
+  c2 -- 否 --> t3["加入第 3 层 …"] --> top
+```
+
 > 🔗 **延伸阅读**：[IIR 第 7 章 Computing scores in a complete search system](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf)
 
 ---
@@ -232,6 +251,16 @@ $g(d)$ 是 $d$ 的静态质量；$\text{cosine}(q, d)$ 是它与查询的相关�
 2. 如果**少于 $K$ 个**文档包含短语 *rising interest rates*，则运行两个短语查询 *rising interest* 和 *interest rates*。
 3. 如果**仍然少于 $K$ 个**文档，则运行**向量空间查询** *rising interest rates*。
 4. **用向量空间打分对匹配的文档排序。**
+
+```mermaid
+flowchart TD
+  a["短语查询：rising interest rates"] --> c1{"≥ K 个文档？"}
+  c1 -- 否 --> b["两个短语查询：rising interest · interest rates"] --> c2{"≥ K 个文档？"}
+  c2 -- 否 --> v["向量空间查询：rising interest rates"]
+  c1 -- 是 --> r["按向量空间分数对匹配文档排序"]
+  c2 -- 是 --> r
+  v --> r
+```
 
 这一序列由**查询解析器**发出，它是一种把用户查询转换为**一连串多个查询**的方法。短语查询需要[第 7 周第 5 节](week-07.zh-CN.md#5-位置索引)的位置索引。
 
@@ -262,6 +291,8 @@ flowchart LR
 ```
 
 打分参数是从**训练集**中学习得到的（**MLR**，即机器学习排序）。
+
+> 🗣️ **课堂**（L22.5 p20–24）：“排序时怎样把 PageRank 和 tf-idf 部分放在一起？”——课堂上的回答重放了 L21 p57 的聚合打分 $S(q, D)$，并指出 $g(D)$ 正是放 PageRank 或 HITS 的位置：见[第 8 周 §8](week-08.zh-CN.md#8-向量空间排序的总结与扩展)。
 
 ---
 
@@ -294,6 +325,15 @@ HITS 最适合**"宽泛主题"查询**，而不是找单个页面的查询；它
 3. 称之为**基础集**。
 
 图中把根集画成内部区域，周围是基础集框内的链接页面，标注为"从**连通性服务器**获取入链（和出链）"。
+
+```mermaid
+flowchart LR
+  q["查询：browser"] --> ti["文本索引"] --> root["根集：包含 browser 的页面"]
+  root --> base["基础集 = 根集 + 指向它的页面 + 它指向的页面"]
+  cs["连通性服务器：入链、出链"] --> base
+  base --> it["在基础集的链接上迭代：h(x) ← Σ a(y)，a(x) ← Σ h(y)，再缩放"]
+  it --> out["前几名的枢纽页与权威页"]
+```
 
 **连通性服务器**（L24 p16–18）：支持对网络图进行快速查询，即**哪些 URL 指向给定的 URL？给定的 URL 指向哪些 URL？**
 
@@ -553,6 +593,15 @@ of success of this therapy, and any laws or regulations governing it.
 - **去除重复项。**
 - 文档以某种**随机顺序**呈现给相关性评审员。
 
+```mermaid
+flowchart LR
+  e1["引擎 1：前 k 个"] --> pool["合并为一个池"]
+  e2["引擎 2：前 k 个"] --> pool
+  e3["引擎 …：前 k 个"] --> pool
+  pool --> dd["去重"] --> sh["随机顺序"] --> j["相关性判断员"]
+  j --> q["判断：每个查询有很多，但仍不完整；从未进入池中的文档永远不会被判断"]
+```
+
 汇集为每个查询提供了**大量的相关性判断，尽管仍然不完整**；研究表明，**比较结果是准确的**。
 
 > ⚠️ **易错点**：只有被汇集的文档会被判断，因此没有任何参与系统把它排进前 $k$ 的相关文档永远不会被判断。这就是幻灯片说"仍然不完整"的原因：汇集判断适合用来**比较**系统，而不是作为完整的相关文档列表。
@@ -625,7 +674,7 @@ $$\text{Fallout} = \frac{|\overline{A} \cap B|}{|\overline{A}|}$$
 
 ## 20. 课堂笔记与作业提示
 
-**"Think MS3!"**（L23 p68）：找到最佳打分信号组合的第一种方法是**用户调查，即请真实用户使用你的搜索引擎**，这也正是 Assignment 3 Milestone 3（11 月 27 日周五截止）要求你做的事。对于 MS3 的排序检索，本周提供了冠军列表、分层或高/低列表（第 3、5.3、8 节）以提高速度，并把标题区域（第 7 节）和邻近度（第 9.1 节）作为额外信号。
+**"Think MS3!"**（L23 p68）：找到最佳打分信号组合的第一种方法是**用户调查，即请真实用户使用你的搜索引擎**，这也正是 Assignment 3 Milestone 3（11 月 30 日周一截止）要求你做的事。对于 MS3 的排序检索，本周提供了冠军列表、分层或高/低列表（第 3、5.3、8 节）以提高速度，并把标题区域（第 7 节）和邻近度（第 9.1 节）作为额外信号。
 
 ---
 

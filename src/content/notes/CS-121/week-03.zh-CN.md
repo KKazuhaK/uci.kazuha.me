@@ -199,6 +199,8 @@ CNN 的 `index.xml`（L7 p22 · L6.5 p23）是一个 **sitemap 索引**：一个
 
 L6.5 的议程指出，重复内容和噪声的问题会在课程后面以“更多数学”的方式讲解。
 
+> 🗣️ **课堂**（L12.5 p4–5，第 5 周课堂幻灯片，配有《星际迷航》中的“Kobayashi Maru”屏幕，即无解的局面）：**如果你以足够大的规模启动，总会有东西试图搞垮你的爬虫**——网络错误、损坏的 HTML/XML、服务器断开连接、损坏的负载、EOF 及其他异常、损坏的传输、空负载、响应时间不可预测、慢速或无响应的服务器。每一种都要提前做好应对。
+
 ---
 
 ## 5. 礼貌性与性能
@@ -327,6 +329,12 @@ curl --head https://www.ics.uci.edu/~algol/index.html
 | 下次爬取前又发生更新 | 保持为 0 | 继续增长（从*第一次错过的*变化开始计时） |
 | 下一次爬取 | 恢复为 1 | 恢复为 0 |
 
+此图为幻灯片时间线的示意（时间轴无刻度，幻灯片也未给出刻度）：
+
+```viz web-demo
+{"title": "单个页面的新鲜度与年龄（示意，依据 L9 p17）", "html": "<div id=\"chart\"></div>", "js": "const ev = [[0, 'crawl'], [2, 'update'], [4, 'update'], [6, 'crawl'], [8, 'update'], [10, 'crawl']];\nconst fresh = [], age = [];\nfor (let t = 0; t <= 10.001; t += 0.05) {\n  const x = +t.toFixed(2);\n  const stale = (x >= 2 && x < 6) || (x >= 8 && x < 10);\n  fresh.push({t: x, v: stale ? 0 : 1});\n  age.push({t: x, v: x >= 2 && x < 6 ? x - 2 : (x >= 8 && x < 10 ? x - 8 : 0)});\n}\nconst xenc = {field: 't', type: 'quantitative', axis: {labels: false, ticks: false, title: 'time →'}};\nfunction panel(vals, title, color) {\n  return {width: 280, height: 90, layer: [\n    {data: {values: vals}, mark: {type: 'line', interpolate: 'step-after', color: color}, encoding: {x: xenc, y: {field: 'v', type: 'quantitative', title: title, axis: title === 'age' ? {labels: false, ticks: false} : {values: [0, 1]}}}},\n    {data: {values: ev.map(e => ({t: e[0]}))}, mark: {type: 'rule', strokeDash: [3, 3], color: '#bbb'}, encoding: {x: {field: 't', type: 'quantitative'}}}\n  ]};\n}\nconst fp = panel(fresh, 'freshness', '#2563eb');\nfp.layer.push({data: {values: ev.map(e => ({t: e[0], e: e[1]}))}, mark: {type: 'text', dy: -4, baseline: 'bottom', fontSize: 10}, encoding: {x: {field: 't', type: 'quantitative'}, y: {datum: 1}, text: {field: 'e'}}});\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', vconcat: [fp, panel(age, 'age', '#d97706')]};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 300, "tab": "js"}
+```
+
 新鲜度是非真即假的阶跃；年龄衡量副本**过时了多久**。
 
 ### 8.3 期望年龄
@@ -340,6 +348,10 @@ $P(\text{page changed at time } x)$ 是页面在时刻 $x$ 发生变化的概率
 $$\text{Age}(\lambda, t) = \int_0^t \lambda e^{-\lambda x}\,(t - x)\,dx = t - \frac{1 - e^{-\lambda t}}{\lambda}$$
 
 （闭式解是我推导的，已做数值检验。）L9 p21 对 $\lambda = 1/7$（每周一次变化）、$t$ 从 0 到约 7 天的情况作图：曲线**向上弯曲**，$t = 2$ 时为 0.26，$t = 4$ 时为 0.95，$t = 6$ 时为 1.97，$t = 7$ 时为 $7/e \approx 2.58$。
+
+```viz web-demo
+{"title": "λ = 1/7 时的期望年龄（L9 p21）", "html": "<div id=\"chart\"></div>", "js": "const lambda = 1 / 7;\nconst vals = [];\nfor (let t = 0; t <= 7.0001; t += 0.1) {\n  const x = +t.toFixed(1);\n  vals.push({t: x, age: x - (1 - Math.exp(-lambda * x)) / lambda});\n}\nfor (const t of [2, 4, 6, 7]) console.log('t =', t, '→ age', (t - (1 - Math.exp(-lambda * t)) / lambda).toFixed(2));\nconst spec = {$schema: 'https://vega.github.io/schema/vega-lite/v5.json', width: 280, height: 200,\n  data: {values: vals}, mark: {type: 'line', color: '#d97706'},\n  encoding: {x: {field: 't', type: 'quantitative', title: 'days since last crawl (t)'},\n             y: {field: 'age', type: 'quantitative', title: 'expected age (days)'}}};\nvegaEmbed('#chart', spec, {actions: false, renderer: 'svg'});", "libs": ["vega-lite"], "height": 290, "tab": "js"}
+```
 
 > 💡 **关键洞见**：“页面越老，不去爬取它的代价就越大”（L9 p21）。期望年龄的增长*快于*线性，因此每多等一天的代价都比前一天更大，对 $\lambda$ 较大的页面来说更是如此。
 
@@ -358,6 +370,15 @@ $$\text{Age}(\lambda, t) = \int_0^t \lambda e^{-\lambda x}\,(t - x)\,dx = t - \f
 3. 它总体上**减少了本地所需的资源**。
 
 分布式爬虫可能会使用**哈希函数**，根据 URL 的**主机部分**把 URL 分配给计算机或线程。这样每个主机只由一个爬虫负责，从而能保持礼貌。L9 p23–24 展示了五次 `CrawlerThread`，每次都高亮了 `(frontier)`：**边界信息应当共享**（一个已见集合，一份礼貌性状态）。
+
+```mermaid
+flowchart LR
+  u["爬取时发现的 URL"] --> h["hash（URL 的主机部分）"]
+  h -->|"主机 A"| c1["爬虫 1：负责主机 A，保持礼貌"]
+  h -->|"主机 B"| c2["爬虫 2：负责主机 B"]
+  h -->|"主机 C"| c3["爬虫 3：负责主机 C"]
+  c1 & c2 & c3 <-.->|"共享的边界信息"| f[("边界：已见 URL、每主机状态")]
+```
 
 > 🔗 **延伸阅读**：[Croft §3.2.7 Distributed Crawling（书中第 44 页）](https://ciir.cs.umass.edu/downloads/SEIRiP.pdf)
 
@@ -436,6 +457,13 @@ RSS 示例（L9 p30–33）：
 此外，还要**了解网站的爬取政策**，并**联系网站管理员**（L8 p5）。例子是 GitHub 的第 5 条“抓取与 API 使用限制”：研究人员可以抓取公开的非个人信息，*前提是*其成果为开放获取；档案管理人员可以抓取公开数据；为发送垃圾信息或出售用户个人信息（给猎头、招聘网站）而进行的抓取是被禁止的；所有使用都必须遵守 GitHub 的隐私声明。
 
 **伦理比法律的范围更大**（L8 p6）：*法律*只是*伦理问题*这个大圆圈中的一个小圆圈。
+
+```mermaid
+flowchart TB
+  subgraph eth["伦理问题（大圆）"]
+    law["法律（里面的小圆）"]
+  end
+```
 
 **Web 与法律**（L8 p7–14）。Web 只有约 30 年的历史，是一个“狂野西部（或狂野的 Web……）”，法律很少、未经检验或已经过时，因此**你自己的判断和行为至关重要**。它诞生于 CERN，最初用于物理研究：Tim Berners-Lee 1989 年的提案，旨在解决 CERN 中复杂演化系统的信息丢失问题，方案是一个分布式超文本系统。约 1993 年的第一个网站至今仍然在线（p9），p10 展示了一张 1993 年 NeXT 浏览器的截图。
 
@@ -533,6 +561,8 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     # Keep the remaining code here unchanged.
 ```
+
+- **测验提示**（L12.5 p77，第 5 周课堂幻灯片）：复习并确保你理解**你的 A2 爬虫**在做什么——它的行为、它得到的 **HTTP 状态码**等。
 
 ---
 
