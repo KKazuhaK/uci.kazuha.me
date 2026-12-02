@@ -234,7 +234,11 @@ const S = zh
       <span id="rb-dock-ready" hidden></span>
 
       <div class="viewer-card" id="viewer-card">
-        <article class="markdown-body" id="content" set:html={rendered.html} />
+        <article class="markdown-body" id="content" set:html={rendered.html}
+          data-pagefind-body data-pagefind-filter={`course:${group.courseSlug}`} />
+        {/* Full-text search (integrations/pagefind.ts) shows these with each hit. */}
+        <span hidden data-pagefind-meta="title[data-v]" data-v={note.data.title}></span>
+        <span hidden data-pagefind-meta="label[data-v]" data-v={label}></span>
       </div>
 
       <nav class="note-pager" aria-label={zh ? "笔记翻页" : "Note navigation"}>

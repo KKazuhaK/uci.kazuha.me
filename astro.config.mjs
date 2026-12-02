@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import legacyRedirects from "./integrations/legacy-redirects";
+import pagefindIndex from "./integrations/pagefind";
 import rendererModule from "./integrations/renderer-module";
 import vizImports from "./integrations/viz-imports";
 
@@ -16,7 +17,7 @@ export default defineConfig({
   trailingSlash: "ignore",
   // "preserve": about.astro -> about.html, x/index.astro -> x/index.html, so legacy URLs keep working.
   build: { format: "preserve" },
-  integrations: [legacyRedirects(), rendererModule(), vizImports()],
+  integrations: [legacyRedirects(), rendererModule(), vizImports(), pagefindIndex()],
   // mermaid is one big lazy-loaded chunk, only fetched on notes with diagrams.
   vite: { build: { chunkSizeWarningLimit: 3000 } },
 });
