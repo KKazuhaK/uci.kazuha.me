@@ -1,0 +1,434 @@
+---
+// Course search page: full-text search of one course's notes (Pagefind, pagefind/<lang>/) with
+// filters for language, note type and week/lecture range. Opened from the hub search box's
+// "Search note text" row; ?q=&in=&type=&from=&to= keep the state (?lang= is the UI language).
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import LangBoot from "../../../../components/LangBoot.astro";
+import LangSwitch from "../../../../components/LangSwitch.astro";
+import { LANGS, type Lang } from "../../../../lib/i18n";
+import { courseSlug, getCourses, getNoteGroups, unitLabel } from "../../../../lib/notes";
+import { courseUrl, url } from "../../../../lib/urls";
+
+export const getStaticPaths = (async () => {
+  const groups = await getNoteGroups();
+  const courses = await getCourses();
+  return courses.map((course) => ({
+    params: { course: courseSlug(course.data.code) },
+    props: { course, courses, groups: groups.get(course.data.code) ?? [] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { course, courses, groups } = Astro.props;
+const c = course.data;
+const slug = courseSlug(c.code);
+const kinds = (["topic", "unit", "review"] as const).filter((k) => groups.some((g) => g.kind === k));
+const units = groups.filter((g) => g.kind === "unit" && g.number != null);
+const byWeek = units[0]?.unit === "week";
+
+const S = {
+  "en-US": { search: "Search", title: `Search ${c.name} notes`, ph: "Search the note text…", lang: "Language", all: "Both", type: "Type", topic: "Topics", unit: byWeek ? "Weeks" : "Lectures", review: "Review", range: byWeek ? "Weeks" : "Lectures", to: "to", rangeNote: byWeek ? "applies to week notes" : "applies to lecture notes", course: "Course" },
+  "zh-CN": { search: "搜索", title: `搜索 ${c.name} 笔记`, ph: "搜索笔记正文…", lang: "语言", all: "全部", type: "类型", topic: "话题", unit: byWeek ? "周" : "讲", review: "复习", range: byWeek ? "周次" : "讲次", to: "到", rangeNote: byWeek ? "只筛选周笔记" : "只筛选讲笔记", course: "课程" },
+} satisfies Record<Lang, unknown>;
+---
+
+<BaseLayout title={`Search ${c.name} Notes`} description={`Full-text search of the UC Irvine ${c.name} notes. Bilingual EN / 中文.`} navPath="notes/">
+  <LangBoot slot="head" />
+  <main class="page search-page">
+    <div class="page-head card search-head">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href={url("notes/")} class="crumb">Notes</a>
+          <span class="crumb-sep">›</span>
+          <a href={courseUrl(slug)} class="crumb">{c.name}</a>
+          <span class="crumb-sep">›</span>
+          <span class="crumb crumb-current">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].search}</span>)}</span>
+        </nav>
+        <h1 class="page-title">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].title}</span>)}</h1>
+      </div>
+      <div class="search-head-side">
+        <label class="course-pick">
+          <span class="sr-only">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].course}</span>)}</span>
+          <select data-course-pick autocomplete="off">
+            {courses.map((x) => (
+              <option value={url(`notes/${courseSlug(x.data.code)}/search/`)} selected={x.data.code === c.code}>{x.data.name}</option>
+            ))}
+          </select>
+        </label>
+        <LangSwitch />
+      </div>
+    </div>
+
+    <div class="card search-panel" data-search-root data-pagefind-url={url("pagefind/")} data-course={slug}
+      data-search-url={url(`notes/${slug}/search.json`)} data-kinds={kinds.join(",")}>
+      <div class="sp-input-wrap" role="search">
+        <svg class="sp-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <input type="search" class="sp-input" autocomplete="off" spellcheck="false"
+          data-ph-en-US={S["en-US"].ph} data-ph-zh-CN={S["zh-CN"].ph} placeholder={S["en-US"].ph} aria-label={S["en-US"].ph} />
+      </div>
+      <div class="sp-filters">
+        <div class="sp-filter">
+          <span class="sp-filter-label">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].lang}</span>)}</span>
+          <div class="lang-switch sp-seg" role="group">
+            <button type="button" data-in="all">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].all}</span>)}</button>
+            <button type="button" data-in="zh-CN" lang="zh-CN">中文</button>
+            <button type="button" data-in="en-US" lang="en-US">English</button>
+          </div>
+        </div>
+        {kinds.length > 1 && (
+          <div class="sp-filter">
+            <span class="sp-filter-label">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].type}</span>)}</span>
+            <div class="sp-chips" role="group">
+              {kinds.map((k) => <button type="button" class="sp-chip" data-kind={k} aria-pressed="true">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l][k]}</span>)}</button>)}
+            </div>
+          </div>
+        )}
+        {units.length > 1 && (
+          <div class="sp-filter">
+            <span class="sp-filter-label">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].range}</span>)}</span>
+            <div class="sp-range">
+              {(["from", "to"] as const).map((end, i) => (
+                <>
+                  {i === 1 && <span class="sp-range-to">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].to}</span>)}</span>}
+                  <select data-range={end}>
+                    {units.map((g, k) => (
+                      <option value={String(g.number)} selected={end === "from" ? k === 0 : k === units.length - 1}
+                        data-en-US={unitLabel(g, "en-US")} data-zh-CN={unitLabel(g, "zh-CN")}>{unitLabel(g, "en-US")}</option>
+                    ))}
+                  </select>
+                </>
+              ))}
+              <span class="sp-range-note">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].rangeNote}</span>)}</span>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+
+    <p class="sp-status" aria-live="polite"></p>
+    <div class="sp-results"></div>
+    <div class="sp-more-wrap"><button type="button" class="sp-more" hidden></button></div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { anchorId, excerptHasAll, excerptMatches, pagefind, type PfData, type PfResult, type PfSub } from "../../../../scripts/fulltext";
+
+  type Sec = { id: string; h: string };
+  type Note = { lang: string; g: string; kind: string; label: string; title: string; sum: string; url: string; s: Sec[] };
+  type Hit = { key: string; href: string; head: string; excerpt: string; full: boolean };
+  type Group = { key: string; href: string; label: string; title: string; langs: Set<string>; hits: Hit[]; seen: Set<string> };
+
+  const root = document.querySelector<HTMLElement>("[data-search-root]")!;
+  const input = root.querySelector<HTMLInputElement>(".sp-input")!;
+  const status = document.querySelector<HTMLElement>(".sp-status")!;
+  const list = document.querySelector<HTMLElement>(".sp-results")!;
+  const moreBtn = document.querySelector<HTMLButtonElement>(".sp-more")!;
+  const html = document.documentElement;
+  const ui = () => (html.dataset["notesLang"] === "zh-CN" ? "zh-CN" : "en-US");
+  const T = {
+    "en-US": {
+      hint: "Type to search the text of every note in this course.", loading: "Searching…", none: "No matches in the note text", fail: "Search is unavailable right now",
+      count: (n: number, m: number, more: boolean) => `${n} note${n === 1 ? "" : "s"} · ${m} match${m === 1 ? "" : "es"}${more ? " so far" : ""}`,
+      more: "Load more", showAll: (n: number) => `Show ${n} more`, noType: "Pick at least one type",
+    },
+    "zh-CN": {
+      hint: "输入关键词，搜索这门课所有笔记的正文。", loading: "正在搜索…", none: "正文中没有找到", fail: "搜索暂时不可用",
+      count: (n: number, m: number, more: boolean) => `${n} 篇笔记 · ${m} 处匹配${more ? "（还有更多）" : ""}`,
+      more: "加载更多", showAll: (n: number) => `再显示 ${n} 处`, noType: "至少选一种类型",
+    },
+  };
+  const esc = (x: string) => x.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+
+  // ---- State, kept in the URL ----
+  const allKinds = (root.dataset["kinds"] ?? "").split(",").filter(Boolean);
+  const rangeSel = { from: root.querySelector<HTMLSelectElement>('[data-range="from"]'), to: root.querySelector<HTMLSelectElement>('[data-range="to"]') };
+  const unitNums = rangeSel.from ? [...rangeSel.from.options].map((o) => Number(o.value)) : [];
+  const params = new URLSearchParams(location.search);
+  // A range end from the URL, snapped to the nearest week/lecture this course has.
+  const unitParam = (k: string, fallback: number) => {
+    const v = params.has(k) ? Number(params.get(k)) : NaN;
+    if (!Number.isFinite(v) || !unitNums.length) return fallback;
+    return unitNums.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+  };
+  const typeParam = params.get("type");
+  const state = {
+    q: params.get("q") ?? "",
+    in: ["zh-CN", "en-US"].includes(params.get("in") ?? "") ? params.get("in")! : "all",
+    kinds: new Set((typeParam ?? "").split(",").filter((k) => allKinds.includes(k))),
+    from: unitParam("from", unitNums[0] ?? 0),
+    to: unitParam("to", unitNums[unitNums.length - 1] ?? 0),
+  };
+  // No type= (or nothing valid in it): every type. type=none keeps "none picked".
+  if (!state.kinds.size && typeParam !== "none") allKinds.forEach((k) => state.kinds.add(k));
+  if (state.from > state.to) [state.from, state.to] = [state.to, state.from];
+  const narrowed = () => unitNums.length > 0 && (state.from > unitNums[0]! || state.to < unitNums[unitNums.length - 1]!);
+
+  function writeUrl() {
+    const u = new URL(location.href);
+    const set = (k: string, v: string | null) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
+    set("q", state.q.trim() || null);
+    set("in", state.in === "all" ? null : state.in);
+    set("type", state.kinds.size === allKinds.length ? null : state.kinds.size ? [...state.kinds].join(",") : "none");
+    set("from", narrowed() ? String(state.from) : null);
+    set("to", narrowed() ? String(state.to) : null);
+    history.replaceState(null, "", u);
+  }
+
+  // ---- Controls ----
+  input.value = state.q;
+  const syncControls = () => {
+    root.querySelectorAll<HTMLButtonElement>("[data-in]").forEach((b) => {
+      const on = b.dataset["in"] === state.in;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", String(state.kinds.has(b.dataset["kind"]!))));
+    if (rangeSel.from && rangeSel.to) {
+      rangeSel.from.value = String(state.from);
+      rangeSel.to.value = String(state.to);
+      const off = !state.kinds.has("unit");
+      rangeSel.from.disabled = rangeSel.to.disabled = off;
+    }
+  };
+  const setUiText = () => {
+    const l = ui();
+    const ph = input.getAttribute(l === "zh-CN" ? "data-ph-zh-cn" : "data-ph-en-us") ?? "";
+    input.placeholder = ph;
+    input.setAttribute("aria-label", ph);
+    for (const sel of [rangeSel.from, rangeSel.to]) sel?.querySelectorAll("option").forEach((o) => { o.textContent = o.getAttribute(l === "zh-CN" ? "data-zh-cn" : "data-en-us"); });
+    moreBtn.textContent = T[l].more;
+  };
+  syncControls();
+  setUiText();
+  new MutationObserver(() => { setUiText(); void run(); }).observe(html, { attributes: true, attributeFilter: ["data-notes-lang"] });
+
+  root.querySelectorAll<HTMLButtonElement>("[data-in]").forEach((b) => b.addEventListener("click", () => { state.in = b.dataset["in"]!; changed(); }));
+  root.querySelectorAll<HTMLButtonElement>("[data-kind]").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset["kind"]!;
+    if (state.kinds.has(k)) state.kinds.delete(k); else state.kinds.add(k);
+    changed();
+  }));
+  for (const end of ["from", "to"] as const) rangeSel[end]?.addEventListener("change", () => {
+    state[end] = Number(rangeSel[end]!.value);
+    if (state.from > state.to) state[end === "from" ? "to" : "from"] = state[end];
+    changed();
+  });
+  let timer = 0;
+  input.addEventListener("input", () => { state.q = input.value; clearTimeout(timer); timer = window.setTimeout(changed, 250); });
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") { clearTimeout(timer); state.q = input.value; changed(); } });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+    const el = document.activeElement as HTMLElement | null;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    e.preventDefault();
+    input.focus();
+  });
+  document.querySelector<HTMLSelectElement>("[data-course-pick]")?.addEventListener("change", (e) => {
+    const u = new URL((e.target as HTMLSelectElement).value, location.href);
+    if (state.q.trim()) u.searchParams.set("q", state.q.trim());
+    if (state.in !== "all") u.searchParams.set("in", state.in);
+    location.href = u.pathname + u.search;
+  });
+  function changed() { syncControls(); writeUrl(); void run(); }
+
+  // ---- Search ----
+  let notesIdx: Promise<Note[]> | null = null;
+  const loadNotes = () => (notesIdx ??= fetch(root.dataset["searchUrl"]!).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d) => d.notes as Note[]));
+  loadNotes().catch(() => { notesIdx = null; });
+
+  let seq = 0;
+  let pending: PfResult[] = [];
+  let groups: Map<string, Group> = new Map();
+  let ctx: { q: string; byUrl: Map<string, Note>; byNote: Map<string, Note>; cur: string } | null = null;
+
+  async function run() {
+    const my = ++seq;
+    const q = state.q.trim();
+    const l = ui();
+    list.innerHTML = "";
+    moreBtn.hidden = true;
+    groups = new Map();
+    pending = [];
+    expanded.clear();
+    if (!q) { status.textContent = T[l].hint; return; }
+    if (!state.kinds.size) { status.textContent = T[l].noType; return; }
+    status.textContent = T[l].loading;
+    try {
+      const [pf, notes] = await Promise.all([pagefind(root.dataset["pagefindUrl"]!, state.in !== "en-US"), loadNotes()]);
+      const filters: Record<string, unknown> = { course: root.dataset["course"]! };
+      if (state.in !== "all") filters["lang"] = state.in;
+      if (state.kinds.size < allKinds.length || narrowed()) {
+        filters["any"] = [...state.kinds].map((k) =>
+          // Unit notes without a number (e.g. final-review, filter value "other") aren't in any range: keep them.
+          k === "unit" && narrowed() ? { kind: "unit", unit: { any: [...unitNums.filter((n) => n >= state.from && n <= state.to).map(String), "other"] } } : { kind: k });
+      }
+      const res = await pf.search(q, { filters });
+      if (my !== seq || !res) return;
+      const byUrl = new Map(notes.map((n) => [n.url, n]));
+      const byNote = new Map<string, Note>();
+      for (const n of notes) if (n.lang === l) byNote.set(n.g, n);
+      ctx = { q, byUrl, byNote, cur: l };
+      pending = res.results;
+      await loadMore(my, 8);
+    } catch {
+      if (my !== seq) return;
+      status.textContent = T[l].fail;
+    }
+  }
+
+  /** Loads results until `want` more notes are shown (or none are left), then renders. */
+  async function loadMore(my: number, want: number) {
+    const l = ui();
+    const before = groups.size;
+    while (pending.length && groups.size < before + want) {
+      const batch = pending.splice(0, 12);
+      const pages = await Promise.all(batch.map((r) => r.data()));
+      if (my !== seq) return;
+      // In "both", the reader's language first, so a section found in both copies shows its excerpt.
+      const own = (p: PfData) => ctx!.byUrl.get(p.url.split("#")[0]!)?.lang === ctx!.cur;
+      if (state.in === "all") pages.sort((a, b) => Number(own(b)) - Number(own(a)));
+      for (const p of pages) addPage(p);
+    }
+    render(l);
+  }
+
+  function addPage(page: PfData) {
+    const { q, byUrl, byNote } = ctx!;
+    const found = byUrl.get(page.url.split("#")[0]!);
+    // "Both": one entry per note, shown in the reader's language. One language: that language's page.
+    const shown = found && state.in === "all" ? byNote.get(found.g) ?? found : found;
+    const aligned = !!found && !!shown && shown !== found && shown.s.length === found.s.length;
+    // Sections only (## to ####): the title block and the table of contents just repeat headings.
+    // A page whose only matches are there counts as a match of the note itself.
+    const inSection = (x: PfSub) => { const id = anchorId(x.url); return !found || found.s.some((sec) => sec.id === id); };
+    const subs: PfSub[] = page.sub_results.filter((x) => inSection(x) && excerptMatches(q, x));
+    if (!subs.length && excerptMatches(q, page)) subs.push({ url: page.url, title: "", excerpt: page.excerpt, plain_excerpt: page.plain_excerpt, locations: [] });
+    if (!subs.length) return;
+    const gkey = shown ? `${shown.g}|${state.in === "all" ? "" : shown.lang}` : page.url;
+    let g = groups.get(gkey);
+    if (!g) {
+      g = { key: gkey, href: shown?.url ?? page.url, label: shown?.label ?? page.meta["label"] ?? "", title: shown?.title ?? page.meta["title"] ?? "", langs: new Set(), hits: [], seen: new Set() };
+      groups.set(gkey, g);
+    }
+    if (found) g.langs.add(found.lang);
+    for (const sub of subs) {
+      const id = anchorId(sub.url);
+      const i = found && id ? found.s.findIndex((x) => x.id === id) : -1;
+      const target = i >= 0 && aligned ? shown! : found;
+      const sec = target && i >= 0 ? target.s[i]! : null;
+      const key = sec ? sec.id : id || "#";
+      if (g.seen.has(key)) continue;
+      g.seen.add(key);
+      g.hits.push({
+        key,
+        href: sec ? `${target!.url}#${encodeURIComponent(sec.id)}` : sub.url,
+        head: sec ? sec.h : sub.title || g.title,
+        excerpt: sub.excerpt,
+        full: excerptHasAll(q, sub),
+      });
+    }
+  }
+
+  const SHOW = 3;
+  // Notes whose "Show N more" was opened, kept across Load more (cleared by a new search).
+  const expanded = new Set<string>();
+  function render(l: "en-US" | "zh-CN") {
+    const gs = [...groups.values()];
+    const matches = gs.reduce((n, g) => n + g.hits.length, 0);
+    status.textContent = gs.length ? T[l].count(gs.length, matches, pending.length > 0) : pending.length ? T[l].loading : T[l].none;
+    list.innerHTML = gs.map((g) => {
+      // Exact matches first, otherwise in the order found (Pagefind's ranking).
+      const hits = g.hits.map((h, i) => ({ h, i })).sort((a, b) => Number(b.h.full) - Number(a.h.full) || a.i - b.i).map((x) => x.h);
+      const open = expanded.has(g.key);
+      const langs = [...g.langs].sort().map((x) => `<span class="sp-lang">${x === "zh-CN" ? "中" : "EN"}</span>`).join("");
+      const rows = hits.map((h, i) =>
+        `<li${i >= SHOW && !open ? " hidden" : ""}><a class="sp-hit" href="${esc(h.href)}"><span class="sp-hit-head">${esc(h.head)}</span>` +
+        `<span class="sp-hit-snip">${h.excerpt}</span></a></li>`).join("");
+      const extra = open ? 0 : hits.length - SHOW;
+      return `<article class="card sp-note" data-key="${esc(g.key)}"><header class="sp-note-head"><span class="sp-note-label">${esc(g.label)}</span>${langs}</header>` +
+        `<h2 class="sp-note-title"><a href="${esc(g.href)}">${esc(g.title)}</a></h2><ul class="sp-hits">${rows}</ul>` +
+        (extra > 0 ? `<button type="button" class="sp-show-all">${esc(T[l].showAll(extra))}</button>` : "") + `</article>`;
+    }).join("");
+    moreBtn.hidden = !pending.length;
+  }
+
+  list.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".sp-show-all");
+    if (!b) return;
+    const note = b.closest<HTMLElement>(".sp-note");
+    if (note?.dataset["key"]) expanded.add(note.dataset["key"]);
+    note?.querySelectorAll("li[hidden]").forEach((li) => li.removeAttribute("hidden"));
+    b.remove();
+  });
+  moreBtn.addEventListener("click", () => { moreBtn.disabled = true; void loadMore(seq, 8).finally(() => { moreBtn.disabled = false; }); });
+
+  if (!state.q) input.focus();
+  void run();
+</script>
+
+<style>
+  .search-page { display: flex; flex-direction: column; gap: 14px; }
+  .search-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .search-head-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .course-pick select, .sp-range select {
+    font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); background: var(--card-2);
+    border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 7px 30px 7px 14px; cursor: pointer;
+    appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 11px center;
+  }
+  .sp-range select:disabled { opacity: .45; cursor: default; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .search-panel { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .sp-input-wrap { position: relative; display: flex; align-items: center; }
+  .sp-icon { position: absolute; left: 16px; color: var(--subtle); pointer-events: none; }
+  .sp-input {
+    width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--card-2);
+    border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 12px 18px 12px 46px; outline: none;
+    transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .sp-input:focus { border-color: var(--uci-blue); background: var(--card); }
+  .sp-input::-webkit-search-cancel-button { cursor: pointer; }
+  .sp-filters { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
+  .sp-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sp-filter-label { font-size: 12px; font-weight: 700; color: var(--subtle); letter-spacing: .02em; }
+  .sp-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sp-chip {
+    font: inherit; font-size: 13px; font-weight: 600; padding: 6px 13px; border-radius: var(--r-pill); cursor: pointer;
+    border: 1px solid var(--hairline); background: transparent; color: var(--subtle);
+  }
+  .sp-chip[aria-pressed="true"] { background: var(--uci-blue-soft); border-color: transparent; color: var(--uci-blue); }
+  .sp-range { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sp-range-to { font-size: 13px; color: var(--subtle); }
+  .sp-range-note { font-size: 12px; color: var(--subtle); }
+
+  .sp-status { margin: 4px 4px -2px; font-size: 13.5px; color: var(--subtle); }
+  .sp-results { display: flex; flex-direction: column; gap: 12px; }
+  .sp-results :global(.sp-note) { padding: 18px 20px; }
+  .sp-results :global(.sp-note-head) { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--subtle); }
+  .sp-results :global(.sp-note-label) { margin-right: 4px; }
+  .sp-results :global(.sp-lang) { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: var(--card-2); color: var(--ink-2); }
+  .sp-results :global(.sp-note-title) { margin: 4px 0 10px; font-size: 18px; font-weight: 700; line-height: 1.35; }
+  .sp-results :global(.sp-note-title a) { color: var(--ink); }
+  .sp-results :global(.sp-note-title a:hover) { color: var(--uci-blue); }
+  .sp-results :global(.sp-hits) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .sp-results :global(.sp-hit) { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; margin: 0 -12px; border-radius: 12px; color: var(--ink); }
+  .sp-results :global(.sp-hit:hover) { background: var(--card-2); }
+  .sp-results :global(.sp-hit-head) { font-size: 14px; font-weight: 600; }
+  .sp-results :global(.sp-hit-snip) { font-size: 13px; line-height: 1.55; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sp-results :global(mark) { background: rgba(255, 210, 0, .35); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .sp-results :global(.sp-show-all) {
+    margin-top: 6px; font: inherit; font-size: 13px; font-weight: 600; color: var(--uci-blue); background: none; border: 0; padding: 4px 0; cursor: pointer;
+  }
+  .sp-more-wrap { display: flex; justify-content: center; margin: 4px 0 8px; }
+  .sp-more {
+    font: inherit; font-size: 14px; font-weight: 600; padding: 10px 22px; border-radius: var(--r-pill); cursor: pointer;
+    border: 1px solid var(--hairline); background: var(--card); color: var(--ink);
+  }
+  .sp-more:disabled { opacity: .6; cursor: progress; }
+  @media (max-width: 736px) {
+    .search-head { align-items: flex-start; }
+    .sp-filters { gap: 12px; }
+  }
+</style>

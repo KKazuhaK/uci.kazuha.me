@@ -239,6 +239,10 @@ const S = zh
         {/* Full-text search (integrations/pagefind.ts) shows these with each hit. */}
         <span hidden data-pagefind-meta="title[data-v]" data-v={note.data.title}></span>
         <span hidden data-pagefind-meta="label[data-v]" data-v={label}></span>
+        {/* Search page filters (notes/<course>/search/). */}
+        <span hidden data-pagefind-filter="lang[data-v]" data-v={lang}></span>
+        <span hidden data-pagefind-filter="kind[data-v]" data-v={group.kind}></span>
+        {group.kind === "unit" && <span hidden data-pagefind-filter="unit[data-v]" data-v={group.number != null ? String(group.number) : "other"}></span>}
       </div>
 
       <nav class="note-pager" aria-label={zh ? "笔记翻页" : "Note navigation"}>
