@@ -1,7 +1,7 @@
 // Full-text search index of the note pages, written to pagefind/<lang>/ after every build
 // (so CI regenerates it on each push). Only the element marked data-pagefind-body in
 // NoteReader.astro is indexed; each language is a separate bundle (Chinese gets word
-// segmentation, English stemming). The course hub's search box loads them on first use.
+// segmentation, English stemming). Used by the course search page (notes/<course>/search/).
 import type { AstroIntegration } from "astro";
 import { readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -19,7 +19,7 @@ export default function pagefindIndex(): AstroIntegration {
           throw new Error(`pagefind ${what} failed:\n${errors.join("\n")}`);
         };
         try {
-          // One bundle per language (pagefind/en-US/, pagefind/zh-CN/): the hub loads en-US as the
+          // One bundle per language (pagefind/en-US/, pagefind/zh-CN/): the search page loads en-US as the
           // primary and merges zh-CN in (pagefind won't merge a bundle into itself).
           for (const lang of LANGS) {
             const { errors: e0, index } = await pagefind.createIndex({
@@ -35,7 +35,7 @@ export default function pagefindIndex(): AstroIntegration {
             const out = fileURLToPath(new URL(`pagefind/${lang}/`, dir));
             const written = await index!.writeFiles({ outputPath: out });
             if (written.errors.length) fail(`writing ${lang}`, written.errors);
-            // The prebuilt search UIs aren't used (the hub has its own results list).
+            // The prebuilt search UIs aren't used (the search page renders its own results).
             for (const f of await readdir(out)) if (/-ui\.|highlight/.test(f)) await rm(join(out, f));
             logger.info(`pagefind/${lang}/ (${added.page_count} note pages)`);
           }
