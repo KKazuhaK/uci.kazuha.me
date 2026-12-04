@@ -1,6 +1,6 @@
 ---
 title: "Final Review"
-summary: "Final review for CS 121: exam facts and format, every calculation type on the list (Jaccard, tf-idf and cosine, HITS, PageRank, precision, recall, F-measure, P@K, average precision, MAP, interpolation, MRR, DCG and NDCG, centroid text classification) with the slides' examples solved and extra practice, code reading on the crawler and indexer code, Quizzes 1–3 answered without the answer choices, key definitions, likely conceptual questions and a formula card for the cheat sheet."
+summary: "Final review for CS 121: exam facts and format, every calculation type on the list (Jaccard, tf-idf and cosine, HITS, PageRank, precision, recall, F-measure, P@K, average precision, MAP, interpolation, MRR, DCG and NDCG, centroid text classification) with the slides' examples solved and extra practice, code reading on the crawler and indexer code, Quizzes 1–3 answered without the answer choices, last year's final and an earlier Quiz 4 from Quizlet with checked answers, key definitions, likely conceptual questions and a formula card for the cheat sheet."
 kind: "review"
 ---
 
@@ -18,9 +18,10 @@ kind: "review"
 - [8. Text Classification](#8-text-classification)
 - [9. Code Reading](#9-code-reading)
 - [10. The Quizzes Without Answer Choices](#10-the-quizzes-without-answer-choices)
-- [11. Important Definitions](#11-important-definitions)
-- [12. Conceptual Questions](#12-conceptual-questions)
-- [13. Formula Card and Top 5 Things to Remember](#13-formula-card-and-top-5-things-to-remember)
+- [11. Past Finals and Quiz 4 (from Quizlet)](#11-past-finals-and-quiz-4-from-quizlet)
+- [12. Important Definitions](#12-important-definitions)
+- [13. Conceptual Questions](#13-conceptual-questions)
+- [14. Formula Card and Top 5 Things to Remember](#14-formula-card-and-top-5-things-to-remember)
 
 > UCI CS 121 / IN4MATX 141: Information Retrieval — Prof. Alberto Krone-Martins, Fall 2026.
 > Built from the "On the Final Exam" slide (L27 p2), Quizzes 1–3, the Week 1–9 notes and the Week 10 decks (L26 Search Engine Evaluation, L27 Text Classification; there is no Week 10 note yet, so [§7](#7-calculation-ranked-evaluation-pk-ap-map-mrr-ndcg) and [§8](#8-text-classification) teach them in full). Each topic links to its topic note for the full explanation; this page is the exam layer on top.
@@ -45,9 +46,10 @@ kind: "review"
 |---|---|---|
 | A few quiz-type multiple choice questions | "Some might be from the previous quizzes, so please study them" | [§10](#10-the-quizzes-without-answer-choices) |
 | Code reading questions | Crawler loop, `is_valid`, indexer pseudocode, merges | [§9](#9-code-reading) |
-| Some important definitions | Short, precise one-liners | [§11](#11-important-definitions) |
+| Some important definitions | Short, precise one-liners | [§12](#12-important-definitions) |
 | **Calculation questions** | **Jaccard, tf-idf, HITS, PageRank, Precision, Recall, F-measure, MAP, text classification** | [§2](#2-calculation-jaccard)–[§8](#8-text-classification) |
-| Conceptual questions | "Why", "what goes wrong", "compare" | [§12](#12-conceptual-questions) |
+| Conceptual questions | "Why", "what goes wrong", "compare" | [§13](#13-conceptual-questions) |
+| *(Last year's final and past Quiz 4)* | Same style, often the same questions | [§11](#11-past-finals-and-quiz-4-from-quizlet) |
 
 🗣️ The professor's hint (relayed on the class Discord): to get an idea of the exam, **do the quizzes without the answer choices** — i.e. be ready to write the explanation, not just pick it. [§10](#10-the-quizzes-without-answer-choices) does exactly that for Quizzes 1–3.
 
@@ -65,7 +67,7 @@ kind: "review"
 | Evaluation: Precision, Recall, MAP and NDCG | [Evaluation](topic-evaluation.en-US.md) + [§6–7](#6-calculation-precision-recall-and-f-measure) here |
 | Text classification | [§8](#8-text-classification) here |
 
-> 📝 **Not covered**: Quiz 0 (ungraded) and **Quiz 4** (Dec 2, on the Week 9–10 material) are not in the course files here. Quiz 4 is the one most likely to be reused for ranking and evaluation, so go over it on Canvas.
+> 📝 **Not covered**: this year's Quiz 0 (ungraded) and **Quiz 4** (Dec 2) are not in the course files here; go over Quiz 4 on Canvas. [§11](#11-past-finals-and-quiz-4-from-quizlet) has **last year's final** and an earlier **Quiz 4** (from Quizlet), with answers checked.
 
 ---
 
@@ -759,7 +761,155 @@ Each question as an open question, with the answer you'd write and the reason. C
 
 ---
 
-## 11. Important Definitions
+## 11. Past Finals and Quiz 4 (from Quizlet)
+
+The professor reuses questions, and students have posted earlier versions of this course's quizzes and finals on Quizlet. The answers there are student-written; every answer below was **checked against the slides and recomputed**, and the two places where the posted answer needs a note say so.
+
+> 🔗 **Sets used**: [previous final](https://quizlet.com/1116870092/previous-final-flash-cards/) · [CS 121 Quiz 4](https://quizlet.com/975588142/cs-121-quiz-4-flash-cards/) · [CS 121 Final (Quizzes 1–4)](https://quizlet.com/981247514/cs-121-final-flash-cards/) · [CS 121/INF 141 Final study](https://quizlet.com/738709628/cs-121-inf-141-final-study-flash-cards/) · [quiz 1-4](https://quizlet.com/860483485/quiz-1-4-flash-cards/) Takeaway: **last year's final was almost all multiple choice with a scenario** (a robots.txt file, a tiny incidence matrix, positional postings, a small web graph), and the calculations were embedded in the options.
+
+### 11.1 Last year's final ("previous final", 59 questions)
+
+**Search engines, the Web, users, SEO**
+
+| Question (gist) | Answer | Why |
+|---|---|---|
+| Primary type of information this class focused on | **Textual information** from text documents | Not media, databases or logs |
+| What distinguishes search engines from database engines? | Databases handle **well-structured, well-defined** data, search engines **vague, varied needs**; search engines care about **textual similarity** | Databases use formal queries, not ad-hoc ones; neither ignores context |
+| Why are search engines crucial for the Web's scalability? | Without them there would be **less incentive to create content**, since it couldn't be found | Not "the business model" |
+| Design challenges specific to web search | **All**: performance (response time, throughput), indexing speed, freshness, spam | Beyond classic IR |
+| Which architecture steps are "preprocessing"? | **Text Acquisition, Index Creation** | Ranking, UI and Evaluation are the querying side |
+| User-interaction phase includes… | **Spell checking / query suggestion, summaries with highlighted words, logging queries** | Index inversion and PDF conversion are offline |
+| Web characteristics | **Significant duplication, high linkage (8+ links/page)** | Content changes fast and much is user-generated |
+| Two main text-processing steps before indexing | **Tokenization (lexical analysis) and linguistic pre-processing** | — |
+| Web users' queries | **Short (80% under 3 words), spelling mistakes** | Rarely long, precise or with operators |
+| Precision vs recall for web search | **Precision is generally more important** | Users look at the first page only |
+| Legitimate SEO | **Good incoming links from reputable sources, fresh well-organized content, fast server** | Fake sites and bot comments are spam |
+| Cloaking is… | **Serving crawlers different content than human browsers** | Hidden repeated keywords = keyword stuffing; the 302 trick = doorway pages |
+
+**Crawling**
+
+| Question (gist) | Answer | Why |
+|---|---|---|
+| Mandatory URL parts in `scheme://domain:port/path?query#fragment` | **scheme and domain** | Port, path, query, fragment are optional |
+| Name of the queue of URLs to crawl | **Frontier** | Seeds only start it |
+| True about robots.txt | It tells crawlers **what not to crawl and where the sitemaps are** | Not security, not formally standardized, and a named bot's group **overrides** `*` |
+| `CrawlerThread`: true without reservations | It **can get caught in traps**, and it **may miss content behind client-side scripting** | One page at a time is slow; it does no duplicate detection |
+| First step after seeding the queue | **Get one URL from the queue** | Then check permission, fetch, store, extract |
+| 1993 Guidelines for Bot Writers | **Test locally and expand gradually, make contact info available, ask whether you need a bot at all, "walk, don't run"** | Never "ignore robots.txt on academic sites" |
+| Fair-use purposes | **Teaching, scholarship, criticism** | Not commercial resale or a competing product |
+| Benefit of threads in a crawler | **Fetch hundreds of pages at once** (crawling is I/O-bound) | Politeness is a separate concern |
+| Why distribute a crawler across machines | **Closer to the target sites (less latency), faster crawling** | Not to dodge robots.txt or save bandwidth |
+| robots.txt with a `MyBot` group (`Disallow: /profiles/`, `Allow: /profiles/public/`, `Disallow: /logs/`) and `*` = `Disallow: /`: what can't MyBot fetch? | **`/profiles/userA/…` and `/logs/september.txt`** | MyBot follows **only** its own group: `/profiles/public/…` is re-allowed (longest match), and `/news/…` and `/index.html` are not blocked for it |
+
+**Documents, duplicates, text processing**
+
+| Question (gist) | Answer | Why |
+|---|---|---|
+| Encoding for Greek + hieroglyphs | **UTF-8** (variable length, covers virtually all scripts) | ASCII and ISO-8859-1 can't |
+| A crawled PDF report: next step to keep headings for snippets | **A conversion tool that outputs tagged HTML/XML** | Plain ASCII loses the structure |
+| "ça va" shows as "Ã§a va" | **Character-encoding mismatch** (UTF-8 bytes read as Latin-1) | — |
+| Document store requirements | **Fast retrieval by URL, compression** | Not transactions, not one file per page |
+| Fast exact-duplicate detection | **MD5 / SHA1 hash per document** | Fingerprints and Simhash are for near duplicates |
+| What's in `<DOCHDR>` (TREC Web) | **Metadata**: URL, server, content type, dates | The page itself is after it |
+| Two 64-bit simhashes differ in 6 bits, τ = 0.90 | **Yes**: 58/64 = 0.906 ≥ 0.90 | Similarity = fraction of equal bits |
+| Main content block by the plateau method | **The area with the fewest tags relative to text** | — |
+| Zipf: "computer" rank 50, "science" rank 100 | **"computer" ≈ 2× as frequent** | $r \cdot P_r \approx c$ |
+| Tokenize "Dr. O'Malley's … 80's rock-n-roll … Q4" (alphanumeric runs, lower-case) | `dr o malley s … 80 s rock n roll … q4` | Every non-alphanumeric character splits ([§9.7](#97-the-a1-tokenizer-quiz-1-q16-quiz-2-q19)) |
+| Why keep stopwords? | **Phrase queries** like *to be or not to be* | — |
+| Porter on *running, runs, ran* | ***running*, *runs* → *run*; *ran* stays** | A stemmer strips suffixes; it doesn't know irregular forms |
+| Finding *machine learning* as a concept | **Word n-grams, positional index** | Character n-grams don't |
+
+**Indexing and query processing**
+
+| Question (gist) | Answer | Why |
+|---|---|---|
+| Matrix T1 = 101, T2 = 011, T3 = 110, T4 = 001 (D1 D2 D3). (T1 AND T3) OR (T2 AND NOT T4)? | **D1, D2** | 101 AND 110 = 100; 011 AND NOT 001 = 011 AND 110 = 010; OR = 110 |
+| Why not keep the incidence matrix in RAM? | **It is far too sparse: wasted memory** | — |
+| Cost of precomputed scores in postings | **Less flexibility to change weighting, larger index** | — |
+| Phrase *web search*: web Doc1 {3, 15, 25}, Doc2 {7, 45}, Doc3 {12}; search Doc1 {4, 26, 30}, Doc2 {10, 48}, Doc3 {13, 20} | **Doc1 and Doc3** | Need a *search* at position (web + 1): 3 → 4, 25 → 26, 12 → 13 |
+| Multi-way merge of *galaxy* from P1–P3 | **Doc4, Doc7 (pos 3, 18), Doc22 (pos 9, 15), Doc30** | Sorted by docID, one entry per doc, positions merged |
+| Biword vs positional | **Biwords can give false positives for longer phrases; positional indexes verify phrases of any length** | Positional indexes are larger, and they are the ones that handle proximity |
+| "Index of the index" | **Jump (or narrow the search) to the term's offset on disk, then scan locally** | Fewer seeks |
+| Each server searches its own fraction of the documents | **Document distribution** | Term distribution splits the lists instead |
+| Conjunctive *ancient roman architecture*, df 500k / 150k / 50k: first list? | ***architecture*** (rarest) | — |
+| *cloud* 100 vs 5 times | **Raw tf exaggerates; log tf compresses the gap; idf has no effect on a one-term query** | Not "exactly 20×" |
+| df 10 vs 100,000 with $N = 10^6$: higher idf? | **x** (df 10): idf 5 vs 1 | — |
+| Key limitation of Jaccard for *healthy dinner recipes* | **Ignores how often query terms occur** | — |
+| Why log tf? | **Relevance doesn't grow proportionally with raw tf** | — |
+| Euclidean distance, long vs short document with the same proportions | **It may show the long document as less similar** to the query | Length, not direction, dominates; use the angle |
+| Net score $g(d) + \alpha \cdot \text{cosine}$: about $g(d)$ | **Query-independent; postings can be ordered by it; higher $g(d)$ pushes documents up** (among those the query retrieves) | Not computed at query time |
+| Precomputed list of each term's top 50 docs by tf-idf | **Champion lists** | — |
+| Why order postings by $g(d)$ under a time limit | **High-authority docs come first, so you can stop early** | — |
+| Phrase, then AND, then vector space when too few results | **The query parser turns one query into a sequence of queries** | — |
+
+**Link analysis and the vector space**
+
+| Question (gist) | Answer | Why |
+|---|---|---|
+| HITS authority update | **Sum of the hub scores of pages pointing to it** | — |
+| Random surfer on A with 3 out-links, $d = 0.85$: chance to go to B if not teleporting | **0.85 × 1/3** | (The question says "if not teleporting"; the options read it as the overall chance of following that link) |
+| 2-D vectors, Q on $y = 2x$; D1 on $y = 0$, D2 on $x = 0$, D3 on $y = x$: rank by cosine | **D3, D2, D1** | Cosines with Q: 0.949, 0.894, 0.447 |
+| $C(T_i)$ in PageRank | **Number of out-links of $T_i$** | — |
+| A → B, C, D; B → A, C; C → none; D → B, C. PR(C) after 1 iteration ($d = 0.85$)? | **$0.15 + 0.85 \times (1/3 + 1/2 + 1/2) = 1.283$** | C's in-links: A (3 out-links), B (2), D (2), all starting at 1 |
+
+### 11.2 Past Quiz 4 (ranking): the calculation questions
+
+Quiz 4 in an earlier year asked these. This year's Quiz 4 covered the same weeks, so expect the same shapes.
+
+**Turkey documents.** S1 *deep fry turkey is the bomb turkey*, S2 *I like slow slow roasted turkey*, S3 *turkey stuffing contains the turkey liver*; $N = 3$, $\log_{10}$.
+
+| Question | Answer | Work |
+|---|---|---|
+| Jaccard(*turkey breast*, S2) | **1/6** | {turkey} / {turkey, breast, i, like, slow, roasted} |
+| Jaccard(*turkey breast*, S3) | **1/6** | {turkey} / {turkey, breast, stuffing, contains, the, liver} |
+| Jaccard(*turkey breast*, S1) (not asked) | **1/7** | union {turkey, breast, deep, fry, is, the, bomb} |
+| df(*turkey*) / df(*slow*) | **3 / 1** | documents, not occurrences |
+| idf(*turkey*) / idf(*slow*) | **log(3/3) = 0 / log(3/1) = 0.477** | — |
+| tf-idf(*turkey*, S1) | **0** | $(1 + \log 2) \times 0$: a term in every document carries no weight |
+| tf-idf(*the*, S3) | **log(3/2) = 0.176** | tf 1, df 2 |
+
+**Cat documents.** S1 *fat cat loaf is the best loaf*, S2 *I like chonk chonk cute cat*, S3 *cat that is black is a burnt loaf*, query *kitty loaf*: Jaccard = **1/7, 0, 1/8**; df(*cat*) = 3, df(*loaf*) = 2; idf(*cat*) = 0, idf(*loaf*) = log(3/2) = 0.176; tf-idf(*loaf*, S1) = (1 + log 2) × log(3/2) = **0.229**; tf-idf(*that*, S3) = log 3 = **0.477**.
+
+**Cosine.** Query [1, 1, 1, 1], D1 [0, 2, 1, 0], D2 [1, 0, 1, 1]: cos = 3 / (2 · √5) = **0.671** and 3 / (2 · √3) = **0.866** → ranking **D2, D1** (D1 has a bigger component, but in fewer directions).
+
+**Other Quiz 4 items**
+
+| Question | Answer |
+|---|---|
+| Proximity window $w$ for *Information Sciences* in "The School of Information and Computer Sciences is really competitive" | **w = 4** (positions 4 to 7: end − start + 1) |
+| Order for *web AND ranked AND retrieval*, df web 154,383, ranked 623,146, retrieval 483,259 | **(web AND retrieval) first, then ranked** |
+| Ranked retrieval = documents either match or not? | **False** (that's Boolean) |
+| Which is true: TAAT or DAAT finishes $d_i$'s score before touching $d_{i+1}$? | **Only document-at-a-time** |
+| Cosine measures proximity by… | **The angle between the vectors** |
+| Points in the vector space are… | **The documents** (terms are the axes) |
+| tf-idf decreases with occurrences / increases with rarity / idf matters for one-term queries | **False / True / False** |
+| Why tiered indexes? | **More efficient scoring: score the important documents first** |
+
+### 11.3 Variants of this year's quiz questions
+
+Small changes the old quizzes made to questions you've seen in [§10](#10-the-quizzes-without-answer-choices):
+
+| Variant | Answer | Why |
+|---|---|---|
+| Postings for ***to*** in S1–S3 (Quiz 3 Q8's sentences) | **S2, S3** | *To be or not to be* and *seems to do*; S1 has no *to* |
+| Postings for ***Champions*** in "May the force be with you, Champions." / "Live long and prosper, Champion." / "Champions are not made in gyms…" | **S1, S3** | *Champion* ≠ *Champions* without stemming |
+| *uci AND retrieval* with uci 0100, retrieval 0010 | **No documents match** | 0100 AND 0010 = 0000 |
+| Three sorted vs **unsorted** lists: complexity | **O(n + m + q)** vs **O(n·m·q)** | Unsorted means comparing every combination |
+| Reading 1 MB from memory is **2×** faster than from disk? | **False** (about 20–300×) | — |
+| "If it's on the Web, a crawler has the right to get it" | **False** | Ethics and law ([Web Crawling §13](topic-crawling.en-US.md#13-ethics-and-the-law)) |
+| A1 (tokenization) belongs to which architecture box? | **Text transformation** | — |
+| Is `hello!!` a token? | **Maybe: it depends on your definition of a token** | — |
+| What's bad about crawler traps? | **Hard to detect, keep the crawler busy for nothing, delay crawling other sites** | — |
+| HTTP 4xx? / 404 vs 301 | **Client error** / 404: page gone, drop it; 301: moved permanently, update the URL | — |
+| Ways to mark words in `<h1>` / `<strong>` / normal text | **Separate inverted lists per type, a field in the posting, extent lists, or separate indexes** | Putting HTML tags into the terms is not reasonable |
+| Checksums guarantee different files get different sums? | **False** | Collisions exist (and a byte sum ignores order) |
+| Near-duplicate discovery over a collection needs $O(N^2)$ comparisons? | **True** | Every pair; fingerprints/simhash make each comparison cheap |
+| Count A1 tokens in "Can't i-corp APPle OvO Bear apple2 m33 bearS>.< m 33 apples bear ovo" | **15**; most frequent: ***bear*** and ***ovo*** (2 each; only *bear* was an option) | `can t i corp apple ovo bear apple2 m33 bears m 33 apples bear ovo` |
+| Is "analysi … revea … featur … easili visibl" stemming or lemmatization? | **Stemming** | Non-words: suffixes chopped; lemmatization gives dictionary forms |
+
+---
+
+## 12. Important Definitions
 
 One line each, as you'd write them. The topic notes' quick references have more.
 
@@ -812,7 +962,7 @@ One line each, as you'd write them. The topic notes' quick references have more.
 
 ---
 
-## 12. Conceptual Questions
+## 13. Conceptual Questions
 
 The "why" behind each calculation and system, with a model answer. Each is a slide point, not outside material.
 
@@ -844,7 +994,7 @@ The "why" behind each calculation and system, with a model answer. Each is a sli
 
 ---
 
-## 13. Formula Card and Top 5 Things to Remember
+## 14. Formula Card and Top 5 Things to Remember
 
 The cheat-sheet core: every formula the calculation list needs, in one place.
 
@@ -874,4 +1024,4 @@ The cheat-sheet core: every formula the calculation list needs, in one place.
 2. Every calculation on the list has a **slide example**: P/R/AP/MAP (L26 p10–17), DCG/NDCG (L26 p37–39), PageRank A-B-C (L24 p53–56), lnc.ltc (L21 p47–53), idf table (L20 p54). Redo each by hand once; HITS and the centroid classifier have no slide numbers, so drill §4.1 and §8.1.
 3. Denominators decide the evaluation questions: recall ÷ relevant, precision ÷ retrieved, AP ÷ **total** relevant, MAP ÷ number of queries; PageRank ÷ the **voter's** out-degree.
 4. The crawler loop (`run()`) has come up three times: know what each line does and what breaks without #14 (never ends) and #15 (impolite).
-5. For the quiz questions, practice **saying why** — the reason column of §10 is what a written answer needs.
+5. Last year's final was **scenario multiple choice** ([§11](#11-past-finals-and-quiz-4-from-quizlet)): a robots.txt file, a tiny matrix, positional postings, a small graph. Go through it once timed, and for every quiz question practice **saying why** — the reason column of §10–11 is what a written answer needs.
