@@ -310,6 +310,22 @@ reproduces the algs4 demo tables | `tail`), `n`, `path` (target, -1 = none),
 ≤ 13 vertices, ≤ 32 edges, no self-loops.
 algs4 DFS demo: `{"edges": "0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3", "adj": "head"}`.
 
+### `shortest-path` (Lec 18)
+
+Single-source shortest paths on an edge-weighted digraph (or an undirected
+graph, each edge relaxed both ways): Dijkstra (indexed min-PQ keyed by
+distTo, insert / decreaseKey on relax, delMin order) or Bellman-Ford (pass
+after pass over all edges, vertex by vertex in input order, early stop when a
+pass changes nothing, a change in pass V = negative cycle, which ends the
+demo), switchable. Graph panel with weights (negative in red), edgeTo tree
+edges thick, the edge being relaxed; distTo[] / edgeTo[] table that keeps
+every overwritten value struck through (the exams' "cross out old values");
+PQ contents or pass number. Params: `edges` (`"0->1:5, 1->2:-3"` or
+undirected `"0-1:5"`, integer weights), `algo` (`dijkstra` | `bellman-ford`),
+`source`, `n`, `names` (`"A B C …"` labels in id order), `path` (target, -1 =
+none), `detail` (`edge` default | `pass`: Bellman-Ford one step per pass),
+`layout`, `code`. ≤ 12 vertices, ≤ 30 directed edges.
+
 ## How to use them in notes
 
 - Put the block right after the explanation (and the slide's code) for the
