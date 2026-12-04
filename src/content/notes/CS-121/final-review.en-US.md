@@ -907,6 +907,26 @@ Small changes the old quizzes made to questions you've seen in [§10](#10-the-qu
 | Count A1 tokens in "Can't i-corp APPle OvO Bear apple2 m33 bearS>.< m 33 apples bear ovo" | **15**; most frequent: ***bear*** and ***ovo*** (2 each; only *bear* was an option) | `can t i corp apple ovo bear apple2 m33 bears m 33 apples bear ovo` |
 | Is "analysi … revea … featur … easili visibl" stemming or lemmatization? | **Stemming** | Non-words: suffixes chopped; lemmatization gives dictionary forms |
 
+### 11.4 Older sets: what still applies
+
+Searching Quizlet by course code also turns up sets from earlier offerings taught from different slides. Use them with care:
+
+- **Out of scope this year**: BSBI/SPIMI, dictionary and postings compression (front coding, variable-byte and gamma codes), Heaps' law. They are not in this year's decks.
+- **Wrong answers exist**: one older "Quiz #2 CS 121" set marks Googlebot as *not* allowed to crawl `/foo` and `/bar` in the Quiz 1 Q12 file. That contradicts the slides and this year's graded answer ([§10.1](#101-quiz-1-intro-the-web-seo-ads-crawling-basics)): a named group **replaces** `*`.
+- A set titled "CS 121 Final" (80 terms) is from another school's Java course; ignore it.
+
+Still worth knowing from the older sets:
+
+| Question | Answer | Why |
+|---|---|---|
+| 100 crawlers, 1 s per page, 100,000 valid pages: total time? | **1,000 s** | 100,000 / 100 pages per second |
+| Same, but buggy crawlers sit idle 10 s per valid page | **≈ 10,000 s** (exactly 11,000) | (1 + 10) s × 1,000 pages per crawler |
+| What is a user-agent? | **A string identifying the type of client** | Identify your bot honestly |
+| Web admins ask you to honor robots.txt, but the bug is in your framework | **Fix the bug and restart** | It is your crawler either way |
+| If your crawler discards every URL outside `ics.uci.edu`, will it never receive external URLs from the frontier? | **False** | Other crawlers share the frontier (distributed setting) |
+| Privacy statement vs terms of use | **The privacy statement says which user data the site collects**; not every site has either | — |
+| Server hardware: which is false? | **"Many small transfers are faster than one large one"** | Each small read pays a seek |
+
 ---
 
 ## 12. Important Definitions
