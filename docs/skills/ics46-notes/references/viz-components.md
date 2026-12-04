@@ -282,6 +282,34 @@ fails"), not an error. Params: `m` (required, 2–16), `ops` (required, ≤ 16;
 `put(k)` without a value stores the put count 0, 1, 2 …), `mode`, `hashes`
 (word keys: `"S:2, E:0"`; integers use k % m), `code`.
 
+### `cuckoo-hash` (Lec 16)
+
+Cuckoo hashing: `insert(k)` checks both nests, puts k at h1(k) in T1 and kicks
+any occupant to its other nest (T2 at h2, and back), bouncing until a slot is
+free; `search(k)` / `delete(k)` look at exactly two slots (no tombstones). A
+key evicted a 3rd time ends the insert with "cycle → rehash" (O(n), not
+simulated); later ops are skipped. Switch: two tables / one table with two
+hash functions. Params: `m` (required, 2–13, size of each table), `ops`
+(required, ≤ 16; put/get/remove also accepted), `tables` (`"2"` | `"1"`, strings), `hashes`
+(`"12:1/1, 26:4/2"` = h1/h2 per key; integer keys not listed use k % m and
+(k / m) % m; word keys must be listed), `code`.
+Lec 16 Activity 1: `{"m": 11, "hashes": "12:1/1, 26:4/2, 92:4/8, 23:1/2, 28:6/2, 94:6/8, 15:4/1, 17:6/1", "ops": "insert(12); …; insert(17)"}` (17 cycles).
+
+### `graph-search` (Lec 16–17)
+
+DFS (recursive, the slides' `dfs`, call stack shown) or BFS (queue,
+`distTo`), switchable, then optionally pathTo(t) by following edgeTo back.
+Graph panel (tree edges = edgeTo, the edge being checked, current vertex),
+marked / edgeTo / distTo table, adjacency lists with the entry being
+scanned. Params: `edges` (`"0-4, 0-2"`; `"0->1"` or `"0-1"` with
+`"directed": true`) or `lists` (`"0: 3; 3: 1 5; 7:"`, always a digraph, used
+in that order), `algo` (`dfs` | `bfs`), `source` (default 0), `adj`
+(`sorted` default | `head` = add-at-head like `SinglyLinkedList::add`, which
+reproduces the algs4 demo tables | `tail`), `n`, `path` (target, -1 = none),
+`layout` (`"0:2,0 1:0,2 …"` column,row per vertex; default a circle), `code`.
+≤ 13 vertices, ≤ 32 edges, no self-loops.
+algs4 DFS demo: `{"edges": "0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3", "adj": "head"}`.
+
 ## How to use them in notes
 
 - Put the block right after the explanation (and the slide's code) for the

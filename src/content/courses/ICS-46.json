@@ -110,6 +110,17 @@
         "en-US": "Hash functions, separate chaining, linear and quadratic probing.",
         "zh-CN": "哈希函数、拉链法、线性探测与二次探测。"
       }
+    },
+    {
+      "id": "graphs",
+      "label": {
+        "en-US": "Graphs",
+        "zh-CN": "图"
+      },
+      "summary": {
+        "en-US": "Graph terminology and representations, depth-first and breadth-first search, connectivity and shortest paths.",
+        "zh-CN": "图的术语与表示、深度优先与广度优先搜索、连通性与最短路径。"
+      }
     }
   ]
 }

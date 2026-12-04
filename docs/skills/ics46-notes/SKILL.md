@@ -451,7 +451,7 @@ by hand.
 view, whose whole point is to gather each topic's material from every
 lecture in one place. Ids (from `src/content/courses/ICS-46.json`): `cpp`,
 `analysis`, `linear`, `sorting`, `trees`, `heaps`, `search-trees`,
-`hashing`. (Review sheets are not a topic: they are `kind: "review"` notes,
+`hashing`, `graphs` (added Dec 2026). (Review sheets are not a topic: they are `kind: "review"` notes,
 shown in the hub's Review view, and carry no `topics`.)
 - A lecture on one topic: a bare id (`- sorting`); the whole note, activities
   included, goes under it.
@@ -466,7 +466,7 @@ shown in the hub's Review view, and carry no `topics`.)
   whose code it holds; leave out the Quick Reference section.
 - Both language files carry the identical `topics` block, so the zh-CN
   headings use the same Arabic numbering (`## 1.`, `### 1.2`).
-- If no id fits (a new topic such as graphs), don't invent one and don't
+- If no id fits (a new topic), don't invent one and don't
   add it to the course JSON yourself: **ask Kazuha first** whether to add
   it, proposing an id, English/Chinese label and one-line summary. Only
   after he agrees does it go into `src/content/courses/ICS-46.json` (in the

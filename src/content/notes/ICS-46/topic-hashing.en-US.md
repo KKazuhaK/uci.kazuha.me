@@ -1,6 +1,6 @@
 ---
 title: "Hash Tables"
-summary: "Hash tables: buckets, hash code + compression, collisions, separate chaining (load factor, rehashing), linear probing (tombstones, primary clustering, probe counts, resizing) and quadratic probing."
+summary: "Hash tables: buckets, hash code + compression (and 31x + y for composite keys), collisions, separate chaining (load factor, rehashing), linear probing (tombstones, primary clustering, probe counts, resizing), quadratic probing, and cuckoo hashing (two nests, kick-outs, cycles and rehashing)."
 topics:
   - hashing
 kind: "topic"
@@ -17,10 +17,11 @@ order: 508
 - [4. Separate Chaining](#4-separate-chaining)
 - [5. Linear Probing](#5-linear-probing)
 - [6. Quadratic Probing](#6-quadratic-probing)
-- [7. Complete Implementation](#7-complete-implementation)
-- [8. Quick Reference & Top 5 Things to Remember](#8-quick-reference--top-5-things-to-remember)
+- [7. Cuckoo Hashing](#7-cuckoo-hashing)
+- [8. Complete Implementation](#8-complete-implementation)
+- [9. Quick Reference & Top 5 Things to Remember](#9-quick-reference--top-5-things-to-remember)
 
-> This chapter builds the hash table from the idea up: hash functions, collisions, and the two main collision-resolution families (separate chaining and open addressing with linear and quadratic probing), with complete C++ code. It assumes arrays and linked lists ([Linear Structures](topic-linear.en-US.md)), big-O analysis ([Analysis](topic-analysis.en-US.md)), and the dictionary operations of balanced search trees as the point of comparison ([Search Trees](topic-search-trees.en-US.md)).
+> This chapter builds the hash table from the idea up: hash functions, collisions, and the collision-resolution strategies (separate chaining, open addressing with linear and quadratic probing, and cuckoo hashing), with complete C++ code. It assumes arrays and linked lists ([Linear Structures](topic-linear.en-US.md)), big-O analysis ([Analysis](topic-analysis.en-US.md)), and the dictionary operations of balanced search trees as the point of comparison ([Search Trees](topic-search-trees.en-US.md)).
 
 ## 1. Hash Tables: the Idea
 
@@ -54,6 +55,23 @@ A good hash function is **deterministic** (equal keys always give the same hash)
 
 > ⚠️ **Pitfall**: In C++, `%` of a **negative** number is negative, so `hashCode(key) % m` computed on a signed integer can give an index like −2. Use an unsigned hash (`std::hash` returns `size_t`) or fix the sign before indexing.
 
+**Keys with several fields.** C++ provides `std::hash<T>` out of the box for primitive types (and `std::string`); for a composite key, hash each field and **combine** the field hash codes into one result. The usual recipe is **31x + y**: start an accumulator at 1, and for each field multiply the accumulator by a prime such as 31 and add the field's hash. The prime spreads the values over the hash space, and the multiplication makes field order matter:
+
+```cpp
+struct Date {
+    int month, day, year;
+    int hashCode() const {
+        int hash = 1;
+        hash = 31*hash + std::hash<int>{}(month);
+        hash = 31*hash + std::hash<int>{}(day);
+        hash = 31*hash + std::hash<int>{}(year);
+        return hash;
+    }
+};
+```
+
+`Date{12, 3, 2026}` (where `std::hash<int>` returns the int itself, as in GCC): 31·1 + 12 = 43 → 31·43 + 3 = 1336 → 31·1336 + 2026 = **43442**; 3/12/2026 gives a different value, whereas plain addition of the fields would collide the two dates. Hash only the fields that `==` compares, so that equal keys always get equal hash codes.
+
 ## 3. Collisions
 
 A **collision** happens when multiple elements hash to the same bucket: "banana" and "cherry" above both land in bucket 1 (like finding your assigned seat taken by someone else). Collisions can't be avoided in general: there are far more possible keys than buckets, and they occur even under the uniform hashing assumption. So a hash table needs a collision-resolution strategy. The basic question is how to let one bucket hold several items, and which structure makes insertion fast: a linked list per bucket. There are three approaches:
@@ -62,9 +80,9 @@ A **collision** happens when multiple elements hash to the same bucket: "banana"
 |---|---|---|
 | 1 | Allow multiple elements inside each bucket | **Separate chaining** |
 | 2 | Overflow to other buckets | **Linear probing** (and quadratic probing) |
-| 3 | Kick out the existing data | **Cuckoo hashing** (not covered in this chapter) |
+| 3 | Kick out the existing data | **Cuckoo hashing** ([section 7](#7-cuckoo-hashing)) |
 
-Sections 4–6 cover separate chaining, linear probing and quadratic probing.
+Sections 4–7 cover separate chaining, linear probing, quadratic probing and cuckoo hashing.
 
 ## 4. Separate Chaining
 
@@ -156,7 +174,7 @@ Deletion is easy with chaining: find the node in chain i and unlink it, as in a 
   }
 ```
 
-Because the table owns heap-allocated nodes, the destructor must delete every chain and the array, and copying is disabled (see [section 7](#7-complete-implementation)).
+Because the table owns heap-allocated nodes, the destructor must delete every chain and the array, and copying is disabled (see [section 8](#8-complete-implementation)).
 
 ### 4.3 Analysis: Load Factor
 
@@ -233,7 +251,7 @@ Hashes: 47 % 7 = 5, 3 % 7 = 3, 28 % 7 = 0, 14 % 7 = 0, 9 % 7 = 2.
 {"title": "Separate chaining check", "m": 7, "ops": "put(47, 0); put(3, 1); put(28, 2); put(14, 3); put(9, 4); put(47, 5); get(28); get(47); remove(14)"}
 ```
 
-The compiled program in [section 7](#7-complete-implementation) prints the same tables.
+The compiled program in [section 8](#8-complete-implementation) prints the same tables.
 
 </details>
 
@@ -408,7 +426,7 @@ Insert 20 → slot 7 (empty). Insert 7 → slot 7 holds 20; slot 8 is a tombston
 {"title": "Linear probing check", "mode": "linear", "m": 13, "ops": "put(18); put(3); put(16); put(22); put(21); put(8); remove(16); remove(21); get(8); put(20); put(7)"}
 ```
 
-The compiled program in [section 7](#7-complete-implementation) reproduces these tables (`X` marks a tombstone).
+The compiled program in [section 8](#8-complete-implementation) reproduces these tables (`X` marks a tombstone).
 
 </details>
 
@@ -464,7 +482,136 @@ After the insertions: 3: (7,7) · 4: (17,0) · 5: (18,2) · 6: (44,4) · 7: (33,
 
 </details>
 
-## 7. Complete Implementation
+## 7. Cuckoo Hashing
+
+Every strategy so far has an **O(n) worst case**: all keys can land in one chain or one cluster.
+
+| Structure | Search (worst) | Insert (worst) | Delete (worst) | Search / insert / delete (avg) |
+|---|---|---|---|---|
+| BST | n | n | n | log n |
+| 2-3 tree / red-black BST | log n | log n | log n | log n |
+| Separate chaining | n | n | n | 1 |
+| Open addressing (probing) | n | n | n | 1 |
+| **Cuckoo hashing** | **1** | **n** | **1** | 1 |
+
+Cuckoo hashing takes the third approach to collisions — **kick out the existing entry** — and gets **O(1) worst-case** search and delete. (The name comes from the cuckoo bird, which lays its egg in another bird's nest and pushes the owner's egg out.)
+
+### 7.1 Two Tables, Two Nests
+
+1. **Dual table setup**: two hash tables T₁ and T₂, each with m slots.
+2. **Dual hash functions**: two independent functions h₁ and h₂.
+3. **Strict placement rule**: every element x is always stored at either **h₁(x) in T₁** or **h₂(x) in T₂** — nowhere else.
+
+Those two slots are x's two possible **nests**, and the rule makes the other operations trivial:
+
+- **Search**: check T₁[h₁(x)] and T₂[h₂(x)] — **at most two probes, O(1) worst case**. If x is in neither, it is not in the table.
+- **Delete**: find x in one of its two nests and empty that slot — **O(1) worst case**. No tombstones: no search ever walks past a slot.
+
+### 7.2 Insert: Kick Out and Bounce
+
+To insert x:
+
+1. **Check both nests** first; if x is already there, stop.
+2. If T₁[h₁(x)] is **empty**, place x there.
+3. **Otherwise**, place x there anyway and **evict the existing element y**; insert y into T₂ at h₂(y).
+4. If that slot is occupied too, evict its occupant back to T₁ with h₁, and so on — **bounce between the tables until every element has a slot**.
+
+Each kick-out moves a key to its *other* nest, so the placement rule always holds. Example: two tables of size 11 with h₁(k) = k mod 11 and h₂(k) = ⌊k / 11⌋ mod 11; inserting 12, 26, 92, 23, 28, then 92 kicks 26 into T₂[2] and 23 kicks 12 into T₂[1]. Step through it, flip the layout, or try your own keys (← / → keys work when the demo is focused):
+
+```viz cuckoo-hash
+{"title": "Inserts with kick-outs, m = 11", "m": 11, "hashes": "12:1/1, 26:4/2, 92:4/8, 23:1/2, 28:6/2, 94:6/8, 15:4/1, 17:6/1", "ops": "insert(12); insert(26); insert(92); insert(23); insert(28)", "interactive": true}
+```
+
+**Insert is O(1) amortized** with high probability as long as the load factor stays low — but one insert can start a long chain of evictions.
+
+### 7.3 Cycles and Rehashing
+
+Insertions can run into an **infinite loop**: the evictions go round the same slots forever. Then the table must **rehash**: choose new hash functions h₁ and h₂ (usually with a bigger table) and insert all elements again, **O(n)**. Rehash when an **unresolvable eviction cycle** is detected or a **long chain of evictions** occurs. Ways to detect a cycle:
+
+| Method | Idea |
+|---|---|
+| Eviction count threshold | allow at most some number of evictions per insert, e.g. O(log n) |
+| Track evictions | if any element is evicted **3 times**, there is a cycle (needs an eviction history) |
+| Graph view | slots are vertices, each key is an edge joining its two nests: a connected piece with **one cycle** still fits, **two connected cycles** can never fit |
+
+Continuing the example: delete 26, insert 94 and 15, search 92 (found in T₂[8] after two probes), then insert 17. Now seven keys (12, 23, 92, 15, 28, 94, 17) all have both nests among just **six** slots (T₁[1], T₁[4], T₁[6], T₂[1], T₂[2], T₂[8]) — more keys than slots, so the evictions must cycle until a key is evicted for the third time:
+
+```viz cuckoo-hash
+{"title": "insert(17) cycles → rehash", "m": 11, "hashes": "12:1/1, 26:4/2, 92:4/8, 23:1/2, 28:6/2, 94:6/8, 15:4/1, 17:6/1", "ops": "insert(12); insert(26); insert(92); insert(23); insert(28); delete(26); insert(94); insert(15); search(92); insert(17)", "start": 23}
+```
+
+The [complete implementation](#8-complete-implementation) rehashes into tables of size 23, where all seven keys fit.
+
+### 7.4 One Table, Two Hash Functions
+
+A variation uses **one table with two hash functions** instead of two tables: each key may sit at h₁(x) or h₂(x) of the same table, and an evicted key moves to whichever of its two positions it is *not* in. Search and delete still check two slots. Switch the demo in [7.2](#72-insert-kick-out-and-bounce) to "One table" to watch it.
+
+### 7.5 Costs
+
+| Operation | Cost | Why |
+|---|---|---|
+| Lookup | **O(1) worst case** | at most two locations |
+| Delete | **O(1) worst case** | direct removal from a known slot |
+| Insert | **O(1) amortized** | with high probability under a low load factor |
+| Rehash | **O(n) worst case** | when an eviction cycle is detected |
+
+> ⚠️ **Pitfall**: "O(1) worst case" is for search and delete only. Insert's worst case is O(n) (a rehash), and a cuckoo table must keep its load factor low — even a half-empty table can fail an insert when a few keys share their nests.
+
+### 7.6 Practice
+
+#### Can every table always insert?
+
+Can a linear probing hash table always find a place for insertion without resizing? Why or why not? Can a separate chaining hash table always find a place for insertion? Why or why not? Can a cuckoo hash table always find a place for insertion without resizing? Why or why not? Describe the load factors for separate chaining, linear probing, and cuckoo hashing in terms of > or < 1. Under what condition would hash tables using separate chaining, linear probing, and cuckoo hashing be rehashed? Why? Can a rehashed entry go to the same location as the original location? Why or why not?
+
+<details>
+<summary>Solution</summary>
+
+- **Linear probing**: only while an empty slot exists. The probe sequence (h + i) % m visits every slot, so any free slot is found, but a full table (n = m) has none — and long before that, clusters make inserts slow.
+- **Separate chaining**: yes. A chain is a linked list and can always grow; the table just gets slower as chains lengthen.
+- **Cuckoo hashing**: no. Each key has only two nests, so even with free slots elsewhere the evictions can cycle (three keys whose nests are the same two slots can never fit) — the table must rehash.
+- **Load factors** α = n/m: chaining may have **α > 1** (several keys per chain); linear probing needs **α < 1** (one key per slot; kept ≤ ½ in practice); cuckoo hashing also has **α < 1** — at most one key per slot, and it is kept well below full (about half) so inserts rarely cycle.
+- **When to rehash**: chaining when α passes a threshold (long chains → slow search); linear probing when α ≥ ½ (probe counts blow up near a full table; rehashing also clears tombstones), halving at ≤ ⅛; cuckoo hashing when an eviction cycle or a too-long eviction chain is detected (or α gets too high).
+- **Same location after a rehash?** It can happen by coincidence, but it is not guaranteed: the index depends on the table size or on the new hash functions (k = 3: 3 % 7 = 3 and 3 % 14 = 3, but k = 10: 10 % 7 = 3, 10 % 14 = 10). That is why a rehash must recompute every key's index instead of copying slots.
+
+</details>
+
+#### Linear, quadratic and cuckoo on the same keys
+
+Given the following keys and their corresponding hash value, insert the keys into a linear probing hash table and a quadratic probing hash table. Both tables are of size 7. For the quadratic probing, use this hash function: h(x, i) = h(x) + i².
+
+| key | A | D | L | M | N | S | X |
+|---|---|---|---|---|---|---|---|
+| hash | 1 | 5 | 6 | 0 | 1 | 6 | 4 |
+
+Insert the keys into a cuckoo hash table with 2 tables of size 4 each. Assume that the hash function is used as the h₁(x). h₂(x) = h₁(x)². The hash index will need to be in the range of [0, 3].
+
+<details>
+<summary>Solution</summary>
+
+Insert in the order A, D, L, M, N, S, X.
+
+**Linear probing** (m = 7): A→1, D→5, L→6, M→0; N: 1 taken → 2; S: 6, 0, 1, 2 taken → 3; X→4.
+
+**Quadratic probing** (m = 7): A→1, D→5, L→6, M→0; N: 1 taken, (1 + 1) % 7 = 2; S: 6 taken, (6 + 1) % 7 = 0 taken, (6 + 4) % 7 = 3; X→4.
+
+| slot | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| linear | M | A | N | S | X | D | L |
+| quadratic | M | A | N | S | X | D | L |
+
+Both end the same here, but S got to slot 3 differently: 5 probes (6, 0, 1, 2, 3) vs 3 probes (6, 0, 3).
+
+**Cuckoo** (h₁ = hash % 4, h₂ = hash² % 4): A 1/1, D 1/1, L 2/0, M 0/0, N 1/1, S 2/0, X 0/0.
+
+A → T₁[1]; D kicks A to T₂[1]; L → T₁[2]; M → T₁[0]. Then **N fails**: A, D and N all have nests T₁[1] and T₂[1] — three keys, two slots — so the evictions cycle (D is evicted a third time) and the table must **rehash** with new functions or a bigger table. S and X would fail too: L, M, S, X all live in T₁[0], T₁[2], T₂[0] — four keys, three slots. These hash functions can't hold the keys at any table state.
+
+```viz cuckoo-hash
+{"title": "Cuckoo, 2 tables of 4", "m": 4, "hashes": "A:1/1, D:1/1, L:2/0, M:0/0, N:1/1, S:2/0, X:0/0", "ops": "insert(A); insert(D); insert(L); insert(M); insert(N); insert(S); insert(X)"}
+```
+
+</details>
+
+## 8. Complete Implementation
 
 Two class templates cover the chapter: `SeparateChaining` (m buckets, chains of nodes, `rehash`, destructor) and `OpenAddressing`, one template whose `Quadratic` flag selects linear or quadratic probing (tombstones as a `Deleted` state, `rehash` clears them). `main` replays the three practice problems; the table sizes are set by the constructors (7 and 13). `X` marks a tombstone and `.` an empty slot.
 
@@ -778,16 +925,101 @@ find(19): slot 10, value 6, 3 probes
 13 keys that all hash to slot 0: 7 stored, 6 rejected
 ```
 
-## 8. Quick Reference & Top 5 Things to Remember
+`CuckooHash`: `int` keys, two tables with h₁(k) = k % m and h₂(k) = (k / m) % m, the "evicted 3 times" cycle rule, and a rehash that grows the table to 2m + 1 (which changes both hash functions, since they depend on m). `main` replays the cuckoo example from [7.3](#73-cycles-and-rehashing).
 
-| | Separate chaining | Linear probing | Quadratic probing |
-|---|---|---|---|
-| Storage | array of m linked lists | one array, keys in the slots | one array |
-| Collision | add to the chain (at the head) | try (h + i) % m | try (h + i²) % m |
-| Search stops at | end of chain i | the key or an **empty** slot | the key or an empty slot |
-| Delete | unlink the node | tombstone | tombstone |
-| Load factor α = n/m | average chain length, may be > 1 | must be < 1; keep ≈ ½ | must be < 1 |
-| Average / worst | O(1) / O(n) | O(1) / O(n) | O(1) / O(n) |
+```cpp
+#include <iostream>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+class CuckooHash {
+public:
+    explicit CuckooHash(int m = 11) : m(m), T1(m, EMPTY), T2(m, EMPTY) {}
+
+    bool search(int x) const {              // at most 2 probes
+        return T1[h1(x)] == x || T2[h2(x)] == x;
+    }
+    void remove(int x) {                    // no tombstones needed
+        if (T1[h1(x)] == x) { T1[h1(x)] = EMPTY; --n; }
+        else if (T2[h2(x)] == x) { T2[h2(x)] = EMPTY; --n; }
+    }
+    void insert(int x) {
+        if (search(x)) return;              // check both nests first
+        std::unordered_map<int, int> evicted;
+        for (int t = 0; ; t = 1 - t) {      // T1, T2, T1, ...
+            int& slot = (t == 0) ? T1[h1(x)] : T2[h2(x)];
+            if (slot == EMPTY) { slot = x; ++n; return; }
+            std::swap(x, slot);             // kick out: x = evicted key
+            if (++evicted[x] == 3) {        // cycle detected
+                rehash(2 * m + 1);
+                insert(x);
+                return;
+            }
+        }
+    }
+    void print() const {
+        std::cout << "m = " << m << ", n = " << n << '\n';
+        for (const auto* T : {&T1, &T2}) {
+            std::cout << (T == &T1 ? "T1:" : "T2:");
+            for (int k : *T) std::cout << ' ' << (k == EMPTY ? "." : std::to_string(k));
+            std::cout << '\n';
+        }
+    }
+private:
+    static constexpr int EMPTY = -1;
+    int m, n = 0;
+    std::vector<int> T1, T2;
+    int h1(int k) const { return k % m; }
+    int h2(int k) const { return (k / m) % m; }
+    void rehash(int newM) {                 // O(n): new functions, reinsert all
+        std::vector<int> keys;
+        for (int k : T1) if (k != EMPTY) keys.push_back(k);
+        for (int k : T2) if (k != EMPTY) keys.push_back(k);
+        m = newM; n = 0;
+        T1.assign(m, EMPTY); T2.assign(m, EMPTY);
+        for (int k : keys) insert(k);
+    }
+};
+
+int main() {
+    CuckooHash h(11);
+    for (int k : {12, 26, 92, 23, 28}) h.insert(k);
+    h.remove(26);
+    h.insert(94); h.insert(15);
+    std::cout << std::boolalpha << "search(92): " << h.search(92) << '\n';
+    h.print();
+    h.insert(17);                           // cycle → rehash to m = 23
+    std::cout << "after insert(17):\n";
+    h.print();
+}
+```
+
+Output:
+
+```text
+search(92): true
+m = 11, n = 6
+T1: . 23 . . 15 . 94 . . . .
+T2: . 12 28 . . . . . 92 . .
+after insert(17):
+m = 23, n = 7
+T1: 92 . 94 . . 28 . . . . . . 12 . . 15 . 17 . . . . .
+T2: . 23 . . . . . . . . . . . . . . . . . . . . .
+```
+
+## 9. Quick Reference & Top 5 Things to Remember
+
+| | Separate chaining | Linear probing | Quadratic probing | Cuckoo hashing |
+|---|---|---|---|---|
+| Storage | array of m linked lists | one array, keys in the slots | one array | two arrays (or one, two hash functions) |
+| Collision | add to the chain (at the head) | try (h + i) % m | try (h + i²) % m | kick the occupant to its other nest |
+| Search looks at | chain i | slots up to the key or an **empty** slot | same | exactly 2 slots |
+| Delete | unlink the node | tombstone | tombstone | empty the slot |
+| Load factor α = n/m | average chain length, may be > 1 | must be < 1; keep ≈ ½ | must be < 1 | < 1, kept low |
+| Search worst case | O(n) | O(n) | O(n) | **O(1)** |
+| Insert | O(1) avg | O(1) avg | O(1) avg | O(1) amortized; cycle → rehash O(n) |
 
 **Top 5 things to remember**
 
@@ -795,4 +1027,4 @@ find(19): slot 10, value 6, 3 probes
 2. Average cost is proportional to the load factor n/m; keep it constant by growing m with n (double at ½, halve at ⅛ for probing), and a resize means rehashing every key: O(n) once, amortized O(1).
 3. Linear probing search stops only at the key or an empty slot, so deletion must leave a tombstone; search skips tombstones, insert may reuse them.
 4. Linear probing is fast in practice (memory, locality, cache) but suffers primary clustering; probes ≈ ½(1 + 1/(1−α)) for hits and ½(1 + 1/(1−α)²) for misses, so keep α ≈ ½.
-5. Quadratic probing uses (h(k) + c₁i + c₂i²) % m with c₂ ≠ 0 (c₂ = 0 is linear); hash tables give O(1) average but O(n) worst case and no ordered operations.
+5. Quadratic probing uses (h(k) + c₁i + c₂i²) % m with c₂ ≠ 0 (c₂ = 0 is linear); cuckoo hashing keeps each key in one of exactly two nests, so search and delete are O(1) worst case, while an eviction cycle forces an O(n) rehash. No hash table supports ordered operations.
