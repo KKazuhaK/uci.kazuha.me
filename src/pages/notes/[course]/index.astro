@@ -33,13 +33,20 @@ const byWeek = groups[0]?.unit === "week";
 const unified = !!topics?.length && topics.every((t) => t.entries.length === 1 && t.entries[0]!.group.kind === "topic");
 const unitGroups = groups.filter((g) => g.kind === "unit");
 const reviewGroups = groups.filter((g) => g.kind === "review");
-// Views offered on this hub: topic (when the course has topics), unit, review (when it has review notes).
-const views = [...(topics ? ["topic"] : []), "unit", ...(reviewGroups.length ? ["review"] : [])];
+// Views offered on this hub: topic (when the course has topics), unit, review (when it has review
+// notes), bank (when it has question banks).
+const views = [...(topics ? ["topic"] : []), "unit", ...(reviewGroups.length ? ["review"] : []), ...(banks.length ? ["bank"] : [])];
+const bankCards = banks.map((bk) => {
+  const qs = bk.data.questions;
+  return { id: bk.id, href: bankUrl(c.code, parseBankId(bk.id).slug), title: bk.data.title, summary: bk.data.summary, n: qs.length,
+    real: qs.filter((q) => q.kind === "real").length, pred: qs.filter((q) => q.kind === "pred").length,
+    ids: qs.map((q) => q.id) };
+});
 const multiView = views.length > 1;
 
 const S = {
-  "en-US": { ready: "Available", other: "Other language only", open: "Open →", openOther: "Open other lang →", byTopic: "By topic", byUnit: byWeek ? "By week" : "By lecture", byReview: "Review", topicNote: "Topic note", topicN: (n: number) => `Topic ${n}`, searchPh: "Search notes…", view: "View", topicsNav: "Topics", notes: (n: number) => `${n} note${n === 1 ? "" : "s"}` },
-  "zh-CN": { ready: "已就绪", other: "仅另一语言可用", open: "打开 →", openOther: "打开现有版本 →", byTopic: "按话题", byUnit: byWeek ? "按周" : "按讲", byReview: "复习", topicNote: "话题笔记", topicN: (n: number) => `话题 ${n}`, searchPh: "搜索笔记…", view: "视图", topicsNav: "话题", notes: (n: number) => `${n} 篇` },
+  "en-US": { ready: "Available", other: "Other language only", open: "Open →", openOther: "Open other lang →", byTopic: "By topic", byUnit: byWeek ? "By week" : "By lecture", byReview: "Review", byBank: "Question banks", bankBadge: "Question bank", questions: (n: number) => `${n} questions`, real: (n: number) => `${n} past exam`, pred: (n: number) => `${n} practice`, start: "Start →", resume: "Continue →", topicNote: "Topic note", topicN: (n: number) => `Topic ${n}`, searchPh: "Search notes…", view: "View", topicsNav: "Topics", notes: (n: number) => `${n} note${n === 1 ? "" : "s"}` },
+  "zh-CN": { ready: "已就绪", other: "仅另一语言可用", open: "打开 →", openOther: "打开现有版本 →", byTopic: "按话题", byUnit: byWeek ? "按周" : "按讲", byReview: "复习", byBank: "题库", bankBadge: "题库", questions: (n: number) => `${n} 题`, real: (n: number) => `真题 ${n}`, pred: (n: number) => `预测 ${n}`, start: "开始 →", resume: "继续 →", topicNote: "话题笔记", topicN: (n: number) => `话题 ${n}`, searchPh: "搜索笔记…", view: "视图", topicsNav: "话题", notes: (n: number) => `${n} 篇` },
 } satisfies Record<Lang, unknown>;
 
 function card(group: (typeof groups)[number], lang: Lang) {
@@ -104,6 +111,7 @@ function topicCard(entry: TopicEntry, lang: Lang) {
             {topics && <button type="button" data-hub-view-btn="topic">{S[l].byTopic}</button>}
             <button type="button" data-hub-view-btn="unit">{S[l].byUnit}</button>
             {reviewGroups.length > 0 && <button type="button" data-hub-view-btn="review">{S[l].byReview}</button>}
+            {banks.length > 0 && <button type="button" data-hub-view-btn="bank">{S[l].byBank}</button>}
           </div>
         ))}
         {topics && !unified && LANGS.map((l) => (
@@ -112,12 +120,6 @@ function topicCard(entry: TopicEntry, lang: Lang) {
               <a class="topic-chip" href={`#topic-${t.id}`}>{t.label[l]}{t.entries.length > 1 && <span class="topic-chip-n">{t.entries.length}</span>}</a>
             ))}
           </nav>
-        ))}
-        {banks.map((bk) => (
-          <a class="hub-bank" href={bankUrl(c.code, parseBankId(bk.id).slug)}>
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>
-            {LANGS.map((l) => <span data-pane={l} lang={l}>{bk.data.title[l]}</span>)}
-          </a>
         ))}
         <div class="hub-search" role="search" data-search-url={url(`notes/${courseSlug(c.code)}/search.json`)}
           data-search-page={url(`notes/${courseSlug(c.code)}/search/`)}>
@@ -218,8 +220,52 @@ function topicCard(entry: TopicEntry, lang: Lang) {
         ))}
       </div>
     ))}
+
+    {banks.length > 0 && LANGS.map((l) => (
+      <div class="week-grid" data-pane={l} lang={l} data-view="bank">
+        {bankCards.map((b) => (
+          <article class="card week-card gold bank-card" data-bank={b.id} data-n={b.n} data-ids={b.ids.join(" ")}>
+            <span class="week-badge">{S[l].bankBadge}</span>
+            <h3>{b.title[l]}</h3>
+            <p class="week-summary">{b.summary[l]}</p>
+            <p class="week-date">{S[l].questions(b.n)}{b.real > 0 && b.pred > 0 && <> · {S[l].real(b.real)} · {S[l].pred(b.pred)}</>}</p>
+            <div class="week-meta-row">
+              <span class="note-state bank-progress" hidden></span>
+              <a href={b.href} class="btn-open" data-start={S[l].start} data-resume={S[l].resume}>{S[l].start}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    ))}
   </main>
 </BaseLayout>
+
+<script>
+  // Question bank cards: progress from the bank page's own record
+  // (localStorage["kzh-bank:<COURSE>/<slug>"], see scripts/bank.ts).
+  const DONE = {
+    "en-US": (d: number, n: number, ok: number) => `Answered ${d} / ${n} · ${ok} correct`,
+    "zh-CN": (d: number, n: number, ok: number) => `已做 ${d} / ${n} · 答对 ${ok}`,
+  } as const;
+  function showBankProgress() {
+  for (const el of document.querySelectorAll<HTMLElement>(".bank-card")) {
+    let ans: Record<string, { ok?: boolean }> = {};
+    try { ans = (JSON.parse(localStorage.getItem(`kzh-bank:${el.dataset["bank"]}`) ?? "null") as { ans?: typeof ans } | null)?.ans ?? {}; } catch {}
+    const ids = (el.dataset["ids"] ?? "").split(" ").filter((id) => Object.hasOwn(ans, id));
+    if (!ids.length) continue;
+    const lang = el.closest<HTMLElement>("[lang]")?.lang === "zh-CN" ? "zh-CN" : "en-US";
+    const prog = el.querySelector<HTMLElement>(".bank-progress")!;
+    prog.textContent = DONE[lang](ids.length, Number(el.dataset["n"]), ids.filter((id) => ans[id]?.ok).length);
+    prog.hidden = false;
+    prog.classList.add("ready");
+    const btn = el.querySelector<HTMLElement>(".btn-open")!;
+    btn.textContent = btn.dataset["resume"] ?? btn.textContent;
+  }
+  }
+  showBankProgress();
+  // Coming back from a bank page via the back/forward cache: refresh the numbers.
+  window.addEventListener("pageshow", (e) => { if (e.persisted) showBankProgress(); });
+</script>
 
 <script>
   const KEY = "kzh-hub-view";
@@ -382,11 +428,8 @@ function topicCard(entry: TopicEntry, lang: Lang) {
 </script>
 
 <style>
-  .hub-bank {
-    display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; padding: 8px 14px; border-radius: var(--r-pill);
-    background: var(--uci-gold-soft); color: var(--ink); border: 1px solid transparent; white-space: nowrap;
-  }
-  .hub-bank:hover { border-color: var(--uci-gold); }
+  .bank-card .btn-open { margin-left: auto; }
+  .bank-card .bank-progress { text-transform: none; letter-spacing: 0; }
   .hub-search { position: relative; margin-left: auto; flex: 0 1 320px; min-width: 200px; display: flex; align-items: center; }
   .hub-search-icon { position: absolute; left: 12px; color: var(--subtle); pointer-events: none; }
   .hub-search-input {
@@ -421,7 +464,8 @@ function topicCard(entry: TopicEntry, lang: Lang) {
   @media (max-width: 736px), (hover: none) { .hub-search-kbd { display: none; } }
   :global(html[data-hub-view="topic"]) [data-view]:not([data-view="topic"]),
   :global(html[data-hub-view="unit"]) [data-view]:not([data-view="unit"]),
-  :global(html[data-hub-view="review"]) [data-view]:not([data-view="review"]) {
+  :global(html[data-hub-view="review"]) [data-view]:not([data-view="review"]),
+  :global(html[data-hub-view="bank"]) [data-view]:not([data-view="bank"]) {
     display: none !important;
   }
   .hub-toolbar {

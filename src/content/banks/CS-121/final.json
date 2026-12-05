@@ -2029,7 +2029,7 @@
     "Past quizzes"
    ],
    "type": "single",
-   "q": "Incidence matrix (pages 1–4): apple 0100, information 0011, retrieval 1010, zebra 1010. Result of: information AND retrieval?",
+   "q": "Incidence matrix (pages 1–4):\n\n| | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| apple | 0 | 1 | 0 | 0 |\n| information | 0 | 0 | 1 | 1 |\n| retrieval | 1 | 0 | 1 | 0 |\n| zebra | 1 | 0 | 1 | 0 |\n\nResult of: **information AND retrieval**?",
    "options": [
     "page 3",
     "no documents match",
@@ -2047,7 +2047,7 @@
     "Past quizzes"
    ],
    "type": "single",
-   "q": "Incidence matrix: uci 0100, info 0011, retrieval 0010, zebra 1010. Result of: uci AND retrieval?",
+   "q": "Incidence matrix (pages 1–4):\n\n| | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| uci | 0 | 1 | 0 | 0 |\n| info | 0 | 0 | 1 | 1 |\n| retrieval | 0 | 0 | 1 | 0 |\n| zebra | 1 | 0 | 1 | 0 |\n\nResult of: **uci AND retrieval**?",
    "options": [
     "page 2",
     "page 3",
@@ -2065,7 +2065,7 @@
     "Past final"
    ],
    "type": "single",
-   "q": "Matrix (D1 D2 D3): T1 1 0 1, T2 0 1 1, T3 1 1 0, T4 0 0 1. Query (T1 AND T3) OR (T2 AND NOT T4)?",
+   "q": "Incidence matrix:\n\n| | D1 | D2 | D3 |\n|---|---|---|---|\n| T1 | 1 | 0 | 1 |\n| T2 | 0 | 1 | 1 |\n| T3 | 1 | 1 | 0 |\n| T4 | 0 | 0 | 1 |\n\nQuery: **(T1 AND T3) OR (T2 AND NOT T4)**?",
    "options": [
     "D1, D2",
     "D1, D3",
@@ -3207,7 +3207,7 @@
     "Past final"
    ],
    "type": "single",
-   "q": "Random surfer on page A, which links to B, C, D. Teleport probability 1 − d = 0.15. If the surfer does not teleport, what is the probability of going to B (as the options model it)?",
+   "q": "A random surfer is on page A, which links to B, C and D. Teleport probability 1 − d = 0.15. If the surfer does not teleport, what is the probability of going to B (as the options model it)?\n\n```mermaid\ngraph LR\n  A --> B\n  A --> C\n  A --> D\n```",
    "options": [
     "0.85 × 1/3",
     "1/3",
@@ -3243,7 +3243,7 @@
     "Past final"
    ],
    "type": "single",
-   "q": "Graph: A → B, C, D; B → A, C; C → none; D → B, C. PageRank of C after 1 iteration (d = 0.85, all start at 1)?",
+   "q": "PageRank of C after 1 iteration on this graph (d = 0.85, all pages start at 1)?\n\n```mermaid\ngraph LR\n  A --> B\n  A --> C\n  A --> D\n  B --> A\n  B --> C\n  D --> B\n  D --> C\n```\n\nEdges: A → B, C, D; B → A, C; C has no out-links; D → B, C.",
    "options": [
     "0.15 + 0.85 × (1/2)",
     "0.15 + 0.85 × (1/3)",
@@ -3261,7 +3261,7 @@
     "Slides L24"
    ],
    "type": "single",
-   "q": "Slides' graph A → B, B → C, C → A and C → B, d = 0.85, all start at 1. PR(B) after iteration 1?",
+   "q": "The slides' graph below, d = 0.85, all pages start at 1. PR(B) after iteration 1?\n\n```mermaid\ngraph LR\n  A --> B\n  B --> C\n  C --> A\n  C --> B\n```\n\nEdges: A → B, B → C, C → A, C → B.",
    "options": [
     "1.0",
     "1.425",
@@ -3279,7 +3279,7 @@
     "Slides L24"
    ],
    "type": "single",
-   "q": "Same graph. With the Google-paper form of PageRank, what do the PageRanks of all N pages always sum to?",
+   "q": "On the graph below (the slides' PageRank example), with the Google-paper form of PageRank, what do the PageRanks of all N pages always sum to?\n\n```mermaid\ngraph LR\n  A --> B\n  B --> C\n  C --> A\n  C --> B\n```",
    "options": [
     "1",
     "N",
@@ -3310,7 +3310,7 @@
    "kind": "pred",
    "src": [],
    "type": "single",
-   "q": "Alice → AT&T, Sprint; Bob → AT&T, Sprint, Tmob. All h = a = 1. After one iteration (unscaled), what are h(Bob) and a(Tmob)?",
+   "q": "All h = a = 1. After one iteration (unscaled), what are h(Bob) and a(Tmob)?\n\n```mermaid\ngraph LR\n  Alice --> ATT[\"AT&T\"]\n  Alice --> Sprint\n  Bob --> ATT\n  Bob --> Sprint\n  Bob --> Tmob\n```\n\nLinks: Alice → AT&T, Sprint; Bob → AT&T, Sprint, Tmob.",
    "options": [
     "h(Bob) = 3, a(Tmob) = 1",
     "h(Bob) = 2, a(Tmob) = 2",

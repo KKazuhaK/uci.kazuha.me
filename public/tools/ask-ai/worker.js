@@ -170,9 +170,9 @@ async function exchangeCode(code, env, workerURL) {
 // Grades one short answer from a question bank page (notes/<course>/question-bank/<slug>/,
 // contract in docs/question-banks.md). Public like the page widget, so it is
 // limited per IP and only answers the site's own origins. Same model as chat:
-// Gemma 4 26B A4B is the cheapest capable text model on the free plan, and its
-// thinking pass is kept on because judging an answer against a rubric is
-// exactly where it helps (≈ 15–40 neurons per grade).
+// Gemma 4 26B A4B is the cheapest capable text model on the free plan. Thinking
+// is on only for code answers (see handleGrade), so prose grades come back in a
+// few seconds (≈ 10 neurons each; code ≈ 30–60).
 const GRADE_MAX_PER_WINDOW = 20;       // grades per IP …
 const GRADE_WINDOW         = 10 * 60;  // … per this many seconds
 const GRADE_LIMITS = { question: 3000, model: 3000, answer: 3000, keyword: 60, groups: 10, perGroup: 8, instructions: 2000, rubric: 1000 };
@@ -334,10 +334,12 @@ async function handleGrade(request, env, origin, url) {
   try {
     out = await env.AI.run(AI_MODEL, {
       messages: gradePrompt(g),
-      // Reasoning tokens count against max_tokens; the JSON itself is short.
-      max_tokens: 2048,
+      // Thinking only for code answers (tracing code needs it; it takes ~15–20 s).
+      // Prose answers are compared against a model answer, which the model does well
+      // without it in a few seconds. Reasoning tokens count against max_tokens.
+      max_tokens: g.code ? 2048 : 600,
       temperature: 0.2,
-      chat_template_kwargs: { enable_thinking: true },
+      chat_template_kwargs: { enable_thinking: !!g.code },
     });
   } catch (err) {
     const msg = String(err && err.message || err);

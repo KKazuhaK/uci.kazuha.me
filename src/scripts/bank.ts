@@ -3,6 +3,7 @@
 // (kzh-bank:<COURSE>/<slug>). Spec: docs/question-banks.md.
 import type { ClientBank, ClientQuestion, Html } from "../lib/banks";
 import { bindCodeUi } from "./reader/code-ui";
+import { applyMermaidRendering } from "./reader/mermaid";
 
 type Lang = "en-US" | "zh-CN";
 type Rec = { n: number; c: number; ok: boolean; at: number };
@@ -22,7 +23,7 @@ const T = {
     right: "✓ Right", wrong: "✗ Not quite", answer: "Answer", model: "Model answer", why: "Why", review: "Review in the notes ↗",
     multi: "Select every correct choice.", choose: "— choose —", last: (ok: boolean, n: number) => `last time ${ok ? "✓" : "✗"} (${n}×)`,
     kw: (h: number, n: number) => `Key points covered: ${h} / ${n}`, selfMark: "How did you do?", iWasRight: "I got it", iWasWrong: "I missed it",
-    ai: "Check with AI", aiBusy: "Checking…", aiFail: "The AI check is unavailable right now.",
+    ai: "Check with AI", aiAgain: "Check again", aiBusy: "Checking…", aiWait: (s: number) => `AI is checking your answer… ${s}s`, aiFail: "The AI check is unavailable right now.", showModel: "Show the answer",
     verdict: { correct: "AI: correct", partial: "AI: partly correct", incorrect: "AI: incorrect" },
     none: "No question matches these filters.", cell: (i: number) => `Question ${i}`,
     exportT: "Copy progress", exportP: "Copied. Paste it into Import progress on another device.", exportManual: "Select and copy the text below.",
@@ -36,7 +37,7 @@ const T = {
     right: "✓ 答对了", wrong: "✗ 不对", answer: "正确答案", model: "参考答案", why: "解析", review: "回笔记复习 ↗",
     multi: "多选题：选出全部正确项。", choose: "— 选择 —", last: (ok: boolean, n: number) => `上次${ok ? "✓" : "✗"}（${n} 次）`,
     kw: (h: number, n: number) => `覆盖要点：${h} / ${n}`, selfMark: "你答得怎么样？", iWasRight: "我答对了", iWasWrong: "没答对",
-    ai: "AI 批改", aiBusy: "批改中…", aiFail: "AI 批改暂时不可用。",
+    ai: "AI 批改", aiAgain: "重新批改", aiBusy: "批改中…", aiWait: (s: number) => `AI 正在批改… ${s} 秒`, aiFail: "AI 批改暂时不可用。", showModel: "显示参考答案",
     verdict: { correct: "AI：正确", partial: "AI：部分正确", incorrect: "AI：不正确" },
     none: "没有符合筛选条件的题目。", cell: (i: number) => `第 ${i} 题`,
     exportT: "复制进度", exportP: "已复制。到另一台设备的「导入进度」里粘贴即可。", exportManual: "请全选并复制下面的文本。",
@@ -96,7 +97,10 @@ export function startBank(): void {
   let submitted = false;
   let revealed = false;
   let aiNote = "";
-  let aiBusy = false;   // a grade request is in flight
+  let showModel = false; // short answers with an AI grader: the model answer stays folded until asked
+  let aiStart = 0;       // when the running grade request started (for the seconds counter)
+  let aiPending: number | null = null; // attemptNo of the grade request in flight
+  const aiBusy = () => aiPending === attemptNo;
   let attemptNo = 0;    // bumped on every new attempt, so a late grade is dropped
   // The current short answer has been self-marked (this attempt).
   let marked = false;
@@ -217,13 +221,21 @@ export function startBank(): void {
       fb = `<div class="bk-fb markdown-body ${ok ? "ok" : "no"}"><h3>${esc(ok ? L.right : L.wrong)}</h3>${ok ? "" : `<p><b>${esc(L.answer)}:</b><br>${answerHtml(x)}</p>`}${tail}</div>`;
     } else if (submitted && x.type === "short") {
       const hits = kwHits(x, typeof pick === "string" ? pick : "");
+      // With an AI grader the answer is graded on submit and the model answer (and the
+      // keywords, which give it away) stay folded behind "Show the answer".
+      const open = !B.grader.ai || showModel || marked;
+      const aiLine = aiBusy()
+        ? `<div class="bk-ai bk-ai-wait" aria-live="polite">${esc(L.aiWait(Math.floor((Date.now() - aiStart) / 1000)))}</div>`
+        : aiNote ? `<div class="bk-ai" aria-live="polite">${esc(aiNote)}</div>` : "";
       fb = `<div class="bk-fb markdown-body${marked ? (S.ans[x.id]?.ok ? " ok" : " no") : ""}">` +
-        (x.keywords.length ? `<p><b>${esc(L.kw(hits.filter(Boolean).length, hits.length))}</b></p><div class="bk-kw">${x.keywords.map((g, i) => `<span class="${hits[i] ? "hit" : ""}">${esc(g[0] ?? "")}</span>`).join("")}</div>` : "") +
-        `<p><b>${esc(L.model)}:</b></p>${x.model ? h(x.model) : ""}${tail}` +
-        (aiNote ? `<div class="bk-ai">${esc(aiNote)}</div>` : "") +
+        aiLine +
+        (open
+          ? (x.keywords.length ? `<p><b>${esc(L.kw(hits.filter(Boolean).length, hits.length))}</b></p><div class="bk-kw">${x.keywords.map((g, i) => `<span class="${hits[i] ? "hit" : ""}">${esc(g[0] ?? "")}</span>`).join("")}</div>` : "") +
+            `<p><b>${esc(L.model)}:</b></p>${x.model ? h(x.model) : ""}${tail}`
+          : `<div class="bk-acts"><button type="button" class="bk-btn" data-act="show-model">${esc(L.showModel)}</button></div>`) +
         (marked
           ? `<h3>${esc(S.ans[x.id]?.ok ? L.right : L.wrong)}</h3>`
-          : `<p><b>${esc(L.selfMark)}</b></p><div class="bk-acts"><button type="button" class="bk-btn" data-act="mark-ok">${esc(L.iWasRight)}</button><button type="button" class="bk-btn" data-act="mark-no">${esc(L.iWasWrong)}</button>${B.grader.ai ? `<button type="button" class="bk-btn" data-act="ai"${aiBusy ? " disabled" : ""}>${esc(aiBusy ? L.aiBusy : L.ai)}</button>` : ""}</div>`) +
+          : `<p><b>${esc(L.selfMark)}</b></p><div class="bk-acts"><button type="button" class="bk-btn" data-act="mark-ok">${esc(L.iWasRight)}</button><button type="button" class="bk-btn" data-act="mark-no">${esc(L.iWasWrong)}</button>${B.grader.ai && !aiBusy() ? `<button type="button" class="bk-btn" data-act="ai">${esc(aiNote ? L.aiAgain : L.ai)}</button>` : ""}</div>`) +
         `</div>`;
     }
 
@@ -232,7 +244,21 @@ export function startBank(): void {
       (!submitted && !hide ? `<button type="button" class="bk-btn" data-act="skip">${esc(L.skip)}</button>` : "") + `</div>`;
     // The buttons sit right under the answer, above the feedback, so Submit and
     // Next are in the same spot (feedback appears below them, not above).
-    card!.innerHTML = `${meta}<div class="bk-q prose markdown-body">${h(x.q)}</div>${body}${acts}${fb}`;
+    // The question block is kept while the same question stays on screen (picking an
+    // option, submitting, starring re-render only the rest), so a drawn Mermaid figure
+    // or an expanded code block isn't rebuilt on every click.
+    const qKey = `${x.id}|${ui()}`;
+    const qEl = card!.querySelector<HTMLElement>(":scope > .bk-q");
+    if (qEl && qEl.dataset["key"] === qKey) {
+      while (qEl.previousSibling) qEl.previousSibling.remove();
+      while (qEl.nextSibling) qEl.nextSibling.remove();
+      qEl.insertAdjacentHTML("beforebegin", meta);
+      qEl.insertAdjacentHTML("afterend", `${body}${acts}${fb}`);
+    } else {
+      card!.innerHTML = `${meta}<div class="bk-q prose markdown-body" data-key="${esc(qKey)}">${h(x.q)}</div>${body}${acts}${fb}`;
+      const q = card!.querySelector<HTMLElement>(":scope > .bk-q")!;
+      void applyMermaidRendering(q, ui());
+    }
     grid();
     writeUrl();
   }
@@ -240,7 +266,7 @@ export function startBank(): void {
   function go(i: number) {
     if (!view.length) { render(); return; }
     cur = ((i % view.length) + view.length) % view.length;
-    pick = null; submitted = false; revealed = false; aiNote = ""; marked = false; recallText = ""; attemptNo++;
+    pick = null; submitted = false; revealed = false; aiNote = ""; marked = false; recallText = ""; showModel = false; attemptNo++;
     render();
   }
   function record(x: ClientQuestion, ok: boolean) {
@@ -253,7 +279,9 @@ export function startBank(): void {
     if (!x || submitted) return;
     if (x.type === "short") {
       if (typeof pick !== "string" || !pick.trim()) return;
-      submitted = true; render(); return;
+      submitted = true; render();
+      if (B.grader.ai) void aiGrade();
+      return;
     }
     if (x.type === "match") { if (!Array.isArray(pick) || x.rows.some((_, i) => (pick as (number | null)[])[i] == null)) return; }
     else if (pick == null || (Array.isArray(pick) && !pick.length)) return;
@@ -265,11 +293,17 @@ export function startBank(): void {
 
   async function aiGrade() {
     const x = view[cur];
-    if (!x || !B.grader.ai || typeof pick !== "string" || aiBusy) return;
-    aiBusy = true;
+    if (!x || !B.grader.ai || typeof pick !== "string" || aiBusy()) return;
+    aiPending = attemptNo;
+    aiStart = Date.now();
+    aiNote = "";
     const attempt = attemptNo;
-    const btn = card!.querySelector<HTMLButtonElement>('[data-act="ai"]');
-    if (btn) { btn.disabled = true; btn.textContent = t().aiBusy; }
+    render();
+    // Seconds counter while waiting (updates only the status line).
+    const tick = setInterval(() => {
+      const el = card!.querySelector<HTMLElement>(".bk-ai-wait");
+      if (el) el.textContent = t().aiWait(Math.floor((Date.now() - aiStart) / 1000));
+    }, 1000);
     const req: GradeRequest = { bank: B.id, id: x.id, lang: ui(), question: x.plain, model: x.modelPlain, keywords: x.keywords, answer: pick, ...(x.answerCode ? { answerCode: x.answerCode } : {}), ...(B.grader.instructions ? { instructions: B.grader.instructions } : {}), ...(x.rubric ? { rubric: x.rubric } : {}) };
     try {
       const r = await fetch(B.grader.ai, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(req) });
@@ -285,7 +319,8 @@ export function startBank(): void {
       if (attempt !== attemptNo || view[cur] !== x || !submitted) return;
       aiNote = t().aiFail;
     } finally {
-      aiBusy = false;
+      if (aiPending === attempt) aiPending = null;
+      clearInterval(tick);
     }
     render();
   }
@@ -326,6 +361,7 @@ export function startBank(): void {
     else if (act === "star" && x) { S.star[x.id] = !S.star[x.id]; save(); stats(); render(); card!.querySelector<HTMLElement>('[data-act="star"]')?.focus(); }
     else if ((act === "mark-ok" || act === "mark-no") && x && !marked) { marked = true; record(x, act === "mark-ok"); render(); }
     else if (act === "ai") void aiGrade();
+    else if (act === "show-model") { showModel = true; render(); }
     else if (act === "export") doExport();
     else if (act === "import") dialog(t().importT, t().importP, "", false, (v) => { try { merge(JSON.parse(v)); save(); rerender(); } catch { dialog(t().importT, t().importBad, null, true, null); } });
     else if (act === "reset") dialog(t().resetT, t().resetP, null, true, () => { S.ans = {}; S.star = {}; save(); rerender(); });
