@@ -177,7 +177,12 @@ const S = {
   }
   .bk-btn:disabled { opacity: .45; cursor: default; }
   .bk-pri { background: var(--uci-blue); border-color: var(--uci-blue); color: #fff; }
-  .bank-page .bk-btn.star[aria-pressed="true"] { background: var(--uci-gold, #ffd200); border-color: transparent; color: #2a2000; }
+  .bk-card .bk-star { margin: -6px -6px -6px 0; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--subtle); cursor: pointer; }
+  .bk-card .bk-star svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+  .bk-card .bk-star:hover { background: var(--card-2); color: var(--ink); }
+  .bk-card .bk-star[aria-pressed="true"] { color: var(--uci-gold, #ffd200); }
+  .bk-card .bk-star[aria-pressed="true"] svg { fill: currentColor; }
+  html[data-theme="light"] .bk-card .bk-star[aria-pressed="true"] { color: #b08900; }
 
   /* Question card (built by scripts/bank.ts) */
   .bank-page { --bk-ok: #15803d; --bk-no: #c2410c; --bk-ok-bg: rgba(21, 128, 61, .1); --bk-no-bg: rgba(194, 65, 12, .1); }
@@ -200,7 +205,6 @@ const S = {
   .bk-card .bk-mrow select { width: 100%; }
   .bk-card .bk-mrow.right select { border-color: var(--bk-ok); }
   .bk-card .bk-mrow.miss select { border-color: var(--bk-no); }
-  .bk-card .bk-fix { grid-column: 2; font-size: 13px; color: var(--bk-ok); }
   .bk-card textarea, .bk-dialog textarea {
     width: 100%; min-height: 110px; font: inherit; font-size: 16px; color: var(--ink); background: var(--card-2);
     border: 1px solid var(--hairline); border-radius: 14px; padding: 10px 12px; resize: vertical;
@@ -227,6 +231,5 @@ const S = {
     .bk-bar { position: static; }
     .bk-search { margin-left: 0; flex: 1 1 100%; }
     .bk-card .bk-mrow { grid-template-columns: minmax(0, 1fr); }
-    .bk-card .bk-fix { grid-column: 1; }
   }
 </style>

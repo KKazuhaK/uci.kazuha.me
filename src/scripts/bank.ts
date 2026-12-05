@@ -16,7 +16,7 @@ export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; s
 const T = {
   "en-US": {
     total: "questions", done: "answered", acc: "correct", stars: "starred",
-    submit: "Submit", next: "Next →", prev: "← Previous", skip: "Skip", star: "★ Star", reveal: "Show the choices",
+    submit: "Submit", next: "Next →", prev: "← Previous", skip: "Skip", star: "Star (S)", reveal: "Show the choices",
     recallPh: "Write your answer and the reason first, then show the choices…", mine: "Your answer", shortPh: "Type your answer…",
     right: "✓ Right", wrong: "✗ Not quite", answer: "Answer", model: "Model answer", why: "Why", review: "Review in the notes ↗",
     multi: "Select every correct choice.", choose: "— choose —", last: (ok: boolean, n: number) => `last time ${ok ? "✓" : "✗"} (${n}×)`,
@@ -30,7 +30,7 @@ const T = {
   },
   "zh-CN": {
     total: "题", done: "已做", acc: "正确率", stars: "星标",
-    submit: "提交", next: "下一题 →", prev: "← 上一题", skip: "跳过", star: "★ 星标", reveal: "显示选项",
+    submit: "提交", next: "下一题 →", prev: "← 上一题", skip: "跳过", star: "星标（S）", reveal: "显示选项",
     recallPh: "先写下自己的答案和理由，再显示选项…", mine: "你写的答案", shortPh: "写下你的答案…",
     right: "✓ 答对了", wrong: "✗ 不对", answer: "正确答案", model: "参考答案", why: "解析", review: "回笔记复习 ↗",
     multi: "多选题：选出全部正确项。", choose: "— 选择 —", last: (ok: boolean, n: number) => `上次${ok ? "✓" : "✗"}（${n} 次）`,
@@ -176,7 +176,8 @@ export function startBank(): void {
     const L = t();
     const last = S.ans[x.id];
     const tp = topicOf.get(x.topic);
-    const meta = `<div class="bk-meta"><span class="bk-tag">${esc(tp ? tp.label[ui()] : x.topic)}</span>${hasBoth && x.kind === "pred" ? `<span class="bk-tag pred">${esc(B.kindLabels.pred[ui()])}</span>` : ""}${x.src.length ? `<span>${x.src.map(esc).join(" · ")}</span>` : ""}<span class="bk-pos">${cur + 1} / ${view.length}${last ? " · " + esc(L.last(last.ok, last.n)) : ""}</span></div>`;
+    const meta = `<div class="bk-meta"><span class="bk-tag">${esc(tp ? tp.label[ui()] : x.topic)}</span>${hasBoth && x.kind === "pred" ? `<span class="bk-tag pred">${esc(B.kindLabels.pred[ui()])}</span>` : ""}${x.src.length ? `<span>${x.src.map(esc).join(" · ")}</span>` : ""}<span class="bk-pos">${cur + 1} / ${view.length}${last && !submitted ? " · " + esc(L.last(last.ok, last.n)) : ""}</span>` +
+      `<button type="button" class="bk-star" data-act="star" aria-pressed="${!!S.star[x.id]}" aria-label="${esc(L.star)}" title="${esc(L.star)}" aria-keyshortcuts="s"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></svg></button></div>`;
     const hide = S.set.recall && !revealed && !submitted && x.type !== "short";
     let body = "";
     if (hide) {
@@ -186,7 +187,7 @@ export function startBank(): void {
       body = x.rows.map((row, i) => {
         const k = Array.isArray(x.key) ? x.key[i] : undefined;
         const st = submitted ? (p[i] === k ? " right" : " miss") : "";
-        return `<div class="bk-mrow${st}"><div>${h(row)}</div><select class="bk-select" data-row="${i}"${submitted ? " disabled" : ""}><option value="">${esc(L.choose)}</option>${x.options.map((o, j) => `<option value="${j}"${p[i] === j ? " selected" : ""}>${esc(o[ui()].replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"))}</option>`).join("")}</select>${submitted && p[i] !== k && k != null && x.options[k] ? `<div class="bk-fix">✓ ${h(x.options[k]!)}</div>` : ""}</div>`;
+        return `<div class="bk-mrow${st}"><div>${h(row)}</div><select class="bk-select" data-row="${i}"${submitted ? " disabled" : ""}><option value="">${esc(L.choose)}</option>${x.options.map((o, j) => `<option value="${j}"${p[i] === j ? " selected" : ""}>${esc(o[ui()].replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"))}</option>`).join("")}</select></div>`;
       }).join("");
     } else if (x.type === "short") {
       const text = typeof pick === "string" ? pick : "";
@@ -198,7 +199,7 @@ export function startBank(): void {
         let cls = on ? " sel" : "";
         if (submitted) { const ans = multi ? Array.isArray(x.key) && x.key.includes(i) : x.key === i; cls = ans ? " right" : on ? " miss" : ""; }
         return `<label class="bk-opt${cls}"><input type="${multi ? "checkbox" : "radio"}" name="bk-o" data-opt="${i}"${on ? " checked" : ""}${submitted ? " disabled" : ""}><span class="bk-k">${i + 1}</span><span>${h(o)}</span></label>`;
-      }).join("") + `</div>${multi && !submitted ? `<p class="bk-legend">${esc(L.multi)}</p>` : ""}`;
+      }).join("") + `</div>${multi ? `<p class="bk-legend">${esc(L.multi)}</p>` : ""}`;
     }
 
     if (!hide && recallText.trim()) body = `<div class="bk-fb bk-mine"><p><b>${esc(L.mine)}</b></p><p class="bk-ai">${esc(recallText)}</p></div>` + body;
@@ -222,9 +223,10 @@ export function startBank(): void {
 
     const acts = `<div class="bk-acts"><button type="button" class="bk-btn" data-act="prev"${cur ? "" : " disabled"}>${esc(L.prev)}</button>` +
       (hide ? "" : submitted ? `<button type="button" class="bk-btn bk-pri" data-act="next">${esc(L.next)}</button>` : `<button type="button" class="bk-btn bk-pri" data-act="submit">${esc(L.submit)}</button>`) +
-      `<button type="button" class="bk-btn star" data-act="star" aria-pressed="${!!S.star[x.id]}">${esc(L.star)}</button>` +
       (!submitted && !hide ? `<button type="button" class="bk-btn" data-act="skip">${esc(L.skip)}</button>` : "") + `</div>`;
-    card!.innerHTML = `${meta}<div class="bk-q prose">${h(x.q)}</div>${body}${fb}${acts}`;
+    // The buttons sit right under the answer, above the feedback, so Submit and
+    // Next are in the same spot (feedback appears below them, not above).
+    card!.innerHTML = `${meta}<div class="bk-q prose">${h(x.q)}</div>${body}${acts}${fb}`;
     grid();
   }
 
@@ -314,7 +316,7 @@ export function startBank(): void {
     else if (act === "next" || act === "skip") go(cur + 1);
     else if (act === "prev") go(cur - 1);
     else if (act === "reveal") { revealed = true; render(); }
-    else if (act === "star" && x) { S.star[x.id] = !S.star[x.id]; save(); stats(); render(); }
+    else if (act === "star" && x) { S.star[x.id] = !S.star[x.id]; save(); stats(); render(); card!.querySelector<HTMLElement>('[data-act="star"]')?.focus(); }
     else if ((act === "mark-ok" || act === "mark-no") && x && !marked) { marked = true; record(x, act === "mark-ok"); render(); }
     else if (act === "ai") void aiGrade();
     else if (act === "export") doExport();
