@@ -1,0 +1,4246 @@
+{
+ "title": {
+  "en-US": "Final Exam Question Bank",
+  "zh-CN": "期末题库"
+ },
+ "summary": {
+  "en-US": "Quizzes 1–3 (2026), last year's final, an earlier Quiz 4 and older-year variants, plus predicted questions for the topics no quiz has asked yet. Every answer checked against the slides.",
+  "zh-CN": "2026 年 Quiz 1–3、去年期末、往年 Quiz 4 与旧题变体，另有覆盖尚未考过主题的预测题。所有答案都对照幻灯片核对过。"
+ },
+ "order": 0,
+ "topics": [
+  {
+   "id": "web",
+   "label": {
+    "en-US": "Search engines & the Web",
+    "zh-CN": "搜索引擎与 Web"
+   },
+   "ref": "topic-search-engines.en-US.md"
+  },
+  {
+   "id": "crawl",
+   "label": {
+    "en-US": "Web crawling",
+    "zh-CN": "网络爬虫"
+   },
+   "ref": "topic-crawling.en-US.md"
+  },
+  {
+   "id": "docs",
+   "label": {
+    "en-US": "Documents & duplicates",
+    "zh-CN": "文档与去重"
+   },
+   "ref": "topic-documents.en-US.md"
+  },
+  {
+   "id": "text",
+   "label": {
+    "en-US": "Text processing",
+    "zh-CN": "文本处理"
+   },
+   "ref": "topic-text-processing.en-US.md"
+  },
+  {
+   "id": "index",
+   "label": {
+    "en-US": "Indexing",
+    "zh-CN": "索引构建"
+   },
+   "ref": "topic-indexing.en-US.md"
+  },
+  {
+   "id": "query",
+   "label": {
+    "en-US": "Query processing",
+    "zh-CN": "查询处理"
+   },
+   "ref": "topic-query-processing.en-US.md"
+  },
+  {
+   "id": "rank",
+   "label": {
+    "en-US": "Ranking: tf-idf & cosine",
+    "zh-CN": "排序：tf-idf 与余弦"
+   },
+   "ref": "topic-retrieval-models.en-US.md"
+  },
+  {
+   "id": "link",
+   "label": {
+    "en-US": "Link analysis",
+    "zh-CN": "链接分析"
+   },
+   "ref": "topic-link-analysis.en-US.md"
+  },
+  {
+   "id": "eval",
+   "label": {
+    "en-US": "Evaluation",
+    "zh-CN": "评价指标"
+   },
+   "ref": {
+    "en-US": "final-review.en-US.md#7-calculation-ranked-evaluation-pk-ap-map-mrr-ndcg",
+    "zh-CN": "final-review.zh-CN.md#7-计算排序评价pkapmapmrrndcg"
+   }
+  },
+  {
+   "id": "class",
+   "label": {
+    "en-US": "Text classification",
+    "zh-CN": "文本分类"
+   },
+   "ref": {
+    "en-US": "final-review.en-US.md#8-text-classification",
+    "zh-CN": "final-review.zh-CN.md#8-文本分类"
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1-1",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26",
+    "Quiz 3 '26"
+   ],
+   "type": "single",
+   "q": "What is Information Retrieval? (Choose the best answer)",
+   "options": [
+    "A field concerned with the structure, analysis, organization, storage, searching, and retrieval of information",
+    "A field concerned with design and implementation of databases",
+    "A field concerned only with the design and implementation of search engines"
+   ],
+   "answer": 0,
+   "why": "IR is broader than search engines and is not database design."
+  },
+  {
+   "id": "q1-2",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26"
+   ],
+   "type": "multi",
+   "q": "Which of the following are examples of work within the Information Retrieval field?",
+   "options": [
+    "Filtering for documents of interest",
+    "The design of a relational database for a library",
+    "Classifying books into categories",
+    "Web search engines",
+    "Automatically answer customer support questions"
+   ],
+   "answer": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "why": "Everything except designing a relational database: that is database work, not finding information in unstructured collections."
+  },
+  {
+   "id": "q1-3",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26"
+   ],
+   "type": "match",
+   "q": "Match each kind of search with its definition: Web search, Vertical search, Desktop search, Peer-to-peer search, Enterprise search.",
+   "options": [
+    "Gathering and finding information on the Web",
+    "Gathering and finding information focused on a specific topic",
+    "Gathering and finding information on a single computer",
+    "Gathering and finding information on a network of independent nodes",
+    "Gathering and finding information within a company's network"
+   ],
+   "answer": [
+    [
+     "Web search",
+     0
+    ],
+    [
+     "Vertical search",
+     1
+    ],
+    [
+     "Desktop search",
+     2
+    ],
+    [
+     "Peer-to-peer search",
+     3
+    ],
+    [
+     "Enterprise search",
+     4
+    ]
+   ],
+   "why": "Same activity (gathering and finding information), different scope."
+  },
+  {
+   "id": "q1-4",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26"
+   ],
+   "type": "match",
+   "q": "Which queries are good matches for relational databases vs. search engines?",
+   "options": [
+    "Search engine",
+    "Relational database"
+   ],
+   "answer": [
+    [
+     "Find out what is going on today at UCI",
+     0
+    ],
+    [
+     "Find all female students whose last name is Smith",
+     1
+    ],
+    [
+     "Find how to split words in Python",
+     0
+    ],
+    [
+     "What is the weather like in Bali?",
+     0
+    ],
+    [
+     "Temperature and humidity in Crystal Cove between 9/1/2019 and 10/1/2019",
+     1
+    ]
+   ],
+   "why": "Databases answer well-defined queries over structured data; search engines handle vague needs and rank by relevance."
+  },
+  {
+   "id": "q1-5",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26"
+   ],
+   "type": "multi",
+   "q": "What contributes to the relevance of a document with respect to a query in the context of a search engine?",
+   "options": [
+    "The geographic location of the person who's querying",
+    "The author of the document",
+    "The popularity of the document",
+    "Prior queries made by the same user",
+    "Textual similarity",
+    "The geographic origin of the document"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "why": "All of them: web relevance is R(Q, D, …), the query, the document and the context."
+  },
+  {
+   "id": "q1-6",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26"
+   ],
+   "type": "single",
+   "q": "True or False? \"The right side of the architecture pertains to processes that are done well before any query is issued.\"",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "The LEFT side (text acquisition, transformation, index creation) is offline; the right side (UI, ranking, evaluation) runs at query time. A past quiz asked the mirror statement about the left side: True."
+  },
+  {
+   "id": "q1-7",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26"
+   ],
+   "type": "single",
+   "q": "How is advertisement integrated with Web search?",
+   "options": [
+    "The query goes to both the search engine and the ad engine; search retrieves the most relevant results, the ad engine retrieves ads round-robin",
+    "The query goes to both; search retrieves the most relevant results, the ad engine uses an auction system on the query words",
+    "The query goes to both, and both retrieve the most relevant results/ads"
+   ],
+   "answer": 1,
+   "why": "Ads are sold by auction on the query words."
+  },
+  {
+   "id": "q1-8",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26"
+   ],
+   "type": "match",
+   "q": "Match the ad pricing models with their descriptions.",
+   "options": [
+    "Cost for showing the ad 1000 times",
+    "Cost for users clicking on the ad after it is shown to them",
+    "Cost for 1000 users clicking on the ad"
+   ],
+   "answer": [
+    [
+     "Cost Per Mil (CPM)",
+     0
+    ],
+    [
+     "Cost Per Click (CPC)",
+     1
+    ]
+   ],
+   "why": "Mil = thousand impressions."
+  },
+  {
+   "id": "q1-15",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "How large is the Web, measured in number of hosts?",
+   "options": [
+    "O(million)",
+    "O(billion)",
+    "O(trillion)",
+    "O(quadrillion)"
+   ],
+   "answer": 1,
+   "why": "About 1.1–1.8 billion websites."
+  },
+  {
+   "id": "pf-1",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "What was the primary type of information this class focused on within the field of Information Retrieval?",
+   "options": [
+    "Audio, images, and video media",
+    "Textual information from text documents",
+    "Structured numerical data from databases",
+    "User behavior and interaction logs"
+   ],
+   "answer": 1,
+   "why": "Text documents."
+  },
+  {
+   "id": "pf-2",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "Which characteristics best distinguish search engines from database engines? (Select all that apply)",
+   "options": [
+    "Database engines are designed for well-structured, well-defined data, whereas search engines can handle vague and varied information needs",
+    "Search engines are concerned with textual similarity, a concept typically not central to databases",
+    "Database engines primarily use informal, ad-hoc queries, while search engines require formal language and logic",
+    "Both primarily ignore context when retrieving information"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "why": "The third option is backwards, and search engines use context heavily."
+  },
+  {
+   "id": "pf-3",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Web search engines are crucial for the Web's scalability. What is the primary reason?",
+   "options": [
+    "They provide the main business model for online advertising",
+    "Without them there would be less incentive to create content, because it couldn't be easily found",
+    "Taxonomies and bookmarks are more efficient for navigating the Web",
+    "Search engines are the only way to access information on the internet"
+   ],
+   "answer": 1,
+   "why": "Findability is what makes publishing worthwhile."
+  },
+  {
+   "id": "pf-4",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "Which design challenges are specific to Web search engines, beyond traditional IR? (Choose all that apply)",
+   "options": [
+    "Performance (response time & query throughput)",
+    "Indexing speed",
+    "Freshness",
+    "Spam handling"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "why": "All four."
+  },
+  {
+   "id": "pf-5",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "In the course's search-engine architecture, which are \"Preprocessing Steps\"? (Select all)",
+   "options": [
+    "Ranking",
+    "Text Acquisition",
+    "User Interaction",
+    "Index Creation",
+    "Evaluation"
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "why": "The offline (left) half."
+  },
+  {
+   "id": "pf-6",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "Key aspects of the \"User Interaction\" phase of the querying process? (Select all)",
+   "options": [
+    "Spell checking and query suggestion",
+    "Index inversion",
+    "Displaying summaries of pages and highlighting important words",
+    "Logging user queries for long-term improvement",
+    "Text conversion (e.g., PDF to text)"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "why": "Index inversion and text conversion happen offline."
+  },
+  {
+   "id": "pf-7",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final",
+    "Past quizzes"
+   ],
+   "type": "multi",
+   "q": "Which are characteristics of the World Wide Web relevant to IR? (Select all)",
+   "options": [
+    "Significant duplication of content",
+    "Low rate of change in content",
+    "More than 8 links per page on average (high linkage)",
+    "Predominantly static content with minimal user generation"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "why": "Duplication 30–40%, 8+ links per page; content changes fast and much is user-generated."
+  },
+  {
+   "id": "pf-9",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final",
+    "Past quizzes"
+   ],
+   "type": "multi",
+   "q": "Which are common characteristics of web user query formation? (Select all)",
+   "options": [
+    "Queries are typically long and highly specific (more than 5 words)",
+    "Queries often contain precise terminology",
+    "Queries are generally short (80% &lt; 3 words)",
+    "Users frequently employ logical operators",
+    "Queries may contain spelling mistakes"
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "why": "Short and misspelled."
+  },
+  {
+   "id": "pf-10",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Which statement about precision and recall in web search is TRUE?",
+   "options": [
+    "Recall is generally more important than precision for web search",
+    "Precision measures how many relevant hits are presented from all possible relevant documents",
+    "Precision is generally more important than recall for web search",
+    "Recall measures how relevant the first few hits are"
+   ],
+   "answer": 2,
+   "why": "Users look at the first page only, so the top results must be relevant. Choices 2 and 4 swap the two definitions."
+  },
+  {
+   "id": "pf-11",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "Which are legitimate approaches to SEO? (Select all)",
+   "options": [
+    "Creating fake websites that link to your primary site",
+    "Ensuring good incoming links from reputable sources",
+    "Regularly updating content to keep it current and well-organized",
+    "Using bots to generate fake comments and engagement",
+    "Optimizing server speed for quick page responses"
+   ],
+   "answer": [
+    1,
+    2,
+    4
+   ],
+   "why": "Fake sites and bot comments are spam."
+  },
+  {
+   "id": "pf-12",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past final",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Which practice best exemplifies \"cloaking\"?",
+   "options": [
+    "Serving different content to a search-engine crawler than to a human browser",
+    "Repeating the same keyword dozens of times in hidden text",
+    "Participating in reciprocal link exchanges",
+    "Using a 302 redirect that sends users to a page different from the one shown to crawlers"
+   ],
+   "answer": 0,
+   "why": "B = keyword stuffing, C = link exchange, D = doorway page."
+  },
+  {
+   "id": "pq-stuff",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "\"Keyword stuffing\" is a technique to…",
+   "options": [
+    "Copy a web site",
+    "Serve different content depending on the User-Agent",
+    "Trap crawlers",
+    "Include spam keywords in the META tags (and text)"
+   ],
+   "answer": 3,
+   "why": "Stuffing = repeated / misleading keywords."
+  },
+  {
+   "id": "pq-se",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Which is NOT a property of popular web search engines?",
+   "options": [
+    "Including spell check",
+    "Linking to resources (maps, images…) by guessing what the user wants",
+    "Avoiding contextual information (IP location, user info) to preserve privacy",
+    "Interpreting syntactic cues such as math equations"
+   ],
+   "answer": 2,
+   "why": "Engines use context heavily."
+  },
+  {
+   "id": "q1-9",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26",
+    "Quiz 2 '26"
+   ],
+   "type": "match",
+   "q": "The syntax of a URL is A://B/C?D#E. Name each part.",
+   "options": [
+    "scheme",
+    "authority",
+    "path",
+    "query",
+    "fragment",
+    "IP address"
+   ],
+   "answer": [
+    [
+     "A",
+     0
+    ],
+    [
+     "B",
+     1
+    ],
+    [
+     "C",
+     2
+    ],
+    [
+     "D",
+     3
+    ],
+    [
+     "E",
+     4
+    ]
+   ],
+   "why": "The IP address is not a URL part."
+  },
+  {
+   "id": "q2-1",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26"
+   ],
+   "type": "match",
+   "q": "Consider https://www.google.com/search?q=java#top. Which part is which?",
+   "options": [
+    "scheme",
+    "hostname or authority",
+    "path",
+    "query",
+    "fragment",
+    "cache"
+   ],
+   "answer": [
+    [
+     "https",
+     0
+    ],
+    [
+     "www.google.com",
+     1
+    ],
+    [
+     "/search",
+     2
+    ],
+    [
+     "?q=java",
+     3
+    ],
+    [
+     "\\#top",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "q1-10",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26",
+    "Quiz 2 '26"
+   ],
+   "type": "multi",
+   "q": "Which of these are Universal/Uniform Resource Identifiers (URI)?",
+   "options": [
+    "ISBN 0-486-2777-3",
+    "http://www.ics.uci.edu/~lopes",
+    "rmi://filter.uci.edu",
+    "\"Pride and Prejudice\""
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "why": "A URI identifies a resource: a URN (ISBN) or a URL. A bare title is not an identifier."
+  },
+  {
+   "id": "pq-url",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "multi",
+   "q": "Which of these are Uniform Resource LOCATORS (URL)?",
+   "options": [
+    "ISBN 0-486-2777-3",
+    "http://www.ics.uci.edu/~lopes",
+    "rmi://filter.uci.edu",
+    "\"Pride and Prejudice\""
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "why": "An ISBN names a book (URN); it doesn't say where it is."
+  },
+  {
+   "id": "pf-13",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "In scheme://domain:port/path?query\\_string#fragment\\_id, which pair is mandatory?",
+   "options": [
+    "port and path",
+    "query\\_string and fragment\\_id",
+    "scheme and domain",
+    "authority and fragment\\_id"
+   ],
+   "answer": 2,
+   "why": "Everything else is optional."
+  },
+  {
+   "id": "pq-path",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False: the path portion of http://foo.com/mycart/active is /active.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "The path is /mycart/active."
+  },
+  {
+   "id": "q1-11",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26"
+   ],
+   "type": "multi",
+   "q": "Besides Web crawling, what other ways are there to obtain data from Web sites?",
+   "options": [
+    "Downloads from the Library of Congress",
+    "Targeted downloads of specific URLs",
+    "Data dumps provided by companies and organizations",
+    "Web APIs provided by certain Web sites"
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "why": "The four flavors of acquiring web data: crawling, targeted downloads, dumps, APIs."
+  },
+  {
+   "id": "q1-12",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26",
+    "Past quizzes"
+   ],
+   "type": "multi",
+   "q": "Consider the robots.txt file below. According to it, the Googlebot is (mark all that apply):",
+   "code": "User-agent: *\nDisallow: /foo\nDisallow: /bar\n\nUser-agent: Googlebot\nDisallow: /baz/a",
+   "codeLang": "text",
+   "options": [
+    "Allowed to crawl /foo and /bar",
+    "Not allowed to crawl neither /foo nor /bar",
+    "Not allowed to crawl /baz/a",
+    "Allowed to crawl /baz/a"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "why": "A bot-specific group REPLACES the \\* group for that bot. (One older Quizlet set has this wrong.)"
+  },
+  {
+   "id": "pf-36",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "code": "User-agent: MyBot\nDisallow: /profiles/\nAllow: /profiles/public/\nDisallow: /logs/\n\nUser-agent: *\nDisallow: /\nAllow: /index.html",
+   "q": "Consider the following robots.txt. Which URLs is MyBot NOT allowed to crawl? (Select all)",
+   "options": [
+    "/profiles/userA/private\\_details.html",
+    "/profiles/public/userB\\_summary.html",
+    "/logs/september.txt",
+    "/news/latest.html",
+    "/index.html"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "why": "MyBot follows only its own group: /profiles/public/ is re-allowed by the longer match; /news and /index.html aren't blocked for it."
+  },
+  {
+   "id": "pf-15",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Which statement about robots.txt is TRUE?",
+   "options": [
+    "It is a security mechanism that prevents crawlers from accessing disallowed parts",
+    "It provides an officially standardized syntax",
+    "It tells crawlers what not to crawl as well as the location of sitemaps",
+    "If a rule exists for a named bot, the User-agent: \\* rules override it"
+   ],
+   "answer": 2,
+   "why": "Honor-based, not formally standardized, and a named group wins."
+  },
+  {
+   "id": "q1-13",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? \"Web crawlers can and should send hundreds of requests per second to a Web site, because otherwise they will take a very long time to crawl.\"",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "Politeness: limit the rate per host."
+  },
+  {
+   "id": "q2-2",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Should crawlers hit the same web site as fast as possible as a strategy to crawl faster?",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": 1,
+   "why": "Crawl many sites in parallel instead."
+  },
+  {
+   "id": "pq-wait",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Should crawlers wait between requests to the same web site?",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": 0,
+   "why": "That's politeness."
+  },
+  {
+   "id": "pq-right",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? \"If something is on the Web, a Web crawler has the right to get it.\"",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "Ethics and law: terms of use, robots.txt, trespass-to-chattels cases."
+  },
+  {
+   "id": "q1-14",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "In a Web search engine, the Text Acquisition system consists of:",
+   "options": [
+    "Desktop crawlers",
+    "Scanning documents",
+    "Web crawlers"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q2-3",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Quiz 3 '26"
+   ],
+   "type": "multi",
+   "q": "In the crawler code below, what would happen if line #15 was removed?",
+   "code": "#1  def run(self):\n#2      while True:\n#3          tbd_url = self.frontier.get_tbd_url()\n#4          if not tbd_url:\n#5              self.logger.info(\"Frontier is empty. Stopping Crawler.\")\n#6              break\n#7          resp = download(tbd_url, self.config, self.logger)\n#8          self.logger.info(\n#9              f\"Downloaded {tbd_url}, status <{resp.status}>, \"\n#10             f\"using cache {self.config.cache_server}.\")\n#11         scraped_urls = scraper(tbd_url, resp)\n#12         for scraped_url in scraped_urls:\n#13             self.frontier.add_url(scraped_url)\n#14         self.frontier.mark_url_complete(tbd_url)\n#15         time.sleep(self.config.time_delay)",
+   "codeLang": "python",
+   "options": [
+    "This crawler would be impolite",
+    "No changes in behavior",
+    "This crawler would perhaps crawl much faster depending on the remote servers"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "why": "No delay between requests."
+  },
+  {
+   "id": "q2-4",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "In the crawler code below, what would happen if line #14 was removed?",
+   "code": "#1  def run(self):\n#2      while True:\n#3          tbd_url = self.frontier.get_tbd_url()\n#4          if not tbd_url:\n#5              self.logger.info(\"Frontier is empty. Stopping Crawler.\")\n#6              break\n#7          resp = download(tbd_url, self.config, self.logger)\n#8          self.logger.info(\n#9              f\"Downloaded {tbd_url}, status <{resp.status}>, \"\n#10             f\"using cache {self.config.cache_server}.\")\n#11         scraped_urls = scraper(tbd_url, resp)\n#12         for scraped_url in scraped_urls:\n#13             self.frontier.add_url(scraped_url)\n#14         self.frontier.mark_url_complete(tbd_url)\n#15         time.sleep(self.config.time_delay)",
+   "codeLang": "python",
+   "options": [
+    "The crawl would never end",
+    "There would be duplicated URLs in the frontier",
+    "No changes in behavior"
+   ],
+   "answer": 0,
+   "why": "The URL is never marked complete, so it keeps being handed out."
+  },
+  {
+   "id": "q2-5",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "In the crawler code below, what is going on in line #7?",
+   "code": "#1  def run(self):\n#2      while True:\n#3          tbd_url = self.frontier.get_tbd_url()\n#4          if not tbd_url:\n#5              self.logger.info(\"Frontier is empty. Stopping Crawler.\")\n#6              break\n#7          resp = download(tbd_url, self.config, self.logger)\n#8          self.logger.info(\n#9              f\"Downloaded {tbd_url}, status <{resp.status}>, \"\n#10             f\"using cache {self.config.cache_server}.\")\n#11         scraped_urls = scraper(tbd_url, resp)\n#12         for scraped_url in scraped_urls:\n#13             self.frontier.add_url(scraped_url)\n#14         self.frontier.mark_url_complete(tbd_url)\n#15         time.sleep(self.config.time_delay)",
+   "codeLang": "python",
+   "options": [
+    "Many URLs are downloaded at the same time",
+    "The next URL is downloaded",
+    "The next URL is placed in the frontier"
+   ],
+   "answer": 1,
+   "why": "One URL, through the cache server."
+  },
+  {
+   "id": "q2-6",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "In the crawler code below, what is going on in lines #4–#6?",
+   "code": "#1  def run(self):\n#2      while True:\n#3          tbd_url = self.frontier.get_tbd_url()\n#4          if not tbd_url:\n#5              self.logger.info(\"Frontier is empty. Stopping Crawler.\")\n#6              break\n#7          resp = download(tbd_url, self.config, self.logger)\n#8          self.logger.info(\n#9              f\"Downloaded {tbd_url}, status <{resp.status}>, \"\n#10             f\"using cache {self.config.cache_server}.\")\n#11         scraped_urls = scraper(tbd_url, resp)\n#12         for scraped_url in scraped_urls:\n#13             self.frontier.add_url(scraped_url)\n#14         self.frontier.mark_url_complete(tbd_url)\n#15         time.sleep(self.config.time_delay)",
+   "codeLang": "python",
+   "options": [
+    "Check if there are no more URLs to download, and stop the crawler in that case",
+    "Check if the URL has been downloaded, and stop the crawler in that case",
+    "Check if there are more URLs to download, and return from this function in that case"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q2-7",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "In the crawler code below, what is going on in line #3?",
+   "code": "#1  def run(self):\n#2      while True:\n#3          tbd_url = self.frontier.get_tbd_url()\n#4          if not tbd_url:\n#5              self.logger.info(\"Frontier is empty. Stopping Crawler.\")\n#6              break\n#7          resp = download(tbd_url, self.config, self.logger)\n#8          self.logger.info(\n#9              f\"Downloaded {tbd_url}, status <{resp.status}>, \"\n#10             f\"using cache {self.config.cache_server}.\")\n#11         scraped_urls = scraper(tbd_url, resp)\n#12         for scraped_url in scraped_urls:\n#13             self.frontier.add_url(scraped_url)\n#14         self.frontier.mark_url_complete(tbd_url)\n#15         time.sleep(self.config.time_delay)",
+   "codeLang": "python",
+   "options": [
+    "A new URL is placed in the frontier",
+    "The next URL to be downloaded is picked from the frontier",
+    "The URL that was just downloaded is removed from the frontier"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "pq-1213",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "In the crawler code below, what is going on in lines #12–#13?",
+   "code": "#1  def run(self):\n#2      while True:\n#3          tbd_url = self.frontier.get_tbd_url()\n#4          if not tbd_url:\n#5              self.logger.info(\"Frontier is empty. Stopping Crawler.\")\n#6              break\n#7          resp = download(tbd_url, self.config, self.logger)\n#8          self.logger.info(\n#9              f\"Downloaded {tbd_url}, status <{resp.status}>, \"\n#10             f\"using cache {self.config.cache_server}.\")\n#11         scraped_urls = scraper(tbd_url, resp)\n#12         for scraped_url in scraped_urls:\n#13             self.frontier.add_url(scraped_url)\n#14         self.frontier.mark_url_complete(tbd_url)\n#15         time.sleep(self.config.time_delay)",
+   "codeLang": "python",
+   "options": [
+    "The URLs extracted from the page are placed in the frontier",
+    "The page is stored",
+    "The frontier is checked for duplicates"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q2-8",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What is a crawler trap?",
+   "options": [
+    "A set of pages that aren't interesting",
+    "A non-HTML file",
+    "A chain of URLs that may never end"
+   ],
+   "answer": 2,
+   "why": "E.g. an infinite calendar."
+  },
+  {
+   "id": "q2-9",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? All the crawler traps that exist on the web are deliberately created.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "Most are accidental (calendars, session IDs)."
+  },
+  {
+   "id": "pq-trapbad",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "multi",
+   "q": "What is bad about crawler traps? (Select all)",
+   "options": [
+    "They are hard to detect",
+    "They keep crawlers busy for no good reason",
+    "They prevent or delay crawlers from going to other sites",
+    "They always contain malware"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "q2-10",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What is the frontier of a Web crawler?",
+   "options": [
+    "The set of URLs from which to start crawling",
+    "The set of URLs that have already been crawled",
+    "The set of URLs that have been seen but not yet crawled"
+   ],
+   "answer": 2,
+   "why": "It starts as the seeds, but it isn't the seeds."
+  },
+  {
+   "id": "pf-14",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "In a Web crawler, what is the name for the queue of URLs to be crawled?",
+   "options": [
+    "Seed List",
+    "Frontier",
+    "Web Spider",
+    "Local Document Store"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q2-11",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What are HTTP status codes 3xx?",
+   "options": [
+    "Redirection",
+    "Resource retrieved successfully",
+    "Internal server error"
+   ],
+   "answer": 0,
+   "why": "2xx success, 3xx redirect, 4xx client error, 5xx server error."
+  },
+  {
+   "id": "q2-12",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What are HTTP status codes 2xx?",
+   "options": [
+    "Internal server error",
+    "Redirects",
+    "Page retrieved successfully"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "pq-4xx",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Which status code tells a crawler the page does not exist and should be removed from its index?",
+   "options": [
+    "200 OK",
+    "301 Moved Permanently",
+    "404 Not Found",
+    "302 Found"
+   ],
+   "answer": 2,
+   "why": "301 = moved permanently: update the URL instead."
+  },
+  {
+   "id": "q2-13",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "You want a crawler focused on finding PDF documents only. Would this condition be sufficient for validating the URLs and data?",
+   "code": "def is_valid(url):\n    try:\n        parsed = urlparse(url)\n        if parsed.scheme not in set([\"http\", \"https\"]):\n            return False\n        return re.match(r\".*\\.(pdf)$\", parsed.path.lower())\n    except TypeError:\n        print(\"TypeError for \", parsed)\n        raise",
+   "codeLang": "python",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": 1,
+   "why": "It checks only the URL path, never the data (content type), and it rejects the HTML pages the crawler must read to find links to PDFs."
+  },
+  {
+   "id": "q2-14",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "A normal crawler fetches pages directly from Web servers. Your A2 crawler used a cache server. Why?",
+   "options": [
+    "Because 100+ crawlers fetching pages directly could overload the ICS network if the crawlers are not properly developed",
+    "Because it was faster to get the pages from the cache server",
+    "Because the Web servers don't recognize the User Agent we used"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q2-16",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? The deep web is a large part of the web that only has encrypted content, and thus it is not crawled nor indexed by normal search engines.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "The deep web is what crawlers can't reach (logins, forms, scripts, unlinked), not \"encrypted\" content."
+  },
+  {
+   "id": "pf-16",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "Recall Croft's basic crawler. Which statements are TRUE, without reservations? (Select all)",
+   "code": "procedure CrawlerThread(frontier)\n  while not frontier.done() do\n    website <- frontier.nextSite()\n    url <- website.nextURL()\n    if website.permitsCrawl(url) then\n      text <- retrieveURL(url)\n      storeDocument(url, text)\n      for each url in parse(text) do\n        frontier.addURL(url)\n      end for\n    end if\n  end while\nend procedure",
+   "codeLang": "text",
+   "options": [
+    "It is very fast due to processing one page at a time",
+    "It respects web admins and avoids abusing web servers",
+    "It can get caught in traps and infinite sequences",
+    "It efficiently detects and avoids duplicate content",
+    "It may miss content due to client-side scripting"
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "why": "Why the basic algorithm is not enough."
+  },
+  {
+   "id": "pf-17",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "In the basic crawl algorithm, what is the first step after initializing the queue of seed URLs?",
+   "code": "procedure CrawlerThread(frontier)\n  while not frontier.done() do\n    website <- frontier.nextSite()\n    url <- website.nextURL()\n    if website.permitsCrawl(url) then\n      text <- retrieveURL(url)\n      storeDocument(url, text)\n      for each url in parse(text) do\n        frontier.addURL(url)\n      end for\n    end if\n  end while\nend procedure",
+   "codeLang": "text",
+   "options": [
+    "Extract all URLs from the page",
+    "Store the representation of the page",
+    "Check if the page can be crawled",
+    "Get one URL from the queue"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "pf-18",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "According to the 1993 \"Guidelines for Bot Writers\", which practices are recommended? (Select all)",
+   "options": [
+    "Test locally and expand scope gradually",
+    "Make contact information available so you can respond to problems",
+    "Ignore robots.txt files on academic websites",
+    "Re-evaluate whether you really need a bot at all",
+    "\"Walk, don't run\": avoid hogging resources"
+   ],
+   "answer": [
+    0,
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "pf-19",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "Which purposes may be considered \"fair use\" in reproducing a crawled copyrighted work? (Select all)",
+   "options": [
+    "Commercial resale of the entire work",
+    "Teaching",
+    "Scholarship",
+    "Creating a direct competitor product using the material",
+    "Criticism"
+   ],
+   "answer": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "id": "pf-20",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "What is the primary benefit of using threads in web crawlers?",
+   "options": [
+    "To reduce inefficiency by allowing the crawler to fetch hundreds of pages at once",
+    "To ensure politeness by slowing down requests",
+    "To guarantee URLs are crawled in the exact order found",
+    "To simplify parsing HTML"
+   ],
+   "answer": 0,
+   "why": "Crawling is I/O-bound."
+  },
+  {
+   "id": "pf-21",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "Why do large-scale crawlers distribute work across multiple machines? (Select all)",
+   "options": [
+    "To position the crawler closer to target sites, reducing network latency",
+    "To increase memory usage on any one crawler",
+    "To speed up crawling the Web",
+    "To bypass robots.txt restrictions on a single IP",
+    "To lower total bandwidth usage"
+   ],
+   "answer": [
+    0,
+    2
+   ]
+  },
+  {
+   "id": "pq-next",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "After a crawler downloads a page, what (in general) determines which page is crawled next?",
+   "options": [
+    "A page never crawled before",
+    "The most popular page by user traffic",
+    "The highest-priority page on the highest-priority site that hasn't been visited for the past N seconds (politeness delay)",
+    "The highest-priority page on the highest-priority site in the frontier"
+   ],
+   "answer": 2,
+   "why": "Priority plus the per-host delay."
+  },
+  {
+   "id": "pq-vert",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Which is true about vertical (focused) crawls?",
+   "options": [
+    "They are primarily used for web search",
+    "They don't need to honor politeness delays",
+    "They ignore sites and pages outside the topic of interest",
+    "They are less concerned with traps"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "pq-sitemap",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? Sitemaps list URLs with details like modification time and change frequency, helping crawlers discover pages and know when to recheck them.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "pq-time",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "100 crawlers, all working correctly, average download time 1 s per page. How long to download 100,000 valid pages?",
+   "options": [
+    "100 s",
+    "1,000 s",
+    "10,000 s",
+    "100,000 s"
+   ],
+   "answer": 1,
+   "why": "100,000 / 100 crawlers = 1,000 pages each × 1 s."
+  },
+  {
+   "id": "pq-time2",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Same as before, but buggy crawlers sit idle 10 s for every valid page. Closest estimate?",
+   "options": [
+    "1,000 s",
+    "10,000 s",
+    "100,000 s",
+    "1M s"
+   ],
+   "answer": 1,
+   "why": "(1 + 10) s × 1,000 = 11,000 s ≈ 10,000."
+  },
+  {
+   "id": "pq-ua",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What is the user-agent of a web client?",
+   "options": [
+    "A string meant to identify what type of client it is",
+    "The IP address of the client"
+   ],
+   "answer": 0,
+   "why": "Identify your bot honestly."
+  },
+  {
+   "id": "q2-15",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Past quizzes"
+   ],
+   "type": "multi",
+   "q": "Which methods can you directly use (not as part of another method) to detect near-duplicate pages? (Select all)",
+   "options": [
+    "Fingerprint",
+    "Document slope curve",
+    "Blake3",
+    "Cyclic redundancy check",
+    "Simhash"
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "why": "CRC and BLAKE3 detect exact duplicates only."
+  },
+  {
+   "id": "pq-crc",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? Both Simhash and CRC are effective methods for detecting near-duplicate documents.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "CRC is exact only."
+  },
+  {
+   "id": "pq-cks",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? Checksums guarantee uniqueness: different files cannot have the same checksum.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "Collisions exist; a byte sum even ignores order."
+  },
+  {
+   "id": "pq-n2",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? The discovery scenario in near-duplicate detection requires O(N²) comparisons to find all near-duplicate pairs.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "why": "Every pair; fingerprints make each comparison cheap."
+  },
+  {
+   "id": "pq-nd",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "How is a near-duplicate document generally defined?",
+   "options": [
+    "By exact matches in all text",
+    "By identical advertising content",
+    "Using a threshold value for a similarity measure between pairs of documents",
+    "By identical formatting and layout"
+   ],
+   "answer": 2,
+   "why": "E.g. more than 90% of the words the same."
+  },
+  {
+   "id": "pf-22",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Which encoding suits ancient texts in both Greek and Egyptian hieroglyphs?",
+   "options": [
+    "ASCII, a universally accepted standard",
+    "UTF-8: variable-length, represents characters from virtually all known scripts",
+    "ISO-8859-1, optimized for Western European languages",
+    "A custom 8-bit encoding per language"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "pf-23",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "You crawled an annual report in PDF and want the text searchable while keeping headings for snippets. Which step runs next?",
+   "options": [
+    "Zip-compress the file",
+    "Compute its CRC checksum",
+    "Strip all markup and store plain ASCII",
+    "Run a conversion tool that outputs tagged HTML/XML"
+   ],
+   "answer": 3,
+   "why": "Conversion keeps the structure."
+  },
+  {
+   "id": "pf-24",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "\"ça va\" displays as \"Ã§a va\". Most likely cause?",
+   "options": [
+    "The file was corrupted",
+    "The French keyboard is incompatible",
+    "A mismatch in character encoding",
+    "A missing font"
+   ],
+   "answer": 2,
+   "why": "UTF-8 bytes read as Latin-1."
+  },
+  {
+   "id": "pf-25",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "Key requirements for a web search engine's document store? (Select all)",
+   "options": [
+    "Quickly retrieve a document given its URL",
+    "Strong transactional capabilities for multi-document updates",
+    "Efficient use of space through compression",
+    "Each webpage in a separate file"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "why": "Big compound files (TREC Web) or BigTable, not one file per page."
+  },
+  {
+   "id": "pq-bigfiles",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Advantage of storing many web pages in fewer large files?",
+   "options": [
+    "It increases file I/O overhead",
+    "It reduces seek time relative to read time and minimizes file I/O overhead",
+    "It eliminates compound formats",
+    "It slows access to single pages"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "pf-26",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Fast, generally effective technique to find EXACT duplicate documents?",
+   "options": [
+    "Fingerprints of selected n-grams and their overlap",
+    "Simhash",
+    "MD5 or SHA1 per document, compared",
+    "Full pairwise text comparison"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "pf-27",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "In the TREC Web format, what is found within the &lt;DOCHDR> section?",
+   "options": [
+    "Only the document identifier (DOCNO)",
+    "The primary HTML content",
+    "Metadata: URL, server information, content type, dates",
+    "Extracted keywords"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "pf-28",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Two 64-bit Simhashes differ in only 6 bits. With threshold τ = 0.90 (≥ 90% identical bits), are they near-duplicates?",
+   "options": [
+    "Yes: 58/64 ≈ 0.91 ≥ τ",
+    "No: need a 100% match",
+    "No: bits don't reflect cosine similarity",
+    "Not enough info"
+   ],
+   "answer": 0,
+   "why": "58/64 = 0.906."
+  },
+  {
+   "id": "pf-29",
+   "topic": "docs",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Using the \"plateau\" method to find the main content block of a page, which is consistent?",
+   "options": [
+    "The areas with the highest density of HTML tags",
+    "The footer, consistent across pages",
+    "The area with the fewest HTML tags relative to the amount of text",
+    "The section with the most outgoing links"
+   ],
+   "answer": 2,
+   "why": "The flat part of the cumulative tag curve."
+  },
+  {
+   "id": "q1-16",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Quiz 1 '26"
+   ],
+   "type": "single",
+   "q": "According to the baseline tokenization rules of homework 1, tokenize: \"Hello darling! Did you get my 3rd e-mail?\"",
+   "options": [
+    "Hello darling Did you get my 3rd e-mail",
+    "hello darling did you get my 3rd mail",
+    "Hello darling Did you get my 3rd mail",
+    "hello darling did you get my 3rd e mail"
+   ],
+   "answer": 3,
+   "why": "Alphanumeric runs, lower-cased; '-' splits e-mail."
+  },
+  {
+   "id": "q2-19",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26"
+   ],
+   "type": "match",
+   "q": "\"O’Connor has a Ph.D., and works for IBM, a top 500 company.\" Definitions: A = sequence of alphanumeric characters; B = alphanumerics, apostrophes and periods; C = two or more letters. Which definition produces each output?",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "Other"
+   ],
+   "answer": [
+    [
+     "O Connor has a Ph D and works for IBM a top company",
+     3
+    ],
+    [
+     "O Connor has a Ph D and works for IBM a top 500 company",
+     0
+    ],
+    [
+     "Connor has Ph and works for IBM top company",
+     2
+    ],
+    [
+     "Connor has Ph and works for IBM top 500 company",
+     3
+    ]
+   ],
+   "why": "\\#1 drops 500 but keeps one-letter tokens; #4 keeps 500 but drops one-letter tokens: no rule does either."
+  },
+  {
+   "id": "pq-hello",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Consider the characters \"hello!!\". Is this a token?",
+   "options": [
+    "Yes",
+    "No",
+    "Maybe, it depends on your definition of a token"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "pq-hw1",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Within the search-engine architecture, Homework 1 (tokenization) pertains mostly to:",
+   "options": [
+    "Index",
+    "Text acquisition",
+    "Text transformation"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "pq-count",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Using the A1 token definition, how many tokens are in: \"Can't i-corp APPle OvO Bear apple2 m33 bearS>.&lt; m 33 apples bear ovo\"?",
+   "options": [
+    "20",
+    "16",
+    "15",
+    "14",
+    "12"
+   ],
+   "answer": 2,
+   "why": "can t i corp apple ovo bear apple2 m33 bears m 33 apples bear ovo = 15 (most frequent: bear and ovo, 2 each)."
+  },
+  {
+   "id": "pq-tok3",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Tokenize \"uci.edu is a top-10 domain-name, didn't you know?\" with: a token is a sequence of alphanumeric characters of length 3 or higher, with apostrophes treated as the empty string.",
+   "options": [
+    "uci edu top domain name didnt you know",
+    "uci edu is a top 10 domain name didn t you know",
+    "uci edu is a top domain name didn t you know",
+    "uci.edu is a top-10 domain-name didn't you know"
+   ],
+   "answer": 0,
+   "why": "Apostrophe removed → didnt; is, a, 10 too short."
+  },
+  {
+   "id": "pf-31",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "A simple tokenizer (alphanumeric sequences, lower-case) on \"Dr. O'Malley's new research on 80's rock-n-roll music will be published in Q4.\" Likely output?",
+   "options": [
+    "dr, o'malley's, new, research, on, 80's, rock-n-roll, …, q4",
+    "dr, o, malley, s, new, research, on, 80, s, rock, n, roll, music, will, be, published, in, q4",
+    "dr, omalley, new, research, on, 80s, rock, n, roll, …, q4",
+    "dr, o, mAlley, … (case kept)"
+   ],
+   "answer": 1,
+   "why": "Every non-alphanumeric splits."
+  },
+  {
+   "id": "pf-8",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "The two main text-processing steps before building an index?",
+   "options": [
+    "Index Creation and Ranking",
+    "Text Acquisition and Querying",
+    "Web Crawling and Page Ranking",
+    "Tokenization (lexical analysis) and linguistic pre-processing"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "pf-30",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Zipf's law: \"computer\" is the 50th most frequent word, \"science\" the 100th. Relationship of their frequencies?",
+   "options": [
+    "\"computer\" ≈ twice as frequent as \"science\"",
+    "\"science\" ≈ twice as frequent",
+    "About the same",
+    "\"computer\" ≈ 10× as frequent"
+   ],
+   "answer": 0,
+   "why": "r · P(r) ≈ c, so frequency ∝ 1/rank."
+  },
+  {
+   "id": "pf-32",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Why might a search engine NOT remove stopwords like \"to\", \"be\", \"or\", \"not\"?",
+   "options": [
+    "They are short",
+    "High frequency makes them good relevance indicators",
+    "They help spelling correction",
+    "They are essential for phrase queries like \"to be or not to be\""
+   ],
+   "answer": 3
+  },
+  {
+   "id": "pf-33",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Porter stemmer on \"running\", \"runs\", \"ran\". Most likely?",
+   "options": [
+    "\"running\" and \"runs\" → \"run\", but \"ran\" stays \"ran\"",
+    "All three → \"run\"",
+    "All three → \"r\"",
+    "It converts them to dictionary words run, run, run"
+   ],
+   "answer": 0,
+   "why": "A stemmer strips suffixes; it doesn't know irregular forms."
+  },
+  {
+   "id": "pf-34",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "To identify multi-word concepts like \"machine learning\", which methods can be used? (Select all)",
+   "options": [
+    "Indexing character-level n-grams",
+    "Indexing word-level n-grams",
+    "Creating a positional index",
+    "Single-word indexing and hoping for exact phrases"
+   ],
+   "answer": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "pq-stop",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "The term \"stop words\" refers to:",
+   "options": [
+    "Words that occur very frequently in a language",
+    "The final words in sentences",
+    "The lemmas of words"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "pq-stem",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "\"Such an analysis would reveal features…\" → \"Such an analysi would revea featur that ar not easili visibl\". This is an example of:",
+   "options": [
+    "Stemming",
+    "Lemmatization"
+   ],
+   "answer": 0,
+   "why": "Non-word stems = stemming; lemmatization gives dictionary forms."
+  },
+  {
+   "id": "pq-stemF",
+   "topic": "text",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Which statement is FALSE regarding stemming and lemmatization?",
+   "options": [
+    "Both reduce morphological variants to a single version",
+    "Stemming requires morphological analysis",
+    "Stemming reduces variations to a common stem",
+    "Lemmatization removes inflection to get the dictionary form"
+   ],
+   "answer": 1,
+   "why": "Stemming is rule-based suffix stripping; lemmatization needs morphological analysis."
+  },
+  {
+   "id": "q2-20",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 2 '26",
+    "Quiz 3 '26",
+    "Past final"
+   ],
+   "type": "single",
+   "q": "What is the main problem of using a term-document matrix for searching in large collections of documents?",
+   "options": [
+    "It is slow to search the terms",
+    "It is slow to search the documents",
+    "It is an inefficient use of memory",
+    "There is no problem"
+   ],
+   "answer": 2,
+   "why": "It's extremely sparse: most cells are 0."
+  },
+  {
+   "id": "q3-4",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Incidence matrix (pages 1–4): apple 0100, information 0011, retrieval 1010, zebra 1010. Result of: information AND retrieval?",
+   "options": [
+    "page 3",
+    "no documents match",
+    "page 3 and page 4",
+    "page 1 and page 4"
+   ],
+   "answer": 0,
+   "why": "0011 AND 1010 = 0010."
+  },
+  {
+   "id": "pq-uciAND",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Incidence matrix: uci 0100, info 0011, retrieval 0010, zebra 1010. Result of: uci AND retrieval?",
+   "options": [
+    "page 2",
+    "page 3",
+    "no documents match",
+    "page 2 and page 3"
+   ],
+   "answer": 2,
+   "why": "0100 AND 0010 = 0000."
+  },
+  {
+   "id": "pf-35",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Matrix (D1 D2 D3): T1 1 0 1, T2 0 1 1, T3 1 1 0, T4 0 0 1. Query (T1 AND T3) OR (T2 AND NOT T4)?",
+   "options": [
+    "D1, D2",
+    "D1, D3",
+    "D2, D3",
+    "D1, D2, D3"
+   ],
+   "answer": 0,
+   "why": "101 AND 110 = 100; 011 AND NOT 001 = 010; OR = 110."
+  },
+  {
+   "id": "q3-6",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What is an inverted index?",
+   "options": [
+    "A term-document matrix",
+    "A map with documents as keys and word lists as values",
+    "A map with terms as keys and postings lists as values"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "q3-7",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What is the minimum information in a posting?",
+   "options": [
+    "The word count",
+    "The document id",
+    "The word position",
+    "The URL"
+   ],
+   "answer": 1,
+   "why": "Counts and positions are optional extras."
+  },
+  {
+   "id": "q3-8",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26"
+   ],
+   "type": "single",
+   "q": "Each sentence is a document:  \nS1: I tried searching for this error but got me nowhere.  \nS2: To be or not to be, this is the question.  \nS3: This seems to do the trick.  \nWhat are the postings for the term \"this\"?",
+   "options": [
+    "S2",
+    "S1, S3",
+    "S2, S3",
+    "S1, S2, S3"
+   ],
+   "answer": 3,
+   "why": "Case folding: \"This\" in S3 is the same term."
+  },
+  {
+   "id": "pq-to",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Each sentence is a document:  \nS1: I tried searching for this error but got me nowhere.  \nS2: To be or not to be, this is the question.  \nS3: This seems to do the trick.  \nWhat are the postings for the term \"to\"?",
+   "options": [
+    "S2",
+    "S2, S3",
+    "S1, S2, S3",
+    "S3"
+   ],
+   "answer": 1,
+   "why": "\"To be or not to be\" and \"seems to do\"."
+  },
+  {
+   "id": "q3-9",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Same sentences S1–S3. How many terms will be in the inverted index?",
+   "options": [
+    "3",
+    "6",
+    "20",
+    "26"
+   ],
+   "answer": 2,
+   "why": "Distinct lower-cased words; this, to, the are shared."
+  },
+  {
+   "id": "pq-champ",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "S1: May the force be with you, Champions. S2: Live long and prosper, Champion. S3: Champions are not made in gyms, they are made from something deep inside of them. Postings for \"Champions\"?",
+   "options": [
+    "S1, S2, S3",
+    "S1, S3",
+    "S2, S3",
+    "S2"
+   ],
+   "answer": 1,
+   "why": "Champion ≠ Champions without stemming."
+  },
+  {
+   "id": "pq-posting",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What is a posting?",
+   "options": [
+    "An inverted index",
+    "A data structure describing the context of occurrence of a word in a document",
+    "A web page retrieved by the crawler"
+   ],
+   "answer": 1,
+   "why": "At least the docID; maybe counts, positions."
+  },
+  {
+   "id": "q3-10",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "HTML: &lt;h1>Important Announcement&lt;/h1> &lt;strong>Do not bypass the cache&lt;/strong> &lt;p>If you do, your crawlers will bring down the ICS network&lt;/p>. Considering A3, which words are more important?",
+   "options": [
+    "Important Announcement",
+    "Do not bypass the cache",
+    "If you do, your crawlers will bring down the ICS network",
+    "Important Announcement Do not bypass the cache"
+   ],
+   "answer": 3,
+   "why": "Headings and bold get extra weight."
+  },
+  {
+   "id": "pq-3types",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "multi",
+   "q": "Same HTML. You want three kinds of word importance (headers, bold, normal). Choose all reasonable implementation options.",
+   "options": [
+    "Three separate inverted lists per term, one per type",
+    "A field in the postings that classifies the word type",
+    "Extent lists of the document",
+    "Three separate indexes, one per type",
+    "Include the HTML tags in the index terms themselves"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "why": "Folding tags into terms isn't reasonable."
+  },
+  {
+   "id": "q3-11",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "multi",
+   "q": "Mark all the correct statements about this in-memory indexer:",
+   "code": "procedure BuildIndex(D)\n    I <- HashTable()\n    n <- 0\n    for all documents d in D do\n        n <- n + 1\n        T <- Parse(d)\n        Remove duplicates from T\n        for all tokens t in T do\n            if I_t not in I then\n                I_t <- List<Posting>()\n            end if\n            I_t.append(Posting(n))\n        end for\n    end for\n    return I\nend procedure",
+   "codeLang": "text",
+   "options": [
+    "It processes documents in small batches",
+    "It processes all documents it is given",
+    "It holds the inverted index on disk",
+    "It places the terms (tokens) in lists",
+    "It will not work for sufficiently large data"
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "why": "One in-memory hash table, all documents at once."
+  },
+  {
+   "id": "q3-12",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "This program runs out of memory for enough documents. Can we build indexes larger than memory? Best way?",
+   "code": "procedure BuildIndex(D)\n    I <- HashTable()\n    n <- 0\n    for all documents d in D do\n        n <- n + 1\n        T <- Parse(d)\n        Remove duplicates from T\n        for all tokens t in T do\n            if I_t not in I then\n                I_t <- List<Posting>()\n            end if\n            I_t.append(Posting(n))\n        end for\n    end for\n    return I\nend procedure",
+   "codeLang": "text",
+   "options": [
+    "We can never build indexes larger than the available memory",
+    "Offload the in-memory hash table to files every so often, and merge those files at the end",
+    "Write and update postings directly on a file, bypassing memory"
+   ],
+   "answer": 1,
+   "why": "Partial indexes + multi-way merge."
+  },
+  {
+   "id": "q3-13",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? Reading 1 MB sequentially from memory is faster than reading 1 MB sequentially from disk.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q3-14",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26"
+   ],
+   "type": "single",
+   "q": "True or False? A disk seek operation is 10 times slower than a main memory reference.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "Several orders of magnitude (ms vs ns)."
+  },
+  {
+   "id": "pq-2x",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? Reading 1 MB sequentially from memory is 2 times faster than from disk.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "Roughly 20–300×."
+  },
+  {
+   "id": "q3-15",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What is the complexity of this algorithm with respect to N = number of documents?",
+   "code": "procedure BuildIndex(D)\n  I <- HashTable          # Maps terms to postings lists\n  Docids <- HashTable     # Maps doc id numbers to URLs\n  n <- 0\n  for all documents d in D do\n    if d.url not in Docids.Values() then\n      Docids[n] = d.url\n    else\n      continue            # We've seen this d already\n    T <- RemoveDups(Parse(d))\n    for all tokens t in T do\n      if not t in I then\n        I[t] <- List\n      I[t].append(Posting(n))\n    end for\n    n <- n + 1\n  end for\n  return I, Docids\nend procedure",
+   "codeLang": "text",
+   "options": [
+    "O(1)",
+    "O(N)",
+    "O(N²)",
+    "O(N³)"
+   ],
+   "answer": 2,
+   "why": "Docids.Values() is a linear scan of all URLs so far."
+  },
+  {
+   "id": "q3-19",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? It is feasible to use a single disk file as a direct replacement of RAM, avoiding partial indexes, for an index expected to reach several terabytes.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "Every random update becomes a disk seek."
+  },
+  {
+   "id": "q3-20",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "The web is continuously changing. Best strategy to update a search engine's index?",
+   "options": [
+    "Small temporary indexes in memory for new/modified pages, used with the main index for search, merged into the main index before memory is full",
+    "Re-create the index from scratch at intervals",
+    "Large temporary indexes on disk, merged from time to time"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "pf-37",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "A junior engineer wants the whole Boolean incidence matrix in RAM \"because RAM is cheap\". What makes this unrealistic at web scale?",
+   "options": [
+    "Boolean retrieval doesn't rank",
+    "It's slower to intersect lists",
+    "It can't store positions",
+    "The matrix is far too sparse, wasting memory"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "pf-38",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "Pre-computing a numeric score in every posting speeds up ranking, at the cost of… (Select all)",
+   "options": [
+    "Flexibility to change weighting later",
+    "Slower single-word queries",
+    "Needing extent lists",
+    "Larger index size"
+   ],
+   "answer": [
+    0,
+    3
+   ]
+  },
+  {
+   "id": "pf-39",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Positional postings — web: Doc1 {3, 15, 25}; Doc2 {7, 45}; Doc3 {12}. search: Doc1 {4, 26, 30}; Doc2 {10, 48}; Doc3 {13, 20}. Which documents match the phrase \"web search\"?",
+   "options": [
+    "Doc1 only",
+    "Doc2 only",
+    "Doc3 only",
+    "Doc1 and Doc3",
+    "Doc1, Doc2 and Doc3"
+   ],
+   "answer": 3,
+   "why": "Need search at web+1: 3→4, 25→26 (Doc1), 12→13 (Doc3)."
+  },
+  {
+   "id": "pf-40",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Multi-way merge of \"galaxy\": P1 [Doc7 pos 3, Doc22 pos 9], P2 [Doc4 pos 1, Doc22 pos 15], P3 [Doc7 pos 18, Doc30 pos 5]. Merged list starts:",
+   "options": [
+    "Doc4 {1}, Doc7 {3},{18}, Doc22 {9},{15}, Doc30 {5}",
+    "Doc4 {1}, Doc7 {3}, Doc22 {9}, Doc30 {5}",
+    "Doc22, Doc22, Doc30, Doc4, Doc7, Doc7"
+   ],
+   "answer": 0,
+   "why": "Sorted by docID, one entry per doc, positions combined."
+  },
+  {
+   "id": "pf-41",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "Biword vs positional indexes for \"user interface design\". Which are correct? (Select all)",
+   "options": [
+    "Biwords \"user interface\" + \"interface design\" can give false positives for the full phrase",
+    "Positional indexes need much less space than biword indexes",
+    "Positional indexes can verify phrases of any length",
+    "Biword indexes are better for proximity (NEAR) queries"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "why": "Positional indexes are bigger, and they are the ones that handle proximity."
+  },
+  {
+   "id": "pf-42",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "How does an in-memory \"index of the index\" (term → byte offset) speed up reading a postings list from a multi-GB file on disk?",
+   "options": [
+    "It loads the whole index into memory",
+    "It jumps (or narrows the search) to the term's location on disk, then scans locally, so fewer seeks",
+    "It precomputes results for common queries",
+    "It compresses the index"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "pq-bsbi",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "In-memory index construction does not scale. Main reason?",
+   "options": [
+    "The collection is too large for usual disk sizes",
+    "We can't store large collections in main memory",
+    "Main memory is cleared at shutdown",
+    "External sorting can't run in memory"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "pq-hw",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Which statement about typical server hardware is FALSE?",
+   "options": [
+    "RAM access is much faster than disk access",
+    "Disk seeks are slow because the head must be positioned",
+    "The CPU can process data during RAM–disk transfers",
+    "Transferring many small chunks from disk is faster than one large chunk"
+   ],
+   "answer": 3,
+   "why": "Each small read pays a seek."
+  },
+  {
+   "id": "pq-mapred",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "In MapReduce, what does a reducer do?",
+   "options": [
+    "Transforms a list of items into another list of the same length",
+    "Transforms a list of items (for one key) into a single item",
+    "Distributes the query to index servers"
+   ],
+   "answer": 1,
+   "why": "The mapper maps item by item; shuffle groups by key."
+  },
+  {
+   "id": "q3-16",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "AND of three terms with postings lists of sizes n, m, q, all very large and already SORTED. Complexity of the best 3-way merge?",
+   "options": [
+    "O(n + m + q)",
+    "O(n × m × q)",
+    "O(n² + m² + q²)",
+    "O(n)"
+   ],
+   "answer": 0,
+   "why": "One pass with three pointers."
+  },
+  {
+   "id": "pq-unsorted",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Same AND of three lists, but the lists are UNSORTED. What best approximates a 3-way intersection?",
+   "options": [
+    "O(n + m + q)",
+    "O(n m q)",
+    "O(n² + m² + q²)",
+    "O(n)"
+   ],
+   "answer": 1,
+   "why": "Compare every combination."
+  },
+  {
+   "id": "q3-17",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Three UNSORTED lists: will your intersection benefit from sorting each list first?",
+   "options": [
+    "It will benefit from sorting first",
+    "It will be the same",
+    "Sorting first makes it worse"
+   ],
+   "answer": 0,
+   "why": "O(n log n) sorting beats O(nmq)."
+  },
+  {
+   "id": "q3-18",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Quiz 3 '26",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Query: master of software engineering. engineering: 4,5,10,11,14,15,16; master: 4,11; of: 1–16; software: 11,15,16. Best order for AND (left to right)?",
+   "options": [
+    "master AND software AND engineering AND of",
+    "of AND engineering AND software AND master",
+    "master AND of AND software AND engineering",
+    "The order is unimportant"
+   ],
+   "answer": 0,
+   "why": "Increasing df: 2, 3, 7, 16."
+  },
+  {
+   "id": "pq-order",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Q: web AND ranked AND retrieval. df: web 154,383; ranked 623,146; retrieval 483,259. Most efficient order?",
+   "options": [
+    "(web AND ranked) first, then retrieval",
+    "(web AND retrieval) first, then ranked",
+    "(retrieval AND ranked) first, then web"
+   ],
+   "answer": 1,
+   "why": "Smallest two first."
+  },
+  {
+   "id": "pf-44",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Conjunctive processing of \"ancient roman architecture\", df 500,000 / 150,000 / 50,000. Which list first?",
+   "options": [
+    "ancient",
+    "roman",
+    "architecture",
+    "All simultaneously"
+   ],
+   "answer": 2,
+   "why": "Rarest first."
+  },
+  {
+   "id": "pf-43",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Each index server searches its own fraction of the documents and returns its top 20; the director merges them. Which approach?",
+   "options": [
+    "Term distribution",
+    "Conjunctive processing",
+    "MaxScore",
+    "Document distribution"
+   ],
+   "answer": 3,
+   "why": "Term distribution would split the lists instead."
+  },
+  {
+   "id": "pq-daat",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Which is true? A: with term-at-a-time, d\\_i's final score is computed before any work on d\\_(i+1). B: with document-at-a-time, d\\_i's final score is computed before any work on d\\_(i+1).",
+   "options": [
+    "A only",
+    "B only",
+    "Both",
+    "Neither"
+   ],
+   "answer": 1,
+   "why": "TAAT fills accumulators list by list."
+  },
+  {
+   "id": "pf-50",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "For each term, the 50 documents with the highest tf-idf weight are precomputed; only those are fully scored. Which technique?",
+   "options": [
+    "Index elimination on header words",
+    "Impact-ordered postings with early termination",
+    "Champion lists",
+    "Tiered indexes by g(d)"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "pf-49",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "net-score(q,d) = g(d) + α·cosine(q,d), g(d) static (e.g. PageRank). Which statements are correct? (Select all)",
+   "options": [
+    "It is query-independent",
+    "Postings can be globally ordered by g(d)",
+    "It is computed at query time only",
+    "Higher g(d) pushes documents up even for unrelated queries"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "why": "The last one means: among the documents the query retrieves."
+  },
+  {
+   "id": "pf-51",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Why is ordering postings by g(d) (instead of docID) useful for time-bound top-K?",
+   "options": [
+    "Only documents containing all terms are considered",
+    "High-authority documents are processed earlier, so traversal can stop early when time runs out",
+    "It eliminates cosine computation",
+    "It simplifies computing g(d)"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "pf-52",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Phrase query first; if &lt; 5 results then AND; if still &lt; 5 then vector space. Role of the query parser here?",
+   "options": [
+    "Spell correction",
+    "It turns the user's single query into a sequence of different queries",
+    "It splits the query for vector scoring only",
+    "It selects a champion list"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "pq-tier",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Why implement tiered indexes?",
+   "options": [
+    "Because the assignment requires it",
+    "It allows more efficient scoring: score the more important documents first",
+    "To skip less important documents forever",
+    "No reason"
+   ],
+   "answer": 1,
+   "why": "Drop to the next tier only if fewer than K results."
+  },
+  {
+   "id": "pq-window",
+   "topic": "query",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Proximity window w for the query \"Information Sciences\" in \"The School of Information and Computer Sciences is really competitive\"?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "Zero, the terms aren't adjacent"
+   ],
+   "answer": 2,
+   "why": "Positions 4 to 7: 7 − 4 + 1 = 4."
+  },
+  {
+   "id": "pf-45",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "multi",
+   "q": "\"cloud\" appears 100 times in one document and 5 in another. With log-tf and idf, which are true? (Select all)",
+   "options": [
+    "The 100-occurrence doc scores exactly 20× higher on tf",
+    "Raw tf would exaggerate the first doc's importance",
+    "Log-tf compresses the difference to much less than 20×",
+    "idf has no impact on a one-term query \"cloud\""
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "why": "1 + log 100 = 3 vs 1 + log 5 = 1.7."
+  },
+  {
+   "id": "pf-46",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "N = 1,000,000; df(x) = 10, df(y) = 100,000. For query \"x y\", which term gets the higher idf?",
+   "options": [
+    "x, because log(N/df\\_x) > log(N/df\\_y)",
+    "y, it appears more often",
+    "They are equal",
+    "Need collection frequency instead"
+   ],
+   "answer": 0,
+   "why": "idf 5 vs 1."
+  },
+  {
+   "id": "pf-47",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Jaccard on query {healthy, dinner, recipes}: Doc A has the phrase 5 times, Doc B once plus related phrases. Key limitation?",
+   "options": [
+    "It doesn't consider how many times a query term appears",
+    "It favors longer documents",
+    "It can't handle multi-word queries",
+    "It always gives 0 or 1"
+   ],
+   "answer": 0,
+   "why": "Sets ignore tf."
+  },
+  {
+   "id": "pf-48",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Why is log-frequency weighting preferred over raw tf?",
+   "options": [
+    "It gives stop words weight 0",
+    "It penalizes documents with too many occurrences",
+    "Raw tf over-weights rare terms",
+    "Relevance does not increase proportionally with raw tf; log dampens very high counts"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "pf-euc",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "D1 is long, D2 short, with the same term proportions about \"sustainable energy solutions\"; Q is about the same. Using Euclidean distance, which is true?",
+   "options": [
+    "Euclidean distance shows them as highly similar",
+    "Euclidean distance may show D1 (the longer one) as less similar to Q than D2",
+    "It can't be computed for sparse vectors"
+   ],
+   "answer": 1,
+   "why": "Length dominates distance; use the angle."
+  },
+  {
+   "id": "pf-55",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "2-D vectors: Q on the line y = 2x; D1 on y = 0; D2 on x = 0; D3 on y = x. Rank by cosine, most to least relevant.",
+   "options": [
+    "D1, D2, D3",
+    "D3, D1, D2",
+    "D3, D2, D1",
+    "D2, D3, D1"
+   ],
+   "answer": 2,
+   "why": "cos with Q: D3 0.949, D2 0.894, D1 0.447."
+  },
+  {
+   "id": "q4-turk2",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4"
+   ],
+   "type": "single",
+   "q": "S1: deep fry turkey is the bomb turkey  \nS2: I like slow slow roasted turkey  \nS3: turkey stuffing contains the turkey liver  \nQuery Q: turkey breast. Jaccard coefficient between Q and S2?",
+   "options": [
+    "1/5",
+    "1/6",
+    "1/7",
+    "2/6"
+   ],
+   "answer": 1,
+   "why": "{turkey} / {turkey, breast, i, like, slow, roasted}."
+  },
+  {
+   "id": "q4-turk3",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4"
+   ],
+   "type": "single",
+   "q": "S1: deep fry turkey is the bomb turkey  \nS2: I like slow slow roasted turkey  \nS3: turkey stuffing contains the turkey liver  \nJaccard(Q = turkey breast, S3)?",
+   "options": [
+    "1/5",
+    "1/6",
+    "1/7",
+    "2/7"
+   ],
+   "answer": 1,
+   "why": "{turkey} / {turkey, breast, stuffing, contains, the, liver}."
+  },
+  {
+   "id": "q4-df",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4"
+   ],
+   "type": "single",
+   "q": "S1: deep fry turkey is the bomb turkey  \nS2: I like slow slow roasted turkey  \nS3: turkey stuffing contains the turkey liver  \nDocument frequency of \"turkey\"?",
+   "options": [
+    "3",
+    "5",
+    "2",
+    "1"
+   ],
+   "answer": 0,
+   "why": "Documents, not occurrences."
+  },
+  {
+   "id": "q4-idfslow",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4"
+   ],
+   "type": "single",
+   "q": "S1: deep fry turkey is the bomb turkey  \nS2: I like slow slow roasted turkey  \nS3: turkey stuffing contains the turkey liver  \nInverse document frequency of \"slow\"?",
+   "options": [
+    "log(3/2)",
+    "log(3/1)",
+    "log(2/3)",
+    "0"
+   ],
+   "answer": 1,
+   "why": "df(slow) = 1."
+  },
+  {
+   "id": "q4-tfidfturkey",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4"
+   ],
+   "type": "single",
+   "q": "S1: deep fry turkey is the bomb turkey  \nS2: I like slow slow roasted turkey  \nS3: turkey stuffing contains the turkey liver  \ntf-idf of \"turkey\" in S1?",
+   "options": [
+    "0",
+    "1 + log 2",
+    "log 3",
+    "(1 + log 2) · log 3"
+   ],
+   "answer": 0,
+   "why": "idf = log(3/3) = 0."
+  },
+  {
+   "id": "q4-the",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4"
+   ],
+   "type": "single",
+   "q": "S1: deep fry turkey is the bomb turkey  \nS2: I like slow slow roasted turkey  \nS3: turkey stuffing contains the turkey liver  \ntf-idf of \"the\" in S3?",
+   "options": [
+    "0",
+    "log(3/2) ≈ 0.176",
+    "log 3 ≈ 0.477",
+    "1"
+   ],
+   "answer": 1,
+   "why": "tf 1, df 2."
+  },
+  {
+   "id": "q4-onet",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? With tf-idf ranking on one-term queries, the idf component affects the final ranking.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "Every document gets the same idf factor."
+  },
+  {
+   "id": "q4-dec",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? tf-idf decreases with the number of occurrences of the term inside a document.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "It increases."
+  },
+  {
+   "id": "q4-rare",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? tf-idf increases with the rarity of the term in the corpus.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "q4-points",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "In the Vector Space Model, the data points in the multi-dimensional space are:",
+   "options": [
+    "The terms",
+    "The documents",
+    "The postings"
+   ],
+   "answer": 1,
+   "why": "Terms are the axes."
+  },
+  {
+   "id": "q4-cos",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Vocabulary of 4 words. D1 = [0, 2, 1, 0], D2 = [1, 0, 1, 1]. With cosine similarity, relative ranking for query [1, 1, 1, 1]?",
+   "options": [
+    "D1, D2",
+    "D2, D1",
+    "Tie"
+   ],
+   "answer": 1,
+   "why": "cos = 3/(2√5) = 0.671 vs 3/(2√3) = 0.866."
+  },
+  {
+   "id": "q4-angle",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4",
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "Cosine similarity captures geometric proximity in terms of:",
+   "options": [
+    "The Euclidean distance between the points",
+    "The angle between the vectors"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "q4-ranked",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4"
+   ],
+   "type": "single",
+   "q": "True or False? Ranked retrieval is a model where documents either match (1) or don't match (0) the query.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "why": "That's Boolean retrieval."
+  },
+  {
+   "id": "q4-cat",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4"
+   ],
+   "type": "single",
+   "q": "S1: fat cat loaf is the best loaf. S2: I like chonk chonk cute cat. S3: cat that is black is a burnt loaf. Query: kitty loaf. Jaccard(Q, S3)?",
+   "options": [
+    "1/7",
+    "1/8",
+    "1/9",
+    "0"
+   ],
+   "answer": 1,
+   "why": "Union {kitty, loaf, cat, that, is, black, a, burnt} = 8."
+  },
+  {
+   "id": "q4-catidf",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Past Quiz 4"
+   ],
+   "type": "single",
+   "q": "Same cat documents. tf-idf of \"loaf\" in S1?",
+   "options": [
+    "(1 + log 2) · log(3/2) ≈ 0.229",
+    "log(3/2)",
+    "2 · log(3/2)",
+    "0"
+   ],
+   "answer": 0,
+   "why": "tf 2, df 2."
+  },
+  {
+   "id": "pf-53",
+   "topic": "link",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "In HITS, how is a page's authority score updated?",
+   "options": [
+    "Sum of the hub scores of pages that point to it",
+    "Sum of the hub scores of pages it points to",
+    "Sum of the authority scores of pages it points to",
+    "Sum of the authority scores of pages that point to it"
+   ],
+   "answer": 0,
+   "why": "Hub ← authorities it points to; authority ← hubs pointing to it."
+  },
+  {
+   "id": "pf-54",
+   "topic": "link",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Random surfer on page A, which links to B, C, D. Teleport probability 1 − d = 0.15. If the surfer does not teleport, what is the probability of going to B (as the options model it)?",
+   "options": [
+    "0.85 × 1/3",
+    "1/3",
+    "0.15 × 1/3",
+    "0.85"
+   ],
+   "answer": 0,
+   "why": "Follow a link with probability d, then pick one of 3 links."
+  },
+  {
+   "id": "pf-56",
+   "topic": "link",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "In PR(A) = (1 − d) + d Σ PR(Ti)/C(Ti), what is C(Ti)?",
+   "options": [
+    "The PageRank of Ti",
+    "A constant damping factor",
+    "The number of incoming links to A from Ti",
+    "The number of outgoing links from Ti"
+   ],
+   "answer": 3,
+   "why": "Divide by the voter's out-degree."
+  },
+  {
+   "id": "pf-57",
+   "topic": "link",
+   "kind": "real",
+   "src": [
+    "Past final"
+   ],
+   "type": "single",
+   "q": "Graph: A → B, C, D; B → A, C; C → none; D → B, C. PageRank of C after 1 iteration (d = 0.85, all start at 1)?",
+   "options": [
+    "0.15 + 0.85 × (1/2)",
+    "0.15 + 0.85 × (1/3)",
+    "0.15 + 0.85 × (1/3 + 1/3 + 1/2)",
+    "0.15 + 0.85 × (1/3 + 1/2 + 1/2)"
+   ],
+   "answer": 3,
+   "why": "C's in-links: A (3 out), B (2 out), D (2 out). = 1.283."
+  },
+  {
+   "id": "p-pr1",
+   "topic": "link",
+   "kind": "pred",
+   "src": [
+    "Slides L24"
+   ],
+   "type": "single",
+   "q": "Slides' graph A → B, B → C, C → A and C → B, d = 0.85, all start at 1. PR(B) after iteration 1?",
+   "options": [
+    "1.0",
+    "1.425",
+    "1.06375",
+    "0.575"
+   ],
+   "answer": 1,
+   "why": "0.15 + 0.85 × (1/1 + 1/2) = 1.425."
+  },
+  {
+   "id": "p-pr2",
+   "topic": "link",
+   "kind": "pred",
+   "src": [
+    "Slides L24"
+   ],
+   "type": "single",
+   "q": "Same graph. With the Google-paper form of PageRank, what do the PageRanks of all N pages always sum to?",
+   "options": [
+    "1",
+    "N",
+    "d · N",
+    "It depends on the graph"
+   ],
+   "answer": 1,
+   "why": "The average PageRank is 1."
+  },
+  {
+   "id": "p-pr3",
+   "topic": "link",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "Why does PageRank need teleporting?",
+   "options": [
+    "To make it query-dependent",
+    "Dead ends and closed loops trap the random walk, so there would be no long-term visit rate",
+    "To speed up the computation",
+    "To give hubs higher scores"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "p-hits1",
+   "topic": "link",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "Alice → AT&T, Sprint; Bob → AT&T, Sprint, Tmob. All h = a = 1. After one iteration (unscaled), what are h(Bob) and a(Tmob)?",
+   "options": [
+    "h(Bob) = 3, a(Tmob) = 1",
+    "h(Bob) = 2, a(Tmob) = 2",
+    "h(Bob) = 3, a(Tmob) = 2",
+    "h(Bob) = 1, a(Tmob) = 1"
+   ],
+   "answer": 0,
+   "why": "h(Bob) = a(AT&T) + a(Sprint) + a(Tmob) = 3; a(Tmob) = h(Bob) = 1."
+  },
+  {
+   "id": "p-hits2",
+   "topic": "link",
+   "kind": "pred",
+   "src": [],
+   "type": "multi",
+   "q": "Which are HITS issues mentioned in the slides? (Select all)",
+   "options": [
+    "Topic drift",
+    "Mutually reinforcing affiliates",
+    "It cannot handle dead ends",
+    "The iterative computation runs at query time"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "why": "The overhead is NOT at query time."
+  },
+  {
+   "id": "p-hitspr",
+   "topic": "link",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "HITS vs PageRank: which is true?",
+   "options": [
+    "Both are computed per query",
+    "HITS is computed per query on a base set; PageRank once for the whole web",
+    "PageRank gives two scores per page",
+    "HITS ignores links"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "p-f1",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "100 documents, 20 relevant. The engine retrieves 10, of which 6 are relevant. F1 = ?",
+   "options": [
+    "0.4",
+    "0.45",
+    "0.6",
+    "0.3"
+   ],
+   "answer": 0,
+   "why": "P = 0.6, R = 0.3, F = 2·0.18/0.9 = 0.4."
+  },
+  {
+   "id": "p-fall",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "Same setup (100 docs, 20 relevant, 10 retrieved, 6 relevant). Fallout = ?",
+   "options": [
+    "0.05",
+    "0.4",
+    "0.7",
+    "0.2"
+   ],
+   "answer": 0,
+   "why": "4 non-relevant retrieved / 80 non-relevant."
+  },
+  {
+   "id": "p-harm",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "Why is F the harmonic mean of P and R?",
+   "options": [
+    "It's easier to compute",
+    "It emphasizes the smaller value, so a system can't score well by maxing one measure",
+    "It weights recall twice",
+    "It equals the arithmetic mean when P = R only"
+   ],
+   "answer": 1,
+   "why": "The arithmetic mean is pulled up by one unusually large value."
+  },
+  {
+   "id": "p-beta",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "In F\\_β = (β² + 1)RP / (R + β²P), what does β > 1 do?",
+   "options": [
+    "Weights precision more",
+    "Weights recall more",
+    "Makes F the arithmetic mean",
+    "Nothing"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "p-fn",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "False negatives as a fraction of the relevant documents equal:",
+   "options": [
+    "Precision",
+    "1 − Recall",
+    "Fallout",
+    "1 − Precision"
+   ],
+   "answer": 1,
+   "why": "Relevant but not retrieved."
+  },
+  {
+   "id": "p-pk",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "Ranking (rel/not): R N R N R. P@3, P@4, P@5 = ?",
+   "options": [
+    "2/3, 2/4, 3/5",
+    "1/3, 2/4, 3/5",
+    "2/3, 3/4, 3/5"
+   ],
+   "answer": 0,
+   "why": "Slide L26 p9."
+  },
+  {
+   "id": "p-ap",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "Relevant documents at ranks 1, 3, 5 (3 relevant total). Average precision = ?",
+   "options": [
+    "0.76",
+    "0.6",
+    "0.8",
+    "0.53"
+   ],
+   "answer": 0,
+   "why": "(1/1 + 2/3 + 3/5)/3 = 0.756."
+  },
+  {
+   "id": "p-ap2",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "A ranking of 8 has relevant docs at ranks 2, 3, 6; the query has 4 relevant documents in total. AP = ?",
+   "options": [
+    "0.556",
+    "0.417",
+    "0.5",
+    "0.667"
+   ],
+   "answer": 1,
+   "why": "(1/2 + 2/3 + 3/6 + 0)/4: the never-retrieved one counts 0."
+  },
+  {
+   "id": "p-map",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "Query 1 AP = 0.62, query 2 AP = 0.44. MAP = ?",
+   "options": [
+    "0.53",
+    "0.62",
+    "1.06",
+    "0.44"
+   ],
+   "answer": 0,
+   "why": "Mean of the APs: each query counts equally."
+  },
+  {
+   "id": "p-mapassume",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "multi",
+   "q": "What does MAP assume / need? (Select all)",
+   "options": [
+    "The user wants many relevant documents per query",
+    "Many relevance judgments",
+    "Graded relevance",
+    "Only one relevant document per query"
+   ],
+   "answer": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "p-interp",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "Interpolated precision at recall level R is:",
+   "options": [
+    "The precision at exactly R",
+    "The maximum precision at any recall ≥ R",
+    "The average precision up to R",
+    "The minimum precision at any recall ≤ R"
+   ],
+   "answer": 1,
+   "why": "It produces a step function."
+  },
+  {
+   "id": "p-mrr",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "First relevant document at ranks 1, 3 and 2 for three queries. MRR = ?",
+   "options": [
+    "0.611",
+    "0.5",
+    "2",
+    "0.333"
+   ],
+   "answer": 0,
+   "why": "(1 + 1/3 + 1/2)/3."
+  },
+  {
+   "id": "p-patr",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "A weakness of precision at rank R (e.g. P@10)?",
+   "options": [
+    "Hard to compute",
+    "Not sensitive to positions inside the top R",
+    "Requires graded relevance",
+    "Very sensitive to the first result"
+   ],
+   "answer": 1,
+   "why": "MRR is the very position-sensitive one."
+  },
+  {
+   "id": "p-dcg",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "Graded relevance 3, 2, 3 at ranks 1–3. DCG@3 with DCG = rel1 + Σ rel\\_i / log2 i?",
+   "options": [
+    "8",
+    "6.89",
+    "5.89",
+    "7.5"
+   ],
+   "answer": 1,
+   "why": "3 + 2/1 + 3/1.585 = 6.89."
+  },
+  {
+   "id": "p-ndcg",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "Judgments 2, 0, 3 at ranks 1–3. NDCG@3 = ?",
+   "options": [
+    "0.779",
+    "0.6",
+    "1.0",
+    "0.65"
+   ],
+   "answer": 0,
+   "why": "DCG 2 + 0 + 3/1.585 = 3.89; ideal (3, 2, 0) = 5."
+  },
+  {
+   "id": "p-ndcgle1",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "Why normalize DCG (NDCG)?",
+   "options": [
+    "To make it ≤ 1 and comparable across queries with different numbers of relevant documents",
+    "To remove the log discount",
+    "To make it binary",
+    "To make it query-independent"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "p-pool",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "What is pooling?",
+   "options": [
+    "Averaging over many queries",
+    "Judging only the union of the top-k results of several systems",
+    "Merging partial indexes",
+    "Grouping clicks by user"
+   ],
+   "answer": 1,
+   "why": "Full judgments are impossible."
+  },
+  {
+   "id": "p-click",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "Why are raw clicks noisy relevance evidence?",
+   "options": [
+    "Clicks are random",
+    "Position bias: top results get clicked whatever their quality",
+    "Users never click relevant pages",
+    "Clicks are encrypted"
+   ],
+   "answer": 1,
+   "why": "Use preferences like Skip Above / Skip Next."
+  },
+  {
+   "id": "p-skip",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "Results d1, d2, d3, d4; the user clicks d3 only. Skip Above gives which preferences?",
+   "options": [
+    "d3 > d1 and d3 > d2",
+    "d1 > d3",
+    "d3 > d4",
+    "d4 > d3"
+   ],
+   "answer": 0,
+   "why": "Clicked beats every unclicked result above it; Skip Next adds d3 > d4."
+  },
+  {
+   "id": "p-measure",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Slides L26"
+   ],
+   "type": "single",
+   "q": "Navigational search (one right answer). Most appropriate measure?",
+   "options": [
+    "Recall",
+    "MAP",
+    "MRR",
+    "Fallout"
+   ],
+   "answer": 2,
+   "why": "Recall isn't appropriate when there is one relevant document."
+  },
+  {
+   "id": "p-clf1",
+   "topic": "class",
+   "kind": "pred",
+   "src": [
+    "Slides L27"
+   ],
+   "type": "multi",
+   "q": "In supervised text classification, what is given? (Select all)",
+   "options": [
+    "A document representation",
+    "A fixed set of classes C",
+    "A training set of labeled documents",
+    "The classifier γ"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "why": "γ is what you learn."
+  },
+  {
+   "id": "p-clf2",
+   "topic": "class",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "Training: Sports (4,0,1), (3,1,0); Politics (0,3,1), (1,4,0). Classify d = (2,1,1) by nearest centroid (Euclidean).",
+   "options": [
+    "Sports",
+    "Politics",
+    "Tie"
+   ],
+   "answer": 0,
+   "why": "Centroids (3.5,0.5,0.5) and (0.5,3.5,0.5): distances 1.66 vs 2.96."
+  },
+  {
+   "id": "p-clf3",
+   "topic": "class",
+   "kind": "pred",
+   "src": [
+    "Slides L27"
+   ],
+   "type": "single",
+   "q": "The centroid of class c is:",
+   "options": [
+    "The document nearest the middle",
+    "(1/|D\\_c|) Σ v(d) over the class's training documents",
+    "The sum of the class vectors",
+    "The vector of the most frequent terms"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "p-clf4",
+   "topic": "class",
+   "kind": "pred",
+   "src": [
+    "Slides L27"
+   ],
+   "type": "multi",
+   "q": "Why do feature selection for text classification? (Select all)",
+   "options": [
+    "Most classifiers can't handle 10⁶ features (curse of dimensionality)",
+    "Reduces training time",
+    "Smaller, faster runtime models",
+    "Can improve generalization by removing noisy features"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "why": "All four."
+  },
+  {
+   "id": "p-clf5",
+   "topic": "class",
+   "kind": "pred",
+   "src": [
+    "Slides L27"
+   ],
+   "type": "multi",
+   "q": "Vector-space classification assumes: (Select all)",
+   "options": [
+    "Documents of the same class form a contiguous region",
+    "Regions of different classes don't overlap (much)",
+    "All classes have the same size",
+    "Vectors are binary"
+   ],
+   "answer": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "p-clf6",
+   "topic": "class",
+   "kind": "pred",
+   "src": [
+    "Slides L27"
+   ],
+   "type": "single",
+   "q": "Simplest feature selection method from the slides?",
+   "options": [
+    "Random features",
+    "Keep the most frequent terms above a threshold",
+    "Keep only stopwords",
+    "Use document length"
+   ],
+   "answer": 1,
+   "why": "~90% as good as better methods."
+  },
+  {
+   "id": "p-bow",
+   "topic": "class",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "True or False? In the bag-of-words model, \"John is quicker than Mary\" and \"Mary is quicker than John\" have the same vector.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "why": "Order is ignored."
+  },
+  {
+   "id": "p-jac",
+   "topic": "rank",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "Query \"ides of march\", d = \"the long march\". Jaccard = ?",
+   "options": [
+    "1/5",
+    "1/6",
+    "1/3",
+    "1/4"
+   ],
+   "answer": 0,
+   "why": "1 shared / 5 in the union."
+  },
+  {
+   "id": "p-idf6",
+   "topic": "rank",
+   "kind": "pred",
+   "src": [
+    "Slides L20"
+   ],
+   "type": "single",
+   "q": "N = 1,000,000 and df = 100. idf (log10) = ?",
+   "options": [
+    "2",
+    "4",
+    "6",
+    "0.0001"
+   ],
+   "answer": 1,
+   "why": "log10(10⁴)."
+  },
+  {
+   "id": "p-cf",
+   "topic": "rank",
+   "kind": "pred",
+   "src": [
+    "Slides L20"
+   ],
+   "type": "single",
+   "q": "insurance: cf 10440, df 3997. try: cf 10422, df 8760. Better search term?",
+   "options": [
+    "insurance",
+    "try",
+    "Equal"
+   ],
+   "answer": 0,
+   "why": "Lower df → higher idf."
+  },
+  {
+   "id": "p-lnc",
+   "topic": "rank",
+   "kind": "pred",
+   "src": [
+    "Slides L21"
+   ],
+   "type": "single",
+   "q": "In lnc.ltc, which part uses idf?",
+   "options": [
+    "Documents only",
+    "Queries only",
+    "Both",
+    "Neither"
+   ],
+   "answer": 1,
+   "why": "ddd.qqq: documents l-n-c, queries l-t-c."
+  },
+  {
+   "id": "p-champ",
+   "topic": "query",
+   "kind": "pred",
+   "src": [],
+   "type": "multi",
+   "q": "Which are inexact top-K techniques? (Select all)",
+   "options": [
+    "Index elimination (only high-idf terms)",
+    "Champion lists",
+    "Tiered indexes",
+    "INTERSECT with skip pointers"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "why": "Skip pointers keep exact Boolean results."
+  },
+  {
+   "id": "p-heap",
+   "topic": "query",
+   "kind": "pred",
+   "src": [],
+   "type": "single",
+   "q": "Top K of J scored documents: why a heap instead of sorting?",
+   "options": [
+    "2J + 2K log J operations instead of J log J",
+    "It's exact while sorting isn't",
+    "Heaps use no memory",
+    "It avoids scoring"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "s-line14",
+   "topic": "crawl",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "In the A2 crawler loop, what would happen if line #14 (`self.frontier.mark_url_complete(tbd_url)`) were removed, and why?",
+   "answer": {
+    "model": "The crawl would never end: the URL is never marked complete, so the frontier keeps handing the same URL out again.",
+    "keywords": [
+     [
+      "never end",
+      "infinite",
+      "forever",
+      "loop"
+     ],
+     [
+      "mark",
+      "complete"
+     ],
+     [
+      "again",
+      "same url",
+      "re-download",
+      "repeat"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s-pdf",
+   "topic": "crawl",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "Why is checking that the URL path ends in `.pdf` not sufficient for a crawler that wants PDF documents only?",
+   "answer": {
+    "model": "It checks only the URL, not the data: a `.pdf` URL may return HTML or an error, and real PDFs can live at URLs without the extension, so check the content type/bytes. It also rejects every HTML page, but the crawler must fetch HTML pages to discover the links to PDFs.",
+    "keywords": [
+     [
+      "content type",
+      "content-type",
+      "bytes",
+      "mime"
+     ],
+     [
+      "html"
+     ],
+     [
+      "link",
+      "discover",
+      "find"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s-sparse",
+   "topic": "index",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "Why is a term-document incidence matrix a bad data structure for a large collection, and what replaces it?",
+   "answer": {
+    "model": "It is extremely sparse (almost all cells are 0), so it wastes memory. An inverted index stores only the 1s: each term maps to a postings list of document IDs, which can be merged in O(x + y).",
+    "keywords": [
+     [
+      "sparse",
+      "zeros"
+     ],
+     [
+      "memory",
+      "space"
+     ],
+     [
+      "inverted index",
+      "postings"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s-merge",
+   "topic": "index",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "The in-memory indexer runs out of memory. How do you build an index larger than memory?",
+   "answer": {
+    "model": "Index documents in batches; when memory fills, sort and write the partial index to disk, empty the hash table, and at the end merge the partial indexes (multi-way merge) into the final index.",
+    "keywords": [
+     [
+      "batch",
+      "partial"
+     ],
+     [
+      "disk",
+      "file",
+      "offload"
+     ],
+     [
+      "merge"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s-idf",
+   "topic": "rank",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "Why does tf-idf use log(N/df) rather than the raw document frequency, and why does idf not matter for a one-term query?",
+   "answer": {
+    "model": "Rare terms are more informative than common ones, so the weight should grow as df shrinks; the log dampens the effect. With one query term every matching document gets the same idf factor, so it cannot change the ranking.",
+    "keywords": [
+     [
+      "rare",
+      "informative",
+      "rarity"
+     ],
+     [
+      "log",
+      "dampen"
+     ],
+     [
+      "one-term",
+      "single",
+      "same factor",
+      "same idf",
+      "doesn't change",
+      "does not change"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s-cos",
+   "topic": "rank",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "Why is cosine similarity used instead of Euclidean distance to compare a query and documents?",
+   "answer": {
+    "model": "Euclidean distance is large between documents of different lengths even when their term proportions are the same; the angle (cosine) ignores length and compares direction only.",
+    "keywords": [
+     [
+      "length",
+      "long",
+      "short"
+     ],
+     [
+      "angle",
+      "direction"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s-teleport",
+   "topic": "link",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "Why does PageRank need teleporting?",
+   "answer": {
+    "model": "Dead ends (and closed loops) trap the random walk, so there is no well-defined long-term visit rate; jumping to a random page with a small probability makes the walk ergodic so a steady-state visit rate exists.",
+    "keywords": [
+     [
+      "dead end",
+      "dead-end",
+      "no out-link",
+      "sink"
+     ],
+     [
+      "trap",
+      "stuck",
+      "loop"
+     ],
+     [
+      "visit rate",
+      "steady",
+      "stationary",
+      "long-term"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s-hitspr",
+   "topic": "link",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "Compare HITS and PageRank.",
+   "answer": {
+    "model": "HITS is computed per query on a base set and gives every page two scores, hub and authority; it suffers from topic drift and mutually reinforcing affiliates. PageRank is computed once for the whole web and gives one query-independent score that is combined with query relevance at query time.",
+    "keywords": [
+     [
+      "query",
+      "per query",
+      "base set"
+     ],
+     [
+      "hub",
+      "authority"
+     ],
+     [
+      "whole web",
+      "query-independent",
+      "once",
+      "independent"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s-harm",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "Why is the F-measure the harmonic mean of precision and recall rather than the arithmetic mean?",
+   "answer": {
+    "model": "The harmonic mean is dominated by the smaller value, so a system cannot score well by maximizing one measure (e.g. returning everything for recall 1.0) while the other is near zero.",
+    "keywords": [
+     [
+      "small",
+      "smaller",
+      "low",
+      "minimum"
+     ],
+     [
+      "both",
+      "one measure",
+      "game"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s-map",
+   "topic": "eval",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "What is average precision, and what does MAP assume?",
+   "answer": {
+    "model": "AP averages the precision at the rank of each relevant document (a relevant document never retrieved counts as 0), divided by the number of relevant documents. MAP is the mean of AP over queries; it assumes the user wants many relevant documents and it needs many relevance judgments.",
+    "keywords": [
+     [
+      "precision at",
+      "rank",
+      "each relevant"
+     ],
+     [
+      "mean",
+      "average over queries",
+      "queries"
+     ],
+     [
+      "many relevant",
+      "judgments",
+      "judgements"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s-centroid",
+   "topic": "class",
+   "kind": "pred",
+   "src": [
+    "Written answer"
+   ],
+   "type": "short",
+   "q": "Explain the centroid (nearest-centroid) text classifier.",
+   "answer": {
+    "model": "Represent documents as vectors; for each class compute the centroid, the average of its training documents' vectors; assign a new document to the class whose centroid is nearest (smallest distance).",
+    "keywords": [
+     [
+      "vector"
+     ],
+     [
+      "average",
+      "mean",
+      "centroid"
+     ],
+     [
+      "nearest",
+      "closest",
+      "distance"
+     ]
+    ]
+   }
+  }
+ ]
+}
