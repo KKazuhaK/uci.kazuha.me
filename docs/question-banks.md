@@ -36,6 +36,8 @@ Adding a bank to a new course: write the JSON file (the course needs `src/conten
 
 ## Questions
 
+Every question must stand on its own: questions are shuffled, filtered and shown one at a time, so never write "same as before", "same setup" or "the graph above". Repeat the data (sentences, numbers, HTML, the graph) in each question that needs it.
+
 ```json
 { "id": "q2-4", "topic": "crawl", "kind": "real", "src": ["Quiz 2 '26", "Past quizzes"], "type": "single",
   "q": "In the crawler code below, what would happen if line #14 was removed?",

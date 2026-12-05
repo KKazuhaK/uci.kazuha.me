@@ -1651,7 +1651,7 @@
     "Past quizzes"
    ],
    "type": "single",
-   "q": "Same as before, but buggy crawlers sit idle 10 s for every valid page. Closest estimate?",
+   "q": "100 crawlers share the work of downloading 100,000 valid pages; each download takes 1 s on average. The crawlers are buggy: for every valid page they also sit idle for 10 s. Closest estimate of the total time?",
    "options": [
     "1,000 s",
     "10,000 s",
@@ -2491,7 +2491,7 @@
     "Past quizzes"
    ],
    "type": "single",
-   "q": "Same sentences S1–S3. How many terms will be in the inverted index?",
+   "q": "Each sentence is a document:  \nS1: I tried searching for this error but got me nowhere.  \nS2: To be or not to be, this is the question.  \nS3: This seems to do the trick.  \nHow many terms will be in the inverted index?",
    "options": [
     "3",
     "6",
@@ -2575,7 +2575,7 @@
     "Past quizzes"
    ],
    "type": "multi",
-   "q": "Same HTML. You want three kinds of word importance (headers, bold, normal). Choose all reasonable implementation options.",
+   "q": "HTML: &lt;h1>Important Announcement&lt;/h1> &lt;strong>Do not bypass the cache&lt;/strong> &lt;p>If you do, your crawlers will bring down the ICS network&lt;/p>. You want to record three kinds of word importance (headers, bold, normal). Choose all reasonable implementation options.",
    "options": [
     "Three separate inverted lists per term, one per type",
     "A field in the postings that classifies the word type",
@@ -2992,7 +2992,7 @@
     "Past quizzes"
    ],
    "type": "single",
-   "q": "Same AND of three lists, but the lists are UNSORTED. What best approximates a 3-way intersection?",
+   "q": "AND of three terms whose postings lists have sizes n, m, q, all very large, and the lists are UNSORTED. What best approximates the cost of a 3-way intersection?",
    "options": [
     "O(n + m + q)",
     "O(n m q)",
@@ -3686,7 +3686,7 @@
     "Past Quiz 4"
    ],
    "type": "single",
-   "q": "Same cat documents. tf-idf of \"loaf\" in S1?",
+   "q": "S1: fat cat loaf is the best loaf. S2: I like chonk chonk cute cat. S3: cat that is black is a burnt loaf. tf-idf of \"loaf\" in S1?",
    "options": [
     "(1 + log 2) · log(3/2) ≈ 0.229",
     "log(3/2)",
@@ -3931,7 +3931,7 @@
    "kind": "pred",
    "src": [],
    "type": "single",
-   "q": "Same setup (100 docs, 20 relevant, 10 retrieved, 6 relevant). Fallout = ?",
+   "q": "100 documents, 20 relevant. The engine retrieves 10, of which 6 are relevant. Fallout = ?",
    "options": [
     "0.05",
     "0.4",
