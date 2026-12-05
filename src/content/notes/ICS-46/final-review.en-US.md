@@ -24,8 +24,8 @@ kind: "review"
 - [14. Lab Code to Know by Heart (Labs 5–7)](#14-lab-code-to-know-by-heart-labs-57)
 - [15. Quick Reference and Last-Night Checklist](#15-quick-reference-and-last-night-checklist)
 
-> UCI ICS 46: Data Structure Implementation and Analysis — Prof. Tom Yeh, Fall 2026. Final: **Tuesday 12/8, 4:00–6:00 pm**.
-> Built from the sample final ("ics46_final_practice_problems"), the sample and real midterms, Lectures 12–18, HW 6–8 and Labs 5–7. Each topic links to its topic note for the full explanation; this page is the exam layer on top. Shortest paths (Lecture 18) have no lecture note yet, so [§5](#5-shortest-paths-dijkstra-and-bellman-ford-lecture-18) teaches them in full.
+> UCI ICS 46: Data Structure Implementation and Analysis — Prof. Tom Yeh, Fall 2026. Final: **Tuesday 12/8, 4:00–6:00 pm, BS3 1200**.
+> Built from the sample final ("ics46_final_practice_problems"), the TAs' final review deck (12/4), the sample and real midterms, Lectures 12–18, HW 6–8 and Labs 5–7. Each topic links to its topic note for the full explanation; this page is the exam layer on top. Shortest paths (Lecture 18) have no lecture note yet, so [§5](#5-shortest-paths-dijkstra-and-bellman-ford-lecture-18) teaches them in full.
 > Every complete program here was compiled with `g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined` and run; printed results are real output.
 
 ---
@@ -46,8 +46,23 @@ The "Final Info" slide (Lecture 17) says the final **focuses on the material aft
 
 - **Trees, heaps and BSTs are in.** They were taught before the midterm but the midterm never asked about them, so for grading purposes they are "after the midterm". The sample final has a BST coding question (Q8) and two questions that need heaps and LLRBs (Q9, Q10).
 - **"Focus" is not "only".** Sample Q9 and Q10 compare sorted ArrayLists, stacks and queues with the new structures. Keep the Big-O of the first-half structures at hand ([§15](#15-quick-reference-and-last-night-checklist)); the [Midterm Review](midterm-review.en-US.md) has them.
-- **Prep material** in the Final Prep folder: the sample final, quiz solutions (Quiz 4) and homework solutions (HW 5). HW 8 and Lab 7 were called "good preparation for the final". The TAs ran a review in Friday's discussion.
-- **Format** (same as the midterm): closed book, free response on paper, C++ written by hand, extra-credit parts, **only what is inside an answer box is graded**. The final is 2 hours (the midterm was 80 minutes), so expect roughly half again as much: the sample final has eight questions (numbered 1–5 and 8–10).
+- **Prep material** in the Final Prep folder: the sample final, quiz solutions (Quiz 4) and homework solutions (HW 5). HW 8 and Lab 7 were called "good preparation for the final". The TAs' review (Friday 12/4 discussion) worked through sample final Q1–Q5 and Q8–Q10; their answers are folded into the sections below, and where their conventions differ from the slides' code the TA version is given first ([§1.1](#11-conventions-from-the-ta-review)).
+- **Logistics** (TA review): Tuesday 12/8, 4–6 pm, **BS3 1200**; closed book, closed notes, no electronic devices; **bring an ID** (UCI student ID, driver's license, state ID, or an electronic ID) — it is checked when you turn the exam in. The TAs list the topics as weeks 6–10 of lecture (trees, binary trees, traversals, heaps, priority queues, BST, red-black, hash tables, graphs) **plus labs and homeworks**.
+- **Format** (same as the midterm): free response on paper, C++ written by hand, extra-credit parts, **only what is inside an answer box is graded**. The final is 2 hours (the midterm was 80 minutes), so expect roughly half again as much: the sample final has eight questions (numbered 1–5 and 8–10).
+
+### 1.1 Conventions from the TA review
+
+The TAs' worked answers to the sample final fix a few choices the questions leave open. Use these unless the question says otherwise, and state the convention in one line either way:
+
+| Choice | TA review | Slides' code |
+|---|---|---|
+| Order of each adjacency list | **increasing** vertex order (0: 1, 5; 4: 1, 2, 3, 5) | `addEdge` at the head (reverse of the file) |
+| Separate chaining | new key **appended at the tail** (1: 11 → 16) | `add` at the head |
+| BFS distTo table | starts at **INF**, crossed out once when set (~~INF~~ 1) | marked / distTo written once |
+| edgeTo entries | written as **edges**: 0→1, 4→2 | the parent vertex |
+| graph.txt "efficiently" | V, then E, then edges **grouped by source vertex** (all of 0's, then 1's, …) | — |
+| Tombstone | drawn as **X** | DELETED marker |
+| Dijkstra's cost | O((E + V) log V), shorthand O(E log V) | same |
 
 ---
 
@@ -126,13 +141,13 @@ Only 16 collides (3 and 4 are taken). The demo runs (a), then (f)–(g): delete 
 
 **(h)** **Primary clustering**: in linear probing a collision puts the key at the end of the cluster, so big clusters grow faster (a big cluster is a big target). Quadratic probing jumps 1, 4, 9, … away from the home slot, so keys that collide don't pile onto one contiguous run.
 
-**(i)** Separate chaining, m = 5, h(k) = k mod 5. With the slides' code new nodes go at the **head** of the chain:
+**(i)** Separate chaining, m = 5, h(k) = k mod 5. The TA review **appends** each key to the end of its chain:
 
 | chain | 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
-| keys (head first) | 15 | 16 → 11 | 12 | 3 → 13 | 9 → 4 |
+| keys (in insertion order) | 15 | 11 → 16 | 12 | 13 → 3 | 4 → 9 |
 
-(Appending at the tail gives 11 → 16, 13 → 3, 4 → 9; either is accepted if you say which.)
+(With the slides' `add` at the head each chain is reversed: 16 → 11, 3 → 13, 9 → 4. Either is right if you say which.)
 
 **(j)** α = 8 / 5 = **1.6**: on average 1.6 keys per chain, so an unsuccessful search looks at about 1.6 nodes. Above 1 is fine for chaining; it says when to grow the array (keep it near a small constant).
 
@@ -197,26 +212,26 @@ Full material: [Graphs](topic-graphs.en-US.md). The facts:
 
 - Adjacency **lists**: O(V + E) space, add edge O(1), iterate adj(v) in degree(v). Adjacency **matrix**: O(V²) space, "is v-w an edge?" in O(1), iterate adj(v) in O(V).
 - **Dense**: E close to V(V − 1)/2. **Sparse**: E close to V. Real graphs are sparse → lists.
-- The slides' `Graph::addEdge(v, w)` adds w at the **head** of adj[v] and v at the head of adj[w], so each list is in *reverse* input order.
+- The slides' `Graph::addEdge(v, w)` adds w at the **head** of adj[v] and v at the head of adj[w], so each list is in *reverse* input order. The TA review (and HW 8) list neighbors in **increasing** order instead; use that unless told otherwise.
 - **DFS** (recursion = an implicit stack): finds every vertex reachable from s and *a* path to each (edgeTo), O(V + E). **BFS** (queue): same, plus **shortest paths by number of edges** (distTo), O(V + E).
-- In both, a vertex is marked once and its edgeTo / distTo are written once — **nothing gets crossed out** (unlike Dijkstra).
+- In both, a vertex is marked once and its edgeTo / distTo are set once. The only cross-out in the TA's BFS table is the initial **INF** in distTo (~~INF~~ 1); unlike Dijkstra, a value never changes after it is set.
 
 ### 4.1 Sample Q2 solved
 
 graph.txt (one undirected edge per line): 3-1, 4-2, 1-4, 0-5, 3-4, 4-5, 1-0.
 
-**(a)** Adding each edge at the head of both lists (the slides' `Graph`):
+**(a)** The TA review lists each vertex's neighbors in increasing order:
 
 | v | adj[v] |
 |---|---|
 | 0 | 1, 5 |
-| 1 | 0, 4, 3 |
+| 1 | 0, 3, 4 |
 | 2 | 4 |
-| 3 | 4, 1 |
-| 4 | 5, 3, 1, 2 |
-| 5 | 4, 0 |
+| 3 | 1, 4 |
+| 4 | 1, 2, 3, 5 |
+| 5 | 0, 4 |
 
-Every edge appears twice (14 entries for 7 edges). If you add at the tail instead, each list is reversed; say which you used.
+Every edge appears twice (14 entries for 7 edges). Built with the slides' `addEdge` at the head, the lists follow the file in reverse: 1: 0, 4, 3; 3: 4, 1; 4: 5, 3, 1, 2; 5: 4, 0. Say which you used.
 
 **(b)** Dense: the number of edges is close to the maximum V(V − 1)/2 (order V²). Sparse: close to V (each vertex has a few neighbors).
 
@@ -224,37 +239,37 @@ Every edge appears twice (14 entries for 7 edges). If you add at the tail instea
 
 **(d)** **Sparse** (road maps, the web, social networks: each vertex has few neighbors compared with V).
 
-**(e)** BFS from 0 with the lists above: dequeue 0 → mark 1, 5 (distance 1); dequeue 1 → mark 4, 3 (distance 2, edgeTo = 1); dequeue 5 → nothing new; dequeue 4 → mark 2 (distance 3, edgeTo = 4); dequeue 3, 2 → nothing new.
+**(e)** BFS from 0 (increasing lists): dequeue 0 → set 1, 5 (distance 1, edge from 0); dequeue 1 → 0 marked, set 3, 4 (distance 2, edges 1→3, 1→4); dequeue 5 → nothing new; dequeue 3 → nothing new; dequeue 4 → set 2 (distance 3, edge 4→2); dequeue 2 → nothing new. In the TA's table every distTo starts at INF and is crossed out once:
 
-| v | edgeTo | distTo |
+| V | edgeTo | distTo |
 |---|---|---|
 | 0 | – | 0 |
-| 1 | 0 | 1 |
-| 2 | 4 | 3 |
-| 3 | 1 | 2 |
-| 4 | 1 | 2 |
-| 5 | 0 | 1 |
+| 1 | 0→1 | ~~INF~~ 1 |
+| 2 | 4→2 | ~~INF~~ 3 |
+| 3 | 1→3 | ~~INF~~ 2 |
+| 4 | 1→4 | ~~INF~~ 2 |
+| 5 | 0→5 | ~~INF~~ 1 |
 
-**(f)** DFS from 0: dfs(0) → 1 → dfs(1): 0 marked, → 4 → dfs(4): → 5 → dfs(5): 4, 0 marked, return; → 3 → dfs(3): 4, 1 marked, return; 1 marked; → 2 → dfs(2), return; return to 1: 3 marked; return to 0: 5 marked.
+**(f)** DFS from 0 (increasing lists): dfs(0) → 1 → dfs(1): 0 marked, → 3 → dfs(3): 1 marked, → 4 → dfs(4): 1, → 2 → dfs(2): 4 marked, return; 3 marked, → 5 → dfs(5): 0, 4 marked, return; all return. Visit order 0, 1, 3, 4, 2, 5.
 
-| v | marked | edgeTo |
+| V | marked | edgeTo |
 |---|---|---|
 | 0 | T | – |
-| 1 | T | 0 |
-| 2 | T | 4 |
-| 3 | T | 4 |
-| 4 | T | 1 |
-| 5 | T | 4 |
+| 1 | T | 0→1 |
+| 2 | T | 4→2 |
+| 3 | T | 1→3 |
+| 4 | T | 3→4 |
+| 5 | T | 4→5 |
 
-With lists in *increasing* order instead (as HW 8 asks), DFS goes 0 → 1 → 3 → 4 → 2, then 5: edgeTo 1 = 0, 3 = 1, 4 = 3, 2 = 4, 5 = 4. BFS gives the same table either way here. Switch between DFS and BFS in the demo:
+With the slides' head-built lists instead, DFS goes 0 → 1 → 4 → 5, back to 4 → 3, then 2: edgeTo 1 = 0→1, 4 = 1→4, 5 = 4→5, 3 = 4→3, 2 = 4→2. BFS gives the same table either way here. Switch between DFS and BFS in the demo:
 
 ```viz graph-search
-{"title": "Sample final Q2: graph.txt, lists built at the head", "edges": "3-1, 4-2, 1-4, 0-5, 3-4, 4-5, 1-0", "adj": "head", "layout": "3:0,0 4:2,0 5:4,0 1:0,1 2:2,1 0:1,2", "interactive": true}
+{"title": "Sample final Q2: graph.txt, lists in increasing order", "edges": "3-1, 4-2, 1-4, 0-5, 3-4, 4-5, 1-0", "adj": "sorted", "layout": "3:0,0 4:2,0 5:4,0 1:0,1 2:2,1 0:1,2", "interactive": true}
 ```
 
 **(g)** BFS: **queue**. **(h)** DFS: **stack** (the recursion's call stack, or an explicit one).
 
-**(i)** Not with *one* stack: a stack is LIFO, so the vertex taken next would be the newest, not the oldest, and BFS would stop visiting in distance order (it would behave like DFS). With **two stacks** yes — the classic queue from two stacks (push onto `in`; to dequeue, if `out` is empty move everything from `in` to `out`, then pop `out`): each vertex is moved at most twice, so enqueue/dequeue are **amortized O(1)** and BFS stays O(V + E).
+**(i)** **Yes** (the TA answer) — a queue can be implemented with stacks, specifically **two** of them. With *one* stack it can't: a stack is LIFO, so the vertex taken next would be the newest, not the oldest, and BFS would stop visiting in distance order (it would behave like DFS). With two stacks it works — the classic queue from two stacks (push onto `in`; to dequeue, if `out` is empty move everything from `in` to `out`, then pop `out`): each vertex is moved at most twice, so enqueue/dequeue are **amortized O(1)** and BFS stays O(V + E).
 
 ### 4.2 Variants to drill
 
@@ -325,7 +340,7 @@ Relaxation only ever **lowers** distTo[w] (or leaves it): a value never goes bac
 
 **Which data structure holds the vertices?** (the slide's question): an **indexed min-priority queue — a binary min-heap of vertices keyed by their current distTo**, with an index array (vertex → heap position) so `decreaseKey(w, d)` can find w and swim it up. Insert, delMin and decreaseKey all cost O(log V).
 
-**Cost** (the slide's solution to Activity 2): every vertex is inserted and deleted at most once → V delMins, O(V log V); every edge is relaxed once, and a relax may decrease a key → O(E log V). Total **O(E log V + V log V)**, written **O(E log V)** for a connected graph (E ≥ V − 1). Extra space: distTo, edgeTo and the PQ, **O(V)**.
+**Cost** (the slide's solution to Activity 2): every vertex is inserted and deleted at most once → V delMins, O(V log V); every edge is relaxed once, and a relax may decrease a key → O(E log V). Total **O(E log V + V log V)** = O((E + V) log V) (the TA review's form), written **O(E log V)** for a connected graph (E ≥ V − 1). Extra space: distTo, edgeTo and the PQ, **O(V)**.
 
 > 📘 **Going further**: The cost depends on the PQ. With an unsorted array instead of a heap, delMin is O(V) and decrease-key O(1): O(V²) total — better for dense graphs (E ≈ V²), where the heap version is O(V² log V). (algs4 §4.4)
 
@@ -585,23 +600,23 @@ Only E is ever overwritten: A→E sets 12, then C (deleted at 7) relaxes C→E t
 
 The digraph: 0→1 (1), 0→2 (7), 1→3 (9), 1→4 (3), 1→5 (15), 2→4 (4), 3→4 (10), 3→5 (5), 4→5 (3).
 
-**(a) Write a graph.txt that could have been used to generate this adjacency list efficiently.** (The sample's picture of the list is missing; any order is fine if you say how the list is built.)
+**(a) Write a graph.txt that could have been used to generate this adjacency list efficiently.** The TA answer: V, then E, then one `source destination weight` line per edge, **grouped by source vertex** in adjacency-list order:
 
 ```text
 6
 9
-0 1 1
-0 2 7
-1 5 15
-1 3 9
-1 4 3
-2 4 4
-3 5 5
-3 4 10
-4 5 3
+0 1 1.0
+0 2 7.0
+1 3 9.0
+1 4 3.0
+1 5 15.0
+2 4 4.0
+3 4 10.0
+3 5 5.0
+4 5 3.0
 ```
 
-The first line is V and the second E, so the program allocates the vertex array once (no resizing) and knows how many edge lines to read; each line `v w weight` is one O(1) `addEdge`, so building is O(V + E). Because `addEdge` puts the edge at the head of adj[v], each vertex's edges come out in the reverse of the file's order.
+Why this is "efficient": V and E up front let the program allocate the vertex array once (no resizing) and know how many lines to read; the edges come in adjacency-list order, so the parser adds each one once to adj[source] — O(1) per line, O(V + E) total, no searching or re-sorting. (If `addEdge` inserts at the head, as in the slides' code, each vertex's list comes out in the reverse of the file's order.)
 
 **(b) Dijkstra from 0.** Delete order: 0 (0), 1 (1), 4 (4), 2 (7), 5 (7), 3 (10).
 
@@ -626,10 +641,23 @@ Deleting 1 relaxes 1→5 (16), 1→3 (10), 1→4 (4); deleting 4 relaxes 4→5 t
 
 **(g)** Change 1→3 to −3 and make every edge undirected: the same 9 connections drawn without arrows (0-1 1, 0-2 7, 1-3 −3, 1-4 3, 1-5 15, 2-4 4, 3-4 10, 3-5 5, 4-5 3).
 
-**(h) Bellman-Ford on the undirected graph.** An undirected edge with weight −3 is a **negative cycle**: 1 → 3 → 1 costs −6. Every pass keeps lowering distances (pass 1 already takes distTo[1] from 1 to −5 through 1→3→1), the 6th pass (V = 6) still changes values, so Bellman-Ford reports a negative cycle: **there are no shortest paths**. Write a few passes to show the drop, then state this.
+**(h) Bellman-Ford on the undirected graph.** An undirected edge with weight −3 is a **negative cycle**: 1 → 3 → 1 costs −6. Every pass keeps lowering distances (pass 1 already takes distTo[1] from 1 to −5 through 1→3→1), the 6th pass (V = 6) still changes values, so Bellman-Ford reports a negative cycle: **there are no shortest paths**. Write a few passes to show the drop, then state this. (The TA review converts each undirected edge u-v into u→v and v→u first, then runs Bellman-Ford "anyway, just to confirm".)
+
+Relaxing each vertex's edges in increasing order of the other end, the passes go:
+
+| v | init | pass 1 | pass 2 | pass 3 | pass 4 | pass 5 |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | −4 | −10 | −16 | −22 |
+| 1 | ∞ | −5 | −11 | −17 | −23 | −29 |
+| 2 | ∞ | 7 | 2 | −4 | −10 | −16 |
+| 3 | ∞ | −2 | −8 | −14 | −20 | −26 |
+| 4 | ∞ | 4 | −2 | −8 | −14 | −20 |
+| 5 | ∞ | 3 | −3 | −9 | −15 | −21 |
+
+Even the source drops (from pass 2 on, through 1→0): on a negative cycle nothing is safe. Pass 1 matches the TA's table exactly. Their later columns differ (vertex 0 stays at 0; vertex 2 goes 7, 5, 3, 1, −1), and those values can't come from any single edge order: after pass 1, distTo[2] can only drop through 4→2, which needs distTo[4] + 4, and their distTo[4] never falls below 2 in pass 2. Every column keeps dropping after pass V − 1 = 5, so the conclusion — a negative cycle, no shortest paths — is the same either way.
 
 ```viz shortest-path
-{"title": "Sample Q3 (g)–(h): undirected, 1-3 = −3", "edges": "0-1:1, 0-2:7, 1-5:15, 1-3:-3, 1-4:3, 2-4:4, 3-5:5, 3-4:10, 4-5:3", "algo": "bellman-ford", "detail": "pass", "layout": "0:1,1 1:2.5,0 5:5,0 3:3.5,1 2:0,2.5 4:3.5,2.5"}
+{"title": "Sample Q3 (g)–(h): undirected, 1-3 = −3", "edges": "0-1:1, 0-2:7, 1-3:-3, 1-4:3, 1-5:15, 2-4:4, 3-4:10, 3-5:5, 4-5:3", "algo": "bellman-ford", "detail": "pass", "layout": "0:1,1 1:2.5,0 5:5,0 3:3.5,1 2:0,2.5 4:3.5,2.5"}
 ```
 
 > 💡 **Key Insight**: If the question meant only the −3 change (directed), Bellman-Ford finishes in one pass with distTo = 0, 1, 7, −2, 4, 3 (5 via 3→5) — the second demo in [§5.4](#54-bellman-ford). Write both if the wording is unclear: it shows you saw the trap.
@@ -1371,7 +1399,7 @@ Last night:
 
 - [ ] Fill a linear-probing table, a quadratic one and a chaining one from a key list without looking; delete → insert → search through a tombstone.
 - [ ] Run one cuckoo trace with kicks, and say when it must rehash.
-- [ ] Build adjacency lists at the head from a graph.txt; BFS and DFS tables from 0, for a graph and a digraph.
+- [ ] Build adjacency lists from a graph.txt (increasing order, and at the head); BFS and DFS tables from 0 with edges as edgeTo and INF crossed out, for a graph and a digraph.
 - [ ] Dijkstra table with crossed-out values; the delete order; pathTo by edgeTo.
 - [ ] Bellman-Ford: passes, early stop, the V-th pass, the undirected-negative-edge trap.
 - [ ] LLRB inserts with every rotation and flip named; 2-3 tree equivalence.
