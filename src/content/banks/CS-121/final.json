@@ -8,6 +8,11 @@
   "zh-CN": "2026 年 Quiz 1–3、去年期末、往年 Quiz 4 与旧题变体，另有覆盖尚未考过主题的预测题。所有答案都对照幻灯片核对过。"
  },
  "order": 0,
+ "grader": {
+  "ai": {
+   "endpoint": "https://ics-uci-edu-ask-ai.cf-worker.kazuha.org/grade"
+  }
+ },
  "topics": [
   {
    "id": "web",

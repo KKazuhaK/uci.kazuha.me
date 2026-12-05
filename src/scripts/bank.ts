@@ -92,6 +92,8 @@ export function startBank(): void {
   let submitted = false;
   let revealed = false;
   let aiNote = "";
+  let aiBusy = false;   // a grade request is in flight
+  let attemptNo = 0;    // bumped on every new attempt, so a late grade is dropped
   // The current short answer has been self-marked (this attempt).
   let marked = false;
   // What the reader wrote before showing the choices (recall mode), kept for comparison.
@@ -188,7 +190,7 @@ export function startBank(): void {
       }).join("");
     } else if (x.type === "short") {
       const text = typeof pick === "string" ? pick : "";
-      body = `<textarea data-short placeholder="${esc(L.shortPh)}"${submitted ? " readonly" : ""}>${esc(text)}</textarea>`;
+      body = `<textarea data-short maxlength="3000" placeholder="${esc(L.shortPh)}"${submitted ? " readonly" : ""}>${esc(text)}</textarea>`;
     } else {
       const multi = x.type === "multi";
       body = `<div class="bk-opts" role="${multi ? "group" : "radiogroup"}">` + x.options.map((o, i) => {
@@ -214,7 +216,7 @@ export function startBank(): void {
         (aiNote ? `<div class="bk-ai">${esc(aiNote)}</div>` : "") +
         (marked
           ? `<h3>${esc(S.ans[x.id]?.ok ? L.right : L.wrong)}</h3>`
-          : `<p><b>${esc(L.selfMark)}</b></p><div class="bk-acts"><button type="button" class="bk-btn" data-act="mark-ok">${esc(L.iWasRight)}</button><button type="button" class="bk-btn" data-act="mark-no">${esc(L.iWasWrong)}</button>${B.grader.ai ? `<button type="button" class="bk-btn" data-act="ai">${esc(L.ai)}</button>` : ""}</div>`) +
+          : `<p><b>${esc(L.selfMark)}</b></p><div class="bk-acts"><button type="button" class="bk-btn" data-act="mark-ok">${esc(L.iWasRight)}</button><button type="button" class="bk-btn" data-act="mark-no">${esc(L.iWasWrong)}</button>${B.grader.ai ? `<button type="button" class="bk-btn" data-act="ai"${aiBusy ? " disabled" : ""}>${esc(aiBusy ? L.aiBusy : L.ai)}</button>` : ""}</div>`) +
         `</div>`;
     }
 
@@ -229,7 +231,7 @@ export function startBank(): void {
   function go(i: number) {
     if (!view.length) { render(); return; }
     cur = ((i % view.length) + view.length) % view.length;
-    pick = null; submitted = false; revealed = false; aiNote = ""; marked = false; recallText = "";
+    pick = null; submitted = false; revealed = false; aiNote = ""; marked = false; recallText = ""; attemptNo++;
     render();
   }
   function record(x: ClientQuestion, ok: boolean) {
@@ -254,20 +256,27 @@ export function startBank(): void {
 
   async function aiGrade() {
     const x = view[cur];
-    if (!x || !B.grader.ai || typeof pick !== "string") return;
+    if (!x || !B.grader.ai || typeof pick !== "string" || aiBusy) return;
+    aiBusy = true;
+    const attempt = attemptNo;
     const btn = card!.querySelector<HTMLButtonElement>('[data-act="ai"]');
     if (btn) { btn.disabled = true; btn.textContent = t().aiBusy; }
     const req: GradeRequest = { bank: B.id, id: x.id, lang: ui(), question: x.plain, model: x.modelPlain, keywords: x.keywords, answer: pick };
     try {
-      const r = await fetch(B.grader.ai, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(req) });
-      if (!r.ok) throw new Error(String(r.status));
-      const g = (await r.json()) as GradeResponse;
-      if (view[cur] !== x || !submitted) return; // the reader moved on
-      const v = t().verdict[g.verdict] ?? g.verdict;
-      aiNote = `${v}${typeof g.score === "number" ? ` (${Math.round(g.score * 100)}%)` : ""}${g.feedback ? `\n${g.feedback}` : ""}`;
+      const r = await fetch(B.grader.ai, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(req) });
+      const data = (await r.json().catch(() => null)) as (GradeResponse & { error?: unknown }) | null;
+      if (attempt !== attemptNo || view[cur] !== x || !submitted) return; // the reader moved on
+      if (!r.ok || !data || !Object.hasOwn(t().verdict, data.verdict)) {
+        // The endpoint's own message (rate limit, daily quota) when it sent one.
+        aiNote = r.ok || typeof data?.error !== "string" ? t().aiFail : data.error;
+      } else {
+        aiNote = `${t().verdict[data.verdict]}${typeof data.score === "number" ? ` (${Math.round(data.score * 100)}%)` : ""}${typeof data.feedback === "string" && data.feedback ? `\n${data.feedback}` : ""}`;
+      }
     } catch {
-      if (view[cur] !== x || !submitted) return;
+      if (attempt !== attemptNo || view[cur] !== x || !submitted) return;
       aiNote = t().aiFail;
+    } finally {
+      aiBusy = false;
     }
     render();
   }

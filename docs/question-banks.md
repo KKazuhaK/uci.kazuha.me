@@ -32,7 +32,7 @@ Adding a bank to a new course: write the JSON file (the course needs `src/conten
 - `title`, `summary`: both languages. `order`: position among the course's banks (default 0).
 - `kindLabels` (optional): names for the two kinds of question. Default: Past exams / 真题 and Predicted / 预测题. When a bank has both kinds, the page shows a three-way switch (first kind, both, second kind) that starts on `real`.
 - `topics`: the filter and progress groups, in order. `ref` (optional) is the "Review in the notes" link for the topic's questions (see Links).
-- `grader` (optional, reserved): see AI grading. Leave it out and the page has no AI button.
+- `grader` (optional): see AI grading. Leave it out and the page has no AI button.
 
 ## Questions
 
@@ -83,13 +83,15 @@ The reader types an answer and submits. The page then shows:
 - Keys: 1–9 choose, Enter submit / next, ← → move, S star.
 - UI in both languages, following the site's language switch; question content is shown in the language it is written in (per field).
 
-## AI grading (reserved)
+## AI grading
 
-When `grader.ai.endpoint` is set, short-answer feedback gets a **Check with AI** button. It POSTs JSON (with credentials, so a cookie-authenticated endpoint works when CORS allows `https://ics.uci.edu` and `https://uci.kazuha.me` with credentials):
+When `grader.ai.endpoint` is set, short-answer feedback gets a **Check with AI** button. It POSTs JSON, without credentials (the endpoint must allow CORS from `https://ics.uci.edu` and `https://uci.kazuha.me`):
 
 ```ts
 interface GradeRequest { bank: string; id: string; lang: "en-US" | "zh-CN"; question: string; model: string; keywords: string[][]; answer: string }
 interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number /* 0–1 */; feedback?: string /* plain text */ }
 ```
 
-`question` is the question's Markdown source with its code block, match rows and choices (both languages), `model` the model answer's (English when a field has two languages). The page shows the verdict, score and feedback; the reader still marks the attempt. Any error shows "unavailable". The types live in `src/scripts/bank.ts`. No endpoint exists yet: a Worker route next to the Ask AI worker (`public/tools/ask-ai/worker.js`) is the natural place, behind its SSO / access-code login.
+`question` is the question's Markdown source with its code block, match rows and choices (both languages), `model` the model answer's (English when a field has two languages). The page shows the verdict, score and feedback; the reader still marks the attempt. On an error the page shows the endpoint's `{ "error": "…" }` message when there is one (rate limit, daily quota), otherwise "unavailable". The types live in `src/scripts/bank.ts`.
+
+The endpoint is `POST /grade` on the Ask AI worker (`public/tools/ask-ai/worker.js`): `"grader": { "ai": { "endpoint": "https://ics-uci-edu-ask-ai.cf-worker.kazuha.org/grade" } }`. No login (like the page widget). Browsers on other sites are refused (the `Origin` check is not access control: scripts can send any origin); the real limits are 20 grades per IP per 10 minutes (Cache API, so per data center and not atomic), field caps (question, model and answer 3000 chars each, 10 keyword groups of up to 8 keywords of 60 chars; the answer box has `maxlength="3000"`), and it only runs on the Custom Domain, not `*.workers.dev`. It uses the chat model (Gemma 4 26B A4B, thinking on, about 15–40 neurons a grade out of the free 10k/day shared with Ask AI), grades against the model answer and keyword groups, treats the answer as data, and writes feedback in the request's `lang`. An empty answer is marked incorrect without calling the model.
