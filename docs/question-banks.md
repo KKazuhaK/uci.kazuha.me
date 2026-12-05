@@ -38,6 +38,22 @@ Adding a bank to a new course: write the JSON file (the course needs `src/conten
 
 Every question must stand on its own: questions are shuffled, filtered and shown one at a time, so never write "same as before", "same setup" or "the graph above". Repeat the data (sentences, numbers, HTML, the graph) in each question that needs it.
 
+**Multi-part questions** (a big question with sub-questions (a), (b), …, as on ICS 46 exams): `"type": "group"` with the shared **stem** in `q` (and `code` / `codeLang`, or a Mermaid figure in the text), an optional `ref`, and `parts`. Each part has its own `id` (`a`, `b`, … lowercase letters/digits), `type`, `q`, `options` / `answer` / `why` / `ref` / `code` exactly like a normal question, and may override `topic`. The question's `kind` and `src` apply to every part.
+
+```json
+{ "id": "mt-3", "topic": "bst", "kind": "real", "src": ["Midterm '26"], "type": "group",
+  "q": "Consider this BST:\n\n```mermaid\ngraph TD\n  8 --> 3\n  8 --> 10\n```",
+  "parts": [
+    { "id": "a", "type": "single", "q": "What is its height?", "options": ["0", "1", "2"], "answer": 1 },
+    { "id": "b", "type": "short", "q": "Insert 5 and give the in-order traversal.", "answer": { "model": "3 5 8 10", "keywords": [] } }
+  ] }
+```
+
+- On the page every part is a card of its own with the stem shown above it (kept, not redrawn, while moving between parts), labeled "(a) Part 1 of 3". Each part is answered, graded (AI included: the grader gets the stem plus the part) and recorded on its own, as `<id>.<part id>` (`mt-3.a`), so the answer sheet and progress count parts.
+- **Shuffling moves whole questions**: the parts always stay together and in their written order. Filters (topic, status, search) work per part, so a filter can show a part without its siblings; it still shows the stem.
+- Because of that, a part may rely on the stem but should not rely on another part's answer: if (b) continues from (a)'s result, say in (b) what the starting state is.
+- Review mode prints the stem once, then the parts.
+
 ```json
 { "id": "q2-4", "topic": "crawl", "kind": "real", "src": ["Quiz 2 '26", "Past quizzes"], "type": "single",
   "q": "In the crawler code below, what would happen if line #14 was removed?",

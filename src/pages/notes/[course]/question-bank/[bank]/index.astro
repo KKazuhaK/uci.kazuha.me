@@ -196,6 +196,12 @@ const S = {
   .bk-card .bk-pos { margin-left: auto; }
   .bk-card .bk-q { margin: 14px 0 6px; font-size: 17px; }
   .bk-card .bk-q > :first-child { margin-top: 0; }
+  /* Multi-part questions: the shared stem, then the part's label */
+  .bk-card .bk-stem { margin: 14px 0 4px; padding: 12px 16px; border-radius: 14px; background: var(--card-2); font-size: 16px; }
+  .bk-card .bk-stem > :first-child { margin-top: 0; }
+  .bk-card .bk-stem > :last-child { margin-bottom: 0; }
+  .bk-card .bk-part { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--uci-blue); }
+  .bk-card .bk-rv-part { border-top-style: dashed; }
   .bk-card .bk-q code, .bk-card .bk-opt code { overflow-wrap: anywhere; }
   .bk-card .bk-opts { display: grid; gap: 8px; margin: 14px 0; }
   .bk-card .bk-opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--hairline); border-radius: 14px; padding: 11px 14px; min-height: 46px; cursor: pointer; }

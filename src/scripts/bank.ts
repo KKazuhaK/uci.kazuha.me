@@ -25,6 +25,7 @@ const T = {
     kw: (h: number, n: number) => `Key points covered: ${h} / ${n}`, selfMark: "How did you do?", iWasRight: "I got it", iWasWrong: "I missed it",
     ai: "Check with AI", aiAgain: "Check again", aiBusy: "Checking…", aiWait: (s: number) => `AI is checking your answer… ${s}s`, aiFail: "The AI check is unavailable right now.", showModel: "Show the answer",
     verdict: { correct: "AI: correct", partial: "AI: partly correct", incorrect: "AI: incorrect" },
+    part: (label: string, i: number, n: number) => `(${label}) Part ${i} of ${n}`,
     none: "No question matches these filters.", cell: (i: number) => `Question ${i}`,
     exportT: "Copy progress", exportP: "Copied. Paste it into Import progress on another device.", exportManual: "Select and copy the text below.",
     importT: "Import progress", importP: "Paste copied progress. It is merged with this browser's: each question keeps the newer record, and stars are added.", importBad: "That text isn't progress data for this bank.",
@@ -39,6 +40,7 @@ const T = {
     kw: (h: number, n: number) => `覆盖要点：${h} / ${n}`, selfMark: "你答得怎么样？", iWasRight: "我答对了", iWasWrong: "没答对",
     ai: "AI 批改", aiAgain: "重新批改", aiBusy: "批改中…", aiWait: (s: number) => `AI 正在批改… ${s} 秒`, aiFail: "AI 批改暂时不可用。", showModel: "显示参考答案",
     verdict: { correct: "AI：正确", partial: "AI：部分正确", incorrect: "AI：不正确" },
+    part: (label: string, i: number, n: number) => `(${label}) 第 ${i} / ${n} 小题`,
     none: "没有符合筛选条件的题目。", cell: (i: number) => `第 ${i} 题`,
     exportT: "复制进度", exportP: "已复制。到另一台设备的「导入进度」里粘贴即可。", exportManual: "请全选并复制下面的文本。",
     importT: "导入进度", importP: "粘贴复制的进度，会与本浏览器的进度合并（每题保留较新的记录，星标会加上）。", importBad: "这段文本不是这个题库的进度数据。",
@@ -121,8 +123,16 @@ export function startBank(): void {
       (f.status === "all" || (f.status === "fresh" && status(x.id) === "new") || (f.status === "wrong" && status(x.id) === "no") || (f.status === "star" && S.star[x.id])) &&
       words.every((w) => (x.plain + " " + x.src.join(" ")).toLowerCase().includes(w)));
     if (f.order === "shuf") {
+      // Shuffle whole questions: the parts of a multi-part question stay together, in order.
+      const units: ClientQuestion[][] = [];
+      for (const x of view) {
+        const last = units[units.length - 1];
+        if (x.group && last && last[0]!.group?.id === x.group.id) last.push(x);
+        else units.push([x]);
+      }
       const r = rng(S.seed);
-      for (let i = view.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [view[i], view[j]] = [view[j]!, view[i]!]; }
+      for (let i = units.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [units[i], units[j]] = [units[j]!, units[i]!]; }
+      view = units.flat();
     }
     if (cur >= view.length) cur = 0;
   }
@@ -207,7 +217,10 @@ export function startBank(): void {
       }
       const ref = refOf(x);
       const tail = `${x.why ? h(x.why) : ""}${ref ? `<p><a href="${esc(ref[ui()])}" target="_blank" rel="noopener">${esc(L.review)}</a></p>` : ""}`;
-      return `<article class="bk-rv${i === cur ? " cur" : ""}" id="bk-rv-${i}" data-rv="${i}">${meta}<div class="bk-q prose markdown-body">${h(x.q)}</div>${body}${tail ? `<div class="bk-fb markdown-body">${tail}</div>` : ""}</article>`;
+      const newGroup = x.group && view[i - 1]?.group?.id !== x.group.id;
+      const stem = newGroup ? `<div class="bk-stem prose markdown-body">${h(x.group!.stem)}</div>` : "";
+      const head = x.group ? `<p class="bk-part">${esc(L.part(x.group.label, x.group.i + 1, x.group.n))}</p>` : "";
+      return `<article class="bk-rv${x.group && !newGroup ? " bk-rv-part" : ""}${i === cur ? " cur" : ""}" id="bk-rv-${i}" data-rv="${i}">${meta}${stem}<div class="bk-q prose markdown-body">${head}${h(x.q)}</div>${body}${tail ? `<div class="bk-fb markdown-body">${tail}</div>` : ""}</article>`;
     }).join("");
     void applyMermaidRendering(card!, ui());
     grid();
@@ -286,17 +299,24 @@ export function startBank(): void {
     // The question block is kept while the same question stays on screen (picking an
     // option, submitting, starring re-render only the rest), so a drawn Mermaid figure
     // or an expanded code block isn't rebuilt on every click.
+    // A part of a multi-part question shows the shared stem above it; the stem block is
+    // kept too while moving between parts of the same question.
     const qKey = `${x.id}|${ui()}`;
+    const stemKey = x.group ? `${x.group.id}|${ui()}` : "";
     const qEl = card!.querySelector<HTMLElement>(":scope > .bk-q");
     if (qEl && qEl.dataset["key"] === qKey) {
-      while (qEl.previousSibling) qEl.previousSibling.remove();
-      while (qEl.nextSibling) qEl.nextSibling.remove();
-      qEl.insertAdjacentHTML("beforebegin", meta);
+      for (const el of [...card!.children]) if (el !== qEl && !el.classList.contains("bk-stem")) el.remove();
+      card!.insertAdjacentHTML("afterbegin", meta);
       qEl.insertAdjacentHTML("afterend", `${body}${acts}${fb}`);
     } else {
-      card!.innerHTML = `${meta}<div class="bk-q prose markdown-body" data-key="${esc(qKey)}">${h(x.q)}</div>${body}${acts}${fb}`;
-      const q = card!.querySelector<HTMLElement>(":scope > .bk-q")!;
-      void applyMermaidRendering(q, ui());
+      const oldStem = card!.querySelector<HTMLElement>(":scope > .bk-stem");
+      const keepStem = !!(x.group && oldStem && oldStem.dataset["key"] === stemKey);
+      const stem = x.group ? `<div class="bk-stem prose markdown-body" data-key="${esc(stemKey)}">${keepStem ? "" : h(x.group.stem)}</div>` : "";
+      const head = x.group ? `<p class="bk-part">${esc(L.part(x.group.label, x.group.i + 1, x.group.n))}</p>` : "";
+      card!.innerHTML = `${meta}${stem}<div class="bk-q prose markdown-body" data-key="${esc(qKey)}">${head}${h(x.q)}</div>${body}${acts}${fb}`;
+      if (keepStem) card!.querySelector(":scope > .bk-stem")!.replaceWith(oldStem!);
+      else if (x.group) void applyMermaidRendering(card!.querySelector<HTMLElement>(":scope > .bk-stem")!, ui());
+      void applyMermaidRendering(card!.querySelector<HTMLElement>(":scope > .bk-q")!, ui());
     }
     grid();
     writeUrl();

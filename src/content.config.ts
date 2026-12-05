@@ -85,50 +85,62 @@ const bankText = z.union([z.string().min(1), localizedText]);
 // A link to a note, written like a note link: "topic-crawling.en-US.md#3-the-basic-crawl-algorithm",
 // or one per language (anchors differ between languages).
 const bankRef = z.union([z.string().min(1), localizedText]);
-const bankQuestion = z
-  .object({
-    id: z.string().regex(/^[A-Za-z0-9_-]+$/),
-    topic: z.string(),
-    // "real": from a past exam or quiz; "pred": written for practice / predicted. Labels: bank.kindLabels.
-    kind: z.enum(["real", "pred"]),
-    // Where it came from ("Quiz 1 '26", "Past final"); a question reused on several exams lists them all.
-    src: z.array(z.string()).default([]),
-    type: z.enum(["single", "multi", "match", "short"]),
-    q: bankText,
-    // A code block shown under the question.
-    code: z.string().optional(),
-    codeLang: z.string().optional(),
-    // single / multi: the choices. match: the right-hand choices every row picks from.
-    options: z.array(bankText).optional(),
-    // single: an option index; multi: option indexes; match: [row text, option index] pairs;
-    // short: the model answer, plus keyword groups (each group matches if any of its words appears).
-    answer: z.union([
-      z.number().int().min(0),
-      z.array(z.number().int().min(0)).min(1),
-      z.array(z.tuple([bankText, z.number().int().min(0)])).min(1),
-      // `rubric`: grading notes for the AI grader on this question only (what earns partial credit, common mistakes).
-      // `code`: the answer is code in that language (a code editor box; the AI grader judges it as code).
-      z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional(), rubric: z.string().min(1).max(1000).optional() }).strict(),
-    ]),
-    why: bankText.optional(),
-    // Overrides the topic's link for this question.
-    ref: bankRef.optional(),
-  })
-  .strict()
-  .superRefine((x, ctx) => {
-    const fail = (message: string) => ctx.addIssue({ code: "custom", message: `${x.id}: ${message}` });
-    const n = x.options?.length ?? 0;
-    const a = x.answer;
-    if (x.type === "short") {
-      if (typeof a !== "object" || Array.isArray(a)) fail("a short question's answer is { model, keywords }");
-      if (n) fail("a short question has no options");
-      return;
-    }
-    if (n < 2) fail(`a ${x.type} question needs at least two options`);
-    if (x.type === "single" && !(typeof a === "number" && a < n)) fail("answer must be one option index");
-    if (x.type === "multi" && !(Array.isArray(a) && a.every((i) => typeof i === "number" && i < n) && new Set(a as unknown[]).size === a.length)) fail("answer must be distinct option indexes");
-    if (x.type === "match" && !(Array.isArray(a) && a.every((r) => Array.isArray(r) && (r[1] as number) < n))) fail("answer must be [row, option index] pairs");
-  });
+const bankAnswer = z.union([
+  z.number().int().min(0),
+  z.array(z.number().int().min(0)).min(1),
+  z.array(z.tuple([bankText, z.number().int().min(0)])).min(1),
+  // `rubric`: grading notes for the AI grader on this question only (what earns partial credit, common mistakes).
+  // `code`: the answer is code in that language (a code editor box; the AI grader judges it as code).
+  z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional(), rubric: z.string().min(1).max(1000).optional() }).strict(),
+]);
+// What one answerable question (or one part of a multi-part question) has.
+const bankAsk = {
+  type: z.enum(["single", "multi", "match", "short"]),
+  q: bankText,
+  // A code block shown under the question.
+  code: z.string().optional(),
+  codeLang: z.string().optional(),
+  // single / multi: the choices. match: the right-hand choices every row picks from.
+  options: z.array(bankText).optional(),
+  // single: an option index; multi: option indexes; match: [row text, option index] pairs;
+  // short: the model answer, plus keyword groups (each group matches if any of its words appears).
+  answer: bankAnswer,
+  why: bankText.optional(),
+  // Overrides the topic's link for this question.
+  ref: bankRef.optional(),
+};
+type Ask = { id: string; type: string; options?: unknown[] | undefined; answer: unknown };
+function checkAsk(x: Ask, ctx: z.RefinementCtx<unknown>) {
+  const fail = (message: string) => ctx.addIssue({ code: "custom", message: `${x.id}: ${message}` });
+  const n = x.options?.length ?? 0;
+  const a = x.answer;
+  if (x.type === "short") {
+    if (typeof a !== "object" || Array.isArray(a)) fail("a short question's answer is { model, keywords }");
+    if (n) fail("a short question has no options");
+    return;
+  }
+  if (n < 2) fail(`a ${x.type} question needs at least two options`);
+  if (x.type === "single" && !(typeof a === "number" && a < n)) fail("answer must be one option index");
+  if (x.type === "multi" && !(Array.isArray(a) && a.every((i) => typeof i === "number" && i < n) && new Set(a as unknown[]).size === a.length)) fail("answer must be distinct option indexes");
+  if (x.type === "match" && !(Array.isArray(a) && a.every((r) => Array.isArray(r) && (r[1] as number) < n))) fail("answer must be [row, option index] pairs");
+}
+const bankHead = {
+  id: z.string().regex(/^[A-Za-z0-9_-]+$/),
+  topic: z.string(),
+  // "real": from a past exam or quiz; "pred": written for practice / predicted. Labels: bank.kindLabels.
+  kind: z.enum(["real", "pred"]),
+  // Where it came from ("Quiz 1 '26", "Past final"); a question reused on several exams lists them all.
+  src: z.array(z.string()).default([]),
+};
+const bankSingle = z.object({ ...bankHead, ...bankAsk }).strict().superRefine((x, ctx) => checkAsk(x, ctx as z.RefinementCtx<unknown>));
+// A multi-part question: a shared stem (text, code, figure) and its parts (a), (b), …, which
+// always stay together and in order (shuffling moves the whole question). Each part is answered
+// and recorded on its own, as "<id>.<part id>".
+const bankPart = z.object({ id: z.string().regex(/^[a-z0-9]+$/), topic: z.string().optional(), ...bankAsk }).strict().superRefine((x, ctx) => checkAsk(x, ctx as z.RefinementCtx<unknown>));
+const bankGroup = z
+  .object({ ...bankHead, type: z.literal("group"), q: bankText, code: z.string().optional(), codeLang: z.string().optional(), ref: bankRef.optional(), parts: z.array(bankPart).min(2) })
+  .strict();
+const bankQuestion = z.discriminatedUnion("type", [bankGroup, bankSingle]);
 
 const banks = defineCollection({
   loader: glob({
@@ -164,6 +176,14 @@ const banks = defineCollection({
         if (seen.has(q.id)) ctx.addIssue({ code: "custom", message: `duplicate question id ${q.id}` });
         seen.add(q.id);
         if (!topics.has(q.topic)) ctx.addIssue({ code: "custom", message: `${q.id}: unknown topic "${q.topic}"` });
+        if (q.type === "group") {
+          const parts = new Set<string>();
+          for (const p of q.parts) {
+            if (parts.has(p.id)) ctx.addIssue({ code: "custom", message: `${q.id}: duplicate part id ${p.id}` });
+            parts.add(p.id);
+            if (p.topic && !topics.has(p.topic)) ctx.addIssue({ code: "custom", message: `${q.id}.${p.id}: unknown topic "${p.topic}"` });
+          }
+        }
       }
     }),
 });

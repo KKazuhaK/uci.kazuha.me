@@ -79,6 +79,8 @@ export interface ClientQuestion {
   rubric: string | null;
   why: Html | null;
   ref: Record<Lang, string> | null;
+  /** A part of a multi-part question: its question's id, the shared stem, and the part's label and place. */
+  group: { id: string; stem: Html; label: string; i: number; n: number } | null;
 }
 
 export interface ClientBank {
@@ -138,41 +140,50 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
     return out;
   };
 
-  const questions: ClientQuestion[] = [];
-  for (const q of bank.data.questions) {
-    const a = q.answer;
+  type Data = (typeof bank.data.questions)[number];
+  type Single = Extract<Data, { type: "single" | "multi" | "match" | "short" }>;
+  type Part = Extract<Data, { type: "group" }>["parts"][number];
+
+  // Question text with its code block. Exam-style "#1  def …" labels: highlight the code
+  // without them and draw the labels with CSS (.bk-ln), so "#3 x = 1" isn't read as a
+  // comment. Only when the block really got highlighted (per-line spans); otherwise keep
+  // the labels as text.
+  async function withCodeHtml(text: Text, code: string | undefined, codeLang: string | undefined): Promise<Html> {
+    if (!code) return md(text);
     // A fence longer than any backtick run inside the code.
-    const fence = "`".repeat(Math.max(3, ...[...(q.code ?? "").matchAll(/`+/g)].map((m) => m[0].length + 1)));
+    const fence = "`".repeat(Math.max(3, ...[...code.matchAll(/`+/g)].map((m) => m[0].length + 1)));
     const withCode = (c: string): Text => {
-      const code = `\n\n${fence}${q.codeLang ?? "text"}\n${c}\n${fence}`;
-      return typeof q.q === "string" ? q.q + code : { "en-US": q.q["en-US"] + code, "zh-CN": q.q["zh-CN"] + code };
+      const block = `\n\n${fence}${codeLang ?? "text"}\n${c}\n${fence}`;
+      return typeof text === "string" ? text + block : { "en-US": text["en-US"] + block, "zh-CN": text["zh-CN"] + block };
     };
-    let qHtml = await md(q.code ? withCode(q.code) : q.q);
-    // Exam-style "#1  def …" labels: highlight the code without them and draw the
-    // labels with CSS (.bk-ln), so "#3 x = 1" isn't read as a comment. Only when the
-    // block really got highlighted (per-line spans); otherwise keep the labels as text.
-    const numbered = q.code ? stripLineLabels(q.code) : null;
+    const numbered = stripLineLabels(code);
     if (numbered != null) {
       const h = await md(withCode(numbered));
-      const tag = (s: string) => { const i = s.lastIndexOf("<pre "); return i < 0 ? null : { i, end: s.indexOf(">", i) }; };
+      const tag = (x: string) => { const i = x.lastIndexOf("<pre "); return i < 0 ? null : { i, end: x.indexOf(">", i) }; };
       const ok = LANGS.every((l) => { const t = tag(h[l]); return t && /class="/.test(h[l].slice(t.i, t.end)) && h[l].includes('<span class="line">', t.end); });
       if (ok) {
         for (const l of LANGS) { const t = tag(h[l])!; h[l] = h[l].slice(0, t.i) + h[l].slice(t.i, t.end).replace('class="', 'class="bk-ln ') + h[l].slice(t.end); }
-        qHtml = h;
+        return h;
       }
     }
+    return md(withCode(code));
+  }
+
+  async function ask(q: Single | Part, head: { id: string; topic: string; kind: "real" | "pred"; src: string[]; ref: Text | undefined; stemPlain: string; group: ClientQuestion["group"] }): Promise<ClientQuestion> {
+    const a = q.answer;
     const isShort = q.type === "short" && typeof a === "object" && !Array.isArray(a);
     const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string; rubric?: string }) : null;
     const pairs = q.type === "match" ? (a as [Text, number][]) : [];
-    questions.push({
-      id: q.id,
-      topic: q.topic,
-      kind: q.kind,
-      src: q.src,
+    return {
+      id: head.id,
+      topic: head.topic,
+      kind: head.kind,
+      src: head.src,
       type: q.type,
-      q: qHtml,
-      // Searched by the page (both languages) and sent to the AI grader as the question.
-      plain: [allOf(q.q), q.code ?? "", ...pairs.map((p) => allOf(p[0])), ...(q.options ?? []).map(allOf)].join("\n"),
+      q: await withCodeHtml(q.q, q.code, q.codeLang),
+      // Searched by the page (both languages) and sent to the AI grader as the question
+      // (a part carries its question's stem first).
+      plain: [head.stemPlain, allOf(q.q), q.code ?? "", ...pairs.map((p) => allOf(p[0])), ...(q.options ?? []).map(allOf)].filter(Boolean).join("\n"),
       options: await each(q.options ?? [], inline),
       key: q.type === "single" ? (a as number) : q.type === "multi" ? (a as number[]) : q.type === "match" ? pairs.map((p) => p[1]) : null,
       rows: await each(pairs.map((p) => p[0]), inline),
@@ -182,8 +193,25 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       answerCode: short?.code ?? null,
       rubric: short?.rubric ?? null,
       why: q.why ? await md(q.why) : null,
-      ref: ref(q.ref),
-    });
+      ref: ref(q.ref ?? head.ref),
+      group: head.group,
+    };
+  }
+
+  const questions: ClientQuestion[] = [];
+  for (const q of bank.data.questions) {
+    if (q.type === "group") {
+      const stem = await withCodeHtml(q.q, q.code, q.codeLang);
+      const stemPlain = [allOf(q.q), q.code ?? ""].filter(Boolean).join("\n");
+      for (const [i, p] of q.parts.entries()) {
+        questions.push(await ask(p, {
+          id: `${q.id}.${p.id}`, topic: p.topic ?? q.topic, kind: q.kind, src: q.src, ref: q.ref, stemPlain,
+          group: { id: q.id, stem, label: p.id, i, n: q.parts.length },
+        }));
+      }
+    } else {
+      questions.push(await ask(q, { id: q.id, topic: q.topic, kind: q.kind, src: q.src, ref: undefined, stemPlain: "", group: null }));
+    }
   }
   const kl = bank.data.kindLabels ?? {
     real: { "en-US": "Past exams", "zh-CN": "真题" },

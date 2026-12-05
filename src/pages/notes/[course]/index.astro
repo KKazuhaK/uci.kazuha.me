@@ -37,7 +37,8 @@ const reviewGroups = groups.filter((g) => g.kind === "review");
 // notes), bank (when it has question banks).
 const views = [...(topics ? ["topic"] : []), "unit", ...(reviewGroups.length ? ["review"] : []), ...(banks.length ? ["bank"] : [])];
 const bankCards = banks.map((bk) => {
-  const qs = bk.data.questions;
+  // A multi-part question counts as its parts (each is answered and recorded on its own).
+  const qs = bk.data.questions.flatMap((q) => (q.type === "group" ? q.parts.map((p) => ({ id: `${q.id}.${p.id}`, kind: q.kind })) : [q]));
   return { id: bk.id, href: bankUrl(c.code, parseBankId(bk.id).slug), title: bk.data.title, summary: bk.data.summary, n: qs.length,
     real: qs.filter((q) => q.kind === "real").length, pred: qs.filter((q) => q.kind === "pred").length,
     ids: qs.map((q) => q.id) };
