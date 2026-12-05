@@ -78,7 +78,8 @@ The reader types an answer and submits. The page then shows:
 ## The page
 
 - Filters: kind (when the bank has both), topic, status (all / not answered / wrong last time / starred), order (in order / shuffled, a fixed shuffle until changed), search (question text, choices, code, `src`). All remembered.
-- Address bar: `?id=<question>&kind=&topic=&status=&order=&q=<search>` (only values that differ from the defaults; `?lang=` is left alone), updated with `replaceState` as the reader moves. On load the URL wins over the saved settings; when the linked question is filtered out, the filters are widened until it shows.
+- Modes: **Practice** (one question at a time) and **Review** (`?mode=review`: every question in the current filters, one after another, with the answer, model answer, explanation and note link shown; stars can be toggled, nothing is recorded; the answer sheet jumps to a question, ← → / j k move).
+- Address bar: `?id=<question>&mode=&kind=&topic=&status=&order=&q=<search>` (only values that differ from the defaults; `?lang=` is left alone), updated with `replaceState` as the reader moves. On load the URL wins over the saved settings; when the linked question is filtered out, the filters are widened until it shows.
 - **Answer before seeing the choices**: choice questions first show a free-text box and a Show the choices button (practice for written exams); what the reader wrote stays above the choices.
 - After submitting: right/wrong with the correct choices marked, `why`, and the notes link. Answer sheet (green = right last time, red = wrong, gold = starred), progress by topic (click to filter).
 - Keys: 1–9 choose, Enter submit / next, ← → move, S star (also the star icon at the card's top right). Submit / Next sit directly under the answer, above the feedback, so they stay in one place.

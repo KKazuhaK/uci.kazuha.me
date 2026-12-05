@@ -7,7 +7,7 @@ import { applyMermaidRendering } from "./reader/mermaid";
 
 type Lang = "en-US" | "zh-CN";
 type Rec = { n: number; c: number; ok: boolean; at: number };
-type Settings = { kind: "real" | "pred" | "both"; topic: string; status: "all" | "fresh" | "wrong" | "star"; order: "seq" | "shuf"; recall: boolean; q: string };
+type Settings = { mode: "practice" | "review"; kind: "real" | "pred" | "both"; topic: string; status: "all" | "fresh" | "wrong" | "star"; order: "seq" | "shuf"; recall: boolean; q: string };
 type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; set: Settings; seed: number };
 type Pick = number | number[] | (number | null)[] | string | null;
 
@@ -65,7 +65,7 @@ export function startBank(): void {
 
   // ---- Storage ----
   const KEY = `kzh-bank:${B.id}`;
-  const defaults: Store = { v: 1, ans: {}, star: {}, set: { kind: hasBoth ? "real" : "both", topic: "all", status: "all", order: "seq", recall: false, q: "" }, seed: 1 };
+  const defaults: Store = { v: 1, ans: {}, star: {}, set: { mode: "practice", kind: hasBoth ? "real" : "both", topic: "all", status: "all", order: "seq", recall: false, q: "" }, seed: 1 };
   let S: Store = { ...defaults, set: { ...defaults.set } }; // never mutate defaults (writeUrl compares against them)
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Store> | null;
@@ -181,7 +181,43 @@ export function startBank(): void {
     return "";
   }
 
+  // Review mode: the whole filtered list with every answer shown (no answering, no records).
+  function renderReview() {
+    const L = t();
+    html.dataset["bankMode"] = "review";
+    card!.setAttribute("aria-live", "off"); // don't read out the whole list
+    if (!view.length) { card!.innerHTML = `<p class="bk-empty">${esc(L.none)}</p>`; grid(); writeUrl(); return; }
+    card!.innerHTML = view.map((x, i) => {
+      const tp = topicOf.get(x.topic);
+      const last = S.ans[x.id];
+      const meta = `<div class="bk-meta"><span class="bk-tag">${esc(tp ? tp.label[ui()] : x.topic)}</span>${hasBoth && x.kind === "pred" ? `<span class="bk-tag pred">${esc(B.kindLabels.pred[ui()])}</span>` : ""}${x.src.length ? `<span>${x.src.map(esc).join(" · ")}</span>` : ""}<span class="bk-pos">${i + 1} / ${view.length}${last ? " · " + esc(L.last(last.ok, last.n)) : ""}</span>` +
+        `<button type="button" class="bk-star" data-star-id="${esc(x.id)}" aria-pressed="${!!S.star[x.id]}" aria-label="${esc(L.star)}" title="${esc(L.star)}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></svg></button></div>`;
+      let body = "";
+      if (x.type === "single" || x.type === "multi") {
+        body = `<div class="bk-opts">` + x.options.map((o, j) => {
+          const ans = Array.isArray(x.key) ? x.key.includes(j) : x.key === j;
+          return `<div class="bk-opt${ans ? " right" : ""}"><span class="bk-mark" aria-hidden="true">${ans ? "✓" : ""}</span><span class="bk-k">${j + 1}</span><span>${h(o)}</span></div>`;
+        }).join("") + `</div>`;
+      } else if (x.type === "match") {
+        body = `<div class="bk-fb markdown-body"><p><b>${esc(L.answer)}:</b><br>${answerHtml(x)}</p></div>`;
+      } else {
+        body = `<div class="bk-fb markdown-body">` +
+          (x.keywords.length ? `<div class="bk-kw">${x.keywords.map((g) => `<span class="hit">${esc(g[0] ?? "")}</span>`).join("")}</div>` : "") +
+          `<p><b>${esc(L.model)}:</b></p>${x.model ? h(x.model) : ""}</div>`;
+      }
+      const ref = refOf(x);
+      const tail = `${x.why ? h(x.why) : ""}${ref ? `<p><a href="${esc(ref[ui()])}" target="_blank" rel="noopener">${esc(L.review)}</a></p>` : ""}`;
+      return `<article class="bk-rv${i === cur ? " cur" : ""}" id="bk-rv-${i}" data-rv="${i}">${meta}<div class="bk-q prose markdown-body">${h(x.q)}</div>${body}${tail ? `<div class="bk-fb markdown-body">${tail}</div>` : ""}</article>`;
+    }).join("");
+    void applyMermaidRendering(card!, ui());
+    grid();
+    writeUrl();
+  }
+
   function render() {
+    if (S.set.mode === "review") { renderReview(); return; }
+    html.dataset["bankMode"] = "practice";
+    card!.setAttribute("aria-live", "polite");
     const x = view[cur];
     if (!x) { card!.innerHTML = `<p class="bk-empty">${esc(t().none)}</p>`; grid(); writeUrl(); return; }
     const L = t();
@@ -218,7 +254,7 @@ export function startBank(): void {
     if (!hide && recallText.trim()) body = `<div class="bk-fb bk-mine"><p><b>${esc(L.mine)}</b></p><p class="bk-ai">${esc(recallText)}</p></div>` + body;
     let fb = "";
     const ref = refOf(x);
-    const tail = `${x.why ? h(x.why) : ""}${ref ? `<p><a href="${esc(ref[ui()])}">${esc(L.review)}</a></p>` : ""}`;
+    const tail = `${x.why ? h(x.why) : ""}${ref ? `<p><a href="${esc(ref[ui()])}" target="_blank" rel="noopener">${esc(L.review)}</a></p>` : ""}`;
     if (submitted && x.type !== "short") {
       const ok = isRight(x, pick);
       fb = `<div class="bk-fb markdown-body ${ok ? "ok" : "no"}"><h3>${esc(ok ? L.right : L.wrong)}</h3>${ok ? "" : `<p><b>${esc(L.answer)}:</b><br>${answerHtml(x)}</p>`}${tail}</div>`;
@@ -266,9 +302,19 @@ export function startBank(): void {
     writeUrl();
   }
 
-  function go(i: number) {
+  function go(i: number, scroll = true) {
     if (!view.length) { render(); return; }
     cur = ((i % view.length) + view.length) % view.length;
+    if (S.set.mode === "review") {
+      // Move the marker and scroll; the list itself doesn't change.
+      if (!card!.querySelector(".bk-rv")) renderReview();
+      card!.querySelectorAll(".bk-rv.cur").forEach((el) => el.classList.remove("cur"));
+      const el = card!.querySelector<HTMLElement>(`#bk-rv-${cur}`);
+      el?.classList.add("cur");
+      if (scroll) el?.scrollIntoView({ block: "start" });
+      grid(); writeUrl();
+      return;
+    }
     pick = null; submitted = false; revealed = false; aiNote = ""; marked = false; recallText = ""; showModel = false; attemptNo++;
     render();
   }
@@ -292,7 +338,8 @@ export function startBank(): void {
     record(x, isRight(x, pick));
     render();
   }
-  function rerender() { build(); stats(); go(cur); }
+  // Filters changed: in review mode rebuild the list (no scrolling), otherwise reopen the current question.
+  function rerender() { build(); stats(); if (S.set.mode === "review") renderReview(); else go(cur); }
 
   async function aiGrade(again = false) {
     const x = view[cur];
@@ -360,6 +407,8 @@ export function startBank(): void {
     const act = b.dataset["act"];
     if (b.dataset["go"] != null) go(Number(b.dataset["go"]));
     else if (b.dataset["topic"] != null) { S.set.topic = S.set.topic === b.dataset["topic"] ? "all" : b.dataset["topic"]!; syncControls(); save(); cur = 0; rerender(); }
+    else if (b.dataset["mode"] != null && b.closest("[data-mode-seg]")) { S.set.mode = b.dataset["mode"] === "review" ? "review" : "practice"; attemptNo++; syncControls(); save(); card!.innerHTML = ""; rerender(); if (S.set.mode === "review") go(cur); }
+    else if (b.dataset["starId"] != null) { const id = b.dataset["starId"]!; S.star[id] = !S.star[id]; save(); stats(); b.setAttribute("aria-pressed", String(!!S.star[id])); grid(); }
     else if (b.dataset["kind"] != null && b.closest("[data-kind-seg]")) { S.set.kind = b.dataset["kind"] as Settings["kind"]; syncControls(); save(); cur = 0; rerender(); }
     else if (act === "submit") submit();
     else if (act === "next" || act === "skip") go(cur + 1);
@@ -389,6 +438,11 @@ export function startBank(): void {
     if ((e.target as HTMLElement).closest?.("a, button, summary, input, textarea, select, [contenteditable]") || dlg?.open || e.metaKey || e.ctrlKey || e.altKey) return;
     const x = view[cur];
     if (!x) return;
+    if (S.set.mode === "review") {
+      if (e.key === "ArrowRight" || e.key === "j") go(cur + 1);
+      else if (e.key === "ArrowLeft" || e.key === "k") go(cur - 1);
+      return;
+    }
     if (e.key === "Enter") { e.preventDefault(); if (submitted) go(cur + 1); else submit(); }
     else if (e.key === "ArrowRight") go(cur + 1);
     else if (e.key === "ArrowLeft") go(cur - 1);
@@ -405,6 +459,11 @@ export function startBank(): void {
   // ---- Filters ----
   const ctl = <E extends HTMLElement>(k: string) => document.querySelector<E>(`[data-f="${k}"]`);
   function syncControls() {
+    document.querySelectorAll<HTMLButtonElement>("[data-mode-seg] [data-mode]").forEach((b) => {
+      const on = b.dataset["mode"] === S.set.mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
     document.querySelectorAll<HTMLButtonElement>("[data-kind-seg] [data-kind]").forEach((b) => {
       const on = b.dataset["kind"] === S.set.kind;
       b.classList.toggle("active", on);
@@ -426,7 +485,7 @@ export function startBank(): void {
   ctl<HTMLInputElement>("q")?.addEventListener("input", (e) => {
     S.set.q = (e.target as HTMLInputElement).value;
     clearTimeout(timer);
-    timer = window.setTimeout(() => { cur = 0; save(); rerender(); }, 150);
+    timer = window.setTimeout(() => { cur = 0; save(); rerender(); }, S.set.mode === "review" ? 350 : 150);
   });
 
   // ---- Dialog (export / import / reset) ----
@@ -466,9 +525,10 @@ export function startBank(): void {
   // ?id=<question>&kind=&topic=&status=&order=&q=<search>, only the values that
   // differ from the defaults; other parameters (?lang=) are left alone. The URL
   // wins over saved settings on load, so a shared link opens the same question.
-  const P = { id: "id", kind: "kind", topic: "topic", status: "status", order: "order", q: "q" } as const;
+  const P = { id: "id", mode: "mode", kind: "kind", topic: "topic", status: "status", order: "order", q: "q" } as const;
   function readUrl(): string | null {
     const u = new URLSearchParams(location.search);
+    if (u.get(P.mode) === "review") S.set.mode = "review"; else if (u.get(P.mode) === "practice") S.set.mode = "practice";
     const kind = u.get(P.kind), topic = u.get(P.topic), status = u.get(P.status), order = u.get(P.order), q = u.get(P.q);
     if (kind === "real" || kind === "pred" || kind === "both") S.set.kind = hasBoth ? kind : "both";
     if (topic && (topic === "all" || topicOf.has(topic))) S.set.topic = topic;
@@ -482,7 +542,7 @@ export function startBank(): void {
     const u = new URLSearchParams(location.search);
     const d = defaults.set;
     const put = (k: string, v: string, def: string) => { if (v && v !== def) u.set(k, v); else u.delete(k); };
-    put(P.kind, S.set.kind, d.kind); put(P.topic, S.set.topic, d.topic); put(P.status, S.set.status, d.status);
+    put(P.mode, S.set.mode, d.mode); put(P.kind, S.set.kind, d.kind); put(P.topic, S.set.topic, d.topic); put(P.status, S.set.status, d.status);
     put(P.order, S.set.order, d.order); put(P.q, S.set.q.trim(), "");
     put(P.id, view[cur]?.id ?? "", "");
     const qs = u.toString();
@@ -501,5 +561,6 @@ export function startBank(): void {
     syncControls(); save(); build();
   }
   stats();
-  go(startId ? Math.max(0, view.findIndex((x) => x.id === startId)) : 0);
+  // Scroll to the linked question only when the link named one.
+  go(startId ? Math.max(0, view.findIndex((x) => x.id === startId)) : 0, !!startId);
 }

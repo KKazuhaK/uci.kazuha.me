@@ -34,8 +34,8 @@ const nReal = payload.questions.filter((q) => q.kind === "real").length;
 const nPred = payload.questions.length - nReal;
 
 const S = {
-  "en-US": { bank: "Question bank", kind: "Questions", both: "Both", topic: "Topic", allTopics: "All topics", status: "Status", all: "All", fresh: "Not answered", wrong: "Wrong last time", star: "Starred", order: "Order", seq: "In order", shuf: "Shuffled", recall: "Answer before seeing the choices", search: "Search questions…", sheet: "Answer sheet", legend: "Green: right last time · red: wrong · gold underline: starred", progress: "Progress by topic", progLegend: "Green right, red wrong. Click a topic to filter.", data: "Your progress", export: "Copy progress", import: "Import progress", reset: "Reset", keys: "Keys: 1–9 choose · Enter submit / next · ← → move · S star", saved: "Progress is saved in this browser only. Copy it to move it to another device.", loading: "Loading questions…", ok: "OK", cancel: "Cancel" },
-  "zh-CN": { bank: "题库", kind: "题目", both: "全部", topic: "主题", allTopics: "全部主题", status: "状态", all: "全部", fresh: "未做", wrong: "上次做错", star: "已标星", order: "顺序", seq: "按顺序", shuf: "打乱", recall: "先不看选项作答", search: "搜索题目…", sheet: "答题卡", legend: "绿 = 上次答对 · 红 = 答错 · 金色下划线 = 星标", progress: "各主题进度", progLegend: "绿为答对，红为答错。点击主题即筛选。", data: "进度数据", export: "复制进度", import: "导入进度", reset: "清空", keys: "快捷键：1–9 选择 · Enter 提交/下一题 · ← → 翻题 · S 标星", saved: "进度只保存在这个浏览器里；复制进度可以带到另一台设备。", loading: "题目加载中…", ok: "确定", cancel: "取消" },
+  "en-US": { bank: "Question bank", practice: "Practice", reviewAll: "Review (all answers)", kind: "Questions", both: "Both", topic: "Topic", allTopics: "All topics", status: "Status", all: "All", fresh: "Not answered", wrong: "Wrong last time", star: "Starred", order: "Order", seq: "In order", shuf: "Shuffled", recall: "Answer before seeing the choices", search: "Search questions…", sheet: "Answer sheet", legend: "Green: right last time · red: wrong · gold underline: starred", progress: "Progress by topic", progLegend: "Green right, red wrong. Click a topic to filter.", data: "Your progress", export: "Copy progress", import: "Import progress", reset: "Reset", keys: "Keys: 1–9 choose · Enter submit / next · ← → move · S star", saved: "Progress is saved in this browser only. Copy it to move it to another device.", loading: "Loading questions…", ok: "OK", cancel: "Cancel" },
+  "zh-CN": { bank: "题库", practice: "做题", reviewAll: "复习（看全部答案）", kind: "题目", both: "全部", topic: "主题", allTopics: "全部主题", status: "状态", all: "全部", fresh: "未做", wrong: "上次做错", star: "已标星", order: "顺序", seq: "按顺序", shuf: "打乱", recall: "先不看选项作答", search: "搜索题目…", sheet: "答题卡", legend: "绿 = 上次答对 · 红 = 答错 · 金色下划线 = 星标", progress: "各主题进度", progLegend: "绿为答对，红为答错。点击主题即筛选。", data: "进度数据", export: "复制进度", import: "导入进度", reset: "清空", keys: "快捷键：1–9 选择 · Enter 提交/下一题 · ← → 翻题 · S 标星", saved: "进度只保存在这个浏览器里；复制进度可以带到另一台设备。", loading: "题目加载中…", ok: "确定", cancel: "取消" },
 } satisfies Record<Lang, unknown>;
 ---
 
@@ -59,6 +59,10 @@ const S = {
     </div>
 
     <div class="card bk-bar">
+      <div class="lang-switch bk-seg" role="group" data-mode-seg>
+        <button type="button" data-mode="practice">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].practice}</span>)}</button>
+        <button type="button" data-mode="review">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].reviewAll}</span>)}</button>
+      </div>
       {nReal > 0 && nPred > 0 && (
         <div class="lang-switch bk-seg" role="group" data-kind-seg>
           <button type="button" data-kind="real">{LANGS.map((l) => <span data-pane={l} lang={l}>{payload.kindLabels.real[l]}</span>)}</button>
@@ -76,7 +80,7 @@ const S = {
       <select class="bk-select" data-f="order" aria-label={S["en-US"].order}>
         {(["seq", "shuf"] as const).map((k) => <option value={k} data-en-US={S["en-US"][k]} data-zh-CN={S["zh-CN"][k]}>{S["en-US"][k]}</option>)}
       </select>
-      <label class="bk-check"><input type="checkbox" data-f="recall" />{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].recall}</span>)}</label>
+      <label class="bk-check" data-recall-wrap><input type="checkbox" data-f="recall" />{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].recall}</span>)}</label>
       <input type="search" class="bk-search" data-f="q" autocomplete="off" spellcheck="false"
         data-ph-en-US={S["en-US"].search} data-ph-zh-CN={S["zh-CN"].search} placeholder={S["en-US"].search} aria-label={S["en-US"].search} />
     </div>
@@ -201,6 +205,15 @@ const S = {
   .bk-card .bk-opt.right { border-color: var(--bk-ok); background: var(--bk-ok-bg); }
   .bk-card .bk-opt.miss { border-color: var(--bk-no); background: var(--bk-no-bg); }
   .bk-card .bk-opt:has(input:disabled) { cursor: default; }
+  /* Review mode: every question with its answer, one after another */
+  .bk-card .bk-rv { padding: 18px 0; border-top: 1px solid var(--hairline); scroll-margin-top: 90px; }
+  .bk-card .bk-rv:first-of-type { border-top: 0; padding-top: 0; }
+  .bk-card .bk-rv .bk-opt { cursor: default; }
+  .bk-card .bk-rv .bk-opt .bk-mark { flex: none; width: 17px; text-align: center; color: var(--bk-ok); font-weight: 700; }
+  .bk-card .bk-rv .bk-fb { margin-top: 10px; }
+  .bk-card .bk-rv.cur { box-shadow: -14px 0 0 -11px var(--uci-gold, #ffd200); }
+  .bk-card .bk-rvhead { margin: 0 0 6px; font-size: 13px; color: var(--subtle); }
+  html[data-bank-mode="review"] .bk-bar [data-recall-wrap] { display: none; }
   .bk-card .bk-mrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
   .bk-card .bk-mrow select { width: 100%; }
   .bk-card .bk-mrow.right select { border-color: var(--bk-ok); }

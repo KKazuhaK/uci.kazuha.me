@@ -96,7 +96,7 @@ npx tsx scripts/migrate/parity.ts   # renderer vs legacy md-viewer on every note
 | `/notes/<course>/<slug>/<lang>/source.md` | raw Markdown (Open in Editor uses it) |
 | `/notes/<course>/search.json` | `pages/notes/[course]/search.json.ts` — search index (each note's title, summary and headings with reader heading ids) for the hub's search box, fetched on first use |
 | `/notes/<course>/search/` | `pages/notes/[course]/search/index.astro` — the course's full-text search page (Pagefind), filters for language, note type and week/lecture range, course switcher; state in `?q=&in=&type=&from=&to=` (`?lang=` stays the UI language) |
-| `/notes/<course>/question-bank/<slug>/` | `pages/notes/[course]/question-bank/[bank]/index.astro` + `scripts/bank.ts` — question bank (practice questions, progress in `localStorage["kzh-bank:<COURSE>/<slug>"]`; current question and filters in `?id=&kind=&topic=&status=&order=&q=`); listed in the course hub's Question banks view |
+| `/notes/<course>/question-bank/<slug>/` | `pages/notes/[course]/question-bank/[bank]/index.astro` + `scripts/bank.ts` — question bank (practice questions, progress in `localStorage["kzh-bank:<COURSE>/<slug>"]`; current question, mode (practice / review with every answer shown) and filters in `?id=&mode=&kind=&topic=&status=&order=&q=`); listed in the course hub's Question banks view |
 | `/pagefind/<lang>/` | full-text index of the note pages, one Pagefind bundle per language, written after every build by `integrations/pagefind.ts` (so CI regenerates it on each push; not built by `astro dev`) |
 | `/notes/demo_notes/`, `/notes/demo_notes/<COURSE>/` | from `data/demos.ts` |
 | `/notes/demo_notes/ICS-31/week-N.html` | `pages/notes/demo_notes/ICS-31/week-N.astro` (LegacyPage) |
