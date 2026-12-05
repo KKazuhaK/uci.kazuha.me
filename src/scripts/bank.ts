@@ -1,0 +1,395 @@
+// Question bank page (pages/notes/[course]/bank/[bank]/). Reads the rendered bank from
+// <script id="bank-data">, shows one question at a time and keeps progress in localStorage
+// (kzh-bank:<COURSE>/<slug>). Spec: docs/question-banks.md.
+import type { ClientBank, ClientQuestion, Html } from "../lib/banks";
+
+type Lang = "en-US" | "zh-CN";
+type Rec = { n: number; c: number; ok: boolean; at: number };
+type Settings = { kind: "real" | "pred" | "both"; topic: string; status: "all" | "fresh" | "wrong" | "star"; order: "seq" | "shuf"; recall: boolean; q: string };
+type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; set: Settings; seed: number };
+type Pick = number | number[] | (number | null)[] | string | null;
+
+/** What an AI grader endpoint receives (POST, JSON) and must answer. See docs/question-banks.md. */
+export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string }
+export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number; feedback?: string }
+
+const T = {
+  "en-US": {
+    total: "questions", done: "answered", acc: "correct", stars: "starred",
+    submit: "Submit", next: "Next →", prev: "← Previous", skip: "Skip", star: "★ Star", reveal: "Show the choices",
+    recallPh: "Write your answer and the reason first, then show the choices…", mine: "Your answer", shortPh: "Type your answer…",
+    right: "✓ Right", wrong: "✗ Not quite", answer: "Answer", model: "Model answer", why: "Why", review: "Review in the notes ↗",
+    multi: "Select every correct choice.", choose: "— choose —", last: (ok: boolean, n: number) => `last time ${ok ? "✓" : "✗"} (${n}×)`,
+    kw: (h: number, n: number) => `Key points covered: ${h} / ${n}`, selfMark: "How did you do?", iWasRight: "I got it", iWasWrong: "I missed it",
+    ai: "Check with AI", aiBusy: "Checking…", aiFail: "The AI check is unavailable right now.",
+    verdict: { correct: "AI: correct", partial: "AI: partly correct", incorrect: "AI: incorrect" },
+    none: "No question matches these filters.", cell: (i: number) => `Question ${i}`,
+    exportT: "Copy progress", exportP: "Copied. Paste it into Import progress on another device.", exportManual: "Select and copy the text below.",
+    importT: "Import progress", importP: "Paste copied progress. It is merged with this browser's: each question keeps the newer record, and stars are added.", importBad: "That text isn't progress data for this bank.",
+    resetT: "Reset progress?", resetP: "Every answer record and star in this bank is deleted. This can't be undone.",
+  },
+  "zh-CN": {
+    total: "题", done: "已做", acc: "正确率", stars: "星标",
+    submit: "提交", next: "下一题 →", prev: "← 上一题", skip: "跳过", star: "★ 星标", reveal: "显示选项",
+    recallPh: "先写下自己的答案和理由，再显示选项…", mine: "你写的答案", shortPh: "写下你的答案…",
+    right: "✓ 答对了", wrong: "✗ 不对", answer: "正确答案", model: "参考答案", why: "解析", review: "回笔记复习 ↗",
+    multi: "多选题：选出全部正确项。", choose: "— 选择 —", last: (ok: boolean, n: number) => `上次${ok ? "✓" : "✗"}（${n} 次）`,
+    kw: (h: number, n: number) => `覆盖要点：${h} / ${n}`, selfMark: "你答得怎么样？", iWasRight: "我答对了", iWasWrong: "没答对",
+    ai: "AI 批改", aiBusy: "批改中…", aiFail: "AI 批改暂时不可用。",
+    verdict: { correct: "AI：正确", partial: "AI：部分正确", incorrect: "AI：不正确" },
+    none: "没有符合筛选条件的题目。", cell: (i: number) => `第 ${i} 题`,
+    exportT: "复制进度", exportP: "已复制。到另一台设备的「导入进度」里粘贴即可。", exportManual: "请全选并复制下面的文本。",
+    importT: "导入进度", importP: "粘贴复制的进度，会与本浏览器的进度合并（每题保留较新的记录，星标会加上）。", importBad: "这段文本不是这个题库的进度数据。",
+    resetT: "清空进度？", resetP: "这个题库的所有作答记录和星标都会删除，且无法撤销。",
+  },
+};
+
+const esc = (x: string) => x.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
+
+export function startBank(): void {
+  const dataEl = document.getElementById("bank-data");
+  const card = document.querySelector<HTMLElement>("[data-card]");
+  if (!dataEl || !card) return;
+  const B = JSON.parse(dataEl.textContent ?? "{}") as ClientBank;
+  const html = document.documentElement;
+  const ui = (): Lang => (html.dataset["notesLang"] === "zh-CN" ? "zh-CN" : "en-US");
+  const t = () => T[ui()];
+  const h = (x: Html) => x[ui()];
+  const topicOf = new Map(B.topics.map((x) => [x.id, x]));
+  const hasBoth = B.questions.some((q) => q.kind === "real") && B.questions.some((q) => q.kind === "pred");
+
+  // ---- Storage ----
+  const KEY = `kzh-bank:${B.id}`;
+  const defaults: Store = { v: 1, ans: {}, star: {}, set: { kind: hasBoth ? "real" : "both", topic: "all", status: "all", order: "seq", recall: false, q: "" }, seed: 1 };
+  let S: Store = defaults;
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Store> | null;
+    if (raw && typeof raw === "object" && raw.ans) S = { ...defaults, ...raw, set: { ...defaults.set, ...raw.set }, v: 1 };
+  } catch { /* storage blocked or corrupt: start fresh */ }
+  if (!hasBoth) S.set.kind = "both";
+  if (S.set.topic !== "all" && !topicOf.has(S.set.topic)) S.set.topic = "all";
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
+  const merge = (r: unknown) => {
+    const o = r as Partial<Store>;
+    if (!o || typeof o !== "object" || typeof o.ans !== "object" || !o.ans) throw new Error("bad");
+    // Progress copied from another bank would land on questions that merely share an id.
+    if (typeof (o as { bank?: unknown }).bank === "string" && (o as { bank: string }).bank !== B.id) throw new Error("other bank");
+    const now = Date.now();
+    for (const [k, v] of Object.entries(o.ans)) {
+      if (!v || typeof v.at !== "number" || k === "__proto__") continue;
+      const at = Math.min(v.at, now); // a clock ahead of ours must not win forever
+      const mine = S.ans[k];
+      if (!mine || at > mine.at) S.ans[k] = { n: Number(v.n) || 1, c: Number(v.c) || 0, ok: !!v.ok, at };
+    }
+    // Stars are added, never removed, by an import.
+    for (const [k, v] of Object.entries(o.star ?? {})) if (v && k !== "__proto__") S.star[k] = true;
+  };
+
+  // ---- View ----
+  let view: ClientQuestion[] = [];
+  let cur = 0;
+  let pick: Pick = null;
+  let submitted = false;
+  let revealed = false;
+  let aiNote = "";
+  // The current short answer has been self-marked (this attempt).
+  let marked = false;
+  // What the reader wrote before showing the choices (recall mode), kept for comparison.
+  let recallText = "";
+  const status = (id: string) => { const a = S.ans[id]; return a ? (a.ok ? "ok" : "no") : "new"; };
+  const rng = (seed: number) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+
+  function build() {
+    const f = S.set;
+    const words = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    view = B.questions.filter((x) =>
+      (f.kind === "both" || x.kind === f.kind) &&
+      (f.topic === "all" || x.topic === f.topic) &&
+      (f.status === "all" || (f.status === "fresh" && status(x.id) === "new") || (f.status === "wrong" && status(x.id) === "no") || (f.status === "star" && S.star[x.id])) &&
+      words.every((w) => (x.plain + " " + x.src.join(" ")).toLowerCase().includes(w)));
+    if (f.order === "shuf") {
+      const r = rng(S.seed);
+      for (let i = view.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [view[i], view[j]] = [view[j]!, view[i]!]; }
+    }
+    if (cur >= view.length) cur = 0;
+  }
+
+  function isRight(x: ClientQuestion, p: Pick): boolean {
+    if (p == null) return false;
+    if (x.type === "single") return p === x.key;
+    if (x.type === "multi") return Array.isArray(p) && Array.isArray(x.key) && [...p].sort().join() === [...x.key].sort().join();
+    if (x.type === "match") return Array.isArray(p) && Array.isArray(x.key) && x.key.every((k, i) => p[i] === k);
+    return false;
+  }
+  // A keyword matches at the start of a word ("dampen" matches "dampens", "low" not "below");
+  // a keyword with CJK characters matches anywhere (no spaces between words).
+  const kwHits = (x: ClientQuestion, text: string) => x.keywords.map((g) => g.some((w) => {
+    const k = w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(/[\u3000-\u9fff\uac00-\ud7af]/.test(w) ? k : `(?:^|[^\\p{L}\\p{N}])${k}`, "iu").test(text);
+  }));
+  const refOf = (x: ClientQuestion) => x.ref ?? topicOf.get(x.topic)?.ref ?? null;
+
+  function stats() {
+    const pool = B.questions.filter((x) => S.set.kind === "both" || x.kind === S.set.kind);
+    let done = 0, ok = 0;
+    for (const x of pool) { const s = status(x.id); if (s !== "new") { done++; if (s === "ok") ok++; } }
+    const nStar = pool.filter((x) => S.star[x.id]).length;
+    const el = document.querySelector<HTMLElement>("[data-stats]");
+    if (el) el.innerHTML = `<span><b>${pool.length}</b>${t().total}</span><span><b>${done}</b>${t().done}</span><span><b>${done ? Math.round((ok / done) * 100) : 0}%</b>${t().acc}</span><span><b>${nStar}</b>${t().stars}</span>`;
+    const by = new Map<string, { n: number; ok: number; no: number }>();
+    for (const x of pool) {
+      const b = by.get(x.topic) ?? { n: 0, ok: 0, no: 0 };
+      b.n++;
+      const s = status(x.id);
+      if (s === "ok") b.ok++; else if (s === "no") b.no++;
+      by.set(x.topic, b);
+    }
+    const box = document.querySelector<HTMLElement>("[data-topics]");
+    if (box) box.innerHTML = B.topics.filter((tp) => by.has(tp.id)).map((tp) => {
+      const b = by.get(tp.id)!;
+      return `<button type="button" class="bk-trow${S.set.topic === tp.id ? " on" : ""}" data-topic="${esc(tp.id)}"><span>${esc(tp.label[ui()])}</span><span class="bk-muted">${b.ok + b.no}/${b.n}</span><span class="bk-track"><i style="width:${(b.ok / b.n) * 100}%;background:var(--bk-ok)"></i><i style="width:${(b.no / b.n) * 100}%;background:var(--bk-no)"></i></span></button>`;
+    }).join("");
+  }
+
+  function grid() {
+    const g = document.querySelector<HTMLElement>("[data-grid]");
+    const n = document.querySelector<HTMLElement>("[data-sheet-count]");
+    if (n) n.textContent = view.length ? `(${view.length})` : "";
+    if (g) g.innerHTML = view.map((x, i) => {
+      const s = status(x.id);
+      return `<button type="button" class="bk-cell${s === "ok" ? " ok" : s === "no" ? " no" : ""}${i === cur ? " cur" : ""}${S.star[x.id] ? " st" : ""}" data-go="${i}" aria-label="${esc(t().cell(i + 1))}"${i === cur ? ' aria-current="true"' : ""}>${i + 1}</button>`;
+    }).join("");
+  }
+
+  function answerHtml(x: ClientQuestion): string {
+    if (x.type === "single" && typeof x.key === "number") return x.options[x.key] ? h(x.options[x.key]!) : "";
+    if (x.type === "multi" && Array.isArray(x.key)) return x.key.map((k) => `• ${x.options[k] ? h(x.options[k]!) : ""}`).join("<br>");
+    if (x.type === "match" && Array.isArray(x.key)) return x.key.map((k, i) => `${x.rows[i] ? h(x.rows[i]!) : ""} → ${x.options[k] ? h(x.options[k]!) : ""}`).join("<br>");
+    return "";
+  }
+
+  function render() {
+    const x = view[cur];
+    if (!x) { card!.innerHTML = `<p class="bk-empty">${esc(t().none)}</p>`; grid(); return; }
+    const L = t();
+    const last = S.ans[x.id];
+    const tp = topicOf.get(x.topic);
+    const meta = `<div class="bk-meta"><span class="bk-tag">${esc(tp ? tp.label[ui()] : x.topic)}</span>${hasBoth && x.kind === "pred" ? `<span class="bk-tag pred">${esc(B.kindLabels.pred[ui()])}</span>` : ""}${x.src.length ? `<span>${x.src.map(esc).join(" · ")}</span>` : ""}<span class="bk-pos">${cur + 1} / ${view.length}${last ? " · " + esc(L.last(last.ok, last.n)) : ""}</span></div>`;
+    const hide = S.set.recall && !revealed && !submitted && x.type !== "short";
+    let body = "";
+    if (hide) {
+      body = `<textarea data-recall placeholder="${esc(L.recallPh)}">${esc(recallText)}</textarea><div class="bk-acts"><button type="button" class="bk-btn bk-pri" data-act="reveal">${esc(L.reveal)}</button></div>`;
+    } else if (x.type === "match") {
+      const p = (Array.isArray(pick) ? pick : []) as (number | null)[];
+      body = x.rows.map((row, i) => {
+        const k = Array.isArray(x.key) ? x.key[i] : undefined;
+        const st = submitted ? (p[i] === k ? " right" : " miss") : "";
+        return `<div class="bk-mrow${st}"><div>${h(row)}</div><select class="bk-select" data-row="${i}"${submitted ? " disabled" : ""}><option value="">${esc(L.choose)}</option>${x.options.map((o, j) => `<option value="${j}"${p[i] === j ? " selected" : ""}>${esc(o[ui()].replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"))}</option>`).join("")}</select>${submitted && p[i] !== k && k != null && x.options[k] ? `<div class="bk-fix">✓ ${h(x.options[k]!)}</div>` : ""}</div>`;
+      }).join("");
+    } else if (x.type === "short") {
+      const text = typeof pick === "string" ? pick : "";
+      body = `<textarea data-short placeholder="${esc(L.shortPh)}"${submitted ? " readonly" : ""}>${esc(text)}</textarea>`;
+    } else {
+      const multi = x.type === "multi";
+      body = `<div class="bk-opts" role="${multi ? "group" : "radiogroup"}">` + x.options.map((o, i) => {
+        const on = multi ? Array.isArray(pick) && (pick as number[]).includes(i) : pick === i;
+        let cls = on ? " sel" : "";
+        if (submitted) { const ans = multi ? Array.isArray(x.key) && x.key.includes(i) : x.key === i; cls = ans ? " right" : on ? " miss" : ""; }
+        return `<label class="bk-opt${cls}"><input type="${multi ? "checkbox" : "radio"}" name="bk-o" data-opt="${i}"${on ? " checked" : ""}${submitted ? " disabled" : ""}><span class="bk-k">${i + 1}</span><span>${h(o)}</span></label>`;
+      }).join("") + `</div>${multi && !submitted ? `<p class="bk-legend">${esc(L.multi)}</p>` : ""}`;
+    }
+
+    if (!hide && recallText.trim()) body = `<div class="bk-fb bk-mine"><p><b>${esc(L.mine)}</b></p><p class="bk-ai">${esc(recallText)}</p></div>` + body;
+    let fb = "";
+    const ref = refOf(x);
+    const tail = `${x.why ? h(x.why) : ""}${ref ? `<p><a href="${esc(ref[ui()])}">${esc(L.review)}</a></p>` : ""}`;
+    if (submitted && x.type !== "short") {
+      const ok = isRight(x, pick);
+      fb = `<div class="bk-fb ${ok ? "ok" : "no"}"><h3>${esc(ok ? L.right : L.wrong)}</h3>${ok ? "" : `<p><b>${esc(L.answer)}:</b><br>${answerHtml(x)}</p>`}${tail}</div>`;
+    } else if (submitted && x.type === "short") {
+      const hits = kwHits(x, typeof pick === "string" ? pick : "");
+      fb = `<div class="bk-fb${marked ? (S.ans[x.id]?.ok ? " ok" : " no") : ""}">` +
+        (x.keywords.length ? `<p><b>${esc(L.kw(hits.filter(Boolean).length, hits.length))}</b></p><div class="bk-kw">${x.keywords.map((g, i) => `<span class="${hits[i] ? "hit" : ""}">${esc(g[0] ?? "")}</span>`).join("")}</div>` : "") +
+        `<p><b>${esc(L.model)}:</b></p>${x.model ? h(x.model) : ""}${tail}` +
+        (aiNote ? `<div class="bk-ai">${esc(aiNote)}</div>` : "") +
+        (marked
+          ? `<h3>${esc(S.ans[x.id]?.ok ? L.right : L.wrong)}</h3>`
+          : `<p><b>${esc(L.selfMark)}</b></p><div class="bk-acts"><button type="button" class="bk-btn" data-act="mark-ok">${esc(L.iWasRight)}</button><button type="button" class="bk-btn" data-act="mark-no">${esc(L.iWasWrong)}</button>${B.grader.ai ? `<button type="button" class="bk-btn" data-act="ai">${esc(L.ai)}</button>` : ""}</div>`) +
+        `</div>`;
+    }
+
+    const acts = `<div class="bk-acts"><button type="button" class="bk-btn" data-act="prev"${cur ? "" : " disabled"}>${esc(L.prev)}</button>` +
+      (hide ? "" : submitted ? `<button type="button" class="bk-btn bk-pri" data-act="next">${esc(L.next)}</button>` : `<button type="button" class="bk-btn bk-pri" data-act="submit">${esc(L.submit)}</button>`) +
+      `<button type="button" class="bk-btn star" data-act="star" aria-pressed="${!!S.star[x.id]}">${esc(L.star)}</button>` +
+      (!submitted && !hide ? `<button type="button" class="bk-btn" data-act="skip">${esc(L.skip)}</button>` : "") + `</div>`;
+    card!.innerHTML = `${meta}<div class="bk-q prose">${h(x.q)}</div>${body}${fb}${acts}`;
+    grid();
+  }
+
+  function go(i: number) {
+    if (!view.length) { render(); return; }
+    cur = ((i % view.length) + view.length) % view.length;
+    pick = null; submitted = false; revealed = false; aiNote = ""; marked = false; recallText = "";
+    render();
+  }
+  function record(x: ClientQuestion, ok: boolean) {
+    const a = S.ans[x.id] ?? { n: 0, c: 0, ok, at: 0 };
+    S.ans[x.id] = { n: a.n + 1, c: a.c + (ok ? 1 : 0), ok, at: Date.now() };
+    save(); stats();
+  }
+  function submit() {
+    const x = view[cur];
+    if (!x || submitted) return;
+    if (x.type === "short") {
+      if (typeof pick !== "string" || !pick.trim()) return;
+      submitted = true; render(); return;
+    }
+    if (x.type === "match") { if (!Array.isArray(pick) || x.rows.some((_, i) => (pick as (number | null)[])[i] == null)) return; }
+    else if (pick == null || (Array.isArray(pick) && !pick.length)) return;
+    submitted = true;
+    record(x, isRight(x, pick));
+    render();
+  }
+  function rerender() { build(); stats(); go(cur); }
+
+  async function aiGrade() {
+    const x = view[cur];
+    if (!x || !B.grader.ai || typeof pick !== "string") return;
+    const btn = card!.querySelector<HTMLButtonElement>('[data-act="ai"]');
+    if (btn) { btn.disabled = true; btn.textContent = t().aiBusy; }
+    const req: GradeRequest = { bank: B.id, id: x.id, lang: ui(), question: x.plain, model: x.modelPlain, keywords: x.keywords, answer: pick };
+    try {
+      const r = await fetch(B.grader.ai, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(req) });
+      if (!r.ok) throw new Error(String(r.status));
+      const g = (await r.json()) as GradeResponse;
+      if (view[cur] !== x || !submitted) return; // the reader moved on
+      const v = t().verdict[g.verdict] ?? g.verdict;
+      aiNote = `${v}${typeof g.score === "number" ? ` (${Math.round(g.score * 100)}%)` : ""}${g.feedback ? `\n${g.feedback}` : ""}`;
+    } catch {
+      if (view[cur] !== x || !submitted) return;
+      aiNote = t().aiFail;
+    }
+    render();
+  }
+
+  // ---- Events ----
+  card.addEventListener("change", (e) => {
+    const el = e.target as HTMLInputElement | HTMLSelectElement;
+    const x = view[cur];
+    if (!x) return;
+    if (el.dataset["opt"] != null) {
+      const i = Number(el.dataset["opt"]);
+      if (x.type === "multi") { const s = new Set(Array.isArray(pick) ? (pick as number[]) : []); (el as HTMLInputElement).checked ? s.add(i) : s.delete(i); pick = [...s]; }
+      else pick = i;
+      render();
+    } else if (el.dataset["row"] != null) {
+      const arr = (Array.isArray(pick) ? pick : new Array<number | null>(x.rows.length).fill(null)) as (number | null)[];
+      arr[Number(el.dataset["row"])] = el.value === "" ? null : Number(el.value);
+      pick = arr;
+    }
+  });
+  card.addEventListener("input", (e) => {
+    const el = e.target as HTMLElement;
+    if (el.hasAttribute("data-short")) pick = (el as HTMLTextAreaElement).value;
+    else if (el.hasAttribute("data-recall")) recallText = (el as HTMLTextAreaElement).value;
+  });
+  document.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("button");
+    if (!b) return;
+    const x = view[cur];
+    const act = b.dataset["act"];
+    if (b.dataset["go"] != null) go(Number(b.dataset["go"]));
+    else if (b.dataset["topic"] != null) { S.set.topic = S.set.topic === b.dataset["topic"] ? "all" : b.dataset["topic"]!; syncControls(); save(); cur = 0; rerender(); }
+    else if (b.dataset["kind"] != null && b.closest("[data-kind-seg]")) { S.set.kind = b.dataset["kind"] as Settings["kind"]; syncControls(); save(); cur = 0; rerender(); }
+    else if (act === "submit") submit();
+    else if (act === "next" || act === "skip") go(cur + 1);
+    else if (act === "prev") go(cur - 1);
+    else if (act === "reveal") { revealed = true; render(); }
+    else if (act === "star" && x) { S.star[x.id] = !S.star[x.id]; save(); stats(); render(); }
+    else if ((act === "mark-ok" || act === "mark-no") && x && !marked) { marked = true; record(x, act === "mark-ok"); render(); }
+    else if (act === "ai") void aiGrade();
+    else if (act === "export") doExport();
+    else if (act === "import") dialog(t().importT, t().importP, "", false, (v) => { try { merge(JSON.parse(v)); save(); rerender(); } catch { dialog(t().importT, t().importBad, null, true, null); } });
+    else if (act === "reset") dialog(t().resetT, t().resetP, null, true, () => { S.ans = {}; S.star = {}; save(); rerender(); });
+  });
+  document.addEventListener("keydown", (e) => {
+    // Leave focused controls and links their own keys (Enter on a link or button, arrows in a field).
+    if ((e.target as HTMLElement).closest?.("a, button, summary, input, textarea, select, [contenteditable]") || dlg?.open || e.metaKey || e.ctrlKey || e.altKey) return;
+    const x = view[cur];
+    if (!x) return;
+    if (e.key === "Enter") { e.preventDefault(); if (submitted) go(cur + 1); else submit(); }
+    else if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
+    else if (e.key === "s" || e.key === "S") { S.star[x.id] = !S.star[x.id]; save(); stats(); render(); }
+    else if (/^[1-9]$/.test(e.key) && !submitted && (x.type === "single" || x.type === "multi") && !(S.set.recall && !revealed)) {
+      const i = Number(e.key) - 1;
+      if (i >= x.options.length) return;
+      if (x.type === "multi") { const s = new Set(Array.isArray(pick) ? (pick as number[]) : []); s.has(i) ? s.delete(i) : s.add(i); pick = [...s]; }
+      else pick = i;
+      render();
+    }
+  });
+
+  // ---- Filters ----
+  const ctl = <E extends HTMLElement>(k: string) => document.querySelector<E>(`[data-f="${k}"]`);
+  function syncControls() {
+    document.querySelectorAll<HTMLButtonElement>("[data-kind-seg] [data-kind]").forEach((b) => {
+      const on = b.dataset["kind"] === S.set.kind;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const tp = ctl<HTMLSelectElement>("topic"); if (tp) tp.value = S.set.topic;
+    const st = ctl<HTMLSelectElement>("status"); if (st) st.value = S.set.status;
+    const od = ctl<HTMLSelectElement>("order"); if (od) od.value = S.set.order;
+    const rc = ctl<HTMLInputElement>("recall"); if (rc) rc.checked = S.set.recall;
+    const q = ctl<HTMLInputElement>("q"); if (q) q.value = S.set.q;
+  }
+  for (const k of ["topic", "status", "order"] as const) ctl<HTMLSelectElement>(k)?.addEventListener("change", (e) => {
+    (S.set as Record<string, unknown>)[k] = (e.target as HTMLSelectElement).value;
+    if (k === "order") S.seed = Math.floor(Math.random() * 1e9);
+    cur = 0; save(); rerender();
+  });
+  ctl<HTMLInputElement>("recall")?.addEventListener("change", (e) => { S.set.recall = (e.target as HTMLInputElement).checked; save(); revealed = false; render(); });
+  let timer = 0;
+  ctl<HTMLInputElement>("q")?.addEventListener("input", (e) => {
+    S.set.q = (e.target as HTMLInputElement).value;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => { cur = 0; save(); rerender(); }, 150);
+  });
+
+  // ---- Dialog (export / import / reset) ----
+  const dlg = document.querySelector<HTMLDialogElement>("[data-dialog]");
+  let onOk: ((v: string) => void) | null = null;
+  function dialog(title: string, text: string, box: string | null, readOnly: boolean, ok: ((v: string) => void) | null) {
+    if (!dlg) return;
+    dlg.querySelector("[data-dlg-title]")!.textContent = title;
+    dlg.querySelector("[data-dlg-text]")!.textContent = text;
+    const ta = dlg.querySelector<HTMLTextAreaElement>("[data-dlg-box]")!;
+    ta.hidden = box == null; ta.value = box ?? ""; ta.readOnly = readOnly;
+    onOk = ok;
+    dlg.showModal();
+    if (box != null) ta.select();
+  }
+  dlg?.querySelector("[data-dlg-ok]")?.addEventListener("click", () => { const f = onOk; const v = dlg.querySelector<HTMLTextAreaElement>("[data-dlg-box]")!.value; dlg.close(); f?.(v); });
+  dlg?.querySelector("[data-dlg-no]")?.addEventListener("click", () => dlg.close());
+  async function doExport() {
+    const text = JSON.stringify({ bank: B.id, ans: S.ans, star: S.star });
+    try { await navigator.clipboard.writeText(text); dialog(t().exportT, t().exportP, text, true, null); }
+    catch { dialog(t().exportT, t().exportManual, text, true, null); }
+  }
+
+  // ---- Language ----
+  function uiText() {
+    const l = ui();
+    document.querySelectorAll<HTMLOptionElement>(".bk-bar option").forEach((o) => { const v = o.getAttribute(l === "zh-CN" ? "data-zh-cn" : "data-en-us"); if (v) o.textContent = v; });
+    const q = ctl<HTMLInputElement>("q");
+    if (q) { const ph = q.getAttribute(l === "zh-CN" ? "data-ph-zh-cn" : "data-ph-en-us") ?? ""; q.placeholder = ph; q.setAttribute("aria-label", ph); }
+  }
+  new MutationObserver(() => { uiText(); stats(); render(); }).observe(html, { attributes: true, attributeFilter: ["data-notes-lang"] });
+
+  syncControls();
+  uiText();
+  build();
+  stats();
+  go(0);
+}

@@ -1,0 +1,95 @@
+# Question banks
+
+A question bank is a practice page for one course: questions answered one at a time, with filters,
+an answer sheet and per-topic progress kept in the reader's browser. Any course can have one or more.
+
+| | |
+|---|---|
+| Data | `src/content/banks/<COURSE>/<slug>.json` (schema: `banks` in `src/content.config.ts`) |
+| Page | `notes/<course>/bank/<slug>/` (`src/pages/notes/[course]/bank/[bank]/index.astro`) |
+| Logic | `src/scripts/bank.ts` (browser), `src/lib/banks.ts` (build: rendering, links) |
+| Hub | every bank gets a button in its course hub's toolbar, in `order` |
+| Progress | `localStorage["kzh-bank:<COURSE>/<slug>"]`; Copy / Import progress moves it between devices (import: each question keeps the newer record, stars are added; progress of another bank is refused) |
+
+Adding a bank to a new course: write the JSON file (the course needs `src/content/courses/<COURSE>.json`). Nothing else.
+
+## File
+
+```json
+{
+  "title": { "en-US": "Final Exam Question Bank", "zh-CN": "期末题库" },
+  "summary": { "en-US": "…", "zh-CN": "…" },
+  "order": 0,
+  "kindLabels": { "real": { "en-US": "Past exams", "zh-CN": "真题" }, "pred": { "en-US": "Predicted", "zh-CN": "预测题" } },
+  "topics": [
+    { "id": "crawl", "label": { "en-US": "Web crawling", "zh-CN": "网络爬虫" }, "ref": "topic-crawling.en-US.md" }
+  ],
+  "grader": { "ai": { "endpoint": "https://…" } },
+  "questions": [ … ]
+}
+```
+
+- `title`, `summary`: both languages. `order`: position among the course's banks (default 0).
+- `kindLabels` (optional): names for the two kinds of question. Default: Past exams / 真题 and Predicted / 预测题. When a bank has both kinds, the page shows a three-way switch (first kind, both, second kind) that starts on `real`.
+- `topics`: the filter and progress groups, in order. `ref` (optional) is the "Review in the notes" link for the topic's questions (see Links).
+- `grader` (optional, reserved): see AI grading. Leave it out and the page has no AI button.
+
+## Questions
+
+```json
+{ "id": "q2-4", "topic": "crawl", "kind": "real", "src": ["Quiz 2 '26", "Past quizzes"], "type": "single",
+  "q": "In the crawler code below, what would happen if line #14 was removed?",
+  "code": "#1  def run(self): …", "codeLang": "python",
+  "options": ["The crawl would never end", "There would be duplicated URLs in the frontier", "No changes in behavior"],
+  "answer": 0,
+  "why": "The URL is never marked complete, so it keeps being handed out." }
+```
+
+| Field | |
+|---|---|
+| `id` | Unique in the bank, `[A-Za-z0-9_-]`. Progress is keyed by it: **never renumber or reuse an id**, or readers' records move to another question |
+| `topic` | A topic id of this bank |
+| `kind` | `real` (from a past exam or quiz) or `pred` (written for practice, predicted) |
+| `src` | Where it came from; a question that appeared on several exams lists them all (shown on the card, searchable) |
+| `type` | `single`, `multi`, `match` or `short` |
+| `q` | The question (Markdown) |
+| `code`, `codeLang` | A code block shown under the question (Shiki; `codeLang` default `text`) |
+| `options` | `single` / `multi`: the choices. `match`: the right-hand choices every row picks from |
+| `answer` | `single`: an option index. `multi`: option indexes. `match`: `[row text, option index]` pairs. `short`: `{ "model": "…", "keywords": [["never end", "infinite"], ["mark", "complete"]] }` |
+| `why` | The explanation shown after answering (Markdown, optional) |
+| `ref` | Overrides the topic's notes link for this question (optional) |
+
+Every text field (`q`, `options`, rows, `model`, `why`) is Markdown, rendered at build time with the note renderer (inline code, `$…$` math, links, tables, code fences; not `viz` or `mermaid` blocks, which this page doesn't load), either one string or `{ "en-US": …, "zh-CN": … }`. A one-paragraph option or row renders inline. Since it is Markdown: escape a literal `<`, `_`, `*` or a `#` at line start (`&lt;`, `\_`, `\*`, `\#`), and end a line with two spaces to keep a line break.
+
+The build fails on a broken bank: unknown topic, duplicate id, an answer index out of range, a `short` question with options, or a `ref` to a note that doesn't exist.
+
+### Short answers
+
+The reader types an answer and submits. The page then shows:
+
+- **Key points covered**: each keyword group counts once if any of its words or phrases appears in the answer, case-insensitive, at the start of a word (`dampen` matches "dampens"; `low` doesn't match "below"). A keyword with Chinese characters matches anywhere. Write groups as the ideas a grader looks for, with synonyms: `[["dead end", "no out-link", "sink"], ["visit rate", "steady", "stationary"]]`. The first word of each group is its label.
+- The model answer and `why`.
+- **I got it / I missed it**: the reader marks the attempt. That mark is what counts in the progress.
+
+## Links
+
+`ref` is written like a link between notes: `"topic-crawling.en-US.md#3-the-basic-crawl-algorithm"`, or `"../ICS-46/lec-09.en-US.md"` for another course. A string ref is used in both languages: the page links the other language's version of the same note, **without the anchor**, because heading anchors differ between languages, so the note must exist in both languages (the build fails otherwise). To keep an anchor in both, give one per language: `{ "en-US": "final-review.en-US.md#8-text-classification", "zh-CN": "final-review.zh-CN.md#8-文本分类" }` (anchors as produced by `slugifyHeading`).
+
+## The page
+
+- Filters: kind (when the bank has both), topic, status (all / not answered / wrong last time / starred), order (in order / shuffled, a fixed shuffle until changed), search (question text, choices, code, `src`). All remembered.
+- **Answer before seeing the choices**: choice questions first show a free-text box and a Show the choices button (practice for written exams); what the reader wrote stays above the choices.
+- After submitting: right/wrong with the correct choices marked, `why`, and the notes link. Answer sheet (green = right last time, red = wrong, gold = starred), progress by topic (click to filter).
+- Keys: 1–9 choose, Enter submit / next, ← → move, S star.
+- UI in both languages, following the site's language switch; question content is shown in the language it is written in (per field).
+
+## AI grading (reserved)
+
+When `grader.ai.endpoint` is set, short-answer feedback gets a **Check with AI** button. It POSTs JSON (with credentials, so a cookie-authenticated endpoint works when CORS allows `https://ics.uci.edu` and `https://uci.kazuha.me` with credentials):
+
+```ts
+interface GradeRequest { bank: string; id: string; lang: "en-US" | "zh-CN"; question: string; model: string; keywords: string[][]; answer: string }
+interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number /* 0–1 */; feedback?: string /* plain text */ }
+```
+
+`question` is the question's Markdown source with its code block, match rows and choices (both languages), `model` the model answer's (English when a field has two languages). The page shows the verdict, score and feedback; the reader still marks the attempt. Any error shows "unavailable". The types live in `src/scripts/bank.ts`. No endpoint exists yet: a Worker route next to the Ask AI worker (`public/tools/ask-ai/worker.js`) is the natural place, behind its SSO / access-code login.

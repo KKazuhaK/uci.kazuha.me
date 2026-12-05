@@ -60,6 +60,7 @@ npx tsx scripts/migrate/parity.ts   # renderer vs legacy md-viewer on every note
 ├── deploy/targets.json           # build targets (ICS server branch, Cloudflare Worker)
 ├── deploy/cloudflare/worker.js   # Worker script for uci.kazuha.me (speedtest download/upload only)
 ├── docs/notes-authoring.md       # how a note is written; the spec every notes skill follows
+├── docs/question-banks.md       # question bank format and page (spec)
 ├── scripts/deploy.sh             # staging / prod rsync with guards (SRC=<dir> for another build)
 ├── scripts/pull-deploy.sh        # deploy branch → web root (run by update_site.sh)
 ├── scripts/migrate/              # one-off migration scripts (kept for reference) + parity.ts
@@ -68,9 +69,10 @@ npx tsx scripts/migrate/parity.ts   # renderer vs legacy md-viewer on every note
 │                                 #   tools/ask-ai/worker.js (reference), tools/speedtest/ (3rd-party, DO NOT modify),
 │                                 #   design scratchpads (md-viewer/paste-demo, md-editor/{export,outline}-demo)
 └── src/
-    ├── content.config.ts         # zod schemas for courses + notes
+    ├── content.config.ts         # zod schemas for courses, notes, question banks
     ├── content/courses/<COURSE>.json
     ├── content/notes/<COURSE>/<slug>.<lang>.md
+    ├── content/banks/<COURSE>/<slug>.json   # question banks (docs/question-banks.md)
     ├── data/{site,about,tools,demos}.ts, legacy-notes.json
     ├── layouts/BaseLayout.astro  # <head>, pill nav, footer, bento.js, chat-widget.js
     ├── components/               # NoteReader, LegacyPage, LangBoot/LangSwitch, NoteLink, Icon
@@ -94,6 +96,7 @@ npx tsx scripts/migrate/parity.ts   # renderer vs legacy md-viewer on every note
 | `/notes/<course>/<slug>/<lang>/source.md` | raw Markdown (Open in Editor uses it) |
 | `/notes/<course>/search.json` | `pages/notes/[course]/search.json.ts` — search index (each note's title, summary and headings with reader heading ids) for the hub's search box, fetched on first use |
 | `/notes/<course>/search/` | `pages/notes/[course]/search/index.astro` — the course's full-text search page (Pagefind), filters for language, note type and week/lecture range, course switcher; state in `?q=&in=&type=&from=&to=` (`?lang=` stays the UI language) |
+| `/notes/<course>/bank/<slug>/` | `pages/notes/[course]/bank/[bank]/index.astro` + `scripts/bank.ts` — question bank (practice questions, progress in `localStorage["kzh-bank:<COURSE>/<slug>"]`); linked from the course hub's toolbar |
 | `/pagefind/<lang>/` | full-text index of the note pages, one Pagefind bundle per language, written after every build by `integrations/pagefind.ts` (so CI regenerates it on each push; not built by `astro dev`) |
 | `/notes/demo_notes/`, `/notes/demo_notes/<COURSE>/` | from `data/demos.ts` |
 | `/notes/demo_notes/ICS-31/week-N.html` | `pages/notes/demo_notes/ICS-31/week-N.astro` (LegacyPage) |
@@ -154,6 +157,10 @@ summary: "Hoare partitioning, full traces, worst/best/average analysis, …"
 4. Optional "By topic" hub view: `topics: [{ id, label: {en-US, zh-CN}, summary? }]` in the course JSON, and `topics` in each note's frontmatter (a bare id = whole note, `{ id, sections: "5-11, 13.3-13.6" }` = those `## N.` / `### N.M` sections, linked from the hub). Resolved and validated in `src/lib/topics.ts` (unknown id, missing section, or the two languages disagreeing fails the build); untagged notes go under "Other". Note kinds (frontmatter `kind`): a `topic-<id>` note with `kind: "topic"` (and `topics: [<id>]`, `order` 501…) gathers one topic from every lecture into one self-contained chapter and is the only card for its topic in the By topic view (topics without one list their lecture sections); `kind: "review"` notes (e.g. `midterm-review`, no `topics`) get a third **Review** view. By lecture lists only lecture/week notes, and Notes home / prev-next stay within a note's kind. The hub's view switch is kept in `localStorage.kzh-hub-view` (`?view=topic|unit|review`, `#topic-<id>` opens the topic view); topic view is the default. Spec: `docs/notes-authoring.md` §2. Every hub's toolbar has a search box on the right (`/` focuses it): it matches note titles, summaries and headings (`search.json`, not note text) in both languages, shows each hit in the reader's language, ranks topic notes first, and links to the note or section; its last row, "Search note text for …", opens the course's search page.
 
 **Search page** (`notes/<course>/search/`, `scripts/fulltext.ts`): full-text search of one course with the Pagefind index (`pagefind/<lang>/`, built by `integrations/pagefind.ts`; only the chunks a query needs are downloaded). Filters: language (both / 中文 / English), note type (topic / unit / review), week or lecture range (unit notes only; numberless unit notes such as `final-review`, filter `unit:other`, always pass); results grouped by note, each with its matching sections (exact matches first, 3 shown, "Show N more"), 8 notes at a time ("Load more"). With "both", a note appears once in the reader's language and its section links follow the heading index. Indexed: the `<article data-pagefind-body>` of `NoteReader.astro` (filters `course`, `lang`, `kind`, `unit` = number or `other`; meta title/label), minus KaTeX's HTML copy and TeX source, viz/Mermaid source and buttons; title-block and table-of-contents matches count only when nothing else matched. The `en-US` bundle is always the primary (as primary, `zh-CN` misses English queries), `zh-CN` is merged in unless the filter is English only. Hits are kept only when the excerpt really has the term (with several terms, at least one), since Pagefind also matches loosely (`BM25` → `I.B.M.`, `停用词` → `词`). Not available under `astro dev` (no index).
+
+### Question banks
+
+`src/content/banks/<COURSE>/<slug>.json` → `notes/<course>/bank/<slug>/`, a button on the course hub. Single / multi / match / short-answer questions, each `real` (past exam) or `pred` (predicted, practice), grouped by the bank's topics; text fields are Markdown rendered at build time by `lib/banks.ts` (refs resolved like note links); the page script `scripts/bank.ts` does filters, the answer sheet, progress (localStorage, copy/import), keyword coverage + self-mark for short answers, and a reserved AI grader (`grader.ai.endpoint`, contract in the spec). Spec: `docs/question-banks.md`. Never renumber question ids (progress is keyed by them).
 
 ### Renderer (`src/lib/markdown/`)
 

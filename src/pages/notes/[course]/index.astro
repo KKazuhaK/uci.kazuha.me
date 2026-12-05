@@ -7,17 +7,19 @@ import { formatLastModified, lastModified } from "../../../lib/git";
 import { LANGS, otherLang, type Lang } from "../../../lib/i18n";
 import { courseSlug, getCourses, getNoteGroups, unitLabel } from "../../../lib/notes";
 import { getCourseTopics, type TopicEntry } from "../../../lib/topics";
+import { bankUrl, getBanks, parseBankId } from "../../../lib/banks";
 import { noteUrl, url } from "../../../lib/urls";
 
 export const getStaticPaths = (async () => {
   const groups = await getNoteGroups();
+  const banks = await getBanks();
   return (await getCourses()).map((course) => ({
     params: { course: courseSlug(course.data.code) },
-    props: { course, groups: groups.get(course.data.code) ?? [] },
+    props: { course, groups: groups.get(course.data.code) ?? [], banks: banks.get(course.data.code) ?? [] },
   }));
 }) satisfies GetStaticPaths;
 
-const { course, groups } = Astro.props;
+const { course, groups, banks } = Astro.props;
 const c = course.data;
 const unitWord = groups[0]?.unit === "lecture" ? "Lecture-by-lecture" : "Week-by-week";
 // A topic that has its own topic note shows only that note (one unified note per topic); the lecture
@@ -110,6 +112,12 @@ function topicCard(entry: TopicEntry, lang: Lang) {
               <a class="topic-chip" href={`#topic-${t.id}`}>{t.label[l]}{t.entries.length > 1 && <span class="topic-chip-n">{t.entries.length}</span>}</a>
             ))}
           </nav>
+        ))}
+        {banks.map((bk) => (
+          <a class="hub-bank" href={bankUrl(c.code, parseBankId(bk.id).slug)}>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>
+            {LANGS.map((l) => <span data-pane={l} lang={l}>{bk.data.title[l]}</span>)}
+          </a>
         ))}
         <div class="hub-search" role="search" data-search-url={url(`notes/${courseSlug(c.code)}/search.json`)}
           data-search-page={url(`notes/${courseSlug(c.code)}/search/`)}>
@@ -374,6 +382,11 @@ function topicCard(entry: TopicEntry, lang: Lang) {
 </script>
 
 <style>
+  .hub-bank {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; padding: 8px 14px; border-radius: var(--r-pill);
+    background: var(--uci-gold-soft); color: var(--ink); border: 1px solid transparent; white-space: nowrap;
+  }
+  .hub-bank:hover { border-color: var(--uci-gold); }
   .hub-search { position: relative; margin-left: auto; flex: 0 1 320px; min-width: 200px; display: flex; align-items: center; }
   .hub-search-icon { position: absolute; left: 12px; color: var(--subtle); pointer-events: none; }
   .hub-search-input {

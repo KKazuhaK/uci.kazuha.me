@@ -1,0 +1,232 @@
+---
+// Question bank of one course (src/content/banks/<COURSE>/<slug>.json): answer questions one at a
+// time, with filters (past exams / predicted, topic, status), an answer sheet and per-topic progress
+// kept in this browser. Spec: docs/question-banks.md. Logic: scripts/bank.ts.
+import type { GetStaticPaths } from "astro";
+import "../../../../../styles/reader.css";
+import "katex/dist/katex.min.css";
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import LangBoot from "../../../../../components/LangBoot.astro";
+import LangSwitch from "../../../../../components/LangSwitch.astro";
+import { LANGS, type Lang } from "../../../../../lib/i18n";
+import { bankPayload, getBanks, parseBankId } from "../../../../../lib/banks";
+import { courseSlug, getCourses } from "../../../../../lib/notes";
+import { courseUrl, url } from "../../../../../lib/urls";
+
+export const getStaticPaths = (async () => {
+  const banks = await getBanks();
+  const courses = await getCourses();
+  return courses.flatMap((course) =>
+    (banks.get(course.data.code) ?? []).map((bank) => ({
+      params: { course: courseSlug(course.data.code), bank: parseBankId(bank.id).slug },
+      props: { course, bank },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+const { course, bank } = Astro.props;
+const c = course.data;
+const b = bank.data;
+const payload = await bankPayload(bank);
+// JSON inside <script>: every < written as < so no text can close the element.
+const json = JSON.stringify(payload).replace(/</g, "\\u003c");
+const nReal = payload.questions.filter((q) => q.kind === "real").length;
+const nPred = payload.questions.length - nReal;
+
+const S = {
+  "en-US": { bank: "Question bank", kind: "Questions", both: "Both", topic: "Topic", allTopics: "All topics", status: "Status", all: "All", fresh: "Not answered", wrong: "Wrong last time", star: "Starred", order: "Order", seq: "In order", shuf: "Shuffled", recall: "Answer before seeing the choices", search: "Search questions…", sheet: "Answer sheet", legend: "Green: right last time · red: wrong · gold underline: starred", progress: "Progress by topic", progLegend: "Green right, red wrong. Click a topic to filter.", data: "Your progress", export: "Copy progress", import: "Import progress", reset: "Reset", keys: "Keys: 1–9 choose · Enter submit / next · ← → move · S star", saved: "Progress is saved in this browser only. Copy it to move it to another device.", loading: "Loading questions…", ok: "OK", cancel: "Cancel" },
+  "zh-CN": { bank: "题库", kind: "题目", both: "全部", topic: "主题", allTopics: "全部主题", status: "状态", all: "全部", fresh: "未做", wrong: "上次做错", star: "已标星", order: "顺序", seq: "按顺序", shuf: "打乱", recall: "先不看选项作答", search: "搜索题目…", sheet: "答题卡", legend: "绿 = 上次答对 · 红 = 答错 · 金色下划线 = 星标", progress: "各主题进度", progLegend: "绿为答对，红为答错。点击主题即筛选。", data: "进度数据", export: "复制进度", import: "导入进度", reset: "清空", keys: "快捷键：1–9 选择 · Enter 提交/下一题 · ← → 翻题 · S 标星", saved: "进度只保存在这个浏览器里；复制进度可以带到另一台设备。", loading: "题目加载中…", ok: "确定", cancel: "取消" },
+} satisfies Record<Lang, unknown>;
+---
+
+<BaseLayout title={`${b.title["en-US"]} · ${c.name}`} description={b.summary["en-US"]} navPath="notes/">
+  <LangBoot slot="head" />
+  <main class="page bank-page">
+    <div class="page-head card bank-head">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href={url("notes/")} class="crumb">Notes</a>
+          <span class="crumb-sep">›</span>
+          <a href={courseUrl(courseSlug(c.code))} class="crumb">{c.name}</a>
+          <span class="crumb-sep">›</span>
+          <span class="crumb crumb-current">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].bank}</span>)}</span>
+        </nav>
+        <h1 class="page-title">{LANGS.map((l) => <span data-pane={l} lang={l}>{b.title[l]}</span>)}</h1>
+        {LANGS.map((l) => <p class="page-sub" data-pane={l} lang={l}>{b.summary[l]}</p>)}
+        <div class="bk-stats" data-stats aria-live="polite"></div>
+      </div>
+      <LangSwitch />
+    </div>
+
+    <div class="card bk-bar">
+      {nReal > 0 && nPred > 0 && (
+        <div class="lang-switch bk-seg" role="group" data-kind-seg>
+          <button type="button" data-kind="real">{LANGS.map((l) => <span data-pane={l} lang={l}>{payload.kindLabels.real[l]}</span>)}</button>
+          <button type="button" data-kind="both">{LANGS.map((l) => <span data-pane={l} lang={l}>{payload.kindLabels.real[l]} + {payload.kindLabels.pred[l]}</span>)}</button>
+          <button type="button" data-kind="pred">{LANGS.map((l) => <span data-pane={l} lang={l}>{payload.kindLabels.pred[l]}</span>)}</button>
+        </div>
+      )}
+      <select class="bk-select" data-f="topic" aria-label={S["en-US"].topic}>
+        <option value="all" data-en-US={S["en-US"].allTopics} data-zh-CN={S["zh-CN"].allTopics}>{S["en-US"].allTopics}</option>
+        {payload.topics.map((t) => <option value={t.id} data-en-US={t.label["en-US"]} data-zh-CN={t.label["zh-CN"]}>{t.label["en-US"]}</option>)}
+      </select>
+      <select class="bk-select" data-f="status" aria-label={S["en-US"].status}>
+        {(["all", "fresh", "wrong", "star"] as const).map((k) => <option value={k} data-en-US={S["en-US"][k]} data-zh-CN={S["zh-CN"][k]}>{S["en-US"][k]}</option>)}
+      </select>
+      <select class="bk-select" data-f="order" aria-label={S["en-US"].order}>
+        {(["seq", "shuf"] as const).map((k) => <option value={k} data-en-US={S["en-US"][k]} data-zh-CN={S["zh-CN"][k]}>{S["en-US"][k]}</option>)}
+      </select>
+      <label class="bk-check"><input type="checkbox" data-f="recall" />{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].recall}</span>)}</label>
+      <input type="search" class="bk-search" data-f="q" autocomplete="off" spellcheck="false"
+        data-ph-en-US={S["en-US"].search} data-ph-zh-CN={S["zh-CN"].search} placeholder={S["en-US"].search} aria-label={S["en-US"].search} />
+    </div>
+
+    <div class="bk-main">
+      <section class="card bk-card" data-card aria-live="polite">
+        <p class="bk-empty">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].loading}</span>)}</p>
+      </section>
+      <aside class="bk-side">
+        <div class="card bk-panel">
+          <h2>{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].sheet}</span>)} <span class="bk-muted" data-sheet-count></span></h2>
+          <div class="bk-grid" data-grid></div>
+          <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].legend}</span>)}</p>
+        </div>
+        <div class="card bk-panel">
+          <h2>{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].progress}</span>)}</h2>
+          <div data-topics></div>
+          <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].progLegend}</span>)}</p>
+        </div>
+        <div class="card bk-panel">
+          <h2>{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].data}</span>)}</h2>
+          <div class="bk-tools">
+            <button type="button" class="bk-btn" data-act="export">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].export}</span>)}</button>
+            <button type="button" class="bk-btn" data-act="import">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].import}</span>)}</button>
+            <button type="button" class="bk-btn" data-act="reset">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].reset}</span>)}</button>
+          </div>
+          <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].saved}</span>)}</p>
+          <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].keys}</span>)}</p>
+        </div>
+      </aside>
+    </div>
+
+    <dialog class="bk-dialog" data-dialog>
+      <h3 data-dlg-title></h3>
+      <p class="bk-legend" data-dlg-text></p>
+      <textarea data-dlg-box spellcheck="false"></textarea>
+      <div class="bk-acts">
+        <button type="button" class="bk-btn bk-pri" data-dlg-ok>{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].ok}</span>)}</button>
+        <button type="button" class="bk-btn" data-dlg-no>{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].cancel}</span>)}</button>
+      </div>
+    </dialog>
+  </main>
+  <script type="application/json" id="bank-data" set:html={json} />
+</BaseLayout>
+
+<script>
+  import { startBank } from "../../../../../scripts/bank";
+  startBank();
+</script>
+
+<style is:global>
+  /* Global: most of this markup is built by scripts/bank.ts. Every class is bk- prefixed. */
+  .bank-page { display: flex; flex-direction: column; gap: 14px; }
+  .bank-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  .bk-stats { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 14px; font-size: 13px; color: var(--subtle); }
+  .bk-stats b { display: block; font-size: 22px; line-height: 1.15; color: var(--ink); }
+
+  .bk-bar { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; position: sticky; top: 8px; z-index: 5; }
+  .bk-select {
+    font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); background: var(--card-2);
+    border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 8px 30px 8px 14px; cursor: pointer; min-height: 38px;
+    appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 11px center;
+  }
+  .bk-check { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; min-height: 38px; }
+  .bk-check input { width: 17px; height: 17px; accent-color: var(--uci-blue); }
+  .bk-search {
+    margin-left: auto; flex: 0 1 240px; min-width: 160px; font: inherit; font-size: 16px; color: var(--ink); background: var(--card-2);
+    border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 7px 14px; outline: none;
+  }
+  .bk-search:focus { border-color: var(--uci-blue); background: var(--card); }
+
+  .bk-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+  .bk-card { padding: clamp(18px, 3vw, 28px); min-height: 320px; }
+  .bk-side { display: flex; flex-direction: column; gap: 14px; }
+  .bk-panel { padding: 16px 18px; }
+  .bk-panel h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+  .bk-muted { color: var(--subtle); font-weight: 500; }
+  .bk-legend { margin: 10px 0 0; font-size: 12px; color: var(--subtle); line-height: 1.5; }
+  .bk-empty { color: var(--subtle); text-align: center; padding: 50px 10px; margin: 0; }
+
+  .bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 5px; max-height: 340px; overflow-y: auto; padding: 2px; }
+  .bk-grid .bk-cell { height: 30px; border-radius: 7px; border: 1px solid var(--hairline); background: transparent; font: inherit; font-size: 11px; color: var(--subtle); padding: 0; cursor: pointer; }
+  .bk-grid .bk-cell.ok { background: var(--bk-ok); border-color: var(--bk-ok); color: #fff; }
+  .bk-grid .bk-cell.no { background: var(--bk-no); border-color: var(--bk-no); color: #fff; }
+  .bk-grid .bk-cell.cur { outline: 2px solid var(--uci-gold, #ffd200); outline-offset: 1px; }
+  .bk-grid .bk-cell.st { box-shadow: inset 0 -3px 0 var(--uci-gold, #ffd200); }
+
+  .bk-side .bk-trow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; width: 100%; padding: 6px 0; background: none; border: 0; font: inherit; font-size: 13px; color: var(--ink); text-align: left; cursor: pointer; }
+  .bk-side .bk-trow.on { font-weight: 700; color: var(--uci-blue); }
+  .bk-side .bk-track { grid-column: 1 / -1; height: 6px; border-radius: 6px; background: var(--card-2); overflow: hidden; display: flex; }
+  .bk-side .bk-track i { display: block; height: 100%; }
+  .bk-tools, .bk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bk-acts { margin-top: 18px; }
+  .bk-btn {
+    font: inherit; font-size: 13.5px; font-weight: 600; padding: 9px 16px; min-height: 40px; border-radius: var(--r-pill); cursor: pointer;
+    border: 1px solid var(--hairline); background: var(--card); color: var(--ink);
+  }
+  .bk-btn:disabled { opacity: .45; cursor: default; }
+  .bk-pri { background: var(--uci-blue); border-color: var(--uci-blue); color: #fff; }
+  .bank-page .bk-btn.star[aria-pressed="true"] { background: var(--uci-gold, #ffd200); border-color: transparent; color: #2a2000; }
+
+  /* Question card (built by scripts/bank.ts) */
+  .bank-page { --bk-ok: #15803d; --bk-no: #c2410c; --bk-ok-bg: rgba(21, 128, 61, .1); --bk-no-bg: rgba(194, 65, 12, .1); }
+  .bk-card .bk-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12.5px; color: var(--subtle); }
+  .bk-card .bk-tag { background: var(--uci-blue-soft); color: var(--uci-blue); border-radius: var(--r-pill); padding: 2px 10px; font-weight: 700; }
+  .bk-card .bk-tag.pred { background: rgba(255, 210, 0, .25); color: inherit; }
+  .bk-card .bk-pos { margin-left: auto; }
+  .bk-card .bk-q { margin: 14px 0 6px; font-size: 17px; }
+  .bk-card .bk-q > :first-child { margin-top: 0; }
+  .bk-card .bk-q code, .bk-card .bk-opt code { overflow-wrap: anywhere; }
+  .bk-card .bk-opts { display: grid; gap: 8px; margin: 14px 0; }
+  .bk-card .bk-opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--hairline); border-radius: 14px; padding: 11px 14px; min-height: 46px; cursor: pointer; }
+  .bk-card .bk-opt input { margin-top: 4px; width: 17px; height: 17px; flex: none; accent-color: var(--uci-blue); }
+  .bk-card .bk-opt .bk-k { flex: none; width: 18px; font-size: 12px; color: var(--subtle); padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .bk-card .bk-opt.sel { border-color: var(--uci-blue); background: var(--uci-blue-soft); }
+  .bk-card .bk-opt.right { border-color: var(--bk-ok); background: var(--bk-ok-bg); }
+  .bk-card .bk-opt.miss { border-color: var(--bk-no); background: var(--bk-no-bg); }
+  .bk-card .bk-opt:has(input:disabled) { cursor: default; }
+  .bk-card .bk-mrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+  .bk-card .bk-mrow select { width: 100%; }
+  .bk-card .bk-mrow.right select { border-color: var(--bk-ok); }
+  .bk-card .bk-mrow.miss select { border-color: var(--bk-no); }
+  .bk-card .bk-fix { grid-column: 2; font-size: 13px; color: var(--bk-ok); }
+  .bk-card textarea, .bk-dialog textarea {
+    width: 100%; min-height: 110px; font: inherit; font-size: 16px; color: var(--ink); background: var(--card-2);
+    border: 1px solid var(--hairline); border-radius: 14px; padding: 10px 12px; resize: vertical;
+  }
+  .bk-card .bk-kw { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .bk-card .bk-kw span { font-size: 12.5px; padding: 2px 9px; border-radius: var(--r-pill); border: 1px solid var(--hairline); }
+  .bk-card .bk-kw .hit { border-color: var(--bk-ok); color: var(--bk-ok); }
+  .bk-card .bk-fb { margin-top: 16px; border-radius: 14px; padding: 14px 16px; background: var(--card-2); }
+  .bk-card .bk-fb.ok { background: var(--bk-ok-bg); }
+  .bk-card .bk-fb.no { background: var(--bk-no-bg); }
+  .bk-card .bk-fb h3 { margin: 0 0 6px; font-size: 15.5px; }
+  .bk-card .bk-fb > :last-child { margin-bottom: 0; }
+  .bk-card .bk-fb a { font-weight: 600; }
+  .bk-card .bk-ai { margin-top: 10px; font-size: 14px; white-space: pre-wrap; }
+  .bk-card .bk-mine { margin: 0 0 12px; }
+  .bk-card .bk-mine .bk-ai { margin: 4px 0 0; }
+  .bk-card .bk-acts { margin-top: 16px; }
+  .bk-dialog { border: 1px solid var(--hairline); border-radius: 18px; background: var(--card); color: var(--ink); width: min(560px, 92vw); padding: 22px; }
+  .bk-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+  .bk-dialog h3 { margin: 0; font-size: 17px; }
+  .bk-dialog textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; min-height: 140px; }
+  @media (max-width: 900px) { .bk-main { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 736px) {
+    .bk-bar { position: static; }
+    .bk-search { margin-left: 0; flex: 1 1 100%; }
+    .bk-card .bk-mrow { grid-template-columns: minmax(0, 1fr); }
+    .bk-card .bk-fix { grid-column: 1; }
+  }
+</style>

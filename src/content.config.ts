@@ -79,4 +79,89 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { courses, notes };
+// Question banks: src/content/banks/<COURSE>/<slug>.json, served at notes/<course>/bank/<slug>/.
+// Spec: docs/question-banks.md. Text fields are Markdown (one string, or one per language).
+const bankText = z.union([z.string().min(1), localizedText]);
+// A link to a note, written like a note link: "topic-crawling.en-US.md#3-the-basic-crawl-algorithm",
+// or one per language (anchors differ between languages).
+const bankRef = z.union([z.string().min(1), localizedText]);
+const bankQuestion = z
+  .object({
+    id: z.string().regex(/^[A-Za-z0-9_-]+$/),
+    topic: z.string(),
+    // "real": from a past exam or quiz; "pred": written for practice / predicted. Labels: bank.kindLabels.
+    kind: z.enum(["real", "pred"]),
+    // Where it came from ("Quiz 1 '26", "Past final"); a question reused on several exams lists them all.
+    src: z.array(z.string()).default([]),
+    type: z.enum(["single", "multi", "match", "short"]),
+    q: bankText,
+    // A code block shown under the question.
+    code: z.string().optional(),
+    codeLang: z.string().optional(),
+    // single / multi: the choices. match: the right-hand choices every row picks from.
+    options: z.array(bankText).optional(),
+    // single: an option index; multi: option indexes; match: [row text, option index] pairs;
+    // short: the model answer, plus keyword groups (each group matches if any of its words appears).
+    answer: z.union([
+      z.number().int().min(0),
+      z.array(z.number().int().min(0)).min(1),
+      z.array(z.tuple([bankText, z.number().int().min(0)])).min(1),
+      z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]) }).strict(),
+    ]),
+    why: bankText.optional(),
+    // Overrides the topic's link for this question.
+    ref: bankRef.optional(),
+  })
+  .strict()
+  .superRefine((x, ctx) => {
+    const fail = (message: string) => ctx.addIssue({ code: "custom", message: `${x.id}: ${message}` });
+    const n = x.options?.length ?? 0;
+    const a = x.answer;
+    if (x.type === "short") {
+      if (typeof a !== "object" || Array.isArray(a)) fail("a short question's answer is { model, keywords }");
+      if (n) fail("a short question has no options");
+      return;
+    }
+    if (n < 2) fail(`a ${x.type} question needs at least two options`);
+    if (x.type === "single" && !(typeof a === "number" && a < n)) fail("answer must be one option index");
+    if (x.type === "multi" && !(Array.isArray(a) && a.every((i) => typeof i === "number" && i < n) && new Set(a as unknown[]).size === a.length)) fail("answer must be distinct option indexes");
+    if (x.type === "match" && !(Array.isArray(a) && a.every((r) => Array.isArray(r) && (r[1] as number) < n))) fail("answer must be [row, option index] pairs");
+  });
+
+const banks = defineCollection({
+  loader: glob({
+    pattern: "*/*.json",
+    base: "./src/content/banks",
+    generateId: ({ entry }) => {
+      if (!/^[A-Z0-9]+-[A-Z0-9]+\/[a-z0-9-]+\.json$/.test(entry)) {
+        throw new Error(`Question bank "${entry}" must be named <COURSE>/<slug>.json`);
+      }
+      return entry.replace(/\.json$/, "");
+    },
+  }),
+  schema: z
+    .object({
+      title: localizedText,
+      summary: localizedText,
+      // Sort position among the course's banks (hub links).
+      order: z.number().default(0),
+      // Names for the two kinds of question, e.g. { real: "Past exams", pred: "Predicted" }.
+      kindLabels: z.object({ real: localizedText, pred: localizedText }).optional(),
+      topics: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), label: localizedText, ref: bankRef.optional() }).strict()).min(1),
+      // Reserved: an endpoint that grades short answers (contract in docs/question-banks.md).
+      grader: z.object({ ai: z.object({ endpoint: z.url() }).strict().optional() }).strict().optional(),
+      questions: z.array(bankQuestion).min(1),
+    })
+    .strict()
+    .superRefine((b, ctx) => {
+      const topics = new Set(b.topics.map((t) => t.id));
+      const seen = new Set<string>();
+      for (const q of b.questions) {
+        if (seen.has(q.id)) ctx.addIssue({ code: "custom", message: `duplicate question id ${q.id}` });
+        seen.add(q.id);
+        if (!topics.has(q.topic)) ctx.addIssue({ code: "custom", message: `${q.id}: unknown topic "${q.topic}"` });
+      }
+    }),
+});
+
+export const collections = { courses, notes, banks };
