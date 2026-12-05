@@ -173,7 +173,7 @@ async function exchangeCode(code, env, workerURL) {
 // Gemma 4 26B A4B is the cheapest capable text model on the free plan. Thinking
 // is on only for code answers (see handleGrade), so prose grades come back in a
 // few seconds (≈ 10 neurons each; code ≈ 30–60).
-const GRADE_MAX_PER_WINDOW = 20;       // grades per IP …
+const GRADE_MAX_PER_WINDOW = 40;       // grades per IP … (pages grade every submitted short answer)
 const GRADE_WINDOW         = 10 * 60;  // … per this many seconds
 const GRADE_LIMITS = { question: 3000, model: 3000, answer: 3000, keyword: 60, groups: 10, perGroup: 8, instructions: 2000, rubric: 1000 };
 // Grading only on the Custom Domain: the Cache API (the rate limit's storage)

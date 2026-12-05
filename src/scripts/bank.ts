@@ -100,6 +100,9 @@ export function startBank(): void {
   let showModel = false; // short answers with an AI grader: the model answer stays folded until asked
   let aiStart = 0;       // when the running grade request started (for the seconds counter)
   let aiPending: number | null = null; // attemptNo of the grade request in flight
+  // Grades already received this visit, by question id + answer + language: resubmitting
+  // the same answer doesn't spend another request ("Check again" always re-sends).
+  const aiCache = new Map<string, string>();
   const aiBusy = () => aiPending === attemptNo;
   let attemptNo = 0;    // bumped on every new attempt, so a late grade is dropped
   // The current short answer has been self-marked (this attempt).
@@ -225,7 +228,7 @@ export function startBank(): void {
       // keywords, which give it away) stay folded behind "Show the answer".
       const open = !B.grader.ai || showModel || marked;
       const aiLine = aiBusy()
-        ? `<div class="bk-ai bk-ai-wait" aria-live="polite">${esc(L.aiWait(Math.floor((Date.now() - aiStart) / 1000)))}</div>`
+        ? `<div class="bk-ai bk-ai-wait">${esc(L.aiWait(Math.floor((Date.now() - aiStart) / 1000)))}</div>`
         : aiNote ? `<div class="bk-ai" aria-live="polite">${esc(aiNote)}</div>` : "";
       fb = `<div class="bk-fb markdown-body${marked ? (S.ans[x.id]?.ok ? " ok" : " no") : ""}">` +
         aiLine +
@@ -291,9 +294,12 @@ export function startBank(): void {
   }
   function rerender() { build(); stats(); go(cur); }
 
-  async function aiGrade() {
+  async function aiGrade(again = false) {
     const x = view[cur];
     if (!x || !B.grader.ai || typeof pick !== "string" || aiBusy()) return;
+    const cacheKey = `${x.id}\u0000${ui()}\u0000${pick.trim()}`;
+    const cached = aiCache.get(cacheKey);
+    if (cached && !again) { aiNote = cached; render(); return; }
     aiPending = attemptNo;
     aiStart = Date.now();
     aiNote = "";
@@ -314,6 +320,7 @@ export function startBank(): void {
         aiNote = r.ok || typeof data?.error !== "string" ? t().aiFail : data.error;
       } else {
         aiNote = `${t().verdict[data.verdict]}${typeof data.score === "number" ? ` (${Math.round(data.score * 100)}%)` : ""}${typeof data.feedback === "string" && data.feedback ? `\n${data.feedback}` : ""}`;
+        aiCache.set(cacheKey, aiNote);
       }
     } catch {
       if (attempt !== attemptNo || view[cur] !== x || !submitted) return;
@@ -360,7 +367,7 @@ export function startBank(): void {
     else if (act === "reveal") { revealed = true; render(); }
     else if (act === "star" && x) { S.star[x.id] = !S.star[x.id]; save(); stats(); render(); card!.querySelector<HTMLElement>('[data-act="star"]')?.focus(); }
     else if ((act === "mark-ok" || act === "mark-no") && x && !marked) { marked = true; record(x, act === "mark-ok"); render(); }
-    else if (act === "ai") void aiGrade();
+    else if (act === "ai") void aiGrade(true);
     else if (act === "show-model") { showModel = true; render(); }
     else if (act === "export") doExport();
     else if (act === "import") dialog(t().importT, t().importP, "", false, (v) => { try { merge(JSON.parse(v)); save(); rerender(); } catch { dialog(t().importT, t().importBad, null, true, null); } });
