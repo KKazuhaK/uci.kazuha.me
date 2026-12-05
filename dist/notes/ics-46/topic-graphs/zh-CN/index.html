@@ -1,0 +1,1333 @@
+<!DOCTYPE html><html lang="zh-CN"><head><title>ICS 46 图 | Kazuha Mo — UC Irvine</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="图：顶点与边，无向图与有向图的术语（路径、环、连通分量、可达性、强连通性、DAG），图的 API，密度，邻接矩阵与邻接表的对比，深度优先搜索，带跳数距离的广度优先搜索，以及强连通性的检验。"><link rel="canonical" href="https://ics.uci.edu/~kazuhak/notes/ics-46/topic-graphs/zh-CN/"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="stylesheet" href="/assets/css/bento.css"><script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("kzh-theme");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+        } catch (e) {}
+      })();
+    </script><link rel="expect" href="#rb-dock-ready" blocking="render"><link rel="alternate" hreflang="en-US" href="https://ics.uci.edu/~kazuhak/notes/ics-46/topic-graphs/en-US/"><link rel="alternate" hreflang="zh-CN" href="https://ics.uci.edu/~kazuhak/notes/ics-46/topic-graphs/zh-CN/"><link rel="stylesheet" href="/_astro/BaseLayout.CnlNRG6h.css"><link rel="stylesheet" href="/_astro/reader.BKTMkr4U.css"><link rel="stylesheet" href="/_astro/katex.mPfuf26R.css"><link rel="stylesheet" href="/_astro/index.BWdCFSBs.css"></head><body data-nav-path="/notes/"><div class="app"><nav class="nav" aria-label="Primary"><div class="nav-brand"><a href="/" class="nav-logo" aria-label="Home">K</a><span class="nav-name">Kazuha Mo</span></div><div class="nav-links"><a href="/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Home</a><a href="/notes/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><rect width="16" height="20" x="4" y="2" rx="2"></rect><path d="M9.5 8h5"></path><path d="M9.5 12h5"></path><path d="M9.5 16H14"></path></svg>Notes</a><a href="/tools/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Tools</a><a href="/about.html" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>About</a></div><div class="nav-actions"><button class="theme-btn" aria-label="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button></div></nav><main id="main" class="alt" data-note-reader data-lang="zh-CN" data-viz-base="/assets/viz/" data-viz-version="1796465676" data-source-url="/notes/ics-46/topic-graphs/zh-CN/source.md" data-editor-url="/tools/md-editor/" data-alt-url="/notes/ics-46/topic-graphs/en-US/" data-prev-url="/notes/ics-46/topic-hashing/zh-CN/" data-astro-cid-gxyjxt6l><section id="one" data-astro-cid-gxyjxt6l><div class="inner notes-shell" data-astro-cid-gxyjxt6l><nav class="reading-bar" data-reading-bar aria-label="上一篇 / 下一篇" data-astro-cid-gxyjxt6l><a class="rb-btn rb-prev rb-side-prev" href="/notes/ics-46/topic-hashing/zh-CN/" title="上一篇: 哈希表 ([)" aria-label="上一篇: 话题 · 哈希表" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="rb-text" data-astro-cid-gxyjxt6l>话题 · 哈希表</span></a><label class="rb-title" title="跳到其他讲" data-astro-cid-gxyjxt6l><span class="rb-course" data-astro-cid-gxyjxt6l>ICS 46</span><span class="rb-dot" data-astro-cid-gxyjxt6l>·</span><span class="rb-label" data-astro-cid-gxyjxt6l>话题 · 图</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg><select class="rb-jump" data-rb-jump aria-label="跳到其他讲" autocomplete="off" data-astro-cid-gxyjxt6l><option value="/notes/ics-46/lec-00/zh-CN/" data-astro-cid-gxyjxt6l>第 0 讲 — 课程介绍、单元测试与模板</option><option value="/notes/ics-46/lec-01/zh-CN/" data-astro-cid-gxyjxt6l>第 1 讲 — 随机数、引用与指针</option><option value="/notes/ics-46/lec-02/zh-CN/" data-astro-cid-gxyjxt6l>第 2 讲 — 智能指针、多维数组与经验分析</option><option value="/notes/ics-46/lec-03/zh-CN/" data-astro-cid-gxyjxt6l>第 3 讲 — 算法分析与 ArrayList</option><option value="/notes/ics-46/lec-04/zh-CN/" data-astro-cid-gxyjxt6l>第 4 讲 — 链表与栈</option><option value="/notes/ics-46/lec-05/zh-CN/" data-astro-cid-gxyjxt6l>第 5 讲 — 队列、双端队列与栈的应用</option><option value="/notes/ics-46/lec-06/zh-CN/" data-astro-cid-gxyjxt6l>第 6 讲 — 递归的复杂度分析</option><option value="/notes/ics-46/lec-07/zh-CN/" data-astro-cid-gxyjxt6l>第 7 讲 — 排序</option><option value="/notes/ics-46/lec-08/zh-CN/" data-astro-cid-gxyjxt6l>第 8 讲 — 归并排序与快速排序</option><option value="/notes/ics-46/lec-09/zh-CN/" data-astro-cid-gxyjxt6l>第 9 讲 — 快速排序</option><option value="/notes/ics-46/lec-10/zh-CN/" data-astro-cid-gxyjxt6l>第 10 讲 — 树</option><option value="/notes/ics-46/lec-11/zh-CN/" data-astro-cid-gxyjxt6l>第 11 讲 — 堆与优先队列</option><option value="/notes/ics-46/lec-12/zh-CN/" data-astro-cid-gxyjxt6l>第 12 讲 — 堆排序与二叉搜索树</option><option value="/notes/ics-46/lec-14/zh-CN/" data-astro-cid-gxyjxt6l>第 14 讲 — 2-3 树与红黑 BST</option><option value="/notes/ics-46/lec-15/zh-CN/" data-astro-cid-gxyjxt6l>第 15 讲 — 哈希表</option><option value="/notes/ics-46/lec-16/zh-CN/" data-astro-cid-gxyjxt6l>第 16 讲 — 布谷鸟哈希与图</option><option value="/notes/ics-46/lec-17/zh-CN/" data-astro-cid-gxyjxt6l>第 17 讲 — 图的搜索：DFS 与 BFS</option><option value="/notes/ics-46/topic-cpp/zh-CN/" data-astro-cid-gxyjxt6l>话题 · C++ 基础 — C++ 基础</option><option value="/notes/ics-46/topic-analysis/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 算法分析 — 算法分析</option><option value="/notes/ics-46/topic-linear/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 列表、栈与队列 — 列表、栈与队列</option><option value="/notes/ics-46/topic-sorting/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 排序 — 排序</option><option value="/notes/ics-46/topic-trees/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 树与遍历 — 树与遍历</option><option value="/notes/ics-46/topic-heaps/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 堆与优先队列 — 堆与优先队列</option><option value="/notes/ics-46/topic-search-trees/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 搜索树 — 搜索树</option><option value="/notes/ics-46/topic-hashing/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 哈希表 — 哈希表</option><option value="/notes/ics-46/topic-graphs/zh-CN/" selected data-astro-cid-gxyjxt6l>话题 · 图 — 图</option><option value="/notes/ics-46/final-review/zh-CN/" data-astro-cid-gxyjxt6l>复习 — 期末复习</option><option value="/notes/ics-46/midterm-review/zh-CN/" data-astro-cid-gxyjxt6l>复习 — 期中复习</option></select></label><a class="rb-btn rb-lang" href="/notes/ics-46/topic-graphs/en-US/" data-lang-switch hreflang="en-US" lang="en-US" title="切换到 English (L)" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg><span data-astro-cid-gxyjxt6l>EN</span></a><a class="rb-btn rb-hub rb-side-next" href="/notes/ics-46/" title="课程主页" data-astro-cid-gxyjxt6l><span class="rb-text" data-astro-cid-gxyjxt6l>课程主页</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></a><span class="rb-progress" data-reading-progress data-astro-cid-gxyjxt6l></span></nav><div class="notes-intro" id="notes-intro" data-astro-cid-gxyjxt6l><nav class="crumbs notes-breadcrumb" aria-label="Breadcrumb" data-astro-cid-gxyjxt6l><a href="/notes/" class="crumb" data-astro-cid-gxyjxt6l>Notes</a><span class="crumb-sep" data-astro-cid-gxyjxt6l>›</span><a href="/notes/ics-46/" class="crumb" data-hub-link data-astro-cid-gxyjxt6l>ICS 46</a><span class="crumb-sep" data-astro-cid-gxyjxt6l>›</span><span class="crumb crumb-current" data-astro-cid-gxyjxt6l>话题 · 图</span><div class="intro-actions" data-astro-cid-gxyjxt6l><a class="intro-pill pill-blue" href="/notes/ics-46/topic-graphs/en-US/" data-lang-switch hreflang="en-US" lang="en-US" title="切换到 English (L)" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>English</a><button type="button" class="viewer-goto-btn" id="goto-heading-viewer" title="Go to heading… (Ctrl/Cmd+Shift+O)" aria-label="Go to heading" hidden data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-gxyjxt6l><path d="M15 6h6" data-astro-cid-gxyjxt6l></path><path d="M15 12h6" data-astro-cid-gxyjxt6l></path><path d="M15 18h6" data-astro-cid-gxyjxt6l></path><circle cx="6" cy="9" r="3" data-astro-cid-gxyjxt6l></circle><path d="m11 14-2.5-2.5" data-astro-cid-gxyjxt6l></path></svg><span data-astro-cid-gxyjxt6l>目录</span></button><button type="button" class="intro-pill pill-green" data-open-editor data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>在编辑器中打开</button></div></nav><h2 id="reader-heading" data-astro-cid-gxyjxt6l>数据结构课程阅读笔记</h2><p id="reader-description" data-astro-cid-gxyjxt6l>这页整理的是 ICS 46 话题 · 图 的课程笔记，适合按讲复习 C++ 模板、指针与所有权、算法分析和各类数据结构的实现。下面这条路径可以带你回到 Notes、Course Notes、课程主页，或定位到当前笔记。将鼠标悬停在右侧的 ≡ 图标上可以打开目录。</p><p class="notes-date" id="notes-date" data-astro-cid-gxyjxt6l>最后编辑于 2026 年 12 月 3 日</p></div><script>
+        // Place the reading bar (just above, in the flow of .notes-shell, sticky at the top
+        // of the screen) over the intro card: centred in the breadcrumb row when it fits
+        // there, otherwise over a row made for it at the top of the card. Its margins
+        // cancel its height, so the card doesn't move. Also called by reading-bar.ts on
+        // resize and load. After a jump with its ‹ › (or [ ]; reading-bar.ts saves the
+        // target and where the bar was on screen), the page opens scrolled so the bar is
+        // back under the pointer. Runs before first paint (render-blocking via rel="expect"
+        // on #rb-dock-ready in the page head), so nothing shifts and the page transition
+        // sees the bar in place.
+        (function () {
+          var bar = document.querySelector("[data-reading-bar]");
+          var intro = document.getElementById("notes-intro");
+          if (!bar || !intro) return;
+          bar.classList.add("rb-ready");
+          // Run fn with every transition in the bar off, so state set on arrival or while
+          // measuring snaps into place instead of animating (shared with reading-bar.ts).
+          var instantDepth = 0;
+          function instant(fn) {
+            instantDepth++;
+            bar.classList.add("rb-instant");
+            try { fn(); } finally {
+              if (--instantDepth === 0) {
+                void bar.offsetWidth;
+                bar.classList.remove("rb-instant");
+              }
+            }
+          }
+          window.__kzhRbInstant = instant;
+          function layout() {
+            // Measure the in-card form (the floating pill is wider, and sits elsewhere).
+            var wasFloating = bar.classList.contains("is-floating");
+            var w = 0, h = 0;
+            instant(function () {
+              bar.classList.remove("is-floating");
+              w = bar.offsetWidth;
+              h = bar.offsetHeight;
+              if (wasFloating) bar.classList.add("is-floating");
+            });
+            var shell = bar.parentElement.getBoundingClientRect();
+            var cx = shell.left + shell.width / 2;
+            var crumbs = intro.querySelector(".notes-breadcrumb");
+            var cur = intro.querySelector(".crumb-current");
+            var acts = intro.querySelector(".intro-actions");
+            var room = intro.querySelector(".rb-room");
+            var fits = false;
+            if (crumbs && cur && acts) {
+              // Measure with the Headings button shown: goto.ts reveals it later.
+              var gotoBtn = document.getElementById("goto-heading-viewer");
+              var wasHidden = !!gotoBtn && gotoBtn.hidden;
+              if (gotoBtn) gotoBtn.hidden = false;
+              var a = cur.getBoundingClientRect(), b = acts.getBoundingClientRect();
+              if (gotoBtn) gotoBtn.hidden = wasHidden;
+              fits = a.top < b.bottom && b.top < a.bottom && a.right + 16 <= cx - w / 2 && cx + w / 2 <= b.left - 16;
+            }
+            // The spacer row only comes and goes when that choice changes.
+            var spot;
+            if (fits) {
+              if (room) room.remove();
+              var r = crumbs.getBoundingClientRect();
+              spot = r.top + r.height / 2 - h / 2;
+            } else {
+              if (!room) {
+                room = document.createElement("div");
+                room.className = "rb-room";
+                intro.insertBefore(room, intro.firstChild);
+              }
+              room.style.height = h + 10 + "px";
+              spot = room.getBoundingClientRect().top;
+            }
+            var x = spot - intro.getBoundingClientRect().top;
+            bar.style.marginTop = x + "px";
+            bar.style.marginBottom = -(x + h) + "px";
+          }
+          window.__kzhRbLayout = layout;
+          layout();
+
+          var jump = null;
+          try { jump = JSON.parse(sessionStorage.getItem("kzh-rb-jump") || "null"); sessionStorage.removeItem("kzh-rb-jump"); } catch (e) {}
+          var same = function (p) { return String(p).replace(/index\.html$/, ""); };
+          // A jump older than a minute was abandoned (navigation stopped): ignore it.
+          if (!jump || same(jump.to) !== same(location.pathname) || Date.now() - (jump.at || 0) >= 60000) return;
+          var at = typeof jump.top === "number" ? Math.max(12, jump.top) : 12;
+          var target = Math.max(0, bar.getBoundingClientRect().top + window.scrollY - at);
+          // The rest of the page isn't parsed yet, so it may be too short to scroll that
+          // far: hold the height until it is.
+          var root = document.documentElement;
+          root.style.minHeight = target + window.innerHeight + "px";
+          document.addEventListener("DOMContentLoaded", function () { root.style.minHeight = ""; });
+          window.scrollTo({ top: target, behavior: "instant" });
+          // Already at the top of the screen: show it as the floating pill from the first
+          // paint, as on the page before (reading-bar.ts keeps this up to date).
+          if (window.scrollY > 0 && bar.getBoundingClientRect().top <= 12.5) instant(function () { bar.classList.add("is-floating"); });
+        })();
+      </script><span id="rb-dock-ready" hidden data-astro-cid-gxyjxt6l></span><div class="viewer-card" id="viewer-card" data-astro-cid-gxyjxt6l><article class="markdown-body" id="content" data-pagefind-body data-pagefind-filter="course:ics-46" data-astro-cid-gxyjxt6l><h1 id="information-and-computer-science-46--话题图">Information and Computer Science 46 — 话题：图</h1>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#1-%E5%9B%BE%E9%A1%B6%E7%82%B9%E4%B8%8E%E8%BE%B9">1. 图：顶点与边</a></li>
+<li><a href="#2-%E6%97%A0%E5%90%91%E5%9B%BE%E6%9C%AF%E8%AF%AD">2. 无向图术语</a></li>
+<li><a href="#3-%E6%9C%89%E5%90%91%E5%9B%BE">3. 有向图</a></li>
+<li><a href="#4-%E5%9B%BE%E7%9A%84%E8%A1%A8%E7%A4%BA">4. 图的表示</a></li>
+<li><a href="#5-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2">5. 深度优先搜索</a></li>
+<li><a href="#6-%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2">6. 广度优先搜索</a></li>
+<li><a href="#7-%E5%BC%BA%E8%BF%9E%E9%80%9A%E6%80%A7">7. 强连通性</a></li>
+<li><a href="#8-%E5%AE%8C%E6%95%B4%E5%AE%9E%E7%8E%B0">8. 完整实现</a></li>
+<li><a href="#9-%E9%80%9F%E6%9F%A5%E8%A1%A8%E4%B8%8E%E4%BA%94%E6%9D%A1%E5%BF%85%E8%AE%B0%E8%A6%81%E7%82%B9">9. 速查表与五条必记要点</a></li>
+</ul>
+<blockquote>
+<p>本章从定义出发讲解图：无向图与有向图的术语，两种标准表示及其代价，以及两种基本遍历——深度优先搜索和广度优先搜索，并附完整的 C++ 代码。本章假设读者已掌握链表和队列（<a href="/notes/ics-46/topic-linear/zh-CN/">列表、栈与队列</a>）、递归与大 O 记号（<a href="/notes/ics-46/topic-analysis/zh-CN/">算法分析</a>）、树的遍历（<a href="/notes/ics-46/topic-trees/zh-CN/">树与遍历</a>），以及用于把名称映射到顶点编号的哈希表（<a href="/notes/ics-46/topic-hashing/zh-CN/">哈希表</a>）。</p>
+</blockquote>
+<h2 id="1-图顶点与边">1. 图：顶点与边</h2>
+<p>无向图是<strong>由顶点集合 (V) 与两两之间的边 (E) 组成的结构</strong>。它是比树<strong>更一般的模型</strong>：图中可以有<strong>环</strong>，并且两个顶点之间可以有多条不同的路径。</p>
+<table>
+<thead>
+<tr>
+<th>示例</th>
+<th>顶点</th>
+<th>边</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>铁路网络图</td>
+<td>车站</td>
+<td>相邻车站之间的铁轨区段</td>
+</tr>
+<tr>
+<td>社交网络</td>
+<td>人（账号）</td>
+<td>好友关系</td>
+</tr>
+</tbody></table>
+<p>在无向图中，边是<strong>双向的</strong>：边 v-w 可以从两端任一方向走。</p>
+<blockquote>
+<p>📘 <strong>延伸阅读</strong>: 树的子树之间从不共享节点，但图允许&quot;分叉与汇合&quot;（到达同一顶点的两条不同路径）以及环。这正是图的遍历必须记住哪些顶点已经访问过的原因——树的遍历则从不需要这样做。</p>
+</blockquote>
+<h2 id="2-无向图术语">2. 无向图术语</h2>
+<ul>
+<li><strong>路径</strong>：由边连接起来的顶点序列。其<strong>长度</strong>是边的数量。</li>
+<li><strong>环</strong>：首尾顶点相同的路径。</li>
+<li>若两个顶点之间存在路径，则称它们<strong>连通</strong>。</li>
+<li>顶点的<strong>度</strong>是与它相连的边的数量。</li>
+<li><strong>连通分量</strong>：图中彼此分离的各个部分，每个部分内部连通，各部分之间没有边。若图只有一个连通分量（任意两个顶点之间都有路径），则称该图<strong>连通</strong>。</li>
+<li><strong>树</strong>是无环的连通图；有 V 个顶点的树恰好有 <strong>V − 1 条边</strong>（例如 19 个顶点、18 条边）。</li>
+</ul>
+<p>经典的图处理问题：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>s-t 路径</td>
+<td>s 与 t 之间是否存在路径？</td>
+</tr>
+<tr>
+<td>最短 s-t 路径</td>
+<td>s 与 t 之间的最短路径是什么？</td>
+</tr>
+<tr>
+<td>环</td>
+<td>图中是否存在环？</td>
+</tr>
+<tr>
+<td>连通性</td>
+<td>任意两个顶点之间是否都有路径？</td>
+</tr>
+<tr>
+<td>欧拉回路</td>
+<td>是否存在恰好经过每条<strong>边</strong>一次的环？</td>
+</tr>
+<tr>
+<td>哈密顿回路</td>
+<td>是否存在恰好经过每个<strong>顶点</strong>一次的环？</td>
+</tr>
+</tbody></table>
+<h2 id="3-有向图">3. 有向图</h2>
+<p><strong>有向图（digraph）</strong>的边带有<strong>方向</strong>：v → w 表示<em>从</em> v <em>指向</em> w，它与 w → v 不是同一条边。</p>
+<ul>
+<li>顶点的<strong>出度</strong>是从它出发的边数；<strong>入度</strong>是指向它的边数。</li>
+<li>若存在从 v 到 w 的<strong>有向路径</strong>，则称 w 从 v <strong>可达</strong>。</li>
+<li>若 v 与 w 彼此可达，则称二者<strong>强连通</strong>。</li>
+<li>若任意顶点到任意其他顶点都存在有向路径，则该有向图<strong>强连通</strong>。</li>
+<li>不强连通的有向图由若干<strong>强连通分量</strong>组成，即<strong>极大强连通子图</strong>。</li>
+<li><strong>有向无环图 (DAG)</strong> 是不含有向环的有向图。</li>
+</ul>
+<p>有向图的典型组成部分：长度为 3 的有向环、长度为 4 的有向路径、入度为 3、出度为 2 的顶点。在一个由单向边构成的大网格中，w 能否从 v 到达？仅靠目测追踪箭头几乎不可能——图搜索可以机械地回答这个问题：从 v 出发搜索，然后检查 w 是否被标记。</p>
+<blockquote>
+<p>📘 <strong>延伸阅读</strong>: 忽略箭头方向时看起来连通、但实际上并不强连通的有向图，被称为<strong>弱连通</strong>（其底层无向图是连通的）。每个强连通有向图都是弱连通的，反之不成立。</p>
+</blockquote>
+<h2 id="4-图的表示">4. 图的表示</h2>
+<h3 id="41-用整数-0--v1-表示顶点">4.1 用整数 0 … V−1 表示顶点</h3>
+<p>将顶点表示为 <strong>0 到 V − 1 之间的整数</strong>，这样它们就可以用作数组下标。当数据带有名称（城市、字符串）时，保留一个<strong>符号表</strong>——即哈希表——把每个名称映射到对应的顶点编号：</p>
+<table>
+<thead>
+<tr>
+<th>键（数据名称）</th>
+<th>值（顶点编号）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&quot;西雅图&quot;</td>
+<td>0</td>
+</tr>
+<tr>
+<td>&quot;旧金山&quot;</td>
+<td>1</td>
+</tr>
+<tr>
+<td>&quot;洛杉矶&quot;</td>
+<td>2</td>
+</tr>
+<tr>
+<td>&quot;芝加哥&quot;</td>
+<td>3</td>
+</tr>
+<tr>
+<td>&quot;凤凰城&quot;</td>
+<td>4</td>
+</tr>
+<tr>
+<td>&quot;休斯敦&quot;</td>
+<td>5</td>
+</tr>
+</tbody></table>
+<p>图通常以<strong>边列表</strong>给出，每行一条边 <code>v w</code>。下文使用的 13 个顶点的图有以下边：0-5、4-3、0-1、9-12、6-4、5-4、0-2、11-12、9-10、0-6、7-8、9-11、5-3，并包含三个连通分量：{0, 1, 2, 3, 4, 5, 6}、{7, 8} 和 {9, 10, 11, 12}。</p>
+<h3 id="42-图的-api">4.2 图的 API</h3>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Graph(int v)</code></td>
+<td>创建一个有 v 个顶点的空图</td>
+</tr>
+<tr>
+<td><code>addEdge(int v, int w)</code></td>
+<td>添加边 v-w</td>
+</tr>
+<tr>
+<td><code>adj(int v)</code></td>
+<td>与 v 相邻的顶点（其<strong>邻居</strong>）</td>
+</tr>
+<tr>
+<td><code>getV()</code></td>
+<td>顶点数</td>
+</tr>
+<tr>
+<td><code>getE()</code></td>
+<td>边数</td>
+</tr>
+</tbody></table>
+<p>图算法是基于这套 API 编写的，主要依赖 <code>adj(v)</code>。下面是计算度数的代码：</p>
+<div class="code-wrap"><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> degree</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Graph</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> g</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> count</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        count</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#9CDCFE"> count</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre><button type="button" class="code-copy-btn" title="复制代码" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div>
+<p><code>Digraph</code> 的 API 与之相同；唯一的区别是：<code>addEdge(v, w)</code> <strong>只</strong>把 w 记入 v 的列表（单向箭头 v → w），而无向图 <code>Graph</code> 则<strong>同时</strong>把 w 记入 v 的列表、把 v 记入 w 的列表。</p>
+<h3 id="43-密度">4.3 密度</h3>
+<p>在<strong>简单图</strong>（无平行边、无自环）中，n 个顶点的边数范围是从 <strong>0</strong> 到 <strong>n(n − 1)/2</strong>（每对顶点恰好相连一次）。<strong>稠密图</strong>的边数接近最大值（约 |V|²）；<strong>稀疏图</strong>的边数接近最小值（约 |V|）。现实世界中的图通常是稀疏的，而密度决定了应采用哪种表示。</p>
+<h3 id="44-邻接矩阵">4.4 邻接矩阵</h3>
+<p>一个 <strong>|V| × |V| 的布尔二维数组</strong>；对于每条边 v-w，令 <code>adj[v][w] = adj[w][v] = true</code>。对于边 A-B、A-C、A-D、B-D：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>查找或添加一条边为 <strong>O(1)</strong>，但遍历 v 的邻居需要 <strong>O(V)</strong>（即扫描整行），且无论 E 是多少都需要 <strong>V² 的空间</strong>——矩阵是对称的，因此在无向图中有一半是冗余的。适用于<strong>稠密图</strong>；实践中很少使用。</p>
+<h3 id="45-邻接表">4.5 邻接表</h3>
+<p>一个以顶点为下标的<strong>列表数组</strong>：<code>adj[v]</code> 列出 v 的邻居。对于无向图，它占用 <strong>V + 2E</strong> 个列表项（每条边在两个列表中各出现一次；有向图则为 E 个）→ <strong>O(V + E)</strong>。添加一条边为 O(1)（插入列表头部）；查找一条边或遍历 v 的邻居需要 <strong>degree(v)</strong>。它适用于<strong>稀疏图</strong>——这是<strong>现实世界中更常见的情况</strong>——而且每种遍历算法都基于对邻居的遍历。</p>
+<p>按<strong>头插法</strong>添加每个新邻居（与单链表的 <code>add</code> 相同），每个列表最终会按与边的输入顺序相反的顺序排列。对于 <a href="#41-%E7%94%A8%E6%95%B4%E6%95%B0-0--v1-%E8%A1%A8%E7%A4%BA%E9%A1%B6%E7%82%B9">4.1</a> 中的 13 个顶点的图：</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>adj[v]</th>
+<th>v</th>
+<th>adj[v]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>6 2 1 5</td>
+<td>7</td>
+<td>8</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>8</td>
+<td>7</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>9</td>
+<td>11 10 12</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5 4</td>
+<td>10</td>
+<td>9</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5 6 3</td>
+<td>11</td>
+<td>9 12</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3 4 0</td>
+<td>12</td>
+<td>11 9</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0 4</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>C++ 中的表示方式是由列表组成的 <code>std::vector</code>（完整的 <code>Graph</code> 与 <code>Digraph</code> 类见<a href="#8-%E5%AE%8C%E6%95%B4%E5%AE%9E%E7%8E%B0">第 8 节</a>）：</p>
+<div class="code-wrap"><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> Graph</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    Graph</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">) : </span><span style="color:#DCDCAA">V</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">E</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">adjList</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">) { }</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        E</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#9CDCFE">        adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">push_front</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">        adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">push_front</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#569CD6">    const</span><span style="color:#4EC9B0"> std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">forward_list</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">></span><span style="color:#569CD6">&#x26;</span><span style="color:#DCDCAA"> adj</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">]; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> getV</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> getE</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">E</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">forward_list</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>> </span><span style="color:#9CDCFE">adjList</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span></code></pre><button type="button" class="code-copy-btn" title="复制代码" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div>
+<blockquote>
+<p>⚠️ <strong>易错点</strong>: 在 C++ 中，数据成员与成员函数 <code>adj(v)</code> 不能同名为 <code>adj</code>，因此应把向量命名为别的名字（<code>adjList</code>）。对 <code>adj(v)</code> 使用范围 <code>for</code> 循环还要求其返回的列表类型提供 <code>begin()</code> / <code>end()</code>。</p>
+</blockquote>
+<h3 id="46-邻接矩阵与邻接表对比">4.6 邻接矩阵与邻接表对比</h3>
+<p>对于 V 个顶点、E 条边（无平行边、无自环）：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>邻接表</th>
+<th>邻接矩阵</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>空间</td>
+<td><strong>E + V</strong></td>
+<td><strong>V²</strong></td>
+</tr>
+<tr>
+<td>isAdj(v, w)</td>
+<td><strong>deg(v)</strong></td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>遍历相邻顶点</td>
+<td><strong>deg(v)</strong></td>
+<td><strong>V</strong></td>
+</tr>
+<tr>
+<td>addEdge(v, w)</td>
+<td><strong>1</strong>（若要拒绝重复边则为 deg(v)）</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>addVertex</td>
+<td>均摊 O(1)（追加一个空列表）</td>
+<td>O(V²)（分配 (V+1)² 个单元并复制）</td>
+</tr>
+<tr>
+<td>removeVertex(v)</td>
+<td>O(V + E)（丢弃其列表，并从其他每个列表中移除 v）</td>
+<td>O(V²)（去掉第 v 行和第 v 列后重建）</td>
+</tr>
+<tr>
+<td>removeEdge(v, w)</td>
+<td>O(deg(v) + deg(w))</td>
+<td>O(1)</td>
+</tr>
+</tbody></table>
+<h3 id="47-练习">4.7 练习</h3>
+<h4 id="7-个顶点图的邻接表与邻接矩阵">7 个顶点图的邻接表与邻接矩阵</h4>
+<p>请写出该图的邻接表与邻接矩阵：顶部从左到右为顶点 3 — 4 — 5，1 和 2 分别位于 3 与 4 的下方，6 位于 5 的下方，0 位于最下方；边为 3-4、4-5、3-1、4-2、1-2、5-6、1-0、2-0。</p>
+<details>
+<summary>解答</summary>
+
+<p>邻接表（按递增顺序列出；采用头插法构建时，每个列表会按插入顺序的逆序排列）：</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>adj[v]</th>
+<th>度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>1, 2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0, 2, 3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0, 1, 4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1, 4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2, 3, 5</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4, 6</td>
+<td>2</td>
+</tr>
+<tr>
+<td>6</td>
+<td>5</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>邻接矩阵（对称，对角线为零）：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>0</strong></td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>核对：共 8 条边 → 列表项总数（也即矩阵中 1 的个数）为 2E = 16，且各顶点的度之和同为 16。</p>
+</details>
+
+<h4 id="填写代价表">填写代价表</h4>
+<p>以下各操作的最坏情况时间复杂度分别是多少？（n 个顶点，m 条边，无平行边，无自环。）</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>邻接表</th>
+<th>邻接矩阵</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>空间</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>isAdj(v, w)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>遍历相邻顶点</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>addEdge(v, w)</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<details>
+<summary>解答</summary>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>邻接表</th>
+<th>邻接矩阵</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>空间</td>
+<td>E + V</td>
+<td>V²</td>
+</tr>
+<tr>
+<td>isAdj(v, w)</td>
+<td>deg(v)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>遍历相邻顶点</td>
+<td>deg(v)</td>
+<td>V</td>
+</tr>
+<tr>
+<td>addEdge(v, w)</td>
+<td>1（若必须拒绝重复边则为 deg(v)）</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>陷阱：在矩阵中遍历某个顶点的邻居，即使该顶点只有 2 个邻居，代价也是 V——因为整行都要被扫描。</p>
+</details>
+
+<h4 id="边数计算">边数计算</h4>
+<p><strong>a.</strong> 无平行边的无向图中，V 个顶点最多有多少条边？<strong>b.</strong> 无向图中，要使 V 个顶点都不是孤立点（度不为 0），最少需要多少条边？<strong>c.</strong> 无平行边的有向图中，V 个顶点最多有多少条边？<strong>d.</strong> 有向图中，要使 V 个顶点都不是孤立点，最少需要多少条边？</p>
+<details>
+<summary>解答</summary>
+
+<p>假设无自环（简单图）：</p>
+<ul>
+<li><strong>a.</strong> V(V − 1)/2 —— 每对顶点对应一条边。</li>
+<li><strong>b.</strong> ⌈V/2⌉ —— 每条边最多使两个顶点脱离孤立状态，因此将顶点两两配对（V 为奇数时，有一个顶点需要与别的顶点共用一条边：V = 3 时需要 2 条）。</li>
+<li><strong>c.</strong> V(V − 1) —— 每个有序对，两个方向各一条。</li>
+<li><strong>d.</strong> ⌈V/2⌉ —— 只要顶点有任一入边或出边，它就不是孤立点，因此同样的配对方式适用，每对顶点只需一条箭头。</li>
+</ul>
+<p>（若允许自环：a. V(V + 1)/2，c. V²。）</p>
+</details>
+
+<h2 id="5-深度优先搜索">5. 深度优先搜索</h2>
+<h3 id="51-迷宫策略">5.1 迷宫策略</h3>
+<p>DFS 模仿了希腊神话中探索迷宫的一个经典策略：<strong>忒修斯放出一根线，以便沿原路返回</strong>。它也被称为 <strong>Trémaux 算法</strong>：标记每个被访问过的<strong>路口（顶点）</strong>，标记每条走过的<strong>通道（边）</strong>，并用一根<strong>绳子——即递归栈——</strong>记住回到入口（<strong>起始顶点</strong>）的路径。</p>
+<p>访问顶点 v 的步骤：</p>
+<ol>
+<li><strong>标记</strong>顶点 v。</li>
+<li><strong>递归地访问 v 的所有未标记的相邻顶点 w。</strong></li>
+</ol>
+<p>两个数组：<strong><code>marked</code></strong>（初始为 false）和 <strong><code>edgeTo</code></strong>（初始为 −1）；<code>edgeTo[w] = v</code> 记录首次到达 w 的边 v-w。应用包括：<strong>找出与给定顶点连通的所有顶点</strong>、<strong>找出两个顶点之间的一条路径</strong>；在有向图上还可用于拓扑排序和有向环检测。</p>
+<div class="code-wrap"><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> DepthFirstSearch</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    DepthFirstSearch</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Graph</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> G</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> s</span><span style="color:#D4D4D4">)</span></span>
+<span class="line"><span style="color:#D4D4D4">    : </span><span style="color:#DCDCAA">marked</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">G</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(), </span><span style="color:#569CD6">false</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">edgeTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">G</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(), -</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">) { </span><span style="color:#DCDCAA">dfs</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">G</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">); }</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">bool</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">marked</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">   // marked[v] = is there an s-v path?</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">edgeTo</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">    // edgeTo[v] = prev vertex on path from s to v</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> dfs</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Graph</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> G</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">] = </span><span style="color:#569CD6">true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">        for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">G</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) {</span></span>
+<span class="line"><span style="color:#C586C0">            if</span><span style="color:#D4D4D4"> (!</span><span style="color:#9CDCFE">marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">]) {</span></span>
+<span class="line"><span style="color:#9CDCFE">                edgeTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] = </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#DCDCAA">                dfs</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">G</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">            }</span></span>
+<span class="line"><span style="color:#D4D4D4">        }</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span></code></pre><button type="button" class="code-copy-btn" title="复制代码" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div>
+<p><strong>同样的代码也可用于有向图</strong>（传入 <code>const Digraph&amp;</code>）：<code>G.adj(v)</code> 自然地把遍历限制在出边上。</p>
+<blockquote>
+<p>⚠️ <strong>易错点</strong>: <code>if (!marked[w])</code> 这一判断是图上 DFS 正确运行的关键。若没有它，DFS 会重复访问那些可通过两条路径到达的顶点，并在环上无限递归（0 → 2 → 4 → 0 → …）。务必在递归调用<strong>之前</strong>设置 <code>edgeTo[w]</code>，使其记录首次到达 w 的那条边。</p>
+</blockquote>
+<h3 id="52-执行过程与寻找路径">5.2 执行过程与寻找路径</h3>
+<p>对 <a href="#41-%E7%94%A8%E6%95%B4%E6%95%B0-0--v1-%E8%A1%A8%E7%A4%BA%E9%A1%B6%E7%82%B9">4.1</a> 中的 13 个顶点的图从 0 开始执行 DFS，邻接表见 <a href="#45-%E9%82%BB%E6%8E%A5%E8%A1%A8">4.5</a>：</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7–12</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>marked[]</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+<td>F</td>
+</tr>
+<tr>
+<td>edgeTo[]</td>
+<td>–</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>6</td>
+<td>4</td>
+<td>0</td>
+<td>–</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>在 DFS(start) 结束时，我们得到了所有与 start 连通的顶点——而且只有这些顶点</strong>（7–12 位于其他连通分量中）。</li>
+<li><strong>从起点到某顶点的路径</strong>：从目标顶点出发沿 <code>edgeTo</code> 回溯，再反转。pathTo(3)：3 ← 5 ← 4 ← 6 ← 0，因此得到 0 → 6 → 4 → 5 → 3——这是一条有效路径，但并不是最短的（0-5-3 只有 2 条边）。<code>edgeTo</code> 链接构成一棵以起点为根的树。</li>
+</ul>
+<p>逐步查看执行过程；也可以切换到 BFS，或尝试自己的边（演示获得焦点时，← / → 键有效）：</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;从 0 出发的 DFS（邻接表由头插法构建）&quot;, &quot;edges&quot;: &quot;0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3&quot;, &quot;adj&quot;: &quot;head&quot;, &quot;layout&quot;: &quot;0:0,0 1:0.7,0.9 2:1.6,0.9 6:2.6,0.4 3:0.6,1.8 4:1.6,2.1 5:0,2.5 7:3.5,0.4 8:4.5,0.4 9:3.5,1.4 10:4.5,1.4 11:3.5,2.4 12:4.5,2.4&quot;, &quot;path&quot;: 3, &quot;interactive&quot;: true}</code></pre><p>概括一下：<strong>目标</strong>——找出与 s 连通的所有顶点，并为每个顶点找到一条路径；<strong>思路</strong>——模仿迷宫探索；<strong>算法</strong>——递归（&quot;线团&quot;），标记每个访问过的顶点以及到达它所走的边，无未访问选项时沿原路回退。<strong>从 s 出发，DFS 恰好标记出与 s 连通的顶点。</strong></p>
+<h3 id="53-分析">5.3 分析</h3>
+<p><strong>DFS 标记所有与 s 连通的顶点所需的时间与 |V| + |E| 成正比</strong>——使用邻接表时为 <strong>O(V + E)</strong>：初始化 <code>marked</code> 和 <code>edgeTo</code> 需要 O(V)，而每个邻接表项恰好被检查一次——无向图中为 <strong>2|E|</strong> 项，有向图中为 <strong>|E|</strong> 项。之后：</p>
+<table>
+<thead>
+<tr>
+<th>查询</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>v 是否与 s 连通？</td>
+<td><strong>O(1)</strong>——读取 <code>marked[v]</code></td>
+</tr>
+<tr>
+<td>s–v 路径（若存在）</td>
+<td><strong>O(路径长度)</strong>——沿 <code>edgeTo</code> 回溯</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>📘 <strong>延伸阅读</strong>: 在邻接矩阵上，查找 v 的邻居需要扫描整行，因此无论 E 是多少，完整遍历的代价都是 Θ(V²)。另外，在一条很长的链上递归深度可达 V 层，在超大图上可能耗尽调用栈；使用显式栈可以避免这一问题。</p>
+</blockquote>
+<h3 id="54-练习">5.4 练习</h3>
+<h4 id="无向图上的-dfs">无向图上的 DFS</h4>
+<p>对下面的图从顶点 0 开始执行 DFS（假设 <code>adj</code> 按数值递增顺序返回相邻顶点）。边：0-2、0-4、0-5、1-4、1-5、2-3、2-4、4-5。<strong>(a)</strong> 哪些顶点与顶点 0 连通？<strong>(b)</strong> 根据 DFS 的结果，找出从顶点 0 到顶点 1 的路径。</p>
+<details>
+<summary>解答</summary>
+
+<p>邻接表：0: 2 4 5 · 1: 4 5 · 2: 0 3 4 · 3: 2 · 4: 0 1 2 5 · 5: 0 1 4。</p>
+<p>dfs(0) → 2（edgeTo[2] = 0）→ 3（edgeTo[3] = 2），3 是死胡同，回到 2 → 4（edgeTo[4] = 2）→ 1（edgeTo[1] = 4）→ 5（edgeTo[5] = 1）；其余顶点均已标记。</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>marked[]</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+</tr>
+<tr>
+<td>edgeTo[]</td>
+<td>–</td>
+<td>4</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p><strong>(a)</strong> 全部：0、1、2、3、4、5。</p>
+<p><strong>(b)</strong> 从 1 沿 edgeTo 回溯：1 ← 4 ← 2 ← 0，因此路径为 <strong>0 → 2 → 4 → 1</strong>（3 条边，尽管 0-4-1 只有 2 条边——DFS 不保证找到最短路径）。</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;DFS 检验&quot;, &quot;edges&quot;: &quot;0-4, 0-2, 0-5, 4-2, 4-1, 4-5, 1-5, 2-3&quot;, &quot;layout&quot;: &quot;0:3,0 3:5,0.3 4:1.5,1 2:4,2.3 1:0,3.2 5:2.4,3.3&quot;, &quot;path&quot;: 1}</code></pre></details>
+
+<h4 id="给定邻接表的有向图上的-dfs">给定邻接表的有向图上的 DFS</h4>
+<p>给定以下邻接表，画出对应的有向图，并从顶点 0 开始对其执行 DFS。</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>adj[v]</td>
+<td>3</td>
+<td>6</td>
+<td>4</td>
+<td>1 → 5</td>
+<td>2 → 7</td>
+<td>6 → 7</td>
+<td>2 → 7</td>
+<td>（空）</td>
+</tr>
+</tbody></table>
+<details>
+<summary>解答</summary>
+
+<p>边：0→3、1→6、2→4、3→1、3→5、4→2、4→7、5→6、5→7、6→2、6→7（共 11 条边；2 与 4 之间是一对双向边，7 没有出边）。</p>
+<p>从 0 出发 DFS，按各列表顺序展开：0 → 3 → 1 → 6 → 2 → 4（它的第一个邻居 2 已被标记）→ 7（7 没有边，返回）；回到 6，其邻居 7 已标记；回到 3 → 5（其邻居 6 和 7 均已标记）。<strong>访问顺序：0, 3, 1, 6, 2, 4, 7, 5</strong>——从 0 出发可到达每个顶点。</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>edgeTo[]</td>
+<td>–</td>
+<td>3</td>
+<td>6</td>
+<td>0</td>
+<td>2</td>
+<td>3</td>
+<td>1</td>
+<td>4</td>
+</tr>
+</tbody></table>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;有向图 DFS 检验&quot;, &quot;lists&quot;: &quot;0: 3; 1: 6; 2: 4; 3: 1 5; 4: 2 7; 5: 6 7; 6: 2 7; 7:&quot;, &quot;layout&quot;: &quot;0:0,0 3:1,0 1:2,0 6:3,0 5:1,1.4 2:3,1.4 4:2,2.4 7:4,2.4&quot;}</code></pre></details>
+
+<h2 id="6-广度优先搜索">6. 广度优先搜索</h2>
+<h3 id="61-算法">6.1 算法</h3>
+<p>从源顶点 s 开始的 BFS：</p>
+<ol>
+<li>将 s 放入<strong>队列</strong>并标记为已访问。</li>
+<li>重复执行，直到队列为空：<strong>出队</strong>顶点 v；<strong>将 v 的每个未标记的邻居入队并标记它们</strong>。</li>
+</ol>
+<p><strong>BFS 按照跳数距离遍历顶点</strong>——先是 s，然后是距离为一条边的所有顶点，再是距离为两条边的顶点……这是因为先进先出的队列会先处理完当前距离的全部顶点，然后才开始下一个距离。BFS 结束后，我们知道<strong>与 s 连通的顶点</strong>以及到每个顶点的<strong>跳数距离</strong>（<code>distTo</code>）；沿 <code>edgeTo</code> 回溯即可得到一条边数<strong>最少</strong>的路径。</p>
+<div class="code-wrap"><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> BreadthFirstSearch</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    BreadthFirstSearch</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Graph</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> G</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> s</span><span style="color:#D4D4D4">)</span></span>
+<span class="line"><span style="color:#D4D4D4">    : </span><span style="color:#DCDCAA">marked</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">G</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(), </span><span style="color:#569CD6">false</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">edgeTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">G</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(), -</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">),</span></span>
+<span class="line"><span style="color:#DCDCAA">      distTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">G</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(), </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">numeric_limits</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>::</span><span style="color:#DCDCAA">max</span><span style="color:#D4D4D4">()) { </span><span style="color:#DCDCAA">bfs</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">G</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">); }</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">bool</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">marked</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">   // marked[v] = is there an s-v path</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">edgeTo</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">    // edgeTo[v] = previous vertex on shortest s-v path</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">distTo</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">    // distTo[v] = number of edges shortest s-v path</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> bfs</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Graph</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> G</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> s</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#4EC9B0">        std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">queue</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">q</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        distTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">] = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">] = </span><span style="color:#569CD6">true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        q</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">push</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">                     // enqueue</span></span>
+<span class="line"><span style="color:#C586C0">        while</span><span style="color:#D4D4D4"> (!</span><span style="color:#9CDCFE">q</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">empty</span><span style="color:#D4D4D4">()) {</span></span>
+<span class="line"><span style="color:#569CD6">            int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">q</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">front</span><span style="color:#D4D4D4">();</span><span style="color:#6A9955">         // dequeue</span></span>
+<span class="line"><span style="color:#9CDCFE">            q</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">pop</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"><span style="color:#C586C0">            for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">G</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) {</span></span>
+<span class="line"><span style="color:#C586C0">                if</span><span style="color:#D4D4D4"> (!</span><span style="color:#9CDCFE">marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">]) {</span></span>
+<span class="line"><span style="color:#9CDCFE">                    edgeTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] = </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">                    distTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] = </span><span style="color:#9CDCFE">distTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">] + </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">                    marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] = </span><span style="color:#569CD6">true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">                    q</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">push</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">                }</span></span>
+<span class="line"><span style="color:#D4D4D4">            }</span></span>
+<span class="line"><span style="color:#D4D4D4">        }</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span></code></pre><button type="button" class="code-copy-btn" title="复制代码" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div>
+<p>顶点是在<strong>入队时</strong>而非出队时被标记的，因此它绝不会两次进入队列；<code>distTo[w] = distTo[v] + 1</code> 记录跳数距离。在有向图上，同样的代码会把从 v <strong>指出</strong>的未标记顶点入队。</p>
+<h3 id="62-执行过程">6.2 执行过程</h3>
+<p>对一个 6 个顶点的图（边 0-5、2-4、2-3、1-2、0-1、3-4、3-5、0-2，邻接表由头插法构建）从 0 出发执行 BFS：</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>edgeTo[]</td>
+<td>–</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>distTo[]</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;从 0 出发的 BFS&quot;, &quot;algo&quot;: &quot;bfs&quot;, &quot;edges&quot;: &quot;0-5, 2-4, 2-3, 1-2, 0-1, 3-4, 3-5, 0-2&quot;, &quot;adj&quot;: &quot;head&quot;, &quot;layout&quot;: &quot;0:0,0 1:1,0.8 2:3,0 3:1.4,1.6 4:3,2 5:0,2&quot;, &quot;path&quot;: 4, &quot;interactive&quot;: true}</code></pre><p>在有向图上，BFS 只沿边的方向前进。例如，在有向图 0→2、0→1、1→2、2→4、4→3、3→2、3→5、5→0 上从 0 出发做 BFS，顶点 0–5 得到 edgeTo = – 0 0 4 2 3，distTo = 0 1 1 3 2 4：边 5→0 从 0 出发用不上，所以 5 距离 0 有 4 跳（0→2→4→3→5）。</p>
+<h3 id="63-代价以及-dfs-与-bfs-的比较">6.3 代价，以及 DFS 与 BFS 的比较</h3>
+<p>BFS 的代价为 <strong>O(E + V)</strong>：每个顶点最多入队一次，每个邻接表项恰好被检查一次。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>使用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单源可达性（s 能到达哪些顶点？）</td>
+<td><strong>DFS 或 BFS</strong></td>
+</tr>
+<tr>
+<td>最短路径（边数最少 / 跳数最少）</td>
+<td><strong>BFS</strong></td>
+</tr>
+</tbody></table>
+<p>DFS 到某顶点的路径可能很长（如 <a href="#52-%E6%89%A7%E8%A1%8C%E8%BF%87%E7%A8%8B%E4%B8%8E%E5%AF%BB%E6%89%BE%E8%B7%AF%E5%BE%84">5.2</a> 中的 0 → 6 → 4 → 5 → 3），而 BFS 的 <code>edgeTo</code> 总能给出边数最少的路径，因为顶点是按距离远近被发现的。</p>
+<h3 id="64-练习">6.4 练习</h3>
+<h4 id="无向图上的-bfs">无向图上的 BFS</h4>
+<p>对边为 0-2、0-4、0-5、1-4、1-5、2-3、2-4、4-5 的图从顶点 0 开始执行 BFS（假设 <code>adj</code> 方法按数值递增顺序返回相邻顶点）。根据 BFS 的结果，找出从顶点 0 到顶点 1 的最短路径（跳数距离）。</p>
+<details>
+<summary>解答</summary>
+
+<p>出队 0：将 2、4、5 入队（距离为 1）。出队 2：将 3 入队（距离为 2）。出队 4：将 1 入队（距离为 2）。出队 5、3、1：没有新顶点。</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>edgeTo[]</td>
+<td>–</td>
+<td>4</td>
+<td>0</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>distTo[]</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>0 → 1 的最短路径：1 ← 4 ← 0，即 <strong>0 → 4 → 1</strong>，跳数距离为 <strong>2</strong>（DFS 找到的是 0 → 2 → 4 → 1）。</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;BFS 检验&quot;, &quot;algo&quot;: &quot;bfs&quot;, &quot;edges&quot;: &quot;0-4, 0-2, 0-5, 4-2, 4-1, 4-5, 1-5, 2-3&quot;, &quot;layout&quot;: &quot;0:3,0 3:5,0.3 4:1.5,1 2:4,2.3 1:0,3.2 5:2.4,3.3&quot;, &quot;path&quot;: 1}</code></pre></details>
+
+<h4 id="给定邻接表的有向图上的-bfs">给定邻接表的有向图上的 BFS</h4>
+<p>给定以下邻接表，画出对应的有向图，并从顶点 0 开始对其执行 BFS。按什么顺序访问这些顶点？</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>adj[v]</td>
+<td>2 → 4</td>
+<td>2 → 5 → 6</td>
+<td>5</td>
+<td>5</td>
+<td>7</td>
+<td>（空）</td>
+<td>（空）</td>
+<td>6</td>
+</tr>
+</tbody></table>
+<details>
+<summary>解答</summary>
+
+<p>边：0→2、0→4、1→2、1→5、1→6、2→5、3→5、4→7、7→6。</p>
+<p>出队 0：将 2、4 入队。出队 2：将 5 入队。出队 4：将 7 入队。出队 5（无出边）。出队 7：将 6 入队。出队 6。</p>
+<p><strong>访问顺序：0, 2, 4, 5, 7, 6。</strong> 顶点 1 和 3 <strong>永远不会被访问</strong>：没有边指向它们，因此从 0 无法到达。distTo：2、4 → 1；5、7 → 2；6 → 3。</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;有向图 BFS 检验&quot;, &quot;algo&quot;: &quot;bfs&quot;, &quot;lists&quot;: &quot;0: 2 4; 1: 2 5 6; 2: 5; 3: 5; 4: 7; 5:; 6:; 7: 6&quot;, &quot;layout&quot;: &quot;0:0,1 2:1,0 4:1,2 1:2,0.2 5:2.4,1 3:3.4,1 7:2,2.4 6:3.4,2.4&quot;}</code></pre></details>
+
+<h4 id="12-个顶点图上的-dfs-与-bfs">12 个顶点图上的 DFS 与 BFS</h4>
+<p>假设给定一个有 12 个顶点的无向图的以下 16 条边；按此顺序把所有边插入邻接表：8-4、2-3、1-11、0-6、3-6、10-3、7-11、7-8、11-8、2-0、6-2、5-2、5-10、5-0、8-1、4-1。所有边插入完毕后，从顶点 0 开始对该无向图执行 DFS，遍历 v 的邻居时按递增顺序进行。所有边插入完毕后，再从顶点 0 开始对该无向图执行 BFS。</p>
+<details>
+<summary>解答</summary>
+
+<p>按递增顺序排列的邻接表：0: 2 5 6 · 1: 4 8 11 · 2: 0 3 5 6 · 3: 2 6 10 · 4: 1 8 · 5: 0 2 10 · 6: 0 2 3 · 7: 8 11 · 8: 1 4 7 11 · 9:（无）· 10: 3 5 · 11: 1 7 8。（若采用头插法构建，每个列表则按插入顺序的逆序排列，例如 0: 5 2 6。）</p>
+<p>该图有三个连通分量：{0, 2, 3, 5, 6, 10}、{1, 4, 7, 8, 11} 和 {9}。从 0 出发，两种搜索都只能到达第一个分量。</p>
+<ul>
+<li><strong>DFS</strong> 访问顺序：0, 2, 3, 6, 10, 5。edgeTo：2 ← 0，3 ← 2，6 ← 3，10 ← 3，5 ← 10。</li>
+<li><strong>BFS</strong>（按递增顺序）出队顺序：0, 2, 5, 6, 3, 10。edgeTo：2、5、6 ← 0；3 ← 2；10 ← 5。distTo：0 → 0；2、5、6 → 1；3、10 → 2。</li>
+</ul>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;12 个顶点的图（切换 DFS / BFS）&quot;, &quot;edges&quot;: &quot;8-4, 2-3, 1-11, 0-6, 3-6, 10-3, 7-11, 7-8, 11-8, 2-0, 6-2, 5-2, 5-10, 5-0, 8-1, 4-1&quot;, &quot;layout&quot;: &quot;0:0,1 2:1,0 3:2,0 6:1,2 5:0,3 10:2,3 9:3,1.5 1:4,0 4:5,0 8:5,1.5 11:4,3 7:5,3&quot;}</code></pre></details>
+
+<h4 id="有向图上的-dfs-与-bfs">有向图上的 DFS 与 BFS</h4>
+<p>对以下有向图从顶点 0 开始执行 DFS 和 BFS。边：0→1、1→3、2→1、3→2、3→4、4→5、5→7、7→6、6→4。</p>
+<details>
+<summary>解答</summary>
+
+<p>每个顶点最多只有两条出边，而且只有 3 有两条出边（3→2、3→4），因此两种顺序差别不大：</p>
+<ul>
+<li><strong>DFS</strong> 访问顺序：0, 1, 3, 2（2→1 已被标记，返回 3），4, 5, 7, 6（6→4 已被标记）。edgeTo：1 ← 0，3 ← 1，2 ← 3，4 ← 3，5 ← 4，7 ← 5，6 ← 7。</li>
+<li><strong>BFS</strong> 出队顺序：0, 1, 3, 2, 4, 5, 7, 6。顶点 0–7 的 distTo：0, 1, 3, 2, 3, 4, 6, 5（例如 6 距离 0 有 6 跳：0→1→3→4→5→7→6）。</li>
+</ul>
+<p>从 0 出发可以到达全部 8 个顶点，但该有向图并非强连通：没有任何边指回 0。</p>
+</details>
+
+<h2 id="7-强连通性">7. 强连通性</h2>
+<p>我们如何判断一个有向图是否强连通（任意顶点都能到达任意其他顶点）？仅用 DFS/BFS：当且仅当<strong>存在某个顶点 s 能到达每一个顶点，并且每一个顶点都能到达 s</strong>（这样，任意 u 都可以经由 s 到达任意 v：u ⇝ s ⇝ v）。</p>
+<ol>
+<li>在 G 中从 s 运行 DFS（或 BFS）。若存在未被标记的顶点，则 s 无法到达它 → <strong>不</strong>强连通。</li>
+<li>构建<strong>反向</strong>有向图 Gᴿ（每条边反转：O(V + E)），并在 Gᴿ 中从 s 运行 DFS。Gᴿ 中的路径 s ⇝ v 即 G 中的路径 v ⇝ s。若存在未被标记的顶点 → <strong>不</strong>强连通。</li>
+<li>否则，它<strong>是</strong>强连通的。总代价：<strong>O(V + E)</strong>。</li>
+</ol>
+<p>朴素的替代方案——从<strong>每个</strong>顶点出发运行 DFS，并检查每个顶点是否都能到达所有其他顶点——同样可行，但代价为 O(V·(V + E))。</p>
+<blockquote>
+<p>📘 <strong>延伸阅读</strong>: 若要找出所有强连通分量（而不只是给出是或否的答案），可以使用 Kosaraju-Sharir 算法（两遍 DFS，同样为 O(V + E)）或 Tarjan 算法。有向无环图（DAG）的强连通分量就是它的各个单个顶点。</p>
+</blockquote>
+<h3 id="71-练习">7.1 练习</h3>
+<h4 id="有向图是否强连通">有向图是否强连通？</h4>
+<p>强连通有向图是指：从任意一个顶点出发，都可以沿边遍历到任何其他顶点的有向图。如何用 DFS 或 BFS 判断一个有向图是否强连通？请解释该方法的原理。</p>
+<details>
+<summary>解答</summary>
+
+<p>任选一个顶点 s。在 G 中从 s 运行 DFS（或 BFS）：每个顶点都必须被标记（s 能到达所有顶点）。构建反向有向图 Gᴿ，并在其中从 s 再次运行 DFS：每个顶点都必须再次被标记（所有顶点都能到达 s，因为 Gᴿ 中的路径 s ⇝ v 即 G 中的路径 v ⇝ s）。若两者都成立，则任意 u 都可以经由 u ⇝ s ⇝ v 到达任意 v，因此 G 是强连通的；若任一搜索遗漏了某个顶点，则它不是强连通的。代价：两次搜索加上构建 Gᴿ，为 <strong>O(V + E)</strong>。<a href="#8-%E5%AE%8C%E6%95%B4%E5%AE%9E%E7%8E%B0">第 8 节</a>中的 <code>isStronglyConnected</code> 实现了这一方法。</p>
+</details>
+
+<h2 id="8-完整实现">8. 完整实现</h2>
+<p>基于邻接表实现的 <code>Graph</code> 与 <code>Digraph</code>（使用 <code>std::forward_list</code> 与 <code>push_front</code>，因此每个列表按插入顺序的逆序排列；<code>Digraph::reverse()</code> 用于强连通性检验），一个同时适用于两种图的 DFS 类模板，带跳数距离的 BFS，<code>hasPathTo</code> / <code>pathTo</code> / <code>dist</code> 查询，以及 <code>isStronglyConnected</code>。<code>main</code> 重现了无向图的 DFS / BFS 练习题以及有向图的 BFS 练习题。</p>
+<div class="code-collapse is-collapsed"><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;forward_list></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;iostream></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;limits></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;queue></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;vector></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A9955">// Adjacency lists; add() puts the new neighbour first, like SinglyLinkedList.</span></span>
+<span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> Graph</span><span style="color:#D4D4D4"> {</span><span style="color:#6A9955">                       // undirected: v-w goes into both lists</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    Graph</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">) : </span><span style="color:#DCDCAA">V</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">E</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">adjList</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">) { }</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        E</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#9CDCFE">        adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">push_front</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">        adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">push_front</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#569CD6">    const</span><span style="color:#4EC9B0"> std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">forward_list</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">></span><span style="color:#569CD6">&#x26;</span><span style="color:#DCDCAA"> adj</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">]; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> getV</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> getE</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">E</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">forward_list</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>> </span><span style="color:#9CDCFE">adjList</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> Digraph</span><span style="color:#D4D4D4"> {</span><span style="color:#6A9955">                     // directed: v->w goes into adj[v] only</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    Digraph</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">) : </span><span style="color:#DCDCAA">V</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">E</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">adjList</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">) { }</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        E</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#9CDCFE">        adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">push_front</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#569CD6">    const</span><span style="color:#4EC9B0"> std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">forward_list</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">></span><span style="color:#569CD6">&#x26;</span><span style="color:#DCDCAA"> adj</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">]; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> getV</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> getE</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#4EC9B0">    Digraph</span><span style="color:#DCDCAA"> reverse</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> {</span><span style="color:#6A9955">       // every edge flipped</span></span>
+<span class="line"><span style="color:#4EC9B0">        Digraph</span><span style="color:#DCDCAA"> R</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">        for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4"> &#x3C; </span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">++)</span></span>
+<span class="line"><span style="color:#C586C0">            for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">]) </span><span style="color:#9CDCFE">R</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">        return</span><span style="color:#9CDCFE"> R</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">E</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">forward_list</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>> </span><span style="color:#9CDCFE">adjList</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A9955">// One template serves Graph and Digraph.</span></span>
+<span class="line"><span style="color:#569CD6">template</span><span style="color:#D4D4D4"> &#x3C;</span><span style="color:#569CD6">typename</span><span style="color:#4EC9B0"> G</span><span style="color:#D4D4D4">></span></span>
+<span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> DepthFirstSearch</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    DepthFirstSearch</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> G</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> g</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> s</span><span style="color:#D4D4D4">)</span></span>
+<span class="line"><span style="color:#D4D4D4">    : </span><span style="color:#DCDCAA">s</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">marked</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(), </span><span style="color:#569CD6">false</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">edgeTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(), -</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">) { </span><span style="color:#DCDCAA">dfs</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">); }</span></span>
+<span class="line"><span style="color:#569CD6">    bool</span><span style="color:#DCDCAA"> hasPathTo</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">]; }</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#DCDCAA">pathTo</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> {</span><span style="color:#6A9955">       // s ... v</span></span>
+<span class="line"><span style="color:#4EC9B0">        std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">path</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">        if</span><span style="color:#D4D4D4"> (!</span><span style="color:#DCDCAA">hasPathTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> path</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">        for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> x</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">x</span><span style="color:#D4D4D4"> != </span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">x</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">edgeTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">x</span><span style="color:#D4D4D4">]) </span><span style="color:#9CDCFE">path</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">path</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">begin</span><span style="color:#D4D4D4">(), </span><span style="color:#9CDCFE">x</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">        path</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">path</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">begin</span><span style="color:#D4D4D4">(), </span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">        return</span><span style="color:#9CDCFE"> path</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> s</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">bool</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">marked</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">   // marked[v] = is there an s-v path?</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">edgeTo</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">    // edgeTo[v] = prev vertex on path from s to v</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> dfs</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> G</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> g</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">] = </span><span style="color:#569CD6">true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">        for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) {</span></span>
+<span class="line"><span style="color:#C586C0">            if</span><span style="color:#D4D4D4"> (!</span><span style="color:#9CDCFE">marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">]) {</span></span>
+<span class="line"><span style="color:#9CDCFE">                edgeTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] = </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#DCDCAA">                dfs</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">            }</span></span>
+<span class="line"><span style="color:#D4D4D4">        }</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">template</span><span style="color:#D4D4D4"> &#x3C;</span><span style="color:#569CD6">typename</span><span style="color:#4EC9B0"> G</span><span style="color:#D4D4D4">></span></span>
+<span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> BreadthFirstSearch</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    BreadthFirstSearch</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> G</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> g</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> s</span><span style="color:#D4D4D4">)</span></span>
+<span class="line"><span style="color:#D4D4D4">    : </span><span style="color:#DCDCAA">s</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">marked</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(), </span><span style="color:#569CD6">false</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">edgeTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(), -</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">),</span></span>
+<span class="line"><span style="color:#DCDCAA">      distTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(), </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">numeric_limits</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>::</span><span style="color:#DCDCAA">max</span><span style="color:#D4D4D4">()) { </span><span style="color:#DCDCAA">bfs</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">); }</span></span>
+<span class="line"><span style="color:#569CD6">    bool</span><span style="color:#DCDCAA"> hasPathTo</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">]; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> dist</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> distTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">]; }</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#DCDCAA">pathTo</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> {</span><span style="color:#6A9955">       // a shortest s ... v path</span></span>
+<span class="line"><span style="color:#4EC9B0">        std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">path</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">        if</span><span style="color:#D4D4D4"> (!</span><span style="color:#DCDCAA">hasPathTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> path</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">        for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> x</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">x</span><span style="color:#D4D4D4"> != </span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">x</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">edgeTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">x</span><span style="color:#D4D4D4">]) </span><span style="color:#9CDCFE">path</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">path</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">begin</span><span style="color:#D4D4D4">(), </span><span style="color:#9CDCFE">x</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">        path</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">path</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">begin</span><span style="color:#D4D4D4">(), </span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">        return</span><span style="color:#9CDCFE"> path</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> s</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">bool</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">marked</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">   // marked[v] = is there an s-v path</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">edgeTo</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">    // edgeTo[v] = previous vertex on shortest s-v path</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">distTo</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">    // distTo[v] = number of edges shortest s-v path</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> bfs</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> G</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> g</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> s</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#4EC9B0">        std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">queue</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">q</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        distTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">] = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">] = </span><span style="color:#569CD6">true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        q</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">push</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">s</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">                     // enqueue</span></span>
+<span class="line"><span style="color:#C586C0">        while</span><span style="color:#D4D4D4"> (!</span><span style="color:#9CDCFE">q</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">empty</span><span style="color:#D4D4D4">()) {</span></span>
+<span class="line"><span style="color:#569CD6">            int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">q</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">front</span><span style="color:#D4D4D4">();</span><span style="color:#6A9955">         // dequeue</span></span>
+<span class="line"><span style="color:#9CDCFE">            q</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">pop</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"><span style="color:#C586C0">            for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) {</span></span>
+<span class="line"><span style="color:#C586C0">                if</span><span style="color:#D4D4D4"> (!</span><span style="color:#9CDCFE">marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">]) {</span></span>
+<span class="line"><span style="color:#9CDCFE">                    edgeTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] = </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">                    distTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] = </span><span style="color:#9CDCFE">distTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">] + </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">                    marked</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] = </span><span style="color:#569CD6">true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">                    q</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">push</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">                }</span></span>
+<span class="line"><span style="color:#D4D4D4">            }</span></span>
+<span class="line"><span style="color:#D4D4D4">        }</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A9955">// Strongly connected iff s reaches every vertex in G and in G reversed.</span></span>
+<span class="line"><span style="color:#569CD6">bool</span><span style="color:#DCDCAA"> isStronglyConnected</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Digraph</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> g</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#4EC9B0">    DepthFirstSearch</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Digraph</span><span style="color:#D4D4D4">> </span><span style="color:#DCDCAA">fwd</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">back</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">reverse</span><span style="color:#D4D4D4">(), </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4"> &#x3C; </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(); </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">++)</span></span>
+<span class="line"><span style="color:#C586C0">        if</span><span style="color:#D4D4D4"> (!</span><span style="color:#9CDCFE">fwd</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">hasPathTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">) || !</span><span style="color:#9CDCFE">back</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">hasPathTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) </span><span style="color:#C586C0">return</span><span style="color:#569CD6"> false</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#569CD6"> true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">void</span><span style="color:#DCDCAA"> printPath</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">></span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> p</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">size_t</span><span style="color:#9CDCFE"> i</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4"> &#x3C; </span><span style="color:#9CDCFE">p</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">size</span><span style="color:#D4D4D4">(); </span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4">++) </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; (</span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4"> ? </span><span style="color:#CE9178">" -> "</span><span style="color:#D4D4D4"> : </span><span style="color:#CE9178">""</span><span style="color:#D4D4D4">) &#x3C;&#x3C; </span><span style="color:#9CDCFE">p</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4">];</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> main</span><span style="color:#D4D4D4">() {</span></span>
+<span class="line"><span style="color:#6A9955">    // push_front reverses, so add the edges in reverse</span></span>
+<span class="line"><span style="color:#6A9955">    // order (each vertex's neighbours were listed in increasing order).</span></span>
+<span class="line"><span style="color:#4EC9B0">    Graph</span><span style="color:#DCDCAA"> g</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">6</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> es</span><span style="color:#D4D4D4">[][</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">] = {{</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">3</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">5</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">5</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">5</span><span style="color:#D4D4D4">}};</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> i</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">7</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4"> >= </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4">--) </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">es</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4">][</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">], </span><span style="color:#9CDCFE">es</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4">][</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">]);</span></span>
+<span class="line"><span style="color:#4EC9B0">    DepthFirstSearch</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Graph</span><span style="color:#D4D4D4">> </span><span style="color:#DCDCAA">dfs</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"DFS path 0 to 1: "</span><span style="color:#D4D4D4">; </span><span style="color:#DCDCAA">printPath</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">dfs</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">pathTo</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">));</span></span>
+<span class="line"><span style="color:#4EC9B0">    BreadthFirstSearch</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Graph</span><span style="color:#D4D4D4">> </span><span style="color:#DCDCAA">bfs</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"BFS path 0 to 1: "</span><span style="color:#D4D4D4">; </span><span style="color:#DCDCAA">printPath</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">bfs</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">pathTo</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">));</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"distTo[1] = "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">bfs</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">dist</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">) &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A9955">    // the digraph BFS practice problem (lists 0: 2 4 | 1: 2 5 6 | 2: 5 | 3: 5 | 4: 7 | 7: 6)</span></span>
+<span class="line"><span style="color:#4EC9B0">    Digraph</span><span style="color:#DCDCAA"> d</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">8</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> ds</span><span style="color:#D4D4D4">[][</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">] = {{</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">5</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">6</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">5</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">3</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">5</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">7</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">7</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">6</span><span style="color:#D4D4D4">}};</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> i</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">8</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4"> >= </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4">--) </span><span style="color:#9CDCFE">d</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">ds</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4">][</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">], </span><span style="color:#9CDCFE">ds</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">i</span><span style="color:#D4D4D4">][</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">]);</span></span>
+<span class="line"><span style="color:#4EC9B0">    BreadthFirstSearch</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Digraph</span><span style="color:#D4D4D4">> </span><span style="color:#DCDCAA">b</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">d</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"reachable from 0:"</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4"> &#x3C; </span><span style="color:#B5CEA8">8</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">++) </span><span style="color:#C586C0">if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">b</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">hasPathTo</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">' '</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"(d="</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">b</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">dist</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">) &#x3C;&#x3C; </span><span style="color:#CE9178">')'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#4EC9B0">    Digraph</span><span style="color:#DCDCAA"> cyc</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">                // 0->1->2->3->0</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4"> &#x3C; </span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">++) </span><span style="color:#9CDCFE">cyc</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">, (</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4"> + </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">) % </span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">boolalpha</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"cycle strongly connected: "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#DCDCAA">isStronglyConnected</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">cyc</span><span style="color:#D4D4D4">) &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"digraph d strongly connected: "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#DCDCAA">isStronglyConnected</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">d</span><span style="color:#D4D4D4">) &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre><button type="button" class="code-collapse-btn" aria-expanded="false" data-lines="152"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>展开全部（152 行）</span></button><button type="button" class="code-copy-btn" title="复制代码" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div>
+<p>输出（使用 <code>g++ -std=c++17 -Wall -fsanitize=address,undefined</code> 编译）:</p>
+<div class="code-wrap"><pre data-language="text"><code class="language-text">DFS path 0 to 1: 0 -&gt; 2 -&gt; 4 -&gt; 1
+BFS path 0 to 1: 0 -&gt; 4 -&gt; 1
+distTo[1] = 2
+reachable from 0: 0(d=0) 2(d=1) 4(d=1) 5(d=2) 6(d=3) 7(d=2)
+cycle strongly connected: true
+digraph d strongly connected: false</code></pre><button type="button" class="code-copy-btn" title="复制代码" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div>
+<h2 id="9-速查表与五条必记要点">9. 速查表与五条必记要点</h2>
+<table>
+<thead>
+<tr>
+<th>表示</th>
+<th>空间</th>
+<th>查找边</th>
+<th>遍历 adj(v)</th>
+<th>添加边</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>邻接矩阵</td>
+<td>V²</td>
+<td>O(1)</td>
+<td>O(V)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>邻接表</td>
+<td>V + E</td>
+<td>degree(v)</td>
+<td>degree(v)</td>
+<td>O(1)</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>DFS</th>
+<th>BFS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>结构</td>
+<td>递归（调用栈）</td>
+<td>先进先出队列</td>
+</tr>
+<tr>
+<td>数组</td>
+<td>marked, edgeTo</td>
+<td>marked, edgeTo, distTo</td>
+</tr>
+<tr>
+<td>顺序</td>
+<td>尽可能深入，然后回溯</td>
+<td>按距 s 的跳数由近到远</td>
+</tr>
+<tr>
+<td>由 edgeTo 得到的路径</td>
+<td><em>一条</em>路径</td>
+<td><strong>最短</strong>（边数最少）路径</td>
+</tr>
+<tr>
+<td>时间（邻接表）</td>
+<td>O(V + E)</td>
+<td>O(V + E)</td>
+</tr>
+<tr>
+<td>搜索之后</td>
+<td>是否连通：O(1)；路径：O(长度)</td>
+<td>同左，另外 distTo[v] 为 O(1)</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>有向图术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>出度 / 入度</td>
+<td>从该顶点出发 / 指向该顶点的边数</td>
+</tr>
+<tr>
+<td>w 从 v 可达</td>
+<td>存在有向路径 v ⇝ w</td>
+</tr>
+<tr>
+<td>强连通有向图</td>
+<td>每个顶点都能到达其他每个顶点</td>
+</tr>
+<tr>
+<td>强连通分量</td>
+<td>极大强连通子图</td>
+</tr>
+<tr>
+<td>DAG</td>
+<td>不含有向环</td>
+</tr>
+</tbody></table>
+<p><strong>必记的五件事</strong></p>
+<ol>
+<li>含 n 个顶点的简单图有 0 到 n(n − 1)/2 条边；邻接表（V + E 空间，遍历代价为 degree(v)）适合稀疏图，矩阵（V²，O(1) 查找边，O(V) 遍历一行）适合稠密图。</li>
+<li>DFS：标记 v，然后递归访问每个未标记的邻居，并先设置 <code>edgeTo[w] = v</code>；它恰好标记与 s 连通的顶点，沿 <code>edgeTo</code> 从 t 回溯即可得到一条路径。</li>
+<li>BFS 在顶点<strong>入队</strong>时将其标记，因此 <code>distTo</code> 即跳数距离，其 <code>edgeTo</code> 路径的边数最少；DFS 的路径可能更长。</li>
+<li>使用邻接表时两者的时间都是 O(V + E)（无向图为 2E 项，有向图为 E 项）；由于 <code>adj(v)</code> 只列出出边，同样的代码也适用于有向图。</li>
+<li>强连通 ⇔ 从 s 出发的 DFS 在 G <strong>和</strong>反向图中都能到达所有顶点——O(V + E)。</li>
+</ol>
+</article><span hidden data-pagefind-meta="title[data-v]" data-v="图" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-meta="label[data-v]" data-v="话题 · 图" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="lang[data-v]" data-v="zh-CN" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="kind[data-v]" data-v="topic" data-astro-cid-gxyjxt6l></span></div><nav class="note-pager" aria-label="笔记翻页" data-astro-cid-gxyjxt6l><a class="card interactive pager-card pager-prev" href="/notes/ics-46/topic-hashing/zh-CN/" rel="prev" data-astro-cid-gxyjxt6l><span class="pager-dir" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>上一篇 · 话题 · 哈希表</span><span class="pager-title" data-astro-cid-gxyjxt6l>哈希表</span></a><a class="card interactive pager-card pager-next" href="/notes/ics-46/" data-astro-cid-gxyjxt6l><span class="pager-dir" data-astro-cid-gxyjxt6l>课程主页<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span><span class="pager-title" data-astro-cid-gxyjxt6l>ICS 46 · Data Structure Implementation and Analysis</span></a></nav><p class="pager-hint" data-astro-cid-gxyjxt6l>快捷键<span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>[</kbd> 上一篇</span><span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>]</kbd> 下一篇</span><span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>L</kbd> 切换语言</span></p></div></section></main><div id="toc-sidebar" hidden data-astro-cid-gxyjxt6l><div class="toc-marks" id="toc-marks" data-astro-cid-gxyjxt6l><div class="toc-marks-icon" title="目录" data-astro-cid-gxyjxt6l>≡</div><div class="toc-marks-track" id="toc-marks-track" data-astro-cid-gxyjxt6l></div></div><div class="toc-panel" id="toc-panel" data-astro-cid-gxyjxt6l></div></div><button id="back-to-top" aria-label="Back to top" data-astro-cid-gxyjxt6l><svg viewBox="0 0 24 24" data-astro-cid-gxyjxt6l><polyline points="18 15 12 9 6 15" data-astro-cid-gxyjxt6l></polyline></svg>顶部</button><script type="module" src="/_astro/NoteReader.astro_astro_type_script_index_0_lang.D2epniDM.js"></script><footer class="foot"><span>© 2026 Kazuha Hub · Kazuha Mo</span><span>Email: <a href="mailto:kazuhak@uci.edu">kazuhak@uci.edu</a> · <a href="https://github.com/KKazuhaK" target="_blank" rel="noopener">GitHub</a></span></footer></div><script src="/assets/js/bento.js" defer></script><script src="/assets/js/chat-widget.js" defer></script></body></html>
