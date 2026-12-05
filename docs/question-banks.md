@@ -6,7 +6,7 @@ an answer sheet and per-topic progress kept in the reader's browser. Any course 
 | | |
 |---|---|
 | Data | `src/content/banks/<COURSE>/<slug>.json` (schema: `banks` in `src/content.config.ts`) |
-| Page | `notes/<course>/bank/<slug>/` (`src/pages/notes/[course]/bank/[bank]/index.astro`) |
+| Page | `notes/<course>/question-bank/<slug>/` (`src/pages/notes/[course]/question-bank/[bank]/index.astro`) |
 | Logic | `src/scripts/bank.ts` (browser), `src/lib/banks.ts` (build: rendering, links) |
 | Hub | every bank gets a button in its course hub's toolbar, in `order` |
 | Progress | `localStorage["kzh-bank:<COURSE>/<slug>"]`; Copy / Import progress moves it between devices (import: each question keeps the newer record, stars are added; progress of another bank is refused) |
@@ -55,7 +55,7 @@ Adding a bank to a new course: write the JSON file (the course needs `src/conten
 | `q` | The question (Markdown) |
 | `code`, `codeLang` | A code block shown under the question (Shiki; `codeLang` default `text`) |
 | `options` | `single` / `multi`: the choices. `match`: the right-hand choices every row picks from |
-| `answer` | `single`: an option index. `multi`: option indexes. `match`: `[row text, option index]` pairs. `short`: `{ "model": "…", "keywords": [["never end", "infinite"], ["mark", "complete"]] }` |
+| `answer` | `single`: an option index. `multi`: option indexes. `match`: `[row text, option index]` pairs. `short`: `{ "model": "…", "keywords": [["never end", "infinite"], ["mark", "complete"]] }`; add `"code": "cpp"` (any language name) when the answer is code: a monospace box (Tab indents, Esc leaves it) and the AI grader judges correctness, edge cases and complexity rather than wording |
 | `why` | The explanation shown after answering (Markdown, optional) |
 | `ref` | Overrides the topic's notes link for this question (optional) |
 
@@ -78,9 +78,10 @@ The reader types an answer and submits. The page then shows:
 ## The page
 
 - Filters: kind (when the bank has both), topic, status (all / not answered / wrong last time / starred), order (in order / shuffled, a fixed shuffle until changed), search (question text, choices, code, `src`). All remembered.
+- Address bar: `?id=<question>&kind=&topic=&status=&order=&q=<search>` (only values that differ from the defaults; `?lang=` is left alone), updated with `replaceState` as the reader moves. On load the URL wins over the saved settings; when the linked question is filtered out, the filters are widened until it shows.
 - **Answer before seeing the choices**: choice questions first show a free-text box and a Show the choices button (practice for written exams); what the reader wrote stays above the choices.
 - After submitting: right/wrong with the correct choices marked, `why`, and the notes link. Answer sheet (green = right last time, red = wrong, gold = starred), progress by topic (click to filter).
-- Keys: 1–9 choose, Enter submit / next, ← → move, S star.
+- Keys: 1–9 choose, Enter submit / next, ← → move, S star (also the star icon at the card's top right). Submit / Next sit directly under the answer, above the feedback, so they stay in one place.
 - UI in both languages, following the site's language switch; question content is shown in the language it is written in (per field).
 
 ## AI grading
@@ -88,7 +89,7 @@ The reader types an answer and submits. The page then shows:
 When `grader.ai.endpoint` is set, short-answer feedback gets a **Check with AI** button. It POSTs JSON, without credentials (the endpoint must allow CORS from `https://ics.uci.edu` and `https://uci.kazuha.me`):
 
 ```ts
-interface GradeRequest { bank: string; id: string; lang: "en-US" | "zh-CN"; question: string; model: string; keywords: string[][]; answer: string }
+interface GradeRequest { bank: string; id: string; lang: "en-US" | "zh-CN"; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string /* the short answer's "code" language */ }
 interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number /* 0–1 */; feedback?: string /* plain text */ }
 ```
 

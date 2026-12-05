@@ -96,7 +96,7 @@ npx tsx scripts/migrate/parity.ts   # renderer vs legacy md-viewer on every note
 | `/notes/<course>/<slug>/<lang>/source.md` | raw Markdown (Open in Editor uses it) |
 | `/notes/<course>/search.json` | `pages/notes/[course]/search.json.ts` — search index (each note's title, summary and headings with reader heading ids) for the hub's search box, fetched on first use |
 | `/notes/<course>/search/` | `pages/notes/[course]/search/index.astro` — the course's full-text search page (Pagefind), filters for language, note type and week/lecture range, course switcher; state in `?q=&in=&type=&from=&to=` (`?lang=` stays the UI language) |
-| `/notes/<course>/bank/<slug>/` | `pages/notes/[course]/bank/[bank]/index.astro` + `scripts/bank.ts` — question bank (practice questions, progress in `localStorage["kzh-bank:<COURSE>/<slug>"]`); linked from the course hub's toolbar |
+| `/notes/<course>/question-bank/<slug>/` | `pages/notes/[course]/question-bank/[bank]/index.astro` + `scripts/bank.ts` — question bank (practice questions, progress in `localStorage["kzh-bank:<COURSE>/<slug>"]`; current question and filters in `?id=&kind=&topic=&status=&order=&q=`); linked from the course hub's toolbar |
 | `/pagefind/<lang>/` | full-text index of the note pages, one Pagefind bundle per language, written after every build by `integrations/pagefind.ts` (so CI regenerates it on each push; not built by `astro dev`) |
 | `/notes/demo_notes/`, `/notes/demo_notes/<COURSE>/` | from `data/demos.ts` |
 | `/notes/demo_notes/ICS-31/week-N.html` | `pages/notes/demo_notes/ICS-31/week-N.astro` (LegacyPage) |
@@ -160,7 +160,7 @@ summary: "Hoare partitioning, full traces, worst/best/average analysis, …"
 
 ### Question banks
 
-`src/content/banks/<COURSE>/<slug>.json` → `notes/<course>/bank/<slug>/`, a button on the course hub. Single / multi / match / short-answer questions, each `real` (past exam) or `pred` (predicted, practice), grouped by the bank's topics; text fields are Markdown rendered at build time by `lib/banks.ts` (refs resolved like note links); the page script `scripts/bank.ts` does filters, the answer sheet, progress (localStorage, copy/import), keyword coverage + self-mark for short answers, and an AI grader for short answers (`grader.ai.endpoint`, the Ask AI worker's `POST /grade`; contract in the spec). Spec: `docs/question-banks.md`. Never renumber question ids (progress is keyed by them).
+`src/content/banks/<COURSE>/<slug>.json` → `notes/<course>/question-bank/<slug>/`, a button on the course hub. Single / multi / match / short-answer questions, each `real` (past exam) or `pred` (predicted, practice), grouped by the bank's topics; text fields are Markdown rendered at build time by `lib/banks.ts` (refs resolved like note links); the page script `scripts/bank.ts` does filters, the answer sheet, progress (localStorage, copy/import), keyword coverage + self-mark for short answers, and an AI grader for short answers (`grader.ai.endpoint`, the Ask AI worker's `POST /grade`; contract in the spec). Spec: `docs/question-banks.md`. Never renumber question ids (progress is keyed by them).
 
 ### Renderer (`src/lib/markdown/`)
 

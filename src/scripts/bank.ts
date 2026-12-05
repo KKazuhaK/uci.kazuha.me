@@ -1,4 +1,4 @@
-// Question bank page (pages/notes/[course]/bank/[bank]/). Reads the rendered bank from
+// Question bank page (pages/notes/[course]/question-bank/[bank]/). Reads the rendered bank from
 // <script id="bank-data">, shows one question at a time and keeps progress in localStorage
 // (kzh-bank:<COURSE>/<slug>). Spec: docs/question-banks.md.
 import type { ClientBank, ClientQuestion, Html } from "../lib/banks";
@@ -10,14 +10,14 @@ type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; se
 type Pick = number | number[] | (number | null)[] | string | null;
 
 /** What an AI grader endpoint receives (POST, JSON) and must answer. See docs/question-banks.md. */
-export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string }
+export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string }
 export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number; feedback?: string }
 
 const T = {
   "en-US": {
     total: "questions", done: "answered", acc: "correct", stars: "starred",
     submit: "Submit", next: "Next →", prev: "← Previous", skip: "Skip", star: "Star (S)", reveal: "Show the choices",
-    recallPh: "Write your answer and the reason first, then show the choices…", mine: "Your answer", shortPh: "Type your answer…",
+    recallPh: "Write your answer and the reason first, then show the choices…", mine: "Your answer", shortPh: "Type your answer…", codePh: (l: string) => `Write your ${langName(l)} code… (Tab indents, Esc leaves the box)`,
     right: "✓ Right", wrong: "✗ Not quite", answer: "Answer", model: "Model answer", why: "Why", review: "Review in the notes ↗",
     multi: "Select every correct choice.", choose: "— choose —", last: (ok: boolean, n: number) => `last time ${ok ? "✓" : "✗"} (${n}×)`,
     kw: (h: number, n: number) => `Key points covered: ${h} / ${n}`, selfMark: "How did you do?", iWasRight: "I got it", iWasWrong: "I missed it",
@@ -31,7 +31,7 @@ const T = {
   "zh-CN": {
     total: "题", done: "已做", acc: "正确率", stars: "星标",
     submit: "提交", next: "下一题 →", prev: "← 上一题", skip: "跳过", star: "星标（S）", reveal: "显示选项",
-    recallPh: "先写下自己的答案和理由，再显示选项…", mine: "你写的答案", shortPh: "写下你的答案…",
+    recallPh: "先写下自己的答案和理由，再显示选项…", mine: "你写的答案", shortPh: "写下你的答案…", codePh: (l: string) => `写下你的 ${langName(l)} 代码…（Tab 缩进，Esc 离开输入框）`,
     right: "✓ 答对了", wrong: "✗ 不对", answer: "正确答案", model: "参考答案", why: "解析", review: "回笔记复习 ↗",
     multi: "多选题：选出全部正确项。", choose: "— 选择 —", last: (ok: boolean, n: number) => `上次${ok ? "✓" : "✗"}（${n} 次）`,
     kw: (h: number, n: number) => `覆盖要点：${h} / ${n}`, selfMark: "你答得怎么样？", iWasRight: "我答对了", iWasWrong: "没答对",
@@ -45,6 +45,9 @@ const T = {
 };
 
 const esc = (x: string) => x.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
+
+const LANG_NAMES: Record<string, string> = { cpp: "C++", "c++": "C++", c: "C", python: "Python", py: "Python", java: "Java", js: "JavaScript", javascript: "JavaScript", ts: "TypeScript", typescript: "TypeScript", go: "Go", sql: "SQL" };
+const langName = (l: string) => LANG_NAMES[l.toLowerCase()] ?? l;
 
 export function startBank(): void {
   const dataEl = document.getElementById("bank-data");
@@ -61,7 +64,7 @@ export function startBank(): void {
   // ---- Storage ----
   const KEY = `kzh-bank:${B.id}`;
   const defaults: Store = { v: 1, ans: {}, star: {}, set: { kind: hasBoth ? "real" : "both", topic: "all", status: "all", order: "seq", recall: false, q: "" }, seed: 1 };
-  let S: Store = defaults;
+  let S: Store = { ...defaults, set: { ...defaults.set } }; // never mutate defaults (writeUrl compares against them)
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Store> | null;
     if (raw && typeof raw === "object" && raw.ans) S = { ...defaults, ...raw, set: { ...defaults.set, ...raw.set }, v: 1 };
@@ -172,7 +175,7 @@ export function startBank(): void {
 
   function render() {
     const x = view[cur];
-    if (!x) { card!.innerHTML = `<p class="bk-empty">${esc(t().none)}</p>`; grid(); return; }
+    if (!x) { card!.innerHTML = `<p class="bk-empty">${esc(t().none)}</p>`; grid(); writeUrl(); return; }
     const L = t();
     const last = S.ans[x.id];
     const tp = topicOf.get(x.topic);
@@ -191,7 +194,9 @@ export function startBank(): void {
       }).join("");
     } else if (x.type === "short") {
       const text = typeof pick === "string" ? pick : "";
-      body = `<textarea data-short maxlength="3000" placeholder="${esc(L.shortPh)}"${submitted ? " readonly" : ""}>${esc(text)}</textarea>`;
+      body = x.answerCode
+        ? `<textarea data-short class="bk-code" maxlength="3000" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="${esc(L.codePh(x.answerCode))}"${submitted ? " readonly" : ""}>${esc(text)}</textarea>`
+        : `<textarea data-short maxlength="3000" placeholder="${esc(L.shortPh)}"${submitted ? " readonly" : ""}>${esc(text)}</textarea>`;
     } else {
       const multi = x.type === "multi";
       body = `<div class="bk-opts" role="${multi ? "group" : "radiogroup"}">` + x.options.map((o, i) => {
@@ -228,6 +233,7 @@ export function startBank(): void {
     // Next are in the same spot (feedback appears below them, not above).
     card!.innerHTML = `${meta}<div class="bk-q prose">${h(x.q)}</div>${body}${acts}${fb}`;
     grid();
+    writeUrl();
   }
 
   function go(i: number) {
@@ -263,7 +269,7 @@ export function startBank(): void {
     const attempt = attemptNo;
     const btn = card!.querySelector<HTMLButtonElement>('[data-act="ai"]');
     if (btn) { btn.disabled = true; btn.textContent = t().aiBusy; }
-    const req: GradeRequest = { bank: B.id, id: x.id, lang: ui(), question: x.plain, model: x.modelPlain, keywords: x.keywords, answer: pick };
+    const req: GradeRequest = { bank: B.id, id: x.id, lang: ui(), question: x.plain, model: x.modelPlain, keywords: x.keywords, answer: pick, ...(x.answerCode ? { answerCode: x.answerCode } : {}) };
     try {
       const r = await fetch(B.grader.ai, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(req) });
       const data = (await r.json().catch(() => null)) as (GradeResponse & { error?: unknown }) | null;
@@ -322,6 +328,17 @@ export function startBank(): void {
     else if (act === "export") doExport();
     else if (act === "import") dialog(t().importT, t().importP, "", false, (v) => { try { merge(JSON.parse(v)); save(); rerender(); } catch { dialog(t().importT, t().importBad, null, true, null); } });
     else if (act === "reset") dialog(t().resetT, t().resetP, null, true, () => { S.ans = {}; S.star = {}; save(); rerender(); });
+  });
+  // Code answers: Tab indents (4 spaces) instead of moving focus; Esc leaves the box
+  // so the keyboard can still Tab out.
+  card!.addEventListener("keydown", (e) => {
+    const ta = e.target as HTMLTextAreaElement;
+    if (!ta.classList?.contains("bk-code") || ta.readOnly) return;
+    if (e.key === "Escape") { ta.blur(); return; }
+    if (e.key !== "Tab" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end");
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
   });
   document.addEventListener("keydown", (e) => {
     // Leave focused controls and links their own keys (Enter on a link or button, arrows in a field).
@@ -398,9 +415,44 @@ export function startBank(): void {
   }
   new MutationObserver(() => { uiText(); stats(); render(); }).observe(html, { attributes: true, attributeFilter: ["data-notes-lang"] });
 
+  // ---- Address bar ----
+  // ?id=<question>&kind=&topic=&status=&order=&q=<search>, only the values that
+  // differ from the defaults; other parameters (?lang=) are left alone. The URL
+  // wins over saved settings on load, so a shared link opens the same question.
+  const P = { id: "id", kind: "kind", topic: "topic", status: "status", order: "order", q: "q" } as const;
+  function readUrl(): string | null {
+    const u = new URLSearchParams(location.search);
+    const kind = u.get(P.kind), topic = u.get(P.topic), status = u.get(P.status), order = u.get(P.order), q = u.get(P.q);
+    if (kind === "real" || kind === "pred" || kind === "both") S.set.kind = hasBoth ? kind : "both";
+    if (topic && (topic === "all" || topicOf.has(topic))) S.set.topic = topic;
+    if (status === "all" || status === "fresh" || status === "wrong" || status === "star") S.set.status = status;
+    if (order === "seq" || order === "shuf") S.set.order = order;
+    if (q != null) S.set.q = q;
+    const id = u.get(P.id);
+    return id && B.questions.some((x) => x.id === id) ? id : null;
+  }
+  function writeUrl() {
+    const u = new URLSearchParams(location.search);
+    const d = defaults.set;
+    const put = (k: string, v: string, def: string) => { if (v && v !== def) u.set(k, v); else u.delete(k); };
+    put(P.kind, S.set.kind, d.kind); put(P.topic, S.set.topic, d.topic); put(P.status, S.set.status, d.status);
+    put(P.order, S.set.order, d.order); put(P.q, S.set.q.trim(), "");
+    put(P.id, view[cur]?.id ?? "", "");
+    const qs = u.toString();
+    const next = location.pathname + (qs ? `?${qs}` : "") + location.hash;
+    if (next !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", next);
+  }
+
+  const startId = readUrl();
+  save();
   syncControls();
   uiText();
   build();
+  if (startId && !view.some((x) => x.id === startId)) {
+    // The linked question is filtered out: widen the filters until it shows.
+    S.set = { ...S.set, kind: "both", topic: "all", status: "all", q: "" };
+    syncControls(); save(); build();
+  }
   stats();
-  go(0);
+  go(startId ? Math.max(0, view.findIndex((x) => x.id === startId)) : 0);
 }

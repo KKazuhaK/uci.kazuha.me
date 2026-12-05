@@ -1,4 +1,4 @@
-// Question banks (src/content/banks/<COURSE>/<slug>.json → notes/<course>/bank/<slug>/).
+// Question banks (src/content/banks/<COURSE>/<slug>.json → notes/<course>/question-bank/<slug>/).
 // Spec: docs/question-banks.md. At build time every text field is rendered with the note renderer
 // (Markdown, KaTeX, Shiki) and note links are resolved, so the page's script only shows HTML.
 import { getCollection, type CollectionEntry } from "astro:content";
@@ -16,8 +16,27 @@ export function parseBankId(id: string): { course: string; slug: string } {
   return { course, slug };
 }
 
+/**
+ * Code whose lines are labelled "#1  def run(self):", "#10     f(…)" (exam style, so a
+ * question can say "line #15"): the code without the labels, or null when the
+ * lines aren't numbered 1, 2, 3, … The code starts where line 1's code starts.
+ */
+export function stripLineLabels(code: string): string | null {
+  const lines = code.replace(/\n+$/, "").split("\n");
+  const first = /^#1(\s+)\S/.exec(lines[0] ?? "");
+  if (!first) return null;
+  const col = 2 + first[1]!.length;
+  const out: string[] = [];
+  for (const [i, line] of lines.entries()) {
+    const m = /^#(\d+)/.exec(line);
+    if (!m || Number(m[1]) !== i + 1 || m[0].length >= col || /\S/.test(line.slice(m[0].length, col))) return null;
+    out.push(line.slice(col));
+  }
+  return out.join("\n");
+}
+
 export function bankUrl(course: string, slug: string): string {
-  return url(`notes/${courseSlug(course)}/bank/${slug}/`);
+  return url(`notes/${courseSlug(course)}/question-bank/${slug}/`);
 }
 
 let cache: Promise<Map<string, BankEntry[]>> | null = null;
@@ -54,6 +73,8 @@ export interface ClientQuestion {
   model: Html | null;
   modelPlain: string;
   keywords: string[][];
+  /** short: the language when the answer is code ("cpp", "python"), else null. */
+  answerCode: string | null;
   why: Html | null;
   ref: Record<Lang, string> | null;
 }
@@ -120,10 +141,26 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
     const a = q.answer;
     // A fence longer than any backtick run inside the code.
     const fence = "`".repeat(Math.max(3, ...[...(q.code ?? "").matchAll(/`+/g)].map((m) => m[0].length + 1)));
-    const code = q.code ? `\n\n${fence}${q.codeLang ?? "text"}\n${q.code}\n${fence}` : "";
-    const qText: Text = typeof q.q === "string" ? q.q + code : { "en-US": q.q["en-US"] + code, "zh-CN": q.q["zh-CN"] + code };
+    const withCode = (c: string): Text => {
+      const code = `\n\n${fence}${q.codeLang ?? "text"}\n${c}\n${fence}`;
+      return typeof q.q === "string" ? q.q + code : { "en-US": q.q["en-US"] + code, "zh-CN": q.q["zh-CN"] + code };
+    };
+    let qHtml = await md(q.code ? withCode(q.code) : q.q);
+    // Exam-style "#1  def …" labels: highlight the code without them and draw the
+    // labels with CSS (.bk-ln), so "#3 x = 1" isn't read as a comment. Only when the
+    // block really got highlighted (per-line spans); otherwise keep the labels as text.
+    const numbered = q.code ? stripLineLabels(q.code) : null;
+    if (numbered != null) {
+      const h = await md(withCode(numbered));
+      const tag = (s: string) => { const i = s.lastIndexOf("<pre "); return i < 0 ? null : { i, end: s.indexOf(">", i) }; };
+      const ok = LANGS.every((l) => { const t = tag(h[l]); return t && /class="/.test(h[l].slice(t.i, t.end)) && h[l].includes('<span class="line">', t.end); });
+      if (ok) {
+        for (const l of LANGS) { const t = tag(h[l])!; h[l] = h[l].slice(0, t.i) + h[l].slice(t.i, t.end).replace('class="', 'class="bk-ln ') + h[l].slice(t.end); }
+        qHtml = h;
+      }
+    }
     const isShort = q.type === "short" && typeof a === "object" && !Array.isArray(a);
-    const short = isShort ? (a as { model: Text; keywords: string[][] }) : null;
+    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string }) : null;
     const pairs = q.type === "match" ? (a as [Text, number][]) : [];
     questions.push({
       id: q.id,
@@ -131,7 +168,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       kind: q.kind,
       src: q.src,
       type: q.type,
-      q: await md(qText),
+      q: qHtml,
       // Searched by the page (both languages) and sent to the AI grader as the question.
       plain: [allOf(q.q), q.code ?? "", ...pairs.map((p) => allOf(p[0])), ...(q.options ?? []).map(allOf)].join("\n"),
       options: await each(q.options ?? [], inline),
@@ -140,6 +177,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       model: short ? await md(short.model) : null,
       modelPlain: short ? plainOf(short.model) : "",
       keywords: short ? short.keywords : [],
+      answerCode: short?.code ?? null,
       why: q.why ? await md(q.why) : null,
       ref: ref(q.ref),
     });

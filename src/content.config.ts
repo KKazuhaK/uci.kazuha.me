@@ -79,7 +79,7 @@ const notes = defineCollection({
   }),
 });
 
-// Question banks: src/content/banks/<COURSE>/<slug>.json, served at notes/<course>/bank/<slug>/.
+// Question banks: src/content/banks/<COURSE>/<slug>.json, served at notes/<course>/question-bank/<slug>/.
 // Spec: docs/question-banks.md. Text fields are Markdown (one string, or one per language).
 const bankText = z.union([z.string().min(1), localizedText]);
 // A link to a note, written like a note link: "topic-crawling.en-US.md#3-the-basic-crawl-algorithm",
@@ -106,7 +106,8 @@ const bankQuestion = z
       z.number().int().min(0),
       z.array(z.number().int().min(0)).min(1),
       z.array(z.tuple([bankText, z.number().int().min(0)])).min(1),
-      z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]) }).strict(),
+      // `code`: the answer is code in that language (a code editor box; the AI grader judges it as code).
+      z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional() }).strict(),
     ]),
     why: bankText.optional(),
     // Overrides the topic's link for this question.

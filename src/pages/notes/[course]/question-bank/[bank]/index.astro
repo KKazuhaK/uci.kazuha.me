@@ -225,6 +225,10 @@ const S = {
   .bk-dialog { border: 1px solid var(--hairline); border-radius: 18px; background: var(--card); color: var(--ink); width: min(560px, 92vw); padding: 22px; }
   .bk-dialog::backdrop { background: rgba(0, 0, 0, .45); }
   .bk-dialog h3 { margin: 0; font-size: 17px; }
+  /* Exam-style line labels (#1, #2, …) on question code; see stripLineLabels() in lib/banks.ts */
+  .bk-card pre.bk-ln code { counter-reset: bk-ln; }
+  .bk-card pre.bk-ln .line::before { counter-increment: bk-ln; content: "#" counter(bk-ln); display: inline-block; width: 3.2em; color: #858585; user-select: none; }
+  .bk-card textarea.bk-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; tab-size: 4; white-space: pre; overflow-x: auto; }
   .bk-dialog textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; min-height: 140px; }
   @media (max-width: 900px) { .bk-main { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 736px) {
