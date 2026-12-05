@@ -119,7 +119,10 @@
     "A field concerned only with the design and implementation of search engines"
    ],
    "answer": 0,
-   "why": "IR is broader than search engines and is not database design."
+   "why": {
+    "en-US": "The course uses **Gerard Salton's** classic definition: Information Retrieval is the field concerned with the **structure, analysis, organization, storage, searching and retrieval of information**, mostly **unstructured** information such as text.\n\nSearch engines are the best-known IR application, but IR also covers filtering, classification, question answering and more, so \"only search engines\" is too narrow. Database design deals with structured data and exact queries, a different field.",
+    "zh-CN": "课程采用 **Gerard Salton** 的经典定义：信息检索是关于**信息的结构、分析、组织、存储、搜索和检索**的领域，处理的主要是文本这类**非结构化**信息。\n\n搜索引擎是最有名的 IR 应用，但 IR 还包括过滤、分类、问答等，所以“只研究搜索引擎”太窄。数据库设计处理的是结构化数据和精确查询，属于另一个领域。"
+   }
   },
   {
    "id": "q1-2",
@@ -143,7 +146,10 @@
     3,
     4
    ],
-   "why": "Everything except designing a relational database: that is database work, not finding information in unstructured collections."
+   "why": {
+    "en-US": "IR is about **finding relevant information in large, mostly unstructured collections** (text). Examples:\n\n- **Filtering** a stream for documents of interest (spam filters, news alerts) ✓\n- **Classifying** books or documents into categories ✓\n- **Web search engines** ✓\n- **Automatically answering** support questions (question answering) ✓\n\nDesigning a **relational database** for a library is database engineering: structured records, exact queries, no relevance ranking.",
+    "zh-CN": "IR 研究的是**在大规模、以非结构化为主的集合（文本）中找到相关信息**。例子：\n\n- 从信息流中**过滤**出感兴趣的文档（垃圾邮件过滤、新闻提醒）✓\n- 把书或文档**分类** ✓\n- **Web 搜索引擎** ✓\n- **自动回答**客服问题（问答系统）✓\n\n为图书馆设计**关系数据库**属于数据库工程：结构化记录、精确查询、没有相关性排序。"
+   }
   },
   {
    "id": "q1-3",
@@ -183,7 +189,10 @@
      4
     ]
    ],
-   "why": "Same activity (gathering and finding information), different scope."
+   "why": {
+    "en-US": "All five are the same activity, **gathering and finding information**, over a different scope:\n\n| kind | scope |\n|---|---|\n| Web search | the whole **Web** |\n| Vertical search | one **topic** or domain (e.g. travel, jobs) |\n| Desktop search | files on **one computer** |\n| Peer-to-peer search | a **network of independent nodes** with no central server |\n| Enterprise search | documents inside **one company's** network (intranet, email, file shares) |",
+    "zh-CN": "这五种都是同一件事，**收集和查找信息**，只是范围不同：\n\n| 类型 | 范围 |\n|---|---|\n| Web 搜索 | 整个 **Web** |\n| 垂直搜索 | 某个**主题**或领域（比如旅游、招聘） |\n| 桌面搜索 | **一台电脑**上的文件 |\n| 点对点搜索 | 没有中心服务器的**独立节点网络** |\n| 企业搜索 | **一家公司**网络内的文档（内网、邮件、文件共享） |"
+   }
   },
   {
    "id": "q1-4",
@@ -220,7 +229,10 @@
      1
     ]
    ],
-   "why": "Databases answer well-defined queries over structured data; search engines handle vague needs and rank by relevance."
+   "why": {
+    "en-US": "**Relational databases** answer **well-defined queries over structured data** with exact results (SQL with fields and conditions). **Search engines** handle **vague, natural-language information needs** over unstructured text and **rank** results by relevance.\n\n- \"Female students whose last name is Smith\": exact conditions on fields (gender, last_name) → **database**.\n- \"Temperature and humidity in Crystal Cove between two dates\": numeric records filtered by place and date range → **database**.\n- \"What's going on today at UCI\", \"how to split words in Python\", \"weather in Bali\": open-ended needs answered by finding relevant documents → **search engine**.",
+    "zh-CN": "**关系数据库**对**结构化数据**回答**定义明确的查询**，结果是精确的（带字段和条件的 SQL）。**搜索引擎**处理基于非结构化文本、**模糊的自然语言信息需求**，并按相关性**排序**。\n\n- “姓 Smith 的女学生”：对字段（性别、姓）的精确条件 → **数据库**。\n- “两个日期之间 Crystal Cove 的温度和湿度”：按地点和日期范围筛选数值记录 → **数据库**。\n- “UCI 今天有什么活动”“Python 里怎么分词”“巴厘岛天气如何”：开放式需求，靠找相关文档来回答 → **搜索引擎**。"
+   }
   },
   {
    "id": "q1-5",
@@ -247,7 +259,10 @@
     4,
     5
    ],
-   "why": "All of them: web relevance is R(Q, D, …), the query, the document and the context."
+   "why": {
+    "en-US": "**All six.** In web search, relevance isn't just text match; the slides write it as **R(Q, D, …)**: a function of the query, the document **and the context**.\n\n- **Query–document**: textual similarity.\n- **Document properties**: its author, its popularity (e.g. links, PageRank), its geographic origin.\n- **User context**: where the searcher is (\"pizza\" → nearby pizzerias) and their previous queries (personalization, session context).",
+    "zh-CN": "**六个都对。** 在 Web 搜索中，相关性不只是文本匹配；课件把它写成 **R(Q, D, …)**：查询、文档**以及上下文**的函数。\n\n- **查询与文档**：文本相似度。\n- **文档本身的属性**：作者、流行度（比如链接、PageRank）、地理来源。\n- **用户上下文**：搜索者所在的位置（搜 “pizza” → 附近的披萨店）以及之前的查询（个性化、会话上下文）。"
+   }
   },
   {
    "id": "q1-6",
@@ -263,7 +278,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "The LEFT side (text acquisition, transformation, index creation) is offline; the right side (UI, ranking, evaluation) runs at query time. A past quiz asked the mirror statement about the left side: True."
+   "why": {
+    "en-US": "**False.** The course's search-engine architecture has two halves:\n\n- **Left side: indexing process** (text acquisition → text transformation → index creation). This runs **offline, before any query**.\n- **Right side: query process** (user interaction → ranking → evaluation). This runs **when a query arrives** (evaluation also uses logs afterwards).\n\nThe statement describes the left side, not the right. (A past quiz asked the same about the left side, and there the answer was True.)",
+    "zh-CN": "**错误。** 课程中的搜索引擎架构分两半：\n\n- **左边：索引过程**（文本获取 → 文本转换 → 索引创建）。在**任何查询之前离线**运行。\n- **右边：查询过程**（用户交互 → 排序 → 评估）。在**查询到来时**运行（评估之后还会利用日志）。\n\n题目描述的是左边，不是右边。（往年测验问过左边的同一说法，那里答案是“正确”。）"
+   }
   },
   {
    "id": "q1-7",
@@ -280,7 +298,10 @@
     "The query goes to both, and both retrieve the most relevant results/ads"
    ],
    "answer": 1,
-   "why": "Ads are sold by auction on the query words."
+   "why": {
+    "en-US": "The query is sent to **two systems in parallel**:\n\n- the **search engine** ranks the most relevant organic results;\n- the **ad engine** picks ads through an **auction on the query words**: advertisers bid on keywords, and the winners (by bid combined with ad quality/relevance) are shown.\n\nAds aren't served round-robin, and they're not simply \"the most relevant ads\": money (the bid) is part of the decision.",
+    "zh-CN": "查询会被**同时发给两个系统**：\n\n- **搜索引擎**对自然结果按相关性排序；\n- **广告引擎**通过**对查询词的竞价拍卖**选广告：广告主对关键词出价，按出价结合广告质量/相关性选出胜者展示。\n\n广告不是轮流展示的，也不是简单地选“最相关的广告”：钱（出价）也是决定因素之一。"
+   }
   },
   {
    "id": "q1-8",
@@ -306,7 +327,10 @@
      1
     ]
    ],
-   "why": "Mil = thousand impressions."
+   "why": {
+    "en-US": "Two common ad pricing models:\n\n- **CPM, cost per mille** (mille = thousand): the advertiser pays for every **1,000 impressions**, i.e. times the ad is shown, clicked or not.\n- **CPC, cost per click**: the advertiser pays only when a user **clicks** the ad after seeing it. This is the model used for search ads.\n\n\"Cost for 1000 users clicking\" isn't a standard model; it's a distractor mixing the two.",
+    "zh-CN": "两种常见的广告计费模式：\n\n- **CPM（cost per mille，千次展示成本）**（mille = 千）：广告每**展示 1,000 次**付一次费，不管有没有被点击。\n- **CPC（cost per click，按点击付费）**：只有用户看到广告并**点击**时才付费。搜索广告用的就是这种。\n\n“每 1000 个用户点击的费用”不是标准模式，是把两者混在一起的干扰项。"
+   }
   },
   {
    "id": "q1-15",
@@ -325,7 +349,10 @@
     "O(quadrillion)"
    ],
    "answer": 1,
-   "why": "About 1.1–1.8 billion websites."
+   "why": {
+    "en-US": "Measured in **hosts / websites**, the Web is on the order of **a billion**: the slides cite roughly **1.1–1.8 billion** websites (many of them inactive). So **O(billion)**.\n\nMeasured in **pages**, it is far larger (tens to hundreds of billions of indexed pages, effectively unbounded with dynamic pages), which is why the unit matters.",
+    "zh-CN": "按**主机 / 网站数量**算，Web 是**十亿**量级：课件给出大约 **11–18 亿**个网站（其中很多不活跃）。所以是 **O(十亿)**。\n\n按**网页数量**算则大得多（被索引的网页有数百到数千亿，算上动态页面几乎无限），所以单位很重要。"
+   }
   },
   {
    "id": "pf-1",
@@ -343,7 +370,10 @@
     "User behavior and interaction logs"
    ],
    "answer": 1,
-   "why": "Text documents."
+   "why": {
+    "en-US": "CS 121 focuses on **textual information**: retrieving **text documents** (web pages, articles) with techniques such as tokenization, inverted indexes, tf-idf and cosine ranking.\n\nIR in general also covers images, audio and video (multimedia retrieval), but this course doesn't; structured numeric data belongs to databases, and logs are used only as a source of relevance signals.",
+    "zh-CN": "CS 121 关注的是**文本信息**：用分词、倒排索引、tf-idf、余弦排序等技术检索**文本文档**（网页、文章）。\n\n广义的 IR 也包括图像、音频、视频（多媒体检索），但本课不涉及；结构化数值数据属于数据库；日志只是作为相关性信号的来源。"
+   }
   },
   {
    "id": "pf-2",
@@ -364,7 +394,10 @@
     0,
     1
    ],
-   "why": "The third option is backwards, and search engines use context heavily."
+   "why": {
+    "en-US": "How **search engines** differ from **database engines**:\n\n- ✓ Databases work on **well-structured, well-defined data** with precise queries; search engines handle **vague and varied information needs** over messy text.\n- ✓ Search engines rank by **textual similarity** / relevance, a concept not central to databases (a row either matches the SQL or not).\n- ✗ It's the other way round: **search engines** take informal, ad-hoc queries; **databases** need a formal language (SQL) and logic.\n- ✗ Search engines use **context** heavily (location, history), so \"both ignore context\" is false.",
+    "zh-CN": "**搜索引擎**与**数据库引擎**的区别：\n\n- ✓ 数据库处理**结构良好、定义明确的数据**和精确查询；搜索引擎处理基于杂乱文本、**模糊多样的信息需求**。\n- ✓ 搜索引擎按**文本相似度** / 相关性排序，这在数据库里不是核心概念（一行要么满足 SQL，要么不满足）。\n- ✗ 恰好反了：**搜索引擎**接受非正式、随意的查询；**数据库**需要形式化语言（SQL）和逻辑。\n- ✗ 搜索引擎大量使用**上下文**（位置、历史），所以“都忽略上下文”是错的。"
+   }
   },
   {
    "id": "pf-3",
@@ -382,7 +415,10 @@
     "Search engines are the only way to access information on the internet"
    ],
    "answer": 1,
-   "why": "Findability is what makes publishing worthwhile."
+   "why": {
+    "en-US": "The slides' argument: the Web can grow to billions of pages **because people can find what's published**. If content couldn't be found, there'd be little reason to publish it, and the Web wouldn't scale.\n\nAdvertising is how search engines make money, not why the Web scales; taxonomies and bookmarks (like early Yahoo! directories) don't scale to billions of pages; and search engines aren't the only access path (links, direct URLs, apps).",
+    "zh-CN": "课件的论点：Web 之所以能增长到数十亿网页，是**因为人们能找到发布的内容**。如果内容找不到，就没什么理由去发布，Web 也就无法扩展。\n\n广告是搜索引擎赚钱的方式，不是 Web 能扩展的原因；分类目录和书签（比如早期的 Yahoo! 目录）无法扩展到数十亿网页；搜索引擎也不是唯一的访问途径（链接、直接输入网址、App）。"
+   }
   },
   {
    "id": "pf-4",
@@ -405,7 +441,10 @@
     2,
     3
    ],
-   "why": "All four."
+   "why": {
+    "en-US": "All four are web-specific challenges listed in the slides:\n\n- **Performance**: answer in a fraction of a second (**response time**) for thousands of queries per second (**throughput**).\n- **Indexing speed**: index billions of pages, and new ones quickly.\n- **Freshness**: pages change constantly; the index must keep up (recrawling).\n- **Spam**: pages built to fool the ranking (keyword stuffing, link farms, cloaking) must be detected.\n\nClassic library IR worked on small, static, trustworthy collections and faced none of these at this scale.",
+    "zh-CN": "四个都是课件列出的 Web 特有挑战：\n\n- **性能**：在零点几秒内响应（**响应时间**），每秒处理数千个查询（**吞吐量**）。\n- **索引速度**：为数十亿网页建索引，新页面也要很快收录。\n- **新鲜度**：网页不断变化，索引必须跟上（重新爬取）。\n- **垃圾信息**：要识别为欺骗排序而构造的页面（关键词堆砌、链接农场、伪装）。\n\n传统的图书馆式 IR 面对的是小规模、静态、可信的集合，不会在这种规模上遇到这些问题。"
+   }
   },
   {
    "id": "pf-5",
@@ -427,7 +466,10 @@
     1,
     3
    ],
-   "why": "The offline (left) half."
+   "why": {
+    "en-US": "The architecture splits into an **indexing process** (preprocessing, done **before** queries, offline) and a **query process** (done **at query time**).\n\n- Preprocessing: **Text Acquisition** (crawling, feeds, conversion, document store), **Text Transformation** (parsing, stopping, stemming…), **Index Creation** ✓\n- Query time: **User Interaction**, **Ranking**, **Evaluation** (logs, analysis).\n\nAmong the options, the preprocessing steps are **Text Acquisition** and **Index Creation**.",
+    "zh-CN": "架构分为**索引过程**（预处理，在查询**之前**离线完成）和**查询过程**（在**查询时**进行）。\n\n- 预处理：**文本获取**（爬取、feed、格式转换、文档存储）、**文本转换**（解析、去停用词、词干提取…）、**索引创建** ✓\n- 查询时：**用户交互**、**排序**、**评估**（日志、分析）。\n\n选项中属于预处理的是**文本获取**和**索引创建**。"
+   }
   },
   {
    "id": "pf-6",
@@ -450,7 +492,10 @@
     2,
     3
    ],
-   "why": "Index inversion and text conversion happen offline."
+   "why": {
+    "en-US": "**User interaction** is the part of the query process that deals with the user directly:\n\n- **Query input & transformation**: spell checking, query suggestion, expansion ✓\n- **Results output**: displaying snippets/summaries and highlighting query words ✓\n- **Logging** queries and clicks to improve the system later ✓\n\n**Index inversion** and **text conversion** (e.g. PDF → text) are offline steps of the indexing process.",
+    "zh-CN": "**用户交互**是查询过程中直接与用户打交道的部分：\n\n- **查询输入与转换**：拼写检查、查询建议、扩展 ✓\n- **结果输出**：显示摘要/片段并高亮查询词 ✓\n- 记录查询和点击的**日志**，以便日后改进系统 ✓\n\n**索引倒排**和**文本转换**（比如 PDF → 文本）是索引过程中的离线步骤。"
+   }
   },
   {
    "id": "pf-7",
@@ -472,7 +517,10 @@
     0,
     2
    ],
-   "why": "Duplication 30–40%, 8+ links per page; content changes fast and much is user-generated."
+   "why": {
+    "en-US": "Web properties the slides highlight:\n\n- ✓ **Lots of duplication**: about **30–40%** of pages are (near-)duplicates (mirrors, copies, boilerplate).\n- ✓ **Highly linked**: more than **8 links per page** on average; that link structure is what PageRank and crawling exploit.\n- ✗ Content changes **fast** (news, social media), not slowly.\n- ✗ Much of it is **user-generated** (blogs, forums, social posts), and much is dynamic.",
+    "zh-CN": "课件强调的 Web 特点：\n\n- ✓ **大量重复**：约 **30–40%** 的网页是（近似）重复的（镜像、拷贝、模板内容）。\n- ✓ **链接密集**：平均每页**超过 8 个链接**；PageRank 和爬虫正是利用这种链接结构。\n- ✗ 内容变化**很快**（新闻、社交媒体），而不是很慢。\n- ✗ 大量内容是**用户生成**的（博客、论坛、社交帖子），而且很多是动态的。"
+   }
   },
   {
    "id": "pf-9",
@@ -495,7 +543,10 @@
     2,
     4
    ],
-   "why": "Short and misspelled."
+   "why": {
+    "en-US": "Web queries are typically:\n\n- ✓ **Short**: about **80% have fewer than 3 words** (\"weather irvine\").\n- ✓ Often **misspelled** (hence spell correction, \"did you mean…\").\n- ✗ Not long and specific, and they rarely use **precise terminology**: users often don't know the right terms.\n- ✗ Users almost never use **Boolean/logical operators** (AND, OR, quotes).\n\nThis is why engines must guess intent from very little input.",
+    "zh-CN": "Web 查询通常：\n\n- ✓ **很短**：约 **80% 少于 3 个词**（“weather irvine”）。\n- ✓ 经常有**拼写错误**（所以要拼写纠正，“您是不是要找…”）。\n- ✗ 不是又长又具体，也很少用**精确术语**：用户常常不知道该用什么词。\n- ✗ 用户几乎从不用**布尔/逻辑运算符**（AND、OR、引号）。\n\n所以搜索引擎必须从极少的输入中猜出意图。"
+   }
   },
   {
    "id": "pf-10",
@@ -514,7 +565,10 @@
     "Recall measures how relevant the first few hits are"
    ],
    "answer": 2,
-   "why": "Users look at the first page only, so the top results must be relevant. Choices 2 and 4 swap the two definitions."
+   "why": {
+    "en-US": "Definitions: **precision** = share of the returned results that are relevant; **recall** = share of all relevant documents that were returned.\n\nIn web search there are often millions of relevant pages and users look only at the **first page or two**, so what matters is that the **top results are relevant**: **precision (at the top ranks) matters more than recall**.\n\nChoices 2 and 4 swap the definitions: \"relevant hits out of all possible relevant documents\" is recall, and \"how relevant the first few hits are\" is precision (at k).",
+    "zh-CN": "定义：**准确率** = 返回结果中相关的比例；**召回率** = 所有相关文档中被返回的比例。\n\nWeb 搜索中相关网页常常有几百万个，而用户只看**前一两页**，所以关键是**排在前面的结果要相关**：**（前几名的）准确率比召回率更重要**。\n\n选项 2 和 4 把定义弄反了：“相关结果占所有可能相关文档的比例”是召回率，“前几个结果有多相关”是（前 k 名的）准确率。"
+   }
   },
   {
    "id": "pf-11",
@@ -537,7 +591,10 @@
     2,
     4
    ],
-   "why": "Fake sites and bot comments are spam."
+   "why": {
+    "en-US": "**SEO (search engine optimization)** = making your site rank better. Legitimate (\"white hat\") SEO improves the site for users:\n\n- ✓ Earning **good incoming links from reputable sites** (real endorsements).\n- ✓ Keeping content **current and well-organized**.\n- ✓ A **fast server** (page speed is a ranking signal and helps users).\n\nCreating **fake sites that link to you** (link farms) and **bot-generated comments/engagement** are spam (\"black hat\") and get penalized.",
+    "zh-CN": "**SEO（搜索引擎优化）** = 让自己的网站排名更好。正当的（“白帽”）SEO 是为用户改进网站：\n\n- ✓ 获得**来自可信网站的优质入链**（真实的推荐）；\n- ✓ 内容保持**及时更新、组织良好**；\n- ✓ **服务器速度快**（页面速度是排序信号，也对用户有益）。\n\n建**假网站来链接自己**（链接农场）和**用机器人刷评论/互动**都是垃圾手段（“黑帽”），会被惩罚。"
+   }
   },
   {
    "id": "pf-12",
@@ -556,7 +613,10 @@
     "Using a 302 redirect that sends users to a page different from the one shown to crawlers"
    ],
    "answer": 0,
-   "why": "B = keyword stuffing, C = link exchange, D = doorway page."
+   "why": {
+    "en-US": "**Cloaking** = serving **different content to the search-engine crawler than to human visitors**, usually by checking the User-Agent or IP: the crawler sees keyword-rich text that ranks well, people see something else (often spam).\n\nThe other options are different spam techniques:\n\n- repeating a keyword in hidden text = **keyword stuffing**;\n- reciprocal link exchanges = **link spam**;\n- redirecting users away from the page crawlers indexed = a **doorway page** trick.",
+    "zh-CN": "**伪装（cloaking）** = **给搜索引擎爬虫和给真人访客展示不同的内容**，通常通过检查 User-Agent 或 IP 实现：爬虫看到的是充满关键词、排名好的文本，人看到的是别的东西（往往是垃圾内容）。\n\n其他选项是别的作弊手法：\n\n- 在隐藏文本里重复关键词 = **关键词堆砌**；\n- 互换链接 = **链接作弊**；\n- 把用户重定向到与爬虫索引的不同的页面 = **门页（doorway page）**手法。"
+   }
   },
   {
    "id": "pq-stuff",
@@ -574,7 +634,10 @@
     "Include spam keywords in the META tags (and text)"
    ],
    "answer": 3,
-   "why": "Stuffing = repeated / misleading keywords."
+   "why": {
+    "en-US": "**Keyword stuffing** is a spam technique from the days when engines relied heavily on word frequency: pack a page with popular or misleading keywords, in **META tags** (`<meta name=\"keywords\">`), repeated over and over in the text, or hidden (white text on white background), so the page ranks for queries it doesn't really answer.\n\nServing different content by User-Agent is **cloaking**; trapping crawlers and copying sites are other things.",
+    "zh-CN": "**关键词堆砌**是搜索引擎严重依赖词频时代的一种作弊手法：在页面里塞满热门或误导性的关键词，放在 **META 标签**（`<meta name=\"keywords\">`）里、在正文中反复重复，或者隐藏起来（白底白字），让页面在它并不能回答的查询上排名靠前。\n\n按 User-Agent 给出不同内容是**伪装（cloaking）**；困住爬虫、复制网站是别的事。"
+   }
   },
   {
    "id": "pq-se",
@@ -592,7 +655,10 @@
     "Interpreting syntactic cues such as math equations"
    ],
    "answer": 2,
-   "why": "Engines use context heavily."
+   "why": {
+    "en-US": "The **false** statement is \"avoiding contextual information\". Popular engines **use context heavily**: your location (from IP), language, search history and account data all shape the results (\"restaurants\" → nearby ones).\n\nThe rest are real features: spell check (\"did you mean\"), guessing intent and linking to maps/images/news, and interpreting syntax like math expressions (typing \"2+2\" gives a calculator).",
+    "zh-CN": "**错误**的说法是“避免使用上下文信息”。主流搜索引擎**大量使用上下文**：你的位置（来自 IP）、语言、搜索历史和账号数据都会影响结果（搜 “restaurants” → 附近的餐馆）。\n\n其余都是真实的功能：拼写检查（“您是不是要找”）、猜测意图并链接到地图/图片/新闻、理解数学表达式等语法（输入 “2+2” 会出现计算器）。"
+   }
   },
   {
    "id": "q1-9",
@@ -634,7 +700,10 @@
      4
     ]
    ],
-   "why": "The IP address is not a URL part."
+   "why": {
+    "en-US": "Generic URL syntax: **scheme://authority/path?query#fragment**\n\n- **A = scheme**: the protocol, e.g. `https`.\n- **B = authority**: the host (optionally user@ and :port), e.g. `www.uci.edu:443`.\n- **C = path**: which resource on that host, e.g. `/~lopes/index.html`.\n- **D = query**: parameters after `?`, e.g. `q=java&page=2`.\n- **E = fragment**: after `#`, a spot inside the page; it is handled by the browser and never sent to the server.\n\nAn IP address can appear *as* the authority, but \"IP address\" is not one of the URL's parts.",
+    "zh-CN": "URL 的通用语法：**scheme://authority/path?query#fragment**\n\n- **A = scheme（协议）**：比如 `https`。\n- **B = authority（主机部分）**：主机名（可带 user@ 和 :端口），比如 `www.uci.edu:443`。\n- **C = path（路径）**：该主机上的哪个资源，比如 `/~lopes/index.html`。\n- **D = query（查询串）**：`?` 后面的参数，比如 `q=java&page=2`。\n- **E = fragment（片段）**：`#` 后面，指页面内的某个位置；由浏览器处理，不会发给服务器。\n\nIP 地址可以*充当* authority，但“IP 地址”本身不是 URL 的组成部分。"
+   }
   },
   {
    "id": "q2-1",
@@ -674,7 +743,11 @@
      "\\#top",
      4
     ]
-   ]
+   ],
+   "why": {
+    "en-US": "Split **https://www.google.com/search?q=java#top** by the URL syntax scheme://authority/path?query#fragment:\n\n| part | value |\n|---|---|\n| scheme | `https` |\n| hostname / authority | `www.google.com` |\n| path | `/search` |\n| query | `?q=java` (parameter q = java) |\n| fragment | `#top` (jump to the \"top\" anchor, browser-side only) |\n\n\"cache\" is not part of a URL.",
+    "zh-CN": "按 URL 语法 scheme://authority/path?query#fragment 拆分 **https://www.google.com/search?q=java#top**：\n\n| 部分 | 值 |\n|---|---|\n| scheme 协议 | `https` |\n| 主机名 / authority | `www.google.com` |\n| path 路径 | `/search` |\n| query 查询串 | `?q=java`（参数 q = java） |\n| fragment 片段 | `#top`（跳到 “top” 锚点，只在浏览器端处理） |\n\n“cache” 不是 URL 的组成部分。"
+   }
   },
   {
    "id": "q1-10",
@@ -697,7 +770,10 @@
     1,
     2
    ],
-   "why": "A URI identifies a resource: a URN (ISBN) or a URL. A bare title is not an identifier."
+   "why": {
+    "en-US": "A **URI** (Uniform Resource Identifier) is any string that **identifies** a resource with a standard scheme. It has two kinds:\n\n- **URL** (Locator): says **where** to get it, e.g. `http://www.ics.uci.edu/~lopes`, `rmi://filter.uci.edu`.\n- **URN** (Name): a persistent **name**, independent of location, e.g. an ISBN (`urn:isbn:0-486-2777-3`).\n\nSo the ISBN and both URLs are URIs. \"Pride and Prejudice\" is just a title: many things share it, and it follows no identifier scheme.",
+    "zh-CN": "**URI**（统一资源标识符）是用标准格式**标识**资源的字符串，分两类：\n\n- **URL**（定位符）：说明**在哪里**获取它，比如 `http://www.ics.uci.edu/~lopes`、`rmi://filter.uci.edu`。\n- **URN**（名称）：持久的**名字**，与位置无关，比如 ISBN（`urn:isbn:0-486-2777-3`）。\n\n所以 ISBN 和两个 URL 都是 URI。“Pride and Prejudice” 只是一个书名：很多东西都可以叫这个名字，它也不遵循任何标识符格式。"
+   }
   },
   {
    "id": "pq-url",
@@ -718,7 +794,10 @@
     1,
     2
    ],
-   "why": "An ISBN names a book (URN); it doesn't say where it is."
+   "why": {
+    "en-US": "A **URL** (Uniform Resource **Locator**) tells you **how and where** to retrieve a resource: a scheme (protocol) plus a location.\n\n- `http://www.ics.uci.edu/~lopes`: protocol http, host, path ✓\n- `rmi://filter.uci.edu`: protocol rmi (Java remote method invocation), host ✓\n- ISBN 0-486-2777-3: **names** a book but says nothing about where to get a copy; it's a **URN** (a URI, but not a URL).\n- \"Pride and Prejudice\": a title, not an identifier at all.",
+    "zh-CN": "**URL**（统一资源**定位符**）告诉你**如何、在哪里**获取资源：协议加位置。\n\n- `http://www.ics.uci.edu/~lopes`：http 协议、主机、路径 ✓\n- `rmi://filter.uci.edu`：rmi 协议（Java 远程方法调用）、主机 ✓\n- ISBN 0-486-2777-3：只是给一本书**命名**，没说去哪里拿到；它是 **URN**（属于 URI，但不是 URL）。\n- “Pride and Prejudice”：书名，根本不是标识符。"
+   }
   },
   {
    "id": "pf-13",
@@ -736,7 +815,10 @@
     "authority and fragment\\_id"
    ],
    "answer": 2,
-   "why": "Everything else is optional."
+   "why": {
+    "en-US": "In **scheme://domain:port/path?query_string#fragment_id**:\n\n- **scheme** (http, https, ftp…) is required: it says which protocol to use.\n- **domain** (host) is required: it says which server to contact.\n- **port** defaults per scheme (80 for http, 443 for https).\n- **path** defaults to `/`.\n- **query string** and **fragment** are optional extras.\n\nSo the mandatory pair is **scheme and domain**, e.g. `https://uci.edu` is a complete URL.",
+    "zh-CN": "在 **scheme://domain:port/path?query_string#fragment_id** 中：\n\n- **scheme**（http、https、ftp…）必需：说明用什么协议；\n- **domain**（主机）必需：说明连哪台服务器；\n- **port** 有默认值（http 是 80，https 是 443）；\n- **path** 默认是 `/`；\n- **query string** 和 **fragment** 是可选的。\n\n所以必需的是 **scheme 和 domain**，比如 `https://uci.edu` 就是一个完整的 URL。"
+   }
   },
   {
    "id": "pq-path",
@@ -752,7 +834,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "The path is /mycart/active."
+   "why": {
+    "en-US": "**False.** The **path** is everything after the host (authority) up to `?` or `#`. In `http://foo.com/mycart/active`:\n\n- scheme: `http`\n- host: `foo.com`\n- path: **`/mycart/active`**\n\n`/active` is only the last path segment.",
+    "zh-CN": "**错误。** **路径（path）**是主机（authority）之后、`?` 或 `#` 之前的全部内容。在 `http://foo.com/mycart/active` 中：\n\n- 协议：`http`\n- 主机：`foo.com`\n- 路径：**`/mycart/active`**\n\n`/active` 只是路径的最后一段。"
+   }
   },
   {
    "id": "q1-11",
@@ -774,7 +859,10 @@
     2,
     3
    ],
-   "why": "The four flavors of acquiring web data: crawling, targeted downloads, dumps, APIs."
+   "why": {
+    "en-US": "The slides list four ways (\"flavors\") to acquire data from the Web:\n\n1. **Crawling**: following links automatically.\n2. **Targeted downloads** of specific, known URLs.\n3. **Data dumps** published by companies and organizations (e.g. Wikipedia dumps, Common Crawl).\n4. **Web APIs** offered by sites (e.g. Twitter/X, GitHub APIs).\n\nThe Library of Congress is not one of the listed methods.",
+    "zh-CN": "课件列出了从 Web 获取数据的四种方式：\n\n1. **爬取**：自动沿着链接抓取；\n2. **定向下载**特定的、已知的 URL；\n3. 公司和组织发布的**数据转储（dump）**（比如 Wikipedia dump、Common Crawl）；\n4. 网站提供的 **Web API**（比如 Twitter/X、GitHub 的 API）。\n\n美国国会图书馆不在列出的方法里。"
+   }
   },
   {
    "id": "q1-12",
@@ -798,7 +886,10 @@
     0,
     2
    ],
-   "why": "A bot-specific group REPLACES the \\* group for that bot. (One older Quizlet set has this wrong.)"
+   "why": {
+    "en-US": "**robots.txt** is made of groups, each starting with `User-agent:`. A crawler uses **only the most specific group that names it**; the `User-agent: *` group applies only to bots with no group of their own. Groups are not combined.\n\n- Googlebot has its own group: `Disallow: /baz/a`.\n- So for Googlebot the `*` rules (`/foo`, `/bar`) **don't apply**: it **may crawl /foo and /bar** ✓ and **may not crawl /baz/a** ✓.\n\nEvery other bot follows `*` and stays out of /foo and /bar. (An older Quizlet set marks this wrong.)",
+    "zh-CN": "**robots.txt** 由若干组组成，每组以 `User-agent:` 开头。爬虫**只使用点了它名字的最具体的那一组**；`User-agent: *` 组只适用于没有专属组的爬虫。各组不会合并。\n\n- Googlebot 有自己的组：`Disallow: /baz/a`。\n- 所以对 Googlebot，`*` 组的规则（`/foo`、`/bar`）**不适用**：它**可以爬 /foo 和 /bar** ✓，**不能爬 /baz/a** ✓。\n\n其他所有爬虫遵循 `*` 组，不能爬 /foo 和 /bar。（有一套较早的 Quizlet 把这题答错了。）"
+   }
   },
   {
    "id": "pf-36",
@@ -821,7 +912,10 @@
     0,
     2
    ],
-   "why": "MyBot follows only its own group: /profiles/public/ is re-allowed by the longer match; /news and /index.html aren't blocked for it."
+   "why": {
+    "en-US": "Two rules of **robots.txt**:\n\n1. A bot follows **only its own group** (`User-agent: MyBot`); the `*` group (which blocks everything except /index.html) is for other bots.\n2. Within a group, the **most specific (longest) matching rule** wins, so `Allow: /profiles/public/` beats `Disallow: /profiles/`.\n\nFor MyBot:\n\n- `/profiles/userA/private_details.html`: matches `Disallow: /profiles/` → **blocked** ✓\n- `/profiles/public/userB_summary.html`: longer `Allow: /profiles/public/` → allowed\n- `/logs/september.txt`: `Disallow: /logs/` → **blocked** ✓\n- `/news/latest.html`, `/index.html`: no rule in MyBot's group → allowed",
+    "zh-CN": "**robots.txt** 的两条规则：\n\n1. 爬虫**只遵循自己的组**（`User-agent: MyBot`）；`*` 组（除 /index.html 外全部禁止）是给其他爬虫的。\n2. 组内**最具体（最长）的匹配规则**生效，所以 `Allow: /profiles/public/` 胜过 `Disallow: /profiles/`。\n\n对 MyBot：\n\n- `/profiles/userA/private_details.html`：匹配 `Disallow: /profiles/` → **禁止** ✓\n- `/profiles/public/userB_summary.html`：更长的 `Allow: /profiles/public/` → 允许\n- `/logs/september.txt`：`Disallow: /logs/` → **禁止** ✓\n- `/news/latest.html`、`/index.html`：MyBot 组里没有相关规则 → 允许"
+   }
   },
   {
    "id": "pf-15",
@@ -839,7 +933,10 @@
     "If a rule exists for a named bot, the User-agent: \\* rules override it"
    ],
    "answer": 2,
-   "why": "Honor-based, not formally standardized, and a named group wins."
+   "why": {
+    "en-US": "**robots.txt** is a plain-text file at a site's root (`/robots.txt`) that tells crawlers what **not** to crawl (`Disallow` / `Allow` per `User-agent`) and where the **sitemaps** are (`Sitemap:` lines).\n\nThe false statements:\n\n- It's **not security**: compliance is voluntary; a bad bot can ignore it.\n- The slides treat it as a **de facto convention** with no official standard (the IETF only published one, RFC 9309, in 2022, and many bots vary in what they accept).\n- A **named bot's group overrides** `User-agent: *` for that bot, not the other way round.",
+    "zh-CN": "**robots.txt** 是放在网站根目录（`/robots.txt`）的纯文本文件，告诉爬虫**不要**爬什么（按 `User-agent` 写 `Disallow` / `Allow`），以及**站点地图（sitemap）**在哪里（`Sitemap:` 行）。\n\n错误的说法：\n\n- 它**不是安全机制**：遵守是自愿的，恶意爬虫可以无视它；\n- 课件把它当作**事实上的约定**，没有官方标准（IETF 直到 2022 年才发布 RFC 9309，各爬虫支持的写法也不尽相同）；\n- 对某个爬虫，**点名它的组会覆盖** `User-agent: *` 组，而不是反过来。"
+   }
   },
   {
    "id": "q1-13",
@@ -856,7 +953,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "Politeness: limit the rate per host."
+   "why": {
+    "en-US": "**False.** Hundreds of requests per second to **one** site can overload its server, effectively a denial-of-service attack, and gets your crawler blocked.\n\n**Politeness** means limiting the request rate **per host** (e.g. one request every few seconds, or as `Crawl-delay` asks) and obeying robots.txt. Crawlers stay fast by fetching from **many different sites in parallel**, not by hammering one.",
+    "zh-CN": "**错误。** 每秒向**同一个**网站发几百个请求会让它的服务器过载，相当于拒绝服务攻击，你的爬虫也会被封。\n\n**礼貌性（politeness）**是指限制对**每个主机**的请求频率（比如每隔几秒一个请求，或按 `Crawl-delay` 的要求）并遵守 robots.txt。爬虫靠**并行抓取很多不同的网站**来保持速度，而不是猛攻一个网站。"
+   }
   },
   {
    "id": "q2-2",
@@ -873,7 +973,10 @@
     "No"
    ],
    "answer": 1,
-   "why": "Crawl many sites in parallel instead."
+   "why": {
+    "en-US": "**No.** Hitting one site as fast as possible is **impolite**: it can overload the server (like a denial-of-service attack) and get the crawler banned.\n\nTo crawl faster, keep the **per-host rate low** (a politeness delay between requests to the same host) and crawl **many hosts in parallel**, e.g. with many threads, each working on a different site.",
+    "zh-CN": "**不应该。** 尽可能快地猛抓一个网站是**不礼貌的**：会让服务器过载（像拒绝服务攻击），爬虫也会被封。\n\n要爬得更快，应保持**对每个主机的低频率**（对同一主机的请求之间留礼貌延迟），同时**并行爬很多主机**，比如用很多线程，每个线程负责不同的网站。"
+   }
   },
   {
    "id": "pq-wait",
@@ -889,7 +992,10 @@
     "No"
    ],
    "answer": 0,
-   "why": "That's politeness."
+   "why": {
+    "en-US": "**Yes.** Waiting between requests to the same host (a **politeness delay**, e.g. a few seconds, or whatever `Crawl-delay` in robots.txt asks for) keeps the crawler from overloading the server. In the A2 crawler that's the `time.sleep(self.config.time_delay)` line.",
+    "zh-CN": "**应该。** 对同一主机的请求之间要等待（**礼貌延迟**，比如几秒，或者 robots.txt 里 `Crawl-delay` 要求的时间），以免爬虫让服务器过载。A2 爬虫里就是 `time.sleep(self.config.time_delay)` 这一行。"
+   }
   },
   {
    "id": "pq-right",
@@ -905,7 +1011,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "Ethics and law: terms of use, robots.txt, trespass-to-chattels cases."
+   "why": {
+    "en-US": "**False.** Being publicly reachable doesn't give a crawler the **right** to take it. The slides cover:\n\n- **Terms of use** of a site may forbid automated collection;\n- **robots.txt** states what the owner does not want crawled;\n- **copyright** still applies to crawled content (only fair use like teaching, scholarship, criticism is allowed);\n- legal cases such as **trespass to chattels** (eBay v. Bidder's Edge), where heavy crawling that burdened servers was ruled unlawful.",
+    "zh-CN": "**错误。** 能公开访问不等于爬虫就有**权利**拿走。课件讲了：\n\n- 网站的**使用条款**可能禁止自动采集；\n- **robots.txt** 说明了所有者不希望被爬的内容；\n- 爬到的内容仍受**版权**保护（只有教学、学术、评论等合理使用才被允许）；\n- 判例如**侵扰动产（trespass to chattels）**（eBay 诉 Bidder's Edge），大量爬取给服务器造成负担被判违法。"
+   }
   },
   {
    "id": "q1-14",
@@ -922,7 +1031,11 @@
     "Scanning documents",
     "Web crawlers"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": {
+    "en-US": "A search engine's **text acquisition** component is what gathers the documents to index. For a **web** search engine that's the **web crawler**, which downloads pages by following links (plus feeds, sitemaps, etc.).\n\nDesktop crawlers (indexing a local file system) belong to desktop search, and scanning paper documents is digitization, not part of a web engine.",
+    "zh-CN": "搜索引擎的**文本获取**组件负责收集要建索引的文档。对 **Web** 搜索引擎来说，就是**网络爬虫**：沿着链接下载网页（还有 feed、sitemap 等）。\n\n桌面爬虫（索引本地文件系统）属于桌面搜索；扫描纸质文档是数字化，不属于 Web 搜索引擎。"
+   }
   },
   {
    "id": "q2-3",
@@ -945,7 +1058,10 @@
     0,
     2
    ],
-   "why": "No delay between requests."
+   "why": {
+    "en-US": "Line #15 is `time.sleep(self.config.time_delay)`: the crawler **pauses** after each page before fetching the next one. That pause is the **politeness delay**.\n\nWithout it:\n\n- the crawler fires requests back-to-back at the servers → **impolite** ✓;\n- it would be **faster**, by how much depends on how quickly the remote servers respond ✓.\n\nSo behavior definitely changes.",
+    "zh-CN": "第 15 行是 `time.sleep(self.config.time_delay)`：爬虫每抓完一页先**暂停**，再抓下一页。这个暂停就是**礼貌延迟**。\n\n去掉它：\n\n- 爬虫会连续不断地向服务器发请求 → **不礼貌** ✓；\n- 会爬得**更快**，快多少取决于远端服务器的响应速度 ✓。\n\n所以行为肯定会变。"
+   }
   },
   {
    "id": "q2-4",
@@ -965,7 +1081,10 @@
     "No changes in behavior"
    ],
    "answer": 0,
-   "why": "The URL is never marked complete, so it keeps being handed out."
+   "why": {
+    "en-US": "Line #14 is `self.frontier.mark_url_complete(tbd_url)`. The **frontier** is the set of URLs still to be crawled; marking a URL complete removes it from the to-do set (and records it as done).\n\nWithout that line the URL is **never marked done**, so `get_tbd_url()` keeps handing out the same URL(s) and the loop's stopping condition (\"frontier is empty\") is never reached: the crawl **never ends**.",
+    "zh-CN": "第 14 行是 `self.frontier.mark_url_complete(tbd_url)`。**frontier（待爬队列）**是还要爬的 URL 集合；把 URL 标记为完成，就是把它从待办中移除（并记为已完成）。\n\n没有这一行，URL **永远不会被标记为已完成**，`get_tbd_url()` 会不断返回同一个（些）URL，循环的停止条件（“frontier 为空”）永远达不到：爬取**永远不会结束**。"
+   }
   },
   {
    "id": "q2-5",
@@ -985,7 +1104,10 @@
     "The next URL is placed in the frontier"
    ],
    "answer": 1,
-   "why": "One URL, through the cache server."
+   "why": {
+    "en-US": "Line #7 is `resp = download(tbd_url, self.config, self.logger)`: it **downloads the one URL** just taken from the frontier (in A2, through the course's cache server) and returns the response.\n\nIt fetches a single page; adding URLs to the frontier happens later (lines #12–#13).",
+    "zh-CN": "第 7 行是 `resp = download(tbd_url, self.config, self.logger)`：**下载**刚从 frontier 取出的**那一个 URL**（在 A2 中经过课程的缓存服务器），并返回响应。\n\n它只抓一个页面；把 URL 加入 frontier 是后面第 12–13 行的事。"
+   }
   },
   {
    "id": "q2-6",
@@ -1004,7 +1126,11 @@
     "Check if the URL has been downloaded, and stop the crawler in that case",
     "Check if there are more URLs to download, and return from this function in that case"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": {
+    "en-US": "Lines #4–#6:\n\n```\nif not tbd_url:\n    self.logger.info(\"Frontier is empty. Stopping Crawler.\")\n    break\n```\n\n`get_tbd_url()` returns nothing when there are **no URLs left to download**; then the crawler logs it and **breaks out of the loop**, stopping. It doesn't check whether a URL was already downloaded.",
+    "zh-CN": "第 4–6 行：\n\n```\nif not tbd_url:\n    self.logger.info(\"Frontier is empty. Stopping Crawler.\")\n    break\n```\n\n**没有待下载的 URL** 时 `get_tbd_url()` 什么也不返回；这时爬虫记一条日志并**跳出循环**，停止运行。它并不检查某个 URL 是否已经下载过。"
+   }
   },
   {
    "id": "q2-7",
@@ -1023,7 +1149,11 @@
     "The next URL to be downloaded is picked from the frontier",
     "The URL that was just downloaded is removed from the frontier"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "Line #3, `tbd_url = self.frontier.get_tbd_url()`, takes the **next URL to be downloaded** (\"to be downloaded\" = tbd) from the **frontier**, the set of discovered but not yet crawled URLs.\n\nIt's not removed yet: that happens at line #14 (`mark_url_complete`) after the page has been processed.",
+    "zh-CN": "第 3 行 `tbd_url = self.frontier.get_tbd_url()` 从 **frontier**（已发现但尚未爬取的 URL 集合）中取出**下一个要下载的 URL**（tbd = to be downloaded）。\n\n此时它还没被移除：要等页面处理完后在第 14 行（`mark_url_complete`）才会。"
+   }
   },
   {
    "id": "pq-1213",
@@ -1041,7 +1171,11 @@
     "The page is stored",
     "The frontier is checked for duplicates"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": {
+    "en-US": "Lines #12–#13:\n\n```\nfor scraped_url in scraped_urls:\n    self.frontier.add_url(scraped_url)\n```\n\n`scraped_urls` are the links the **scraper** extracted from the page (line #11). Each one is **added to the frontier** so it will be crawled later. That's how the crawl expands beyond the seed URLs. (The frontier's `add_url` itself typically skips URLs it has already seen.)",
+    "zh-CN": "第 12–13 行：\n\n```\nfor scraped_url in scraped_urls:\n    self.frontier.add_url(scraped_url)\n```\n\n`scraped_urls` 是 **scraper** 从页面中提取出的链接（第 11 行）。每一个都被**加入 frontier**，之后再爬。爬虫就是这样从种子 URL 往外扩展的。（frontier 的 `add_url` 通常会跳过已经见过的 URL。）"
+   }
   },
   {
    "id": "q2-8",
@@ -1059,7 +1193,10 @@
     "A chain of URLs that may never end"
    ],
    "answer": 2,
-   "why": "E.g. an infinite calendar."
+   "why": {
+    "en-US": "A **crawler trap** is a set of URLs that a crawler can follow **forever** because the site generates new URLs endlessly, e.g.:\n\n- a **calendar** with a \"next month\" link on every page;\n- **session IDs** or other parameters that make every link look new;\n- ever-deepening paths like `/a/a/a/a/…` from relative-link bugs.\n\nUninteresting pages or non-HTML files are just things to filter, not traps.",
+    "zh-CN": "**爬虫陷阱**是一组能让爬虫**永远**爬下去的 URL，因为网站会无穷无尽地生成新 URL，比如：\n\n- 每页都有“下个月”链接的**日历**；\n- 让每个链接都像新链接的**会话 ID** 等参数；\n- 相对链接出错导致越来越深的路径，如 `/a/a/a/a/…`。\n\n无趣的页面或非 HTML 文件只是需要过滤的东西，不是陷阱。"
+   }
   },
   {
    "id": "q2-9",
@@ -1076,7 +1213,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "Most are accidental (calendars, session IDs)."
+   "why": {
+    "en-US": "**False.** Most crawler traps are **accidental**: a web calendar with infinite \"next month\" links, URLs with session IDs or sort/filter parameters that create endless variants, or broken relative links that keep nesting paths. Some are deliberate (spammers or sites punishing bad bots), but not all.",
+    "zh-CN": "**错误。** 大多数爬虫陷阱是**无意间**造成的：带无限“下个月”链接的网页日历，带会话 ID 或排序/筛选参数、能生成无数变体的 URL，或者不断嵌套路径的错误相对链接。有些是故意的（垃圾站或惩罚恶意爬虫的网站），但并非全部。"
+   }
   },
   {
    "id": "pq-trapbad",
@@ -1097,7 +1237,11 @@
     0,
     1,
     2
-   ]
+   ],
+   "why": {
+    "en-US": "Why **crawler traps** (endless chains of generated URLs) are bad:\n\n- **Hard to detect**: each URL looks legitimate and returns a valid page; you only see the pattern after many pages.\n- They keep the crawler **busy for no value**, wasting bandwidth, storage and time on near-identical pages.\n- They **delay or block** the crawl of other sites, since the frontier fills up with trap URLs.\n\nThey don't necessarily contain malware; most are just calendars or URL parameters.",
+    "zh-CN": "**爬虫陷阱**（无限生成的 URL 链）的坏处：\n\n- **难以发现**：每个 URL 看起来都正常、返回的也是有效页面；要爬很多页之后才看得出规律。\n- 让爬虫**白忙一场**，把带宽、存储和时间浪费在几乎相同的页面上。\n- **延迟甚至阻碍**对其他网站的爬取，因为 frontier 被陷阱 URL 塞满了。\n\n它们不一定含有恶意软件；大多只是日历或 URL 参数造成的。"
+   }
   },
   {
    "id": "q2-10",
@@ -1115,7 +1259,10 @@
     "The set of URLs that have been seen but not yet crawled"
    ],
    "answer": 2,
-   "why": "It starts as the seeds, but it isn't the seeds."
+   "why": {
+    "en-US": "The **frontier** is the crawler's to-do list: URLs that have been **seen** (discovered as links) but **not yet crawled**.\n\nIt starts out containing the **seed URLs**, but it isn't the same as the seeds: as pages are crawled, extracted links are added and crawled URLs are removed. Already-crawled URLs are tracked separately.",
+    "zh-CN": "**frontier（待爬边界）**是爬虫的待办清单：**已经见到**（作为链接被发现）但**还没爬**的 URL。\n\n它一开始装的是**种子 URL**，但它不等于种子：随着页面被爬取，提取出的链接被加入，爬完的 URL 被移除。已爬过的 URL 另外记录。"
+   }
   },
   {
    "id": "pf-14",
@@ -1132,7 +1279,11 @@
     "Web Spider",
     "Local Document Store"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "The **frontier** is the queue (or priority queue) of URLs waiting to be crawled. The crawler repeatedly takes a URL from the frontier, downloads it, and adds the links it finds back into the frontier.\n\nThe **seed list** is only the initial set of URLs; a **web spider** is another name for the crawler itself; the **document store** holds downloaded pages.",
+    "zh-CN": "**frontier** 是等待爬取的 URL 队列（或优先队列）。爬虫反复从 frontier 取一个 URL、下载它，再把找到的链接加回 frontier。\n\n**种子列表**只是最初的 URL 集合；**web spider（网络蜘蛛）**是爬虫本身的别称；**文档存储**保存下载下来的页面。"
+   }
   },
   {
    "id": "q2-11",
@@ -1150,7 +1301,10 @@
     "Internal server error"
    ],
    "answer": 0,
-   "why": "2xx success, 3xx redirect, 4xx client error, 5xx server error."
+   "why": {
+    "en-US": "HTTP status codes are grouped by the first digit:\n\n| class | meaning | examples |\n|---|---|---|\n| 1xx | informational | 100 Continue |\n| 2xx | success | 200 OK |\n| **3xx** | **redirection** | 301 Moved Permanently, 302 Found |\n| 4xx | client error | 403 Forbidden, 404 Not Found |\n| 5xx | server error | 500 Internal Server Error |\n\nA crawler that gets a 3xx should follow the `Location` header to the new URL.",
+    "zh-CN": "HTTP 状态码按首位数字分组：\n\n| 类别 | 含义 | 例子 |\n|---|---|---|\n| 1xx | 信息 | 100 Continue |\n| 2xx | 成功 | 200 OK |\n| **3xx** | **重定向** | 301 Moved Permanently、302 Found |\n| 4xx | 客户端错误 | 403 Forbidden、404 Not Found |\n| 5xx | 服务器错误 | 500 Internal Server Error |\n\n爬虫收到 3xx 时应按 `Location` 头跳到新 URL。"
+   }
   },
   {
    "id": "q2-12",
@@ -1167,7 +1321,11 @@
     "Redirects",
     "Page retrieved successfully"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": {
+    "en-US": "**2xx = success**: the request worked and the page was retrieved, most commonly **200 OK**. (3xx = redirect, 4xx = client error such as 404, 5xx = server error such as 500 Internal Server Error.)\n\nOnly a 2xx response has content the crawler should parse and index.",
+    "zh-CN": "**2xx = 成功**：请求成功、页面已取回，最常见的是 **200 OK**。（3xx = 重定向，4xx = 客户端错误如 404，5xx = 服务器错误如 500 Internal Server Error。）\n\n只有 2xx 响应的内容才是爬虫应该解析并建索引的。"
+   }
   },
   {
    "id": "pq-4xx",
@@ -1185,7 +1343,10 @@
     "302 Found"
    ],
    "answer": 2,
-   "why": "301 = moved permanently: update the URL instead."
+   "why": {
+    "en-US": "**404 Not Found** (a 4xx client error) means the resource **doesn't exist** at that URL, so the crawler should drop it from its index (and stop recrawling it).\n\n- 200 OK: page is fine, keep it.\n- **301 Moved Permanently**: the page moved; **update** the URL to the new location rather than deleting it.\n- 302 Found: a temporary redirect; keep the original URL.",
+    "zh-CN": "**404 Not Found**（4xx 客户端错误）表示该 URL 上的资源**不存在**，爬虫应把它从索引中删除（也不再重爬）。\n\n- 200 OK：页面正常，保留。\n- **301 Moved Permanently**：页面永久移走了，应**更新**为新地址，而不是删除。\n- 302 Found：临时重定向，保留原 URL。"
+   }
   },
   {
    "id": "q2-13",
@@ -1205,7 +1366,10 @@
     "No"
    ],
    "answer": 1,
-   "why": "It checks only the URL path, never the data (content type), and it rejects the HTML pages the crawler must read to find links to PDFs."
+   "why": {
+    "en-US": "**No.** `is_valid` only accepts URLs whose **path ends in `.pdf`**. Two problems:\n\n1. It checks the **URL, never the data**: a `.pdf` URL may return an HTML error page, and real PDFs are often served from URLs without the extension (`/download?id=42`). The reliable check is the response's **Content-Type** (`application/pdf`) or the file's first bytes (`%PDF`).\n2. It **rejects every HTML page**, but the crawler has to fetch HTML pages to **discover the links** to the PDFs, so the crawl would stall almost immediately.",
+    "zh-CN": "**不够。** `is_valid` 只接受**路径以 `.pdf` 结尾**的 URL。有两个问题：\n\n1. 它只检查 **URL，从不检查数据**：`.pdf` 结尾的 URL 可能返回 HTML 错误页，而真正的 PDF 常常在不带扩展名的 URL 上（`/download?id=42`）。可靠的做法是看响应的 **Content-Type**（`application/pdf`）或文件开头的字节（`%PDF`）。\n2. 它**拒绝了所有 HTML 页面**，但爬虫必须抓 HTML 页面才能**发现**指向 PDF 的**链接**，所以几乎马上就爬不下去了。"
+   }
   },
   {
    "id": "q2-14",
@@ -1222,7 +1386,11 @@
     "Because it was faster to get the pages from the cache server",
     "Because the Web servers don't recognize the User Agent we used"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": {
+    "en-US": "In Assignment 2 more than 100 student crawlers ran at once, many of them with bugs (no politeness delay, traps, re-downloading). Fetching directly from ICS web servers could have **overloaded the ICS network and servers**.\n\nThe course's **cache server** sat in between: crawlers fetched through it, so each page was downloaded from the real server only once and the instructors could control the load. Speed and user-agent recognition weren't the reason.",
+    "zh-CN": "作业 2 中有 100 多个学生爬虫同时运行，其中很多有 bug（没有礼貌延迟、陷入陷阱、重复下载）。直接从 ICS 网站服务器抓取可能会**让 ICS 网络和服务器过载**。\n\n课程的**缓存服务器**挡在中间：爬虫都通过它抓取，每个页面只从真实服务器下载一次，老师也能控制负载。原因不是速度，也不是 user-agent 识别。"
+   }
   },
   {
    "id": "q2-16",
@@ -1239,7 +1407,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "The deep web is what crawlers can't reach (logins, forms, scripts, unlinked), not \"encrypted\" content."
+   "why": {
+    "en-US": "**False.** The **deep web** is the (large) part of the web that ordinary crawlers **can't reach by following links**:\n\n- pages behind **logins** or paywalls;\n- content generated from **form submissions** / database queries (flight search results);\n- pages built by **client-side scripts**;\n- pages with **no incoming links**.\n\nIt has nothing to do with encryption: HTTPS pages are crawled every day. (The \"dark web\", reachable only via special software like Tor, is a different thing.)",
+    "zh-CN": "**错误。** **深网（deep web）**是普通爬虫**无法通过跟踪链接到达**的那（很大）一部分 Web：\n\n- 需要**登录**或付费才能看的页面；\n- 通过**提交表单** / 查询数据库生成的内容（如航班搜索结果）；\n- 由**客户端脚本**构建的页面；\n- **没有任何入链**的页面。\n\n它与加密无关：HTTPS 页面每天都在被爬取。（只有通过 Tor 等特殊软件才能访问的“暗网 dark web”是另一回事。）"
+   }
   },
   {
    "id": "pf-16",
@@ -1263,7 +1434,10 @@
     2,
     4
    ],
-   "why": "Why the basic algorithm is not enough."
+   "why": {
+    "en-US": "**Croft's basic crawler**: take a URL from the frontier, fetch it, parse it, add its links to the frontier, repeat. The slides use it to show why it isn't enough:\n\n- ✗ It fetches **one page at a time**, so it's **slow** (mostly waiting on the network).\n- ✗ It checks robots.txt (`permitsCrawl`) but has **no per-host delay**, so it can still hammer a server: not \"respects admins\" without reservations.\n- ✓ It **can get caught in traps** and infinite URL sequences.\n- ✗ It does **nothing about duplicate content**.\n- ✓ It **misses content created by client-side scripts** (it only reads the raw HTML).\n\nSo only the two weaknesses are true without reservations.",
+    "zh-CN": "**Croft 的基本爬虫**：从 frontier 取一个 URL，抓取、解析，把它的链接加入 frontier，重复。课件用它说明为什么这样还不够：\n\n- ✗ 它**一次只抓一页**，所以**很慢**（大部分时间在等网络）。\n- ✗ 它会检查 robots.txt（`permitsCrawl`），但**没有对每个主机的延迟**，仍可能猛抓服务器：谈不上毫无保留地“尊重管理员”。\n- ✓ 它**可能掉进陷阱**和无限的 URL 序列。\n- ✗ 它**完全不处理重复内容**。\n- ✓ 它会**漏掉客户端脚本生成的内容**（只读原始 HTML）。\n\n所以只有这两个缺点是毫无保留地正确的。"
+   }
   },
   {
    "id": "pf-17",
@@ -1282,7 +1456,11 @@
     "Check if the page can be crawled",
     "Get one URL from the queue"
    ],
-   "answer": 3
+   "answer": 3,
+   "why": {
+    "en-US": "**Basic crawl loop** (Croft):\n\n1. Initialize the queue (frontier) with **seed URLs**.\n2. **Get one URL from the queue.** ← first step of each iteration\n3. Check it can be crawled (robots.txt, already seen?).\n4. Fetch the page and store its representation.\n5. Extract its URLs and add new ones to the queue.\n6. Repeat from step 2 until the queue is empty.",
+    "zh-CN": "**基本爬取循环**（Croft）：\n\n1. 用**种子 URL** 初始化队列（frontier）；\n2. **从队列中取一个 URL**。← 每轮迭代的第一步\n3. 检查能否爬取（robots.txt、是否已见过）；\n4. 抓取页面并存储其表示；\n5. 提取其中的 URL，把新的加入队列；\n6. 回到第 2 步，直到队列为空。"
+   }
   },
   {
    "id": "pf-18",
@@ -1305,7 +1483,11 @@
     1,
     3,
     4
-   ]
+   ],
+   "why": {
+    "en-US": "The 1993 **\"Guidelines for Robot Writers\"** (Martijn Koster) ask bot authors to:\n\n- **Reconsider** whether a bot is needed at all;\n- **Be accountable**: identify the bot and give **contact information** so admins can reach you;\n- **Test locally** first, then expand the scope gradually;\n- **\"Walk, don't run\"**: don't hog servers or bandwidth;\n- **Obey robots.txt** (the robots exclusion standard), on every site, academic ones included.\n\nSo ignoring robots.txt on academic sites is the one that's not recommended.",
+    "zh-CN": "1993 年的 **《机器人编写者指南》**（Martijn Koster）要求爬虫作者：\n\n- **重新考虑**是否真的需要爬虫；\n- **负起责任**：表明爬虫身份，提供**联系方式**，让管理员能找到你；\n- **先在本地测试**，再逐步扩大范围；\n- **“走，别跑”**：不要霸占服务器或带宽；\n- **遵守 robots.txt**（机器人排除标准），所有网站都要遵守，学术网站也不例外。\n\n所以“在学术网站上无视 robots.txt”不是推荐做法。"
+   }
   },
   {
    "id": "pf-19",
@@ -1327,7 +1509,11 @@
     1,
     2,
     4
-   ]
+   ],
+   "why": {
+    "en-US": "**Fair use** (US copyright law) lets you reproduce part of a copyrighted work without permission for purposes such as **criticism, comment, news reporting, teaching, scholarship and research**. Courts weigh the purpose (commercial or not), the nature of the work, how much is used, and the effect on the market for the original.\n\nSo **teaching, scholarship and criticism** qualify. Reselling the whole work or building a competing product from it fails on purpose and market effect.",
+    "zh-CN": "**合理使用（fair use）**（美国版权法）允许在未经许可的情况下为了**评论、批评、新闻报道、教学、学术和研究**等目的复制受版权保护作品的一部分。法院会考虑：用途（是否商业）、作品性质、使用了多少、对原作品市场的影响。\n\n所以**教学、学术和批评**属于合理使用。转售整部作品，或用它做竞争产品，在用途和市场影响上都不符合。"
+   }
   },
   {
    "id": "pf-20",
@@ -1345,7 +1531,10 @@
     "To simplify parsing HTML"
    ],
    "answer": 0,
-   "why": "Crawling is I/O-bound."
+   "why": {
+    "en-US": "Crawling is **I/O-bound**: most of the time per page is spent **waiting** for DNS, the connection and the server's response, not computing. A single-threaded crawler sits idle during that wait.\n\nWith many **threads** (or async requests), hundreds of fetches are in flight at once, so the waiting overlaps and throughput rises by orders of magnitude. Threads don't give politeness or ordering (those need extra care, e.g. one host per thread), and they don't simplify parsing.",
+    "zh-CN": "爬取是 **I/O 密集型**的：每个页面的大部分时间都在**等待** DNS、建立连接和服务器响应，而不是在计算。单线程爬虫在等待时就闲着。\n\n用很多**线程**（或异步请求），可以同时进行数百个抓取，等待时间相互重叠，吞吐量提高几个数量级。线程不负责礼貌性和顺序（这些需要额外处理，比如每个线程负责一个主机），也不会简化解析。"
+   }
   },
   {
    "id": "pf-21",
@@ -1366,7 +1555,11 @@
    "answer": [
     0,
     2
-   ]
+   ],
+   "why": {
+    "en-US": "Large crawlers run on **many machines** because:\n\n- ✓ **Speed**: one machine can't fetch billions of pages fast enough (network, CPU, disk limits).\n- ✓ **Locality**: crawler machines in different regions sit **closer to the sites** they crawl, reducing network latency.\n\nNot reasons: it doesn't increase one machine's memory use usefully; spreading over IPs to **evade robots.txt** is unethical (robots.txt applies per bot, not per IP); total bandwidth is the same (or more), just spread out.",
+    "zh-CN": "大型爬虫运行在**很多台机器**上，因为：\n\n- ✓ **速度**：一台机器抓几十亿个页面不够快（受网络、CPU、磁盘限制）。\n- ✓ **就近**：分布在不同地区的爬虫机器**离要爬的网站更近**，网络延迟更低。\n\n不是原因的：它不会有意义地增加单机内存使用；用多个 IP **绕过 robots.txt** 是不道德的（robots.txt 针对的是爬虫，不是 IP）；总带宽不会减少（只是分散了）。"
+   }
   },
   {
    "id": "pq-next",
@@ -1384,7 +1577,10 @@
     "The highest-priority page on the highest-priority site in the frontier"
    ],
    "answer": 2,
-   "why": "Priority plus the per-host delay."
+   "why": {
+    "en-US": "A real crawler's frontier is a **priority queue organized by site**. The next page is:\n\n- the **highest-priority** page (by importance, freshness need, etc.)\n- on the **highest-priority site**\n- **among sites not contacted in the last N seconds**: the **politeness delay** rules out hosts that were hit too recently.\n\nPicking by priority alone (choice 4) would hammer the same top site again and again.",
+    "zh-CN": "真实爬虫的 frontier 是一个**按网站组织的优先队列**。下一个要爬的页面是：\n\n- **优先级最高**的页面（按重要性、需要更新的程度等）\n- 在**优先级最高的网站**上\n- **并且该网站在过去 N 秒内没被访问过**：**礼貌延迟**会排除刚访问过的主机。\n\n只按优先级挑（选项 4）会反复猛抓同一个热门网站。"
+   }
   },
   {
    "id": "pq-vert",
@@ -1401,7 +1597,11 @@
     "They ignore sites and pages outside the topic of interest",
     "They are less concerned with traps"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": {
+    "en-US": "A **vertical (focused) crawler** collects pages on **one topic** (e.g. recipes, medical research) instead of the whole web. It **ignores sites and pages outside that topic**, using a classifier or link context to decide what to follow.\n\nIt still must be **polite** and still faces **traps**; general web search engines use broad crawls, not vertical ones.",
+    "zh-CN": "**垂直（聚焦）爬虫**只收集**某一个主题**的页面（比如菜谱、医学研究），而不是整个 Web。它**忽略主题之外的网站和页面**，用分类器或链接上下文来决定跟踪哪些链接。\n\n它同样必须**有礼貌**，同样会遇到**陷阱**；通用 Web 搜索引擎用的是广泛爬取，不是垂直爬取。"
+   }
   },
   {
    "id": "pq-sitemap",
@@ -1416,7 +1616,11 @@
     "True",
     "False"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": {
+    "en-US": "**True.** A **sitemap** (an XML file, often referenced from robots.txt with a `Sitemap:` line) lists a site's URLs, each optionally with:\n\n- `<lastmod>`: last modification time;\n- `<changefreq>`: how often it changes (daily, weekly…);\n- `<priority>`: its relative importance within the site.\n\nIt helps crawlers **find pages** that may have no links to them and **decide when to recrawl**.",
+    "zh-CN": "**正确。** **站点地图（sitemap）**（一个 XML 文件，常在 robots.txt 里用 `Sitemap:` 行指出）列出网站的 URL，每个可以附带：\n\n- `<lastmod>`：最后修改时间；\n- `<changefreq>`：变化频率（每天、每周…）；\n- `<priority>`：在本站内的相对重要性。\n\n它帮助爬虫**发现**可能没有入链的页面，并**决定何时重爬**。"
+   }
   },
   {
    "id": "pq-time",
@@ -1434,7 +1638,10 @@
     "100,000 s"
    ],
    "answer": 1,
-   "why": "100,000 / 100 crawlers = 1,000 pages each × 1 s."
+   "why": {
+    "en-US": "The 100 crawlers work **in parallel** and split the work evenly:\n\n- pages per crawler = 100,000 / 100 = **1,000**\n- time per crawler = 1,000 pages × 1 s = **1,000 s** (about 17 minutes)\n\nSince they run at the same time, the whole job also takes **1,000 s**.",
+    "zh-CN": "100 个爬虫**并行**工作，平均分配任务：\n\n- 每个爬虫的页面数 = 100,000 / 100 = **1,000**\n- 每个爬虫的耗时 = 1,000 页 × 1 秒 = **1,000 秒**（约 17 分钟）\n\n它们同时运行，所以整个任务也是 **1,000 秒**。"
+   }
   },
   {
    "id": "pq-time2",
@@ -1452,7 +1659,10 @@
     "1M s"
    ],
    "answer": 1,
-   "why": "(1 + 10) s × 1,000 = 11,000 s ≈ 10,000."
+   "why": {
+    "en-US": "Each crawler still handles 100,000 / 100 = **1,000** valid pages, but now spends **1 s downloading + 10 s idle = 11 s** per page.\n\n1,000 × 11 s = **11,000 s** (about 3 hours), closest to **10,000 s**.\n\nThe point: bugs that waste time per page (traps, retries, sleeping too long) multiply the whole crawl's duration.",
+    "zh-CN": "每个爬虫仍然负责 100,000 / 100 = **1,000** 个有效页面，但现在每页要花 **1 秒下载 + 10 秒空闲 = 11 秒**。\n\n1,000 × 11 秒 = **11,000 秒**（约 3 小时），最接近 **10,000 秒**。\n\n要点：每页都浪费时间的 bug（陷阱、重试、睡眠过长）会成倍拉长整个爬取过程。"
+   }
   },
   {
    "id": "pq-ua",
@@ -1468,7 +1678,10 @@
     "The IP address of the client"
    ],
    "answer": 0,
-   "why": "Identify your bot honestly."
+   "why": {
+    "en-US": "The **User-Agent** is an HTTP request header: a string that identifies the **type of client** making the request, e.g. `Mozilla/5.0 … Chrome/120` for a browser or `Googlebot/2.1 (+http://www.google.com/bot.html)` for a crawler.\n\nA well-behaved crawler sends an honest user-agent with a contact URL, so site owners know who is crawling and robots.txt rules (`User-agent: …`) can target it. The IP address is a network-level detail, not the user-agent.",
+    "zh-CN": "**User-Agent** 是一个 HTTP 请求头：一个标识发出请求的**客户端类型**的字符串，比如浏览器的 `Mozilla/5.0 … Chrome/120`，或爬虫的 `Googlebot/2.1 (+http://www.google.com/bot.html)`。\n\n守规矩的爬虫会发送真实的 user-agent 并附上联系网址，让网站所有者知道谁在爬，robots.txt 的规则（`User-agent: …`）也能针对它。IP 地址是网络层的信息，不是 user-agent。"
+   }
   },
   {
    "id": "q2-15",
@@ -1491,7 +1704,10 @@
     0,
     4
    ],
-   "why": "CRC and BLAKE3 detect exact duplicates only."
+   "why": {
+    "en-US": "**Exact** vs **near** duplicates need different tools:\n\n- **CRC** (cyclic redundancy check) and **BLAKE3** (a cryptographic hash) give completely different values if even one byte changes, so they only find **exact** duplicates.\n- **Fingerprinting** (hash the document's word n-grams, keep a selected subset, compare the overlap of the selected sets) ✓\n- **Simhash** (a 64-bit fingerprint where similar documents get hashes that differ in few bits) ✓\n\nThose two are the **near-duplicate** methods. The \"document slope curve\" is a content-extraction idea (finding the main text block), not duplicate detection.",
+    "zh-CN": "**完全重复**和**近似重复**需要不同的工具：\n\n- **CRC**（循环冗余校验）和 **BLAKE3**（密码学哈希）只要改动一个字节，值就完全不同，所以只能发现**完全**重复。\n- **指纹法**（对文档的词 n-gram 做哈希，按规则选出一部分，比较选出集合的重叠度）✓\n- **Simhash**（64 位指纹，相似文档的哈希只差很少几位）✓\n\n这两个才是**近似重复**检测方法。“文档斜率曲线”是用来提取正文（找主要内容块）的思路，不是查重。"
+   }
   },
   {
    "id": "pq-crc",
@@ -1507,7 +1723,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "CRC is exact only."
+   "why": {
+    "en-US": "**False.** **Simhash** is designed so that **similar** documents get similar 64-bit fingerprints (few differing bits), so it detects near-duplicates. A **CRC** (cyclic redundancy check) changes completely when even one byte changes, so it detects only **exact** duplicates: two pages differing only in a timestamp get unrelated CRCs.",
+    "zh-CN": "**错误。** **Simhash** 的设计让**相似**的文档得到相似的 64 位指纹（只有少数几位不同），所以能发现近似重复。**CRC**（循环冗余校验）只要改动一个字节就完全不同，所以只能发现**完全**重复：两个只差一个时间戳的页面，CRC 毫无关联。"
+   }
   },
   {
    "id": "pq-cks",
@@ -1523,7 +1742,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "Collisions exist; a byte sum even ignores order."
+   "why": {
+    "en-US": "**False.** A **checksum** maps a file of any size to a short fixed-size number, so there are far more possible files than checksum values: **collisions** (different files, same checksum) must exist. Weak checksums collide easily: a simple **byte sum** gives the same value for any reordering of the bytes (\"ab\" and \"ba\").\n\nEqual checksums only make identical content *likely*; to be sure, compare the files or use a strong hash where collisions are astronomically rare.",
+    "zh-CN": "**错误。** **校验和**把任意大小的文件映射成一个固定长度的短数字，可能的文件远多于校验和的取值，所以必然存在**碰撞**（不同文件、相同校验和）。弱校验和很容易碰撞：简单的**字节求和**对字节的任何重排都得到同样的值（“ab” 和 “ba”）。\n\n校验和相同只说明内容*很可能*相同；要确认，就比较文件本身，或用碰撞极其罕见的强哈希。"
+   }
   },
   {
    "id": "pq-n2",
@@ -1539,7 +1761,10 @@
     "False"
    ],
    "answer": 0,
-   "why": "Every pair; fingerprints make each comparison cheap."
+   "why": {
+    "en-US": "**True.** In the **discovery** scenario you want **all pairs** of near-duplicates in a collection of N documents (as opposed to the *search* scenario: find near-duplicates of one given document). Comparing every pair is N(N − 1)/2 = **O(N²)** comparisons.\n\nFingerprints and simhash make each comparison cheap (compare small hashes, not full texts), and tricks like sorting or bucketing simhashes avoid most comparisons in practice.",
+    "zh-CN": "**正确。** **发现（discovery）**场景是要在 N 篇文档的集合里找出**所有**近似重复的文档对（区别于*搜索*场景：给定一篇文档找它的近似重复）。两两比较需要 N(N − 1)/2 = **O(N²)** 次比较。\n\n指纹和 simhash 让每次比较都很便宜（比较小哈希而不是全文），实际中还会用排序或分桶 simhash 的技巧避开大部分比较。"
+   }
   },
   {
    "id": "pq-nd",
@@ -1557,7 +1782,10 @@
     "By identical formatting and layout"
    ],
    "answer": 2,
-   "why": "E.g. more than 90% of the words the same."
+   "why": {
+    "en-US": "A **near-duplicate** is defined by a **similarity measure** between two documents plus a **threshold**: e.g. if more than 90% of their words (or shingles, or simhash bits) are the same, they count as near-duplicates.\n\nExact text matches define **exact** duplicates; identical ads or layout don't matter (two different articles can share a page template).",
+    "zh-CN": "**近似重复**由两篇文档之间的**相似度度量**加上一个**阈值**来定义：比如它们有超过 90% 的词（或 shingle、或 simhash 位）相同，就算近似重复。\n\n文本完全相同定义的是**完全**重复；广告或布局相同无关紧要（两篇不同的文章可以共用一个页面模板）。"
+   }
   },
   {
    "id": "pf-22",
@@ -1574,7 +1802,11 @@
     "ISO-8859-1, optimized for Western European languages",
     "A custom 8-bit encoding per language"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "**Unicode** assigns a code point to characters from virtually every writing system, including Greek and Egyptian hieroglyphs. **UTF-8** encodes those code points with a **variable length** of 1–4 bytes (ASCII stays 1 byte), so one encoding covers both scripts in one file.\n\n**ASCII** has only 128 characters (English); **ISO-8859-1** (Latin-1) covers Western European languages only; a custom 8-bit encoding per language can't mix scripts and nobody else could read it.",
+    "zh-CN": "**Unicode** 为几乎所有文字系统的字符都分配了码点，包括希腊文和埃及象形文字。**UTF-8** 用 1–4 个字节的**可变长度**编码这些码点（ASCII 仍是 1 字节），所以一种编码就能在同一个文件里同时表示两种文字。\n\n**ASCII** 只有 128 个字符（英文）；**ISO-8859-1**（Latin-1）只覆盖西欧语言；每种语言自定义 8 位编码无法混排，别人也读不了。"
+   }
   },
   {
    "id": "pf-23",
@@ -1592,7 +1824,10 @@
     "Run a conversion tool that outputs tagged HTML/XML"
    ],
    "answer": 3,
-   "why": "Conversion keeps the structure."
+   "why": {
+    "en-US": "Text acquisition includes **document conversion**: PDF, Word etc. are converted to a common format the indexer understands. Converting to **tagged HTML/XML** keeps the **structure** (headings, sections, bold), so later steps can weight heading words and build good snippets.\n\nStripping everything to plain ASCII would lose the headings (and non-ASCII characters); zipping and CRCs don't make text searchable.",
+    "zh-CN": "文本获取包括**文档转换**：把 PDF、Word 等转成索引器能处理的统一格式。转成**带标签的 HTML/XML** 能保留**结构**（标题、章节、粗体），后续步骤就能给标题词加权并生成好的摘要。\n\n全部剥成纯 ASCII 会丢掉标题（以及非 ASCII 字符）；压缩和算 CRC 都不能让文本可搜索。"
+   }
   },
   {
    "id": "pf-24",
@@ -1610,7 +1845,10 @@
     "A missing font"
    ],
    "answer": 2,
-   "why": "UTF-8 bytes read as Latin-1."
+   "why": {
+    "en-US": "Classic **mojibake**: \"ç\" is stored in **UTF-8** as two bytes, `C3 A7`. If software decodes those bytes as **Latin-1 / Windows-1252** (one byte per character), it shows `C3` = \"Ã\" and `A7` = \"§\", so \"ça\" becomes \"Ã§a\".\n\nIt's an **encoding mismatch** between writer and reader, not corruption (the bytes are intact) and not a font problem (a missing font shows boxes, not other letters).",
+    "zh-CN": "典型的**乱码（mojibake）**：“ç” 在 **UTF-8** 中存为两个字节 `C3 A7`。如果软件把这些字节按 **Latin-1 / Windows-1252**（每字节一个字符）解码，就显示成 `C3` = “Ã”、`A7` = “§”，于是 “ça” 变成了 “Ã§a”。\n\n这是写入方和读取方的**编码不一致**，不是文件损坏（字节完好），也不是字体问题（缺字体显示的是方框，而不是别的字母）。"
+   }
   },
   {
    "id": "pf-25",
@@ -1631,7 +1869,10 @@
     0,
     2
    ],
-   "why": "Big compound files (TREC Web) or BigTable, not one file per page."
+   "why": {
+    "en-US": "A search engine's **document store** keeps the crawled pages for snippets, re-indexing and analysis. Its requirements:\n\n- ✓ **Fast random access by URL** (e.g. a hash of the URL → file and offset), to build snippets for search results.\n- ✓ **Compression**, since billions of pages take huge space (and text compresses well).\n- ✗ **Transactions** across documents aren't needed: pages are written mostly once and updated independently.\n- ✗ **One file per page** is bad: billions of tiny files overwhelm the file system; pages are packed into large compound files (like the TREC Web format) or a system like BigTable.",
+    "zh-CN": "搜索引擎的**文档存储**保存爬下来的页面，用于生成摘要、重建索引和分析。它的要求：\n\n- ✓ **按 URL 快速随机访问**（比如 URL 的哈希 → 文件和偏移量），为搜索结果生成摘要。\n- ✓ **压缩**，因为数十亿网页占用巨大空间（而文本压缩效果很好）。\n- ✗ 不需要跨文档的**事务**：页面基本只写一次，各自独立更新。\n- ✗ **每页一个文件**很糟：数十亿个小文件会压垮文件系统；页面应打包进大的复合文件（如 TREC Web 格式）或 BigTable 这样的系统。"
+   }
   },
   {
    "id": "pq-bigfiles",
@@ -1648,7 +1889,11 @@
     "It eliminates compound formats",
     "It slows access to single pages"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "Every file open and every disk **seek** has a fixed cost (milliseconds) no matter how little you read. With one tiny file per page, that overhead dominates.\n\nPacking many pages into **a few large files** means fewer opens and seeks and long **sequential reads**, so seek time becomes small **relative to read time** and file-system overhead drops. Individual pages are still reachable quickly through an index of (file, offset).",
+    "zh-CN": "每次打开文件、每次磁盘**寻道**都有固定的开销（毫秒级），不管读多少数据。每页一个小文件时，这些开销就占了大头。\n\n把很多页面打包进**少数几个大文件**，打开和寻道的次数少了，读取变成长时间的**顺序读**，寻道时间**相对于读取时间**就很小，文件系统开销也降低了。单个页面仍可以通过（文件，偏移量）索引快速访问。"
+   }
   },
   {
    "id": "pf-26",
@@ -1665,7 +1910,11 @@
     "MD5 or SHA1 per document, compared",
     "Full pairwise text comparison"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": {
+    "en-US": "For **exact** duplicates, compute a **checksum or cryptographic hash** (MD5, SHA-1) of each document's content and compare: identical documents get identical hashes, and comparing short hashes is fast (sort them, or put them in a hash table). Good hashes make accidental collisions practically impossible.\n\nN-gram fingerprints and simhash are for **near**-duplicates; full pairwise text comparison is far too slow.",
+    "zh-CN": "找**完全**重复：对每篇文档的内容计算**校验和或密码学哈希**（MD5、SHA-1）再比较：完全相同的文档哈希值相同，比较短哈希又很快（排序或放进哈希表）。好的哈希几乎不可能意外碰撞。\n\nn-gram 指纹和 simhash 用于**近似**重复；两两比较全文太慢了。"
+   }
   },
   {
    "id": "pf-27",
@@ -1682,7 +1931,11 @@
     "Metadata: URL, server information, content type, dates",
     "Extracted keywords"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": {
+    "en-US": "The **TREC Web** format packs many crawled pages into one file, each wrapped like:\n\n```\n<DOC>\n<DOCNO>WTX001-B01-10</DOCNO>\n<DOCHDR>\nhttp://www.example.com/page.html\nHTTP/1.0 200 OK\nDate: …  Server: …  Content-type: text/html …\n</DOCHDR>\n<html> …the page… </html>\n</DOC>\n```\n\n`<DOCHDR>` holds the **metadata**: the URL and the HTTP response headers (server, content type, dates). The ID is in `<DOCNO>`; the HTML content follows the header.",
+    "zh-CN": "**TREC Web** 格式把很多爬下来的页面打包到一个文件里，每个页面是这样的结构：\n\n```\n<DOC>\n<DOCNO>WTX001-B01-10</DOCNO>\n<DOCHDR>\nhttp://www.example.com/page.html\nHTTP/1.0 200 OK\nDate: …  Server: …  Content-type: text/html …\n</DOCHDR>\n<html> …页面内容… </html>\n</DOC>\n```\n\n`<DOCHDR>` 里是**元数据**：URL 和 HTTP 响应头（服务器、内容类型、日期）。ID 在 `<DOCNO>` 里；HTML 内容跟在头部后面。"
+   }
   },
   {
    "id": "pf-28",
@@ -1700,7 +1953,10 @@
     "Not enough info"
    ],
    "answer": 0,
-   "why": "58/64 = 0.906."
+   "why": {
+    "en-US": "**Simhash** turns a document into a 64-bit fingerprint such that similar documents get fingerprints that differ in **few bits**. Similarity = fraction of identical bits.\n\n- identical bits = 64 − 6 = **58**\n- similarity = 58 / 64 ≈ **0.906**\n- 0.906 ≥ τ = 0.90 → **near-duplicates** ✓\n\nThat's the whole point of simhash: the share of matching bits approximates the documents' (cosine) similarity, so no exact match is needed.",
+    "zh-CN": "**Simhash** 把文档变成一个 64 位指纹，使相似的文档指纹只差**很少几位**。相似度 = 相同位的比例。\n\n- 相同的位 = 64 − 6 = **58**\n- 相似度 = 58 / 64 ≈ **0.906**\n- 0.906 ≥ τ = 0.90 → **近似重复** ✓\n\n这正是 simhash 的意义：相同位的比例近似反映文档的（余弦）相似度，所以不需要完全一致。"
+   }
   },
   {
    "id": "pf-29",
@@ -1718,7 +1974,10 @@
     "The section with the most outgoing links"
    ],
    "answer": 2,
-   "why": "The flat part of the cumulative tag curve."
+   "why": {
+    "en-US": "**Content extraction** separates a page's main text from navigation, ads and footers. Walk through the page's tokens and plot the **cumulative number of HTML tags** against token position:\n\n- menus, link lists and footers are **tag-heavy** → the curve rises steeply;\n- the main article is long text with **few tags** → the curve is nearly **flat** (the **plateau**).\n\nSo the main content is the region with the **fewest tags relative to the amount of text**.",
+    "zh-CN": "**正文提取**要把页面的主要文本与导航、广告、页脚分开。按顺序遍历页面的词元，画出**累计 HTML 标签数**随位置变化的曲线：\n\n- 菜单、链接列表、页脚**标签密集** → 曲线陡升；\n- 正文是长段文字、**标签很少** → 曲线几乎**平坦**（即**平台 plateau**）。\n\n所以正文就是**标签相对于文字最少**的那一段。"
+   }
   },
   {
    "id": "q1-16",
@@ -1736,7 +1995,10 @@
     "hello darling did you get my 3rd e mail"
    ],
    "answer": 3,
-   "why": "Alphanumeric runs, lower-cased; '-' splits e-mail."
+   "why": {
+    "en-US": "Homework 1's baseline **token** = a maximal run of **alphanumeric characters** (letters and digits), **lowercased**. Any other character (space, punctuation, hyphen) ends a token.\n\n\"Hello darling! Did you get my 3rd e-mail?\"\n\n- `Hello` → hello; `darling` (the `!` splits); `Did` → did; you; get; my\n- `3rd` stays one token (digits and letters are both alphanumeric)\n- `e-mail` → **e**, **mail** (the hyphen splits it)\n\nResult: **hello darling did you get my 3rd e mail**.",
+    "zh-CN": "作业 1 的基本**词元（token）** = 由**字母和数字**组成的最长连续串，并**转成小写**。其他任何字符（空格、标点、连字符）都会结束一个词元。\n\n“Hello darling! Did you get my 3rd e-mail?”\n\n- `Hello` → hello；`darling`（`!` 分隔）；`Did` → did；you；get；my\n- `3rd` 是一个词元（数字和字母都算字母数字）\n- `e-mail` → **e**、**mail**（连字符把它拆开）\n\n结果：**hello darling did you get my 3rd e mail**。"
+   }
   },
   {
    "id": "q2-19",
@@ -1771,7 +2033,10 @@
      3
     ]
    ],
-   "why": "\\#1 drops 500 but keeps one-letter tokens; #4 keeps 500 but drops one-letter tokens: no rule does either."
+   "why": {
+    "en-US": "Apply each token definition to \"O’Connor has a Ph.D., and works for IBM, a top 500 company.\":\n\n- **A** (alphanumeric runs): `’` and `.` split → O Connor has a Ph D and works for IBM a top **500** company → output 2.\n- **B** (alphanumerics + apostrophes + periods): keeps **O’Connor** and **Ph.D.** whole → none of the outputs.\n- **C** (two or more letters): drops one-letter tokens (O, a, D) and **500** (no letters) → Connor has Ph and works for IBM top company → output 3.\n\nOutput 1 drops 500 but keeps the one-letter tokens, and output 4 keeps 500 but drops them: no listed rule does either → **Other**.",
+    "zh-CN": "把每种词元定义用在 “O’Connor has a Ph.D., and works for IBM, a top 500 company.” 上：\n\n- **A**（字母数字串）：`’` 和 `.` 都会分隔 → O Connor has a Ph D and works for IBM a top **500** company → 输出 2。\n- **B**（字母数字 + 撇号 + 句点）：**O’Connor** 和 **Ph.D.** 保持完整 → 四个输出都不是。\n- **C**（两个及以上字母）：丢掉单字母词元（O、a、D）和 **500**（没有字母）→ Connor has Ph and works for IBM top company → 输出 3。\n\n输出 1 丢了 500 却保留单字母词元，输出 4 保留 500 却丢了单字母词元：列出的规则都做不到 → **其他**。"
+   }
   },
   {
    "id": "pq-hello",
@@ -1787,7 +2052,11 @@
     "No",
     "Maybe, it depends on your definition of a token"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": {
+    "en-US": "**It depends on the token definition** you choose. Tokenization rules are a design decision:\n\n- \"alphanumeric runs\" → the token is `hello` (the `!!` is dropped);\n- \"whitespace-separated strings\" → `hello!!` is one token;\n- a tokenizer that keeps punctuation as tokens → `hello`, `!`, `!`.\n\nThere's no universal definition, which is why every assignment states its own.",
+    "zh-CN": "**取决于你选的词元定义。** 分词规则是一种设计决定：\n\n- “字母数字串” → 词元是 `hello`（`!!` 被丢掉）；\n- “以空白分隔的字符串” → `hello!!` 是一个词元；\n- 把标点也当词元的分词器 → `hello`、`!`、`!`。\n\n没有通用的定义，所以每个作业都会写明自己的定义。"
+   }
   },
   {
    "id": "pq-hw1",
@@ -1803,7 +2072,11 @@
     "Text acquisition",
     "Text transformation"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": {
+    "en-US": "Homework 1 is **tokenization**: turning raw text into tokens (and counting them). In the search-engine architecture that belongs to **text transformation**, together with stopping, stemming, link extraction and so on, which sits between **text acquisition** (getting the documents, e.g. crawling) and **index creation**.",
+    "zh-CN": "作业 1 是**分词**：把原始文本变成词元（并计数）。在搜索引擎架构中，它属于**文本转换**，与去停用词、词干提取、链接提取等一起，位于**文本获取**（获取文档，比如爬取）和**索引创建**之间。"
+   }
   },
   {
    "id": "pq-count",
@@ -1822,7 +2095,10 @@
     "12"
    ],
    "answer": 2,
-   "why": "can t i corp apple ovo bear apple2 m33 bears m 33 apples bear ovo = 15 (most frequent: bear and ovo, 2 each)."
+   "why": {
+    "en-US": "Assignment 1's token = a run of **alphanumeric characters**, **lowercased**; everything else separates tokens.\n\n\"Can't i-corp APPle OvO Bear apple2 m33 bearS>.< m 33 apples bear ovo\"\n\n1 can · 2 t · 3 i · 4 corp · 5 apple · 6 ovo · 7 bear · 8 apple2 · 9 m33 · 10 bears · 11 m · 12 33 · 13 apples · 14 bear · 15 ovo\n\n**15 tokens** (\"Can't\" → can, t; \"i-corp\" → i, corp; \">.<\" produces nothing). The most frequent are *bear* and *ovo*, twice each.",
+    "zh-CN": "作业 1 的词元 = **字母数字**组成的连续串，**转小写**；其他字符都起分隔作用。\n\n“Can't i-corp APPle OvO Bear apple2 m33 bearS>.< m 33 apples bear ovo”\n\n1 can · 2 t · 3 i · 4 corp · 5 apple · 6 ovo · 7 bear · 8 apple2 · 9 m33 · 10 bears · 11 m · 12 33 · 13 apples · 14 bear · 15 ovo\n\n共 **15 个词元**（“Can't” → can、t；“i-corp” → i、corp；“>.<” 不产生词元）。出现最多的是 *bear* 和 *ovo*，各 2 次。"
+   }
   },
   {
    "id": "pq-tok3",
@@ -1840,7 +2116,10 @@
     "uci.edu is a top-10 domain-name didn't you know"
    ],
    "answer": 0,
-   "why": "Apostrophe removed → didnt; is, a, 10 too short."
+   "why": {
+    "en-US": "Rules: a token = alphanumeric run of **length ≥ 3**; **apostrophes are deleted** first (so they join the letters around them); other punctuation splits.\n\n\"uci.edu is a top-10 domain-name, didn't you know?\"\n\n- `uci.edu` → uci, edu ✓ (period splits)\n- `is`, `a` → too short ✗\n- `top-10` → top ✓, `10` too short ✗\n- `domain-name` → domain, name ✓\n- `didn't` → **didnt** ✓ (apostrophe removed, not split)\n- you, know ✓\n\nResult: **uci edu top domain name didnt you know**.",
+    "zh-CN": "规则：词元 = **长度 ≥ 3** 的字母数字串；先**删除撇号**（于是前后字母连在一起）；其他标点起分隔作用。\n\n“uci.edu is a top-10 domain-name, didn't you know?”\n\n- `uci.edu` → uci、edu ✓（句点分隔）\n- `is`、`a` → 太短 ✗\n- `top-10` → top ✓，`10` 太短 ✗\n- `domain-name` → domain、name ✓\n- `didn't` → **didnt** ✓（删掉撇号，而不是拆开）\n- you、know ✓\n\n结果：**uci edu top domain name didnt you know**。"
+   }
   },
   {
    "id": "pf-31",
@@ -1858,7 +2137,10 @@
     "dr, o, mAlley, … (case kept)"
    ],
    "answer": 1,
-   "why": "Every non-alphanumeric splits."
+   "why": {
+    "en-US": "A simple tokenizer: token = maximal run of **alphanumeric** characters, **lowercased**; every other character (space, apostrophe, hyphen, period) **splits**.\n\n- `Dr.` → dr\n- `O'Malley's` → o, malley, s\n- `80's` → 80, s\n- `rock-n-roll` → rock, n, roll\n- `Q4.` → q4\n\nSo option 2. Option 1 keeps apostrophes and hyphens, option 3 deletes apostrophes instead of splitting, option 4 keeps the case.",
+    "zh-CN": "简单分词器：词元 = **字母数字**组成的最长连续串，**转小写**；其他任何字符（空格、撇号、连字符、句点）都起**分隔**作用。\n\n- `Dr.` → dr\n- `O'Malley's` → o、malley、s\n- `80's` → 80、s\n- `rock-n-roll` → rock、n、roll\n- `Q4.` → q4\n\n所以是选项 2。选项 1 保留了撇号和连字符，选项 3 是删掉撇号而不是拆开，选项 4 保留了大小写。"
+   }
   },
   {
    "id": "pf-8",
@@ -1875,7 +2157,11 @@
     "Web Crawling and Page Ranking",
     "Tokenization (lexical analysis) and linguistic pre-processing"
    ],
-   "answer": 3
+   "answer": 3,
+   "why": {
+    "en-US": "Before building an inverted index the text goes through:\n\n1. **Tokenization (lexical analysis)**: split the character stream into tokens (words, numbers).\n2. **Linguistic pre-processing**: normalize tokens into index terms: lowercasing, removing stop words, stemming or lemmatization, handling hyphens and accents.\n\nThe resulting terms are what get indexed. Crawling, ranking and querying happen before or after, not as text processing.",
+    "zh-CN": "建倒排索引之前，文本要经过：\n\n1. **分词（词法分析）**：把字符流切分成词元（单词、数字）；\n2. **语言学预处理**：把词元规范化成索引词项：转小写、去停用词、词干提取或词形还原、处理连字符和重音符号。\n\n得到的词项才被建入索引。爬取、排序、查询发生在之前或之后，不属于文本处理。"
+   }
   },
   {
    "id": "pf-30",
@@ -1893,7 +2179,10 @@
     "\"computer\" ≈ 10× as frequent"
    ],
    "answer": 0,
-   "why": "r · P(r) ≈ c, so frequency ∝ 1/rank."
+   "why": {
+    "en-US": "**Zipf's law**: the frequency of the word of rank r is roughly proportional to **1/r**, i.e. **r × P(r) ≈ c** (a constant; c ≈ 0.1 for English). The 2nd most common word is about half as frequent as the 1st, the 10th about a tenth, and so on.\n\n- \"computer\", rank 50: frequency ≈ c / 50\n- \"science\", rank 100: frequency ≈ c / 100\n\nRatio = (c/50) / (c/100) = **2**, so \"computer\" is about **twice** as frequent.",
+    "zh-CN": "**齐普夫定律（Zipf's law）**：排名为 r 的词的频率大致与 **1/r** 成正比，即 **r × P(r) ≈ c**（常数；英语中 c ≈ 0.1）。第 2 常见的词频率约是第 1 的一半，第 10 的约是十分之一，依此类推。\n\n- “computer” 排名 50：频率 ≈ c / 50\n- “science” 排名 100：频率 ≈ c / 100\n\n比值 = (c/50) / (c/100) = **2**，所以 “computer” 的频率大约是 “science” 的**两倍**。"
+   }
   },
   {
    "id": "pf-32",
@@ -1910,7 +2199,11 @@
     "They help spelling correction",
     "They are essential for phrase queries like \"to be or not to be\""
    ],
-   "answer": 3
+   "answer": 3,
+   "why": {
+    "en-US": "**Stop words** are very frequent words (the, to, be, or, not) that carry little meaning on their own, so many systems drop them to shrink the index. The catch: some queries consist **only** of stop words or need them for meaning, like the phrase **\"to be or not to be\"**, \"The Who\" or \"flights to London\" vs \"from London\". Removing them makes such queries impossible to answer.\n\nThat's why modern web engines usually keep them (and rely on idf and compression). Their high frequency makes them poor relevance indicators, not good ones.",
+    "zh-CN": "**停用词**是极常见、本身含义很少的词（the、to、be、or、not），很多系统会删掉它们以缩小索引。问题是：有些查询**只**由停用词组成，或者需要它们来表达意思，比如短语 **“to be or not to be”**、“The Who”，或 “flights to London” 与 “from London” 的区别。删掉它们，这类查询就没法回答。\n\n所以现代 Web 搜索引擎通常保留它们（依靠 idf 和压缩）。它们频率高恰恰说明它们不是好的相关性指标。"
+   }
   },
   {
    "id": "pf-33",
@@ -1928,7 +2221,10 @@
     "It converts them to dictionary words run, run, run"
    ],
    "answer": 0,
-   "why": "A stemmer strips suffixes; it doesn't know irregular forms."
+   "why": {
+    "en-US": "A **stemmer** like Porter's applies **suffix-stripping rules** (e.g. remove -ing, -s, handle double consonants) without a dictionary:\n\n- running → run (strip -ing, undouble n)\n- runs → run (strip -s)\n- **ran** → ran: no suffix to strip, and the stemmer has no knowledge of irregular forms.\n\nMapping \"ran\" to \"run\" needs **lemmatization**, which uses a dictionary and morphological analysis. Stems also aren't always real words (e.g. \"analysi\").",
+    "zh-CN": "像 Porter 这样的**词干提取器**使用**去后缀规则**（比如去掉 -ing、-s，处理双写辅音），不用词典：\n\n- running → run（去 -ing，双写的 n 去掉一个）\n- runs → run（去 -s）\n- **ran** → ran：没有可去的后缀，词干提取器也不认识不规则变化。\n\n把 “ran” 变成 “run” 需要**词形还原（lemmatization）**，它要用词典和形态分析。词干也不一定是真实的词（比如 “analysi”）。"
+   }
   },
   {
    "id": "pf-34",
@@ -1948,7 +2244,11 @@
    "answer": [
     1,
     2
-   ]
+   ],
+   "why": {
+    "en-US": "To handle a multi-word concept such as **\"machine learning\"** you need to know the words appear **together, in order**:\n\n- ✓ **Word n-grams** (e.g. bigrams): index \"machine learning\" itself as a term.\n- ✓ A **positional index**: store word positions and check that \"learning\" is at \"machine\"'s position + 1.\n- ✗ **Character n-grams** (\"mac\", \"ach\"…) help with spelling and wildcard matching, not word-level phrases.\n- ✗ Indexing single words and \"hoping\" returns every document with both words anywhere, which is not a phrase match.",
+    "zh-CN": "要处理 **“machine learning”** 这样的多词概念，必须知道这些词**相邻且有序**地出现：\n\n- ✓ **词级 n-gram**（比如二元组）：把 “machine learning” 本身当作一个词项建索引。\n- ✓ **位置索引**：记录词的位置，检查 “learning” 是否在 “machine” 的位置 + 1 处。\n- ✗ **字符级 n-gram**（“mac”、“ach”…）用于拼写和通配符匹配，不是词级短语。\n- ✗ 只索引单个词再“碰运气”，会返回任何地方同时含这两个词的文档，不是短语匹配。"
+   }
   },
   {
    "id": "pq-stop",
@@ -1964,7 +2264,11 @@
     "The final words in sentences",
     "The lemmas of words"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": {
+    "en-US": "**Stop words** are the words that occur **very frequently** in a language (the, of, and, to, a, is…). Because they appear in almost every document they carry little information about what a document is about, so systems may remove them (a **stop list**) to save space and time. They're not \"the last word of a sentence\", and lemmas are dictionary forms, a different concept.",
+    "zh-CN": "**停用词**是一种语言中**出现极为频繁**的词（the、of、and、to、a、is…）。因为几乎每篇文档都有，它们几乎说明不了文档在讲什么，所以系统可能会删掉它们（用**停用词表**）来节省空间和时间。它们不是“句子的最后一个词”；词元（lemma）是词典形式，是另一个概念。"
+   }
   },
   {
    "id": "pq-stem",
@@ -1980,7 +2284,10 @@
     "Lemmatization"
    ],
    "answer": 0,
-   "why": "Non-word stems = stemming; lemmatization gives dictionary forms."
+   "why": {
+    "en-US": "**Stemming**: the output words are cut-off stems that **aren't real words** (analysi, revea, featur, ar, easili, visibl). That's typical of rule-based suffix stripping such as the Porter stemmer, which doesn't check a dictionary.\n\n**Lemmatization** would produce proper **dictionary forms** (analysis, reveal, feature, be, easily, visible).",
+    "zh-CN": "**词干提取（stemming）**：输出的是截断后的词干，**不是真正的单词**（analysi、revea、featur、ar、easili、visibl）。这是 Porter 这类基于规则的去后缀方法的典型结果，它不查词典。\n\n**词形还原（lemmatization）**会给出正确的**词典形式**（analysis、reveal、feature、be、easily、visible）。"
+   }
   },
   {
    "id": "pq-stemF",
@@ -1998,7 +2305,10 @@
     "Lemmatization removes inflection to get the dictionary form"
    ],
    "answer": 1,
-   "why": "Stemming is rule-based suffix stripping; lemmatization needs morphological analysis."
+   "why": {
+    "en-US": "Both **stemming** and **lemmatization** reduce morphological variants (run, runs, running) to one form, but differently:\n\n- **Stemming**: crude, **rule-based suffix chopping** (Porter); fast, no dictionary, **no morphological analysis**; output may not be a word.\n- **Lemmatization**: uses a vocabulary and **morphological analysis** (part of speech, irregular forms) to return the **dictionary form** (lemma): ran → run, better → good.\n\nSo \"stemming requires morphological analysis\" is the **false** statement; that's lemmatization.",
+    "zh-CN": "**词干提取**和**词形还原**都把词形变体（run、runs、running）归并成一种形式，但方式不同：\n\n- **词干提取**：粗略的、**基于规则的切后缀**（Porter）；快，不用词典，**不做形态分析**；结果可能不是单词。\n- **词形还原**：使用词表和**形态分析**（词性、不规则变化）得到**词典形式**（lemma）：ran → run，better → good。\n\n所以“词干提取需要形态分析”是**错误**的说法；那是词形还原。"
+   }
   },
   {
    "id": "q2-20",
@@ -2018,7 +2328,10 @@
     "There is no problem"
    ],
    "answer": 2,
-   "why": "It's extremely sparse: most cells are 0."
+   "why": {
+    "en-US": "A **term-document (incidence) matrix** has one row per term and one column per document, with 1 if the term occurs in the document. For a real collection that is, say, 500,000 terms × 1,000,000 documents = 5 × 10¹¹ cells, but each document contains only a few hundred distinct terms, so **over 99.9% of cells are 0**.\n\nStoring all those zeros is a huge **waste of memory**. The **inverted index** stores only the 1s: for each term, the list of documents containing it (its postings list).",
+    "zh-CN": "**词项-文档（关联）矩阵**每个词一行、每篇文档一列，词出现在文档中就记 1。真实的集合比如有 500,000 个词 × 1,000,000 篇文档 = 5 × 10¹¹ 个格子，但每篇文档只含几百个不同的词，所以**超过 99.9% 的格子是 0**。\n\n存这么多 0 是巨大的**内存浪费**。**倒排索引**只存 1：每个词对应包含它的文档列表（倒排记录表）。"
+   }
   },
   {
    "id": "q3-4",
@@ -2037,7 +2350,10 @@
     "page 1 and page 4"
    ],
    "answer": 0,
-   "why": "0011 AND 1010 = 0010."
+   "why": {
+    "en-US": "In an **incidence matrix**, each term's row is a bit vector over the documents (1 = the page contains the term). A Boolean **AND** is a bitwise AND of the rows.\n\n| page | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| information | 0 | 0 | 1 | 1 |\n| retrieval | 1 | 0 | 1 | 0 |\n| AND | 0 | 0 | **1** | 0 |\n\nOnly **page 3** has both terms.",
+    "zh-CN": "在**关联矩阵**中，每个词的那一行是关于各文档的位向量（1 = 该页包含这个词）。布尔 **AND** 就是对行做按位与。\n\n| 页面 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| information | 0 | 0 | 1 | 1 |\n| retrieval | 1 | 0 | 1 | 0 |\n| AND | 0 | 0 | **1** | 0 |\n\n只有**第 3 页**同时包含两个词。"
+   }
   },
   {
    "id": "pq-uciAND",
@@ -2055,7 +2371,10 @@
     "page 2 and page 3"
    ],
    "answer": 2,
-   "why": "0100 AND 0010 = 0000."
+   "why": {
+    "en-US": "In an **incidence matrix** each row is a bit vector over the pages (1 = contains the term), and Boolean AND = bitwise AND of the rows.\n\n| page | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| uci | 0 | 1 | 0 | 0 |\n| retrieval | 0 | 0 | 1 | 0 |\n| AND | 0 | 0 | 0 | 0 |\n\n\"uci\" is only on page 2 and \"retrieval\" only on page 3, so **no document** contains both.",
+    "zh-CN": "在**关联矩阵**中，每一行是关于各页面的位向量（1 = 包含该词），布尔 AND = 对行做按位与。\n\n| 页面 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| uci | 0 | 1 | 0 | 0 |\n| retrieval | 0 | 0 | 1 | 0 |\n| AND | 0 | 0 | 0 | 0 |\n\n“uci” 只在第 2 页，“retrieval” 只在第 3 页，所以**没有文档**同时包含两者。"
+   }
   },
   {
    "id": "pf-35",
@@ -2073,7 +2392,10 @@
     "D1, D2, D3"
    ],
    "answer": 0,
-   "why": "101 AND 110 = 100; 011 AND NOT 001 = 010; OR = 110."
+   "why": {
+    "en-US": "Treat each term's row as a bit vector over (D1, D2, D3) and evaluate the Boolean expression bitwise:\n\n- T1 AND T3 = 101 AND 110 = **100** (D1)\n- NOT T4 = NOT 001 = 110\n- T2 AND NOT T4 = 011 AND 110 = **010** (D2)\n- OR: 100 OR 010 = **110** → **D1, D2**\n\nD3 fails the first part (no T3) and the second part (it has T4).",
+    "zh-CN": "把每个词的行看作关于 (D1, D2, D3) 的位向量，按位计算布尔表达式：\n\n- T1 AND T3 = 101 AND 110 = **100**（D1）\n- NOT T4 = NOT 001 = 110\n- T2 AND NOT T4 = 011 AND 110 = **010**（D2）\n- OR：100 OR 010 = **110** → **D1, D2**\n\nD3 两部分都不满足：没有 T3，而且含有 T4。"
+   }
   },
   {
    "id": "q3-6",
@@ -2090,7 +2412,11 @@
     "A map with documents as keys and word lists as values",
     "A map with terms as keys and postings lists as values"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": {
+    "en-US": "An **inverted index** is a map from each **term** (the key) to its **postings list**: the list of documents that contain the term, usually sorted by document ID, optionally with counts and positions.\n\nIt is \"inverted\" because a document naturally lists its words (document → words, the forward index); the inverted index flips that to word → documents, which is what a search needs. It replaces the sparse term-document matrix by storing only the non-zero entries.",
+    "zh-CN": "**倒排索引**是从每个**词**（键）到它的**倒排记录表**的映射：包含该词的文档列表，通常按文档 ID 排序，还可以附带词频和位置。\n\n叫“倒排”是因为文档本来是列出自己包含的词（文档 → 词，即正排索引）；倒排索引把它反过来变成词 → 文档，这正是搜索所需要的。它只存非零项，取代了稀疏的词项-文档矩阵。"
+   }
   },
   {
    "id": "q3-7",
@@ -2109,7 +2435,10 @@
     "The URL"
    ],
    "answer": 1,
-   "why": "Counts and positions are optional extras."
+   "why": {
+    "en-US": "A **posting** is one entry in a term's postings list, describing one document the term occurs in. The minimum it must hold is the **document ID (docID)**, enough for Boolean retrieval.\n\nOptional extras add capabilities: the **term count (tf)** for ranking, **positions** for phrase and proximity queries, field/tag info for weighting. URLs are stored once in a separate docID → URL table, not in every posting.",
+    "zh-CN": "**倒排记录（posting）**是一个词的倒排记录表中的一项，描述该词出现在其中的一篇文档。它至少要包含**文档 ID（docID）**，这已足够做布尔检索。\n\n额外的信息带来额外的功能：**词频（tf）**用于排序，**位置**用于短语和邻近查询，字段/标签信息用于加权。URL 只在单独的 docID → URL 表里存一次，不放在每条记录里。"
+   }
   },
   {
    "id": "q3-8",
@@ -2127,7 +2456,10 @@
     "S1, S2, S3"
    ],
    "answer": 3,
-   "why": "Case folding: \"This\" in S3 is the same term."
+   "why": {
+    "en-US": "The **postings** of a term = the documents containing it. Before indexing, text is normalized, including **case folding** (lowercasing), so \"This\" and \"this\" become the same term.\n\n- S1: \"…searching for **this** error…\" ✓\n- S2: \"…not to be, **this** is the question.\" ✓\n- S3: \"**This** seems to do the trick.\" ✓ (after case folding)\n\nPostings: **S1, S2, S3**.",
+    "zh-CN": "一个词的**倒排记录** = 包含它的文档。建索引前要对文本做规范化，包括**大小写折叠**（转小写），所以 “This” 和 “this” 是同一个词。\n\n- S1：“…searching for **this** error…” ✓\n- S2：“…not to be, **this** is the question.” ✓\n- S3：“**This** seems to do the trick.” ✓（大小写折叠后）\n\n倒排记录：**S1, S2, S3**。"
+   }
   },
   {
    "id": "pq-to",
@@ -2145,7 +2477,10 @@
     "S3"
    ],
    "answer": 1,
-   "why": "\"To be or not to be\" and \"seems to do\"."
+   "why": {
+    "en-US": "The **postings** for \"to\" list every document containing it (each document once, however many times the word appears):\n\n- S1: \"I tried searching for this error but got me nowhere\": \"tried\" and \"for\" are not \"to\" ✗\n- S2: \"**To** be or not **to** be…\" ✓ (listed once)\n- S3: \"This seems **to** do the trick\" ✓\n\nPostings: **S2, S3**.",
+    "zh-CN": "“to” 的**倒排记录**列出所有包含它的文档（每篇只列一次，不管出现几次）：\n\n- S1：“I tried searching for this error but got me nowhere”：“tried”、“for” 都不是 “to” ✗\n- S2：“**To** be or not **to** be…” ✓（只列一次）\n- S3：“This seems **to** do the trick” ✓\n\n倒排记录：**S2, S3**。"
+   }
   },
   {
    "id": "q3-9",
@@ -2164,7 +2499,10 @@
     "26"
    ],
    "answer": 2,
-   "why": "Distinct lower-cased words; this, to, the are shared."
+   "why": {
+    "en-US": "The number of **terms** in the inverted index = the number of **distinct normalized words** (lowercased, punctuation removed) across all documents (the vocabulary).\n\n- S1: i, tried, searching, for, this, error, but, got, me, nowhere → **10**\n- S2 adds: to, be, or, not, is, the, question → **+7** (\"this\" already counted)\n- S3 adds: seems, do, trick → **+3** (\"this\", \"to\", \"the\" already counted)\n\nTotal: 10 + 7 + 3 = **20**. (26 would count every word occurrence.)",
+    "zh-CN": "倒排索引中**词项**的数量 = 所有文档中**不同的规范化词**的个数（转小写、去标点），即词表大小。\n\n- S1：i, tried, searching, for, this, error, but, got, me, nowhere → **10**\n- S2 新增：to, be, or, not, is, the, question → **+7**（“this” 已算过）\n- S3 新增：seems, do, trick → **+3**（“this”、“to”、“the” 已算过）\n\n合计：10 + 7 + 3 = **20**。（26 是把每次出现都算上了。）"
+   }
   },
   {
    "id": "pq-champ",
@@ -2182,7 +2520,10 @@
     "S2"
    ],
    "answer": 1,
-   "why": "Champion ≠ Champions without stemming."
+   "why": {
+    "en-US": "With exact matching after case folding but **no stemming**, \"Champions\" and \"Champion\" are **different terms**.\n\n- S1: \"…with you, **Champions**.\" ✓\n- S2: \"…prosper, **Champion**.\" ✗ (singular, a different term)\n- S3: \"**Champions** are not made in gyms…\" ✓\n\nPostings: **S1, S3**. A stemmer would reduce both to \"champion\" and add S2.",
+    "zh-CN": "做了大小写折叠但**没有词干提取**时，“Champions” 和 “Champion” 是**不同的词**。\n\n- S1：“…with you, **Champions**.” ✓\n- S2：“…prosper, **Champion**.” ✗（单数，是另一个词）\n- S3：“**Champions** are not made in gyms…” ✓\n\n倒排记录：**S1, S3**。用了词干提取器，两者都会变成 “champion”，S2 也会被加进来。"
+   }
   },
   {
    "id": "pq-posting",
@@ -2199,7 +2540,10 @@
     "A web page retrieved by the crawler"
    ],
    "answer": 1,
-   "why": "At least the docID; maybe counts, positions."
+   "why": {
+    "en-US": "A **posting** is one entry in an inverted index's postings list: it records **one occurrence context of a term in one document**: at least the **document ID**, and optionally the term frequency, positions, or field (title/bold) where it appears.\n\nThe inverted index is the whole map (term → postings list); a web page fetched by the crawler is a document, not a posting.",
+    "zh-CN": "**倒排记录（posting）**是倒排索引中倒排记录表的一项：它记录**一个词在一篇文档中出现的情况**：至少有**文档 ID**，还可以有词频、位置，或出现的字段（标题/粗体）。\n\n倒排索引是整个映射（词 → 倒排记录表）；爬虫抓到的网页是文档，不是 posting。"
+   }
   },
   {
    "id": "q3-10",
@@ -2218,7 +2562,10 @@
     "Important Announcement Do not bypass the cache"
    ],
    "answer": 3,
-   "why": "Headings and bold get extra weight."
+   "why": {
+    "en-US": "In Assignment 3 (the search engine), words in **important HTML tags** (headings `<h1>`–`<h3>`, `<b>`/`<strong>`, `<title>`) should get **extra weight**, because authors put the key information there.\n\nHere `<h1>Important Announcement</h1>` is a heading and `<strong>Do not bypass the cache</strong>` is bold, so both phrases are more important: **\"Important Announcement Do not bypass the cache\"**. The `<p>` text is normal body text.",
+    "zh-CN": "在作业 3（搜索引擎）中，出现在**重要 HTML 标签**里的词（标题 `<h1>`–`<h3>`、`<b>`/`<strong>`、`<title>`）应该获得**额外权重**，因为作者会把关键信息放在那里。\n\n这里 `<h1>Important Announcement</h1>` 是标题，`<strong>Do not bypass the cache</strong>` 是粗体，所以两段都更重要：**“Important Announcement Do not bypass the cache”**。`<p>` 中的是普通正文。"
+   }
   },
   {
    "id": "pq-3types",
@@ -2242,7 +2589,10 @@
     2,
     3
    ],
-   "why": "Folding tags into terms isn't reasonable."
+   "why": {
+    "en-US": "Goal: record, for each occurrence, whether the word was in a **header, bold, or normal** text, so ranking can weight them differently. Reasonable options:\n\n1. **Three postings lists per term** (one per type) ✓\n2. A **field in each posting** saying the type ✓\n3. **Extent lists**: for each document, the position ranges (extents) covered by each tag; combined with word positions they tell you the type ✓\n4. **Three separate indexes** (header index, bold index, normal index) ✓\n\nFolding tags into the terms (\"h1:cache\") is not reasonable: the same word becomes several unrelated terms, so plain queries stop matching and the vocabulary blows up.",
+    "zh-CN": "目标：对每次出现记录这个词是在**标题、粗体还是普通**文本中，以便排序时给不同权重。合理的做法：\n\n1. **每个词三个倒排记录表**（每种类型一个）✓\n2. **在每条倒排记录里加一个字段**标明类型 ✓\n3. **范围列表（extent lists）**：记录每篇文档中每种标签覆盖的位置区间，再结合词的位置就能知道类型 ✓\n4. **三个独立的索引**（标题索引、粗体索引、普通索引）✓\n\n把标签并进词里（“h1:cache”）不合理：同一个词变成几个不相关的词项，普通查询就匹配不上了，词表也会膨胀。"
+   }
   },
   {
    "id": "q3-11",
@@ -2267,7 +2617,10 @@
     1,
     4
    ],
-   "why": "One in-memory hash table, all documents at once."
+   "why": {
+    "en-US": "This indexer reads **all** the documents it is given and adds every token to **one in-memory hash table** (term → postings), writing the index only at the end.\n\n- ✓ It processes **all documents** it is given, not small batches.\n- ✓ It **won't work for large enough data**: the hash table grows with the collection until RAM runs out.\n- ✗ The index is held **in memory**, not on disk.\n- ✗ Terms are keys of a hash table (map), not placed in lists.\n\nThe fix is batching with partial indexes written to disk, then merging.",
+    "zh-CN": "这个索引器读入给它的**全部**文档，把每个词元加进**一个内存中的哈希表**（词 → 倒排记录），最后才写出索引。\n\n- ✓ 它处理给它的**所有文档**，不是小批量处理。\n- ✓ **数据足够大时它就不行了**：哈希表随集合增长，直到内存耗尽。\n- ✗ 索引放在**内存**里，不在磁盘上。\n- ✗ 词是哈希表（映射）的键，不是放在列表里。\n\n解决办法是分批处理，把部分索引写到磁盘，最后合并。"
+   }
   },
   {
    "id": "q3-12",
@@ -2287,7 +2640,10 @@
     "Write and update postings directly on a file, bypassing memory"
    ],
    "answer": 1,
-   "why": "Partial indexes + multi-way merge."
+   "why": {
+    "en-US": "Yes. This is how **BSBI/SPIMI**-style indexing works:\n\n1. Index documents until memory is (nearly) full.\n2. Sort the in-memory hash table by term and **write it to disk** as a **partial index**; empty the table.\n3. Repeat for the next batch.\n4. At the end, **multi-way merge** the sorted partial indexes into one final index, streaming through them sequentially.\n\nWriting postings directly into one file (option 3) would need random disk updates for every token, which is extremely slow.",
+    "zh-CN": "可以。这就是 **BSBI/SPIMI** 类索引构建的方法：\n\n1. 一直建索引，直到内存（快要）满了；\n2. 把内存中的哈希表按词排序，作为**部分索引写到磁盘**，然后清空哈希表；\n3. 对下一批文档重复；\n4. 最后把排好序的部分索引做**多路归并**，顺序读取，合并成一个最终索引。\n\n直接在一个文件里写和更新倒排记录（选项 3）意味着每个词元都要随机写磁盘，极慢。"
+   }
   },
   {
    "id": "q3-13",
@@ -2303,7 +2659,11 @@
     "True",
     "False"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": {
+    "en-US": "**True.** From Jeff Dean's \"Latency numbers every programmer should know\" (2020 version, lecture 16/17 slides):\n\n- read 1 MB sequentially from **memory**: **3 µs**\n- read 1 MB sequentially from **disk (HDD)**: **825 µs** (SSD: 49 µs)\n\nMemory is roughly **275× faster** than a hard disk, which is why indexers keep as much as possible in RAM and read disk in big sequential chunks.",
+    "zh-CN": "**正确。** 根据Jeff Dean 的“每个程序员都应该知道的延迟数字”（2020 版，第 16/17 讲课件）：\n\n- 从**内存**顺序读 1 MB：**3 µs**\n- 从**磁盘（HDD）**顺序读 1 MB：**825 µs**（SSD：49 µs）\n\n内存大约比硬盘快 **275 倍**，所以索引器尽量把数据放在内存里，读磁盘时一次顺序读一大块。"
+   }
   },
   {
    "id": "q3-14",
@@ -2319,7 +2679,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "Several orders of magnitude (ms vs ns)."
+   "why": {
+    "en-US": "**False.** From Jeff Dean's \"Latency numbers every programmer should know\" (2020 version, lecture 16/17 slides): a **disk seek** (moving the read head to a new position) takes up to **2 ms = 2,000,000 ns**; a **main memory reference** takes **50–75 ns**. That's roughly **30,000× slower**, several orders of magnitude, not 10×.\n\nThis gap is why index construction avoids random disk access and works in large sequential reads and writes.",
+    "zh-CN": "**错误。** 根据Jeff Dean 的“每个程序员都应该知道的延迟数字”（2020 版，第 16/17 讲课件）：一次**磁盘寻道**（把读写头移到新位置）最多 **2 ms = 2,000,000 ns**；一次**内存访问** **50–75 ns**。大约慢 **30,000 倍**，差好几个数量级，不是 10 倍。\n\n正是这个差距，让建索引时要避免随机访问磁盘，而采用大块的顺序读写。"
+   }
   },
   {
    "id": "pq-2x",
@@ -2335,7 +2698,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "Roughly 20–300×."
+   "why": {
+    "en-US": "**False.** From Jeff Dean's \"Latency numbers every programmer should know\" (2020 version, lecture 16/17 slides): reading 1 MB sequentially takes **3 µs from memory** versus **825 µs from a hard disk**, about **275×** faster from memory (even an SSD at 49 µs is ~16× slower than memory), not 2×.",
+    "zh-CN": "**错误。** 根据Jeff Dean 的“每个程序员都应该知道的延迟数字”（2020 版，第 16/17 讲课件）：顺序读 1 MB，**内存 3 µs**，**硬盘 825 µs**，内存大约快 **275 倍**（即使 SSD 的 49 µs 也比内存慢约 16 倍），不是 2 倍。"
+   }
   },
   {
    "id": "q3-15",
@@ -2356,7 +2722,10 @@
     "O(N³)"
    ],
    "answer": 2,
-   "why": "Docids.Values() is a linear scan of all URLs so far."
+   "why": {
+    "en-US": "For each of the **N** documents, the code looks up whether the URL already has a docID using `Docids.Values()`, which **scans every URL seen so far**, a linear O(i) search for the i-th document instead of an O(1) hash lookup.\n\nTotal: 1 + 2 + … + N = N(N + 1)/2 → **O(N²)**.\n\nFix: keep a map URL → docID so each lookup is O(1), making the whole loop O(N).",
+    "zh-CN": "对 **N** 篇文档中的每一篇，代码用 `Docids.Values()` 查这个 URL 是否已有 docID，这会**扫描目前为止见过的所有 URL**，对第 i 篇文档是 O(i) 的线性查找，而不是 O(1) 的哈希查找。\n\n总计：1 + 2 + … + N = N(N + 1)/2 → **O(N²)**。\n\n修复：维护一个 URL → docID 的映射，每次查找 O(1)，整个循环就是 O(N)。"
+   }
   },
   {
    "id": "q3-19",
@@ -2373,7 +2742,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "Every random update becomes a disk seek."
+   "why": {
+    "en-US": "**False.** Using a disk file as if it were RAM means every token's update (\"append docID to this term's postings\") becomes a **random disk write** somewhere in a multi-terabyte file. A disk seek takes up to ~2 ms, tens of thousands of times a memory access (50–75 ns), so billions of updates would take weeks to years.\n\nThe workable approach is to build **partial indexes in memory**, write each one sequentially, and merge them sequentially at the end.",
+    "zh-CN": "**错误。** 把磁盘文件当内存用，意味着每个词元的更新（“把 docID 追加到这个词的倒排记录里”）都变成在数 TB 文件中某处的**随机磁盘写**。一次磁盘寻道最多约 2 ms，是内存访问（50–75 ns）的数万倍，几十亿次更新要花上几周到几年。\n\n可行的做法是**在内存中构建部分索引**，逐个顺序写到磁盘，最后再顺序合并。"
+   }
   },
   {
    "id": "q3-20",
@@ -2390,7 +2762,11 @@
     "Re-create the index from scratch at intervals",
     "Large temporary indexes on disk, merged from time to time"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": {
+    "en-US": "The slides' strategy for a **dynamic** collection:\n\n- Keep the big **main index** on disk.\n- New and changed pages go into a **small auxiliary index in memory**.\n- **Search both** and merge the results (and filter out deleted documents with an invalidation list).\n- When the auxiliary index gets large, **merge it into the main index**.\n\nRebuilding from scratch leaves the index stale between rebuilds; large temporary indexes on disk make every search slower.",
+    "zh-CN": "课件中针对**动态**集合的策略：\n\n- 大的**主索引**放在磁盘上；\n- 新增和修改的页面放进一个**内存中的小辅助索引**；\n- **两个索引都查**，合并结果（并用失效列表过滤掉已删除的文档）；\n- 辅助索引变大时，**把它合并进主索引**。\n\n定期从头重建，在两次重建之间索引是过时的；磁盘上的大临时索引会让每次搜索都变慢。"
+   }
   },
   {
    "id": "pf-37",
@@ -2407,7 +2783,11 @@
     "It can't store positions",
     "The matrix is far too sparse, wasting memory"
    ],
-   "answer": 3
+   "answer": 3,
+   "why": {
+    "en-US": "A **Boolean incidence matrix** has a cell for every (term, document) pair. At web scale: millions of terms × billions of documents = ~10¹⁶ cells, yet each document uses only a few hundred terms, so almost every cell is 0. Even at 1 bit per cell that's petabytes of mostly zeros.\n\nThe problem is the matrix's **sparsity**, not the cost of RAM. An inverted index stores only the non-zero entries.",
+    "zh-CN": "**布尔关联矩阵**为每个（词，文档）对都留一个格子。在 Web 规模下：数百万个词 × 数十亿篇文档 ≈ 10¹⁶ 个格子，而每篇文档只用几百个词，所以几乎所有格子都是 0。即使每格只用 1 位，也是数 PB 的几乎全零数据。\n\n问题在于矩阵的**稀疏性**，而不是内存贵不贵。倒排索引只存非零项。"
+   }
   },
   {
    "id": "pf-38",
@@ -2427,7 +2807,11 @@
    "answer": [
     0,
     3
-   ]
+   ],
+   "why": {
+    "en-US": "Storing a **precomputed score** (e.g. the tf-idf weight) in each posting means ranking just adds up stored numbers. The costs:\n\n- **Less flexibility**: the weighting formula is baked into the index; changing it (new idf, new formula, new field weights) means **rebuilding the index**.\n- **Bigger index**: every posting carries an extra number.\n\nSingle-word queries get faster, not slower, and extent lists are unrelated.",
+    "zh-CN": "在每条倒排记录里存一个**预先算好的分数**（比如 tf-idf 权重），排序时只需把存好的数加起来。代价是：\n\n- **灵活性降低**：加权公式固化在索引里，想改（新的 idf、新公式、新的字段权重）就得**重建索引**；\n- **索引更大**：每条记录都多带一个数。\n\n单词查询会变快而不是变慢；范围列表与此无关。"
+   }
   },
   {
    "id": "pf-39",
@@ -2446,7 +2830,10 @@
     "Doc1, Doc2 and Doc3"
    ],
    "answer": 3,
-   "why": "Need search at web+1: 3→4, 25→26 (Doc1), 12→13 (Doc3)."
+   "why": {
+    "en-US": "A **positional index** stores, for each term and document, the positions where the term occurs. A phrase \"web search\" matches when **search** appears at **web's position + 1** in the same document.\n\n- **Doc1**: web at 3, 15, 25; search at 4, 26, 30 → 3→**4** ✓ (also 25→26) → match\n- **Doc2**: web at 7, 45; search at 10, 48 → 8 or 46 needed ✗\n- **Doc3**: web at 12; search at 13, 20 → 12→**13** ✓ → match\n\nAnswer: **Doc1 and Doc3**.",
+    "zh-CN": "**位置索引**为每个词在每篇文档中记录它出现的位置。短语 “web search” 匹配的条件是：同一文档中 **search** 出现在 **web 的位置 + 1** 处。\n\n- **Doc1**：web 在 3, 15, 25；search 在 4, 26, 30 → 3→**4** ✓（25→26 也是）→ 匹配\n- **Doc2**：web 在 7, 45；search 在 10, 48 → 需要 8 或 46 ✗\n- **Doc3**：web 在 12；search 在 13, 20 → 12→**13** ✓ → 匹配\n\n答案：**Doc1 和 Doc3**。"
+   }
   },
   {
    "id": "pf-40",
@@ -2463,7 +2850,10 @@
     "Doc22, Doc22, Doc30, Doc4, Doc7, Doc7"
    ],
    "answer": 0,
-   "why": "Sorted by docID, one entry per doc, positions combined."
+   "why": {
+    "en-US": "A **multi-way merge** combines the partial indexes P1, P2, P3 (each sorted) into one postings list for \"galaxy\":\n\n- output postings in **increasing docID order**;\n- when the same document appears in several partial indexes, emit **one posting** with its **positions combined**.\n\nDocIDs: 4 (P2), 7 (P1 and P3), 22 (P1 and P2), 30 (P3) → **Doc4 {1}, Doc7 {3, 18}, Doc22 {9, 15}, Doc30 {5}**.\n\nDropping positions loses information; listing documents twice or unsorted breaks merging later.",
+    "zh-CN": "**多路归并**把部分索引 P1、P2、P3（各自有序）合并成 “galaxy” 的一个倒排记录表：\n\n- 按 **docID 递增**顺序输出；\n- 同一篇文档出现在多个部分索引中时，只输出**一条记录**，把它的**位置合并**。\n\ndocID：4（P2）、7（P1 和 P3）、22（P1 和 P2）、30（P3）→ **Doc4 {1}, Doc7 {3, 18}, Doc22 {9, 15}, Doc30 {5}**。\n\n丢掉位置会丢失信息；同一文档列两次或乱序会让后续合并出错。"
+   }
   },
   {
    "id": "pf-41",
@@ -2484,7 +2874,10 @@
     0,
     2
    ],
-   "why": "Positional indexes are bigger, and they are the ones that handle proximity."
+   "why": {
+    "en-US": "**Biword index**: indexes every pair of consecutive words as one term (\"user interface\", \"interface design\"). **Positional index**: stores each word's positions in each document.\n\n- ✓ Biwords can give **false positives** for longer phrases: a document with \"user interface\" in one place and \"interface design\" elsewhere matches both biwords without containing \"user interface design\".\n- ✓ Positional indexes check exact positions, so they can verify phrases **of any length**.\n- ✗ Positional indexes are **larger** (2–4× a plain index), though smaller than an index of all biwords and triwords.\n- ✗ **Proximity (NEAR/k)** queries need positions; biwords only know about adjacent pairs.",
+    "zh-CN": "**双词索引（biword）**：把每对相邻的词当作一个词项（“user interface”、“interface design”）。**位置索引**：记录每个词在每篇文档中的位置。\n\n- ✓ 双词对较长短语会有**假阳性**：文档在一处有 “user interface”，另一处有 “interface design”，两个双词都能匹配，但并不包含 “user interface design”。\n- ✓ 位置索引检查精确位置，能验证**任意长度**的短语。\n- ✗ 位置索引**更大**（是普通索引的 2–4 倍），虽然比收录所有双词、三词的索引小。\n- ✗ **邻近（NEAR/k）**查询需要位置信息；双词只知道相邻的词对。"
+   }
   },
   {
    "id": "pf-42",
@@ -2501,7 +2894,11 @@
     "It precomputes results for common queries",
     "It compresses the index"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "The postings file is many GB, so you can't load it, and a blind binary search over the file would cost many slow **disk seeks** (up to ~2 ms each, versus 50–75 ns for memory).\n\nAn **index of the index** (a small in-memory table: term → **byte offset** in the file, or offsets of every k-th term) lets you go straight to (or very near) the term's postings: **one seek**, then a short sequential read. It's the same idea as a book's index pointing to page numbers.",
+    "zh-CN": "倒排记录文件有好几 GB，没法整个加载；在文件上直接二分查找又需要很多次很慢的**磁盘寻道**（每次最多约 2 ms，而内存访问只要 50–75 ns）。\n\n**索引的索引**（内存中的小表：词 → 在文件中的**字节偏移量**，或每隔 k 个词记一个偏移）让你直接跳到（或非常接近）这个词的倒排记录：**一次寻道**，再做一小段顺序读取。和书后索引指向页码是同一个道理。"
+   }
   },
   {
    "id": "pq-bsbi",
@@ -2518,7 +2915,11 @@
     "Main memory is cleared at shutdown",
     "External sorting can't run in memory"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "Simple **in-memory index construction** keeps the whole inverted index (term → postings) in RAM while reading the collection. For a large collection the postings don't fit in main memory, so it fails. Disks are big enough; the bottleneck is RAM.\n\nThat's why blocked approaches (**BSBI**, blocked sort-based indexing; **SPIMI**, single-pass in-memory indexing) build partial indexes in memory-sized blocks, write them to disk, and merge.",
+    "zh-CN": "简单的**内存内索引构建**在读取集合时把整个倒排索引（词 → 倒排记录）都放在内存里。集合很大时倒排记录放不进主存，就失败了。磁盘是够大的，瓶颈在内存。\n\n所以才有分块的方法（**BSBI**，基于块的排序索引；**SPIMI**，单遍内存索引）：按内存大小分块构建部分索引，写到磁盘，再合并。"
+   }
   },
   {
    "id": "pq-hw",
@@ -2536,7 +2937,10 @@
     "Transferring many small chunks from disk is faster than one large chunk"
    ],
    "answer": 3,
-   "why": "Each small read pays a seek."
+   "why": {
+    "en-US": "Check each statement against the slides' hardware basics:\n\n- RAM is much faster than disk ✓ (ns vs ms).\n- Disk seeks are slow because the read head must move ✓.\n- The CPU can work while data moves between RAM and disk (the disk controller does the transfer) ✓.\n- **\"Many small chunks are faster than one large chunk\" is FALSE**: each separate read pays its own **seek**, so reading one big contiguous chunk is much faster than many small ones. That's why indexers write and read in large sequential blocks.",
+    "zh-CN": "对照课件中的硬件基础逐条看：\n\n- 内存比磁盘快得多 ✓（纳秒对毫秒）；\n- 磁盘寻道慢，因为读写头必须移动 ✓；\n- 数据在内存和磁盘之间传输时 CPU 可以继续工作（由磁盘控制器负责传输）✓；\n- **“传输很多小块比一个大块更快”是错的**：每次单独读取都要付一次**寻道**的代价，所以读一个连续的大块比读很多小块快得多。这就是索引器要大块顺序读写的原因。"
+   }
   },
   {
    "id": "pq-mapred",
@@ -2553,7 +2957,10 @@
     "Distributes the query to index servers"
    ],
    "answer": 1,
-   "why": "The mapper maps item by item; shuffle groups by key."
+   "why": {
+    "en-US": "**MapReduce** has three phases:\n\n1. **Map**: process the input item by item, emitting (key, value) pairs, e.g. (term, docID) for every token.\n2. **Shuffle/sort**: group all pairs **by key**.\n3. **Reduce**: for **each key**, take its whole list of values and turn it into **one result**, e.g. (term, [docIDs]) → the term's sorted postings list.\n\nSo a reducer turns the list of items for one key into a single item. Sending queries to index servers is not part of MapReduce.",
+    "zh-CN": "**MapReduce** 有三个阶段：\n\n1. **Map（映射）**：逐项处理输入，输出（键, 值）对，比如每个词元输出（词, docID）；\n2. **Shuffle/sort（洗牌/排序）**：把所有键值对**按键分组**；\n3. **Reduce（归约）**：对**每个键**，把它的整个值列表变成**一个结果**，比如（词, [docIDs]）→ 该词有序的倒排记录表。\n\n所以 reducer 把一个键对应的列表变成单个结果。把查询分发给索引服务器不属于 MapReduce。"
+   }
   },
   {
    "id": "q3-16",
@@ -2572,7 +2979,10 @@
     "O(n)"
    ],
    "answer": 0,
-   "why": "One pass with three pointers."
+   "why": {
+    "en-US": "A **postings list** is the sorted list of document IDs (docIDs) containing a term; n, m, q are the three lists' lengths.\n\nWhen the lists are **sorted**, AND is a **merge**: keep one pointer per list; if all three point at the same docID, output it and advance all; otherwise advance the pointer at the **smallest** docID. Every step moves at least one pointer forward and no pointer ever goes back, so the total work is at most **O(n + m + q)**, linear in the input.",
+    "zh-CN": "**倒排记录表（postings list）**是包含某个词的文档 ID（docID）的有序列表；n、m、q 是三个列表的长度。\n\n列表**有序**时，AND 就是**合并**：每个列表一个指针；三个指针指向同一个 docID 就输出并全部前进，否则把指向**最小** docID 的指针前移。每一步至少有一个指针前进，指针从不后退，所以总工作量最多 **O(n + m + q)**，与输入成线性关系。"
+   }
   },
   {
    "id": "pq-unsorted",
@@ -2590,7 +3000,10 @@
     "O(n)"
    ],
    "answer": 1,
-   "why": "Compare every combination."
+   "why": {
+    "en-US": "Without sorting there is no merge trick: to know whether a docID from list 1 is in lists 2 and 3, the naive approach checks it against **every combination** of entries, roughly n × m × q comparisons, **O(nmq)**.\n\n(A hash set would do better in practice, but among the options and the slides' framing, unsorted lists mean comparing all combinations; that is why postings are kept sorted by docID.)",
+    "zh-CN": "列表无序时就没法用合并技巧：要知道列表 1 中的某个 docID 是否也在列表 2 和 3 中，朴素做法要和**所有组合**比较，大约 n × m × q 次，即 **O(nmq)**。\n\n（实际中用哈希集合会更快，但按选项和课件的说法，无序列表就意味着比较所有组合；这正是倒排记录要按 docID 排序存储的原因。）"
+   }
   },
   {
    "id": "q3-17",
@@ -2608,7 +3021,10 @@
     "Sorting first makes it worse"
    ],
    "answer": 0,
-   "why": "O(n log n) sorting beats O(nmq)."
+   "why": {
+    "en-US": "**Yes, sort first.** Sorting each list costs O(n log n + m log m + q log q); after that the 3-way merge is O(n + m + q). The total, about **O(N log N)**, is far smaller than comparing every combination of unsorted entries, **O(n·m·q)**, when the lists are large.\n\nThat's the reason indexes store postings already sorted by docID.",
+    "zh-CN": "**会，先排序更好。** 每个列表排序的代价是 O(n log n + m log m + q log q)，之后三路合并是 O(n + m + q)。总代价约 **O(N log N)**，在列表很大时远小于无序时比较所有组合的 **O(n·m·q)**。\n\n这也是为什么索引里的倒排记录事先就按 docID 排好序。"
+   }
   },
   {
    "id": "q3-18",
@@ -2627,7 +3043,10 @@
     "The order is unimportant"
    ],
    "answer": 0,
-   "why": "Increasing df: 2, 3, 7, 16."
+   "why": {
+    "en-US": "For an AND query, process terms in **increasing document frequency (df)** = postings list length. The result of an AND can never be longer than its shortest input, so starting with the rarest terms keeps every intermediate result small and makes later merges cheap.\n\ndf: **master 2** (4, 11) < **software 3** (11, 15, 16) < **engineering 7** < **of 16**.\n\nOrder: **master AND software AND engineering AND of**. After the first AND the candidate set is already just {11}.",
+    "zh-CN": "AND 查询要按**文档频率（df）从小到大**处理词，df 就是倒排记录表的长度。AND 的结果不可能比最短的输入更长，所以先处理最稀有的词，每一步的中间结果都很小，后面的合并也就很便宜。\n\ndf：**master 2**（4, 11）< **software 3**（11, 15, 16）< **engineering 7** < **of 16**。\n\n顺序：**master AND software AND engineering AND of**。第一次 AND 之后候选集合就只剩 {11} 了。"
+   }
   },
   {
    "id": "pq-order",
@@ -2644,7 +3063,10 @@
     "(retrieval AND ranked) first, then web"
    ],
    "answer": 1,
-   "why": "Smallest two first."
+   "why": {
+    "en-US": "Process AND terms in **increasing document frequency (df)**, i.e. shortest postings lists first: the intersection is never larger than the smaller input, so the intermediate result stays small.\n\ndf: web **154,383** < retrieval **483,259** < ranked **623,146**.\n\nSo intersect **web AND retrieval** first (the two smallest), then AND the result with ranked.",
+    "zh-CN": "AND 查询按**文档频率（df）从小到大**处理，即先处理最短的倒排记录表：交集不会比较小的那个输入更大，中间结果就一直很小。\n\ndf：web **154,383** < retrieval **483,259** < ranked **623,146**。\n\n所以先算 **web AND retrieval**（最小的两个），再与 ranked 求交。"
+   }
   },
   {
    "id": "pf-44",
@@ -2662,7 +3084,10 @@
     "All simultaneously"
    ],
    "answer": 2,
-   "why": "Rarest first."
+   "why": {
+    "en-US": "**Conjunctive (AND) processing**: a document must contain all query terms. Start with the **rarest** term (smallest **df**, document frequency), here **architecture** (50,000): only those 50,000 documents can possibly match, so the other, longer lists only need to be checked against them (with skip pointers you can jump over most of their entries).\n\nStarting with \"ancient\" (500,000) would carry ten times more candidates through every step.",
+    "zh-CN": "**合取（AND）处理**：文档必须包含所有查询词。从最**稀有**的词开始（**df** 文档频率最小），这里是 **architecture**（50,000）：只有这 50,000 篇文档可能匹配，其他更长的列表只需对照它们检查（有跳跃指针时可以跳过大部分条目）。\n\n如果从 “ancient”（500,000）开始，每一步都要带着十倍的候选文档。"
+   }
   },
   {
    "id": "pf-43",
@@ -2680,7 +3105,10 @@
     "Document distribution"
    ],
    "answer": 3,
-   "why": "Term distribution would split the lists instead."
+   "why": {
+    "en-US": "Two ways to split an index over many servers:\n\n- **Document distribution** (document partitioning): each server holds a **complete index for a subset of the documents**. Every query goes to all servers; each returns its own top results, and a **director** merges them. That's this setup.\n- **Term distribution** (term partitioning): each server holds the **full postings lists of a subset of the terms**; a query goes only to the servers holding its terms.\n\nConjunctive processing and MaxScore are query-evaluation techniques, not ways to distribute an index.",
+    "zh-CN": "把索引分到多台服务器上有两种方式：\n\n- **按文档分布**（文档划分）：每台服务器保存**一部分文档的完整索引**。每个查询发给所有服务器，各自返回自己的前若干名，再由**协调器（director）**合并。题目说的就是这种。\n- **按词分布**（词项划分）：每台服务器保存**一部分词的完整倒排记录**；查询只发给持有相关词的服务器。\n\n合取处理和 MaxScore 是查询求值技术，不是索引分布方式。"
+   }
   },
   {
    "id": "pq-daat",
@@ -2698,7 +3126,10 @@
     "Neither"
    ],
    "answer": 1,
-   "why": "TAAT fills accumulators list by list."
+   "why": {
+    "en-US": "Two ways to score documents against a multi-term query:\n\n- **Term-at-a-time (TAAT)**: read the **whole postings list of term 1**, adding its contribution to an **accumulator** for every document; then term 2's list, and so on. A document's score is only final after the **last** list is done, so A is false.\n- **Document-at-a-time (DAAT)**: walk all the query terms' lists **in parallel**, by increasing docID; for document dᵢ gather all its term contributions at once and finish its score before moving to dᵢ₊₁. So B is true.\n\nAnswer: **B only**.",
+    "zh-CN": "多词查询给文档打分有两种方式：\n\n- **逐词（TAAT，term-at-a-time）**：先读完**词 1 的整个倒排记录表**，把它的贡献加到每篇文档的**累加器**上；再读词 2 的表，依此类推。文档的分数要等**最后一个**列表处理完才确定，所以 A 错。\n- **逐文档（DAAT，document-at-a-time）**：按 docID 递增**同时遍历**所有查询词的列表；对文档 dᵢ 一次收集所有词的贡献，算完它的最终分数再处理 dᵢ₊₁。所以 B 对。\n\n答案：**只有 B**。"
+   }
   },
   {
    "id": "pf-50",
@@ -2715,7 +3146,11 @@
     "Champion lists",
     "Tiered indexes by g(d)"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": {
+    "en-US": "**Champion lists** (also called fancy lists or top docs): for every term t, precompute offline the **r documents with the highest weight for t** (here r = 50, by tf-idf). At query time, compute scores only for documents in the union of the query terms' champion lists, then pick the top K from those.\n\nIt is an **inexact top-K** technique: much faster, at the risk of missing a document that is good overall but not top-50 for any single term.\n\nIndex elimination drops low-idf terms; tiered indexes split postings into tiers by importance; impact ordering sorts postings by weight.",
+    "zh-CN": "**冠军列表（champion lists）**（也叫 fancy lists、top docs）：对每个词 t，离线预先算出**对 t 权重最高的 r 篇文档**（这里 r = 50，按 tf-idf）。查询时只给各查询词冠军列表并集中的文档打分，再从中选前 K 个。\n\n它是一种**非精确 top-K** 技术：快得多，但可能漏掉一篇整体很好、却在任何单个词上都进不了前 50 的文档。\n\n索引消除是丢掉低 idf 的词；分层索引是按重要性把倒排记录分层；影响度排序是按权重给倒排记录排序。"
+   }
   },
   {
    "id": "pf-49",
@@ -2737,7 +3172,10 @@
     1,
     3
    ],
-   "why": "The last one means: among the documents the query retrieves."
+   "why": {
+    "en-US": "**net-score(q, d) = g(d) + α · cosine(q, d)**:\n\n- **g(d)** is a **static quality score** of the document (e.g. PageRank, reviews), computed offline and **query-independent** (choice 1 ✓). It is not computed at query time (choice 3 ✗).\n- **cosine(q, d)** is the query-dependent relevance; **α** weights it against quality.\n- Since g(d) doesn't depend on the query, postings can be **sorted once by g(d)** so high-quality documents come first in every list (choice 2 ✓).\n- A high g(d) adds the same boost for any query, so among the documents a query retrieves it pushes high-quality ones up even when they match weakly (choice 4 ✓).",
+    "zh-CN": "**net-score(q, d) = g(d) + α · cosine(q, d)**：\n\n- **g(d)** 是文档的**静态质量分**（比如 PageRank、评价），离线计算，**与查询无关**（选项 1 ✓），不是在查询时才算（选项 3 ✗）。\n- **cosine(q, d)** 是依赖查询的相关度；**α** 控制它与质量分的相对权重。\n- 因为 g(d) 不依赖查询，所有倒排记录可以**统一按 g(d) 排序**，让高质量文档排在每个列表前面（选项 2 ✓）。\n- g(d) 高的文档在任何查询下都得到同样的加分，所以在查询检索到的文档里，即使它匹配得较弱也会被推高（选项 4 ✓）。"
+   }
   },
   {
    "id": "pf-51",
@@ -2754,7 +3192,11 @@
     "It eliminates cosine computation",
     "It simplifies computing g(d)"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "**g(d)** is a query-independent **quality score** (e.g. PageRank). If every postings list is sorted by **decreasing g(d)** instead of by docID (all lists in the same global order, so merging still works), the high-quality documents are seen **first**.\n\nWhen there's a time budget (\"answer within 50 ms\"), you can **stop traversing early**: the documents you already scored are the ones most likely to make the top K. Cosine still has to be computed; documents need not contain all terms.",
+    "zh-CN": "**g(d)** 是与查询无关的**质量分**（比如 PageRank）。如果每个倒排记录表都按 **g(d) 从大到小**排序，而不是按 docID（所有列表用同一个全局顺序，所以仍能合并），高质量文档就会**最先**被处理。\n\n有时间限制时（“50 毫秒内返回”）就可以**提前停止遍历**：已经打过分的文档正是最可能进入前 K 名的那些。余弦仍要计算；文档也不必包含所有词。"
+   }
   },
   {
    "id": "pf-52",
@@ -2771,7 +3213,11 @@
     "It splits the query for vector scoring only",
     "It selects a champion list"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "This is a **query parser** strategy from the slides: one free-text query from the user is turned into a **sequence of increasingly loose queries**:\n\n1. run it as a **phrase query** (words adjacent, in order);\n2. if fewer than K = 5 results, run it as a Boolean **AND** of the words;\n3. if still too few, fall back to **vector-space** ranking (any of the words).\n\nThe parser decides which queries to run and how to combine results; spell correction and champion lists are separate components.",
+    "zh-CN": "这是课件中的一种**查询解析器**策略：把用户的一条自由文本查询变成**一系列越来越宽松的查询**：\n\n1. 先作为**短语查询**运行（词相邻且有序）；\n2. 结果少于 K = 5 个，就作为这些词的布尔 **AND** 运行；\n3. 仍然太少，就退回到**向量空间**排序（包含任意一个词即可）。\n\n解析器决定运行哪些查询、如何合并结果；拼写纠正和冠军列表是其他组件。"
+   }
   },
   {
    "id": "pq-tier",
@@ -2789,7 +3235,10 @@
     "No reason"
    ],
    "answer": 1,
-   "why": "Drop to the next tier only if fewer than K results."
+   "why": {
+    "en-US": "**Tiered indexes** split each postings list into **tiers by importance** (e.g. tier 1 = documents with high tf-idf or high quality g(d), tier 2 = the rest).\n\nAt query time, search **tier 1 first**; only if it yields **fewer than K** results do you go down to tier 2, and so on. Most queries are answered from the small top tier, which is much faster. Lower tiers are not thrown away; they're consulted when needed.",
+    "zh-CN": "**分层索引**把每个倒排记录表**按重要性分成几层**（比如第 1 层 = tf-idf 高或质量分 g(d) 高的文档，第 2 层 = 其余）。\n\n查询时**先查第 1 层**；只有结果**少于 K** 个时才往下查第 2 层，依此类推。大多数查询只用小小的第一层就能回答，快得多。下层的文档并没有被丢弃，需要时才会用到。"
+   }
   },
   {
    "id": "pq-window",
@@ -2807,7 +3256,10 @@
     "Zero, the terms aren't adjacent"
    ],
    "answer": 2,
-   "why": "Positions 4 to 7: 7 − 4 + 1 = 4."
+   "why": {
+    "en-US": "**Proximity window w** = the size of the **smallest span of text containing all the query terms**, counted in words (last position − first position + 1). Smaller w means the terms are closer, which suggests more relevance.\n\nNumber the words: The(1) School(2) of(3) **Information(4)** and(5) Computer(6) **Sciences(7)** …\n\nThe smallest window with both terms runs from 4 to 7: w = 7 − 4 + 1 = **4**.",
+    "zh-CN": "**邻近窗口 w** = **包含所有查询词的最短文本片段**的长度，按词数计算（最后位置 − 最先位置 + 1）。w 越小说明这些词离得越近，越可能相关。\n\n给词编号：The(1) School(2) of(3) **Information(4)** and(5) Computer(6) **Sciences(7)** …\n\n包含两个词的最短窗口是第 4 到第 7 个词：w = 7 − 4 + 1 = **4**。"
+   }
   },
   {
    "id": "pf-45",
@@ -2829,7 +3281,10 @@
     2,
     3
    ],
-   "why": "1 + log 100 = 3 vs 1 + log 5 = 1.7."
+   "why": {
+    "en-US": "**Term weights.** **tf** (term frequency) = how many times the term occurs in the document. **Log-tf** = 1 + log₁₀ tf (0 if tf = 0). **idf** (inverse document frequency) = log₁₀(N / df), where N is the number of documents and df the number of documents containing the term.\n\n- Raw tf: 100 vs 5 → 20× apart. But a document saying \"cloud\" 100 times is not 20× more relevant, so raw tf **exaggerates** (choice 2 ✓).\n- Log-tf: 1 + log 100 = **3** vs 1 + log 5 ≈ **1.70** → under 2× apart (choice 3 ✓); so choice 1 (exactly 20×) is false.\n- With the single query term \"cloud\", every matching document is multiplied by the **same** idf(cloud), so idf can't change their order (choice 4 ✓).",
+    "zh-CN": "**词项权重。** **tf**（词频）= 词在文档中出现的次数。**对数 tf** = 1 + log₁₀ tf（tf = 0 时为 0）。**idf**（逆文档频率）= log₁₀(N / df)，N 是文档总数，df 是包含该词的文档数。\n\n- 原始 tf：100 对 5，相差 20 倍。但一篇文档说了 100 次 “cloud”，并不比另一篇相关 20 倍，所以原始 tf 会**夸大**差距（选项 2 ✓）。\n- 对数 tf：1 + log 100 = **3** 对 1 + log 5 ≈ **1.70**，相差不到 2 倍（选项 3 ✓）；所以选项 1（正好 20 倍）是错的。\n- 查询只有一个词 “cloud” 时，每篇匹配的文档都乘以**同一个** idf(cloud)，idf 无法改变它们的顺序（选项 4 ✓）。"
+   }
   },
   {
    "id": "pf-46",
@@ -2847,7 +3302,10 @@
     "Need collection frequency instead"
    ],
    "answer": 0,
-   "why": "idf 5 vs 1."
+   "why": {
+    "en-US": "**idf** (inverse document frequency) = log₁₀(N / df), where **N** = number of documents and **df** = number of documents containing the term. Rare terms (small df) get high idf because they say more about what a document is about.\n\n- idf(x) = log₁₀(1,000,000 / 10) = log₁₀ 10⁵ = **5**\n- idf(y) = log₁₀(1,000,000 / 100,000) = log₁₀ 10 = **1**\n\nSo **x**, the rarer term, gets the higher idf. Appearing in more documents lowers idf; it does not raise it.",
+    "zh-CN": "**idf**（逆文档频率）= log₁₀(N / df)，**N** 是文档总数，**df** 是包含该词的文档数。稀有的词（df 小）idf 高，因为它更能说明文档在讲什么。\n\n- idf(x) = log₁₀(1,000,000 / 10) = log₁₀ 10⁵ = **5**\n- idf(y) = log₁₀(1,000,000 / 100,000) = log₁₀ 10 = **1**\n\n所以更稀有的 **x** idf 更高。出现在更多文档里会让 idf 变低，而不是变高。"
+   }
   },
   {
    "id": "pf-47",
@@ -2865,7 +3323,10 @@
     "It always gives 0 or 1"
    ],
    "answer": 0,
-   "why": "Sets ignore tf."
+   "why": {
+    "en-US": "The **Jaccard coefficient** compares two **sets**: J(A, B) = |A ∩ B| / |A ∪ B|. A document is turned into the set of its distinct words, so a term occurring 5 times and a term occurring once look exactly the same.\n\nThat's the limitation here: Doc A repeats \"healthy dinner recipes\" 5 times, but Jaccard ignores that **term frequency (tf)**. It also ignores that rare terms are more informative (no idf), and its division by the union size tends to penalize long documents, not favor them. tf-idf weighting with cosine fixes these.",
+    "zh-CN": "**Jaccard 系数**比较的是两个**集合**：J(A, B) = |A ∩ B| / |A ∪ B|。文档被变成不重复词的集合，所以出现 5 次的词和出现 1 次的词看起来完全一样。\n\n这就是这里的局限：文档 A 把 “healthy dinner recipes” 重复了 5 次，但 Jaccard 忽略了这种**词频（tf）**。它也不考虑稀有词更有信息量（没有 idf），而且除以并集大小往往会惩罚长文档，而不是偏向长文档。用 tf-idf 加余弦相似度可以解决这些问题。"
+   }
   },
   {
    "id": "pf-48",
@@ -2882,7 +3343,11 @@
     "Raw tf over-weights rare terms",
     "Relevance does not increase proportionally with raw tf; log dampens very high counts"
    ],
-   "answer": 3
+   "answer": 3,
+   "why": {
+    "en-US": "**tf** (term frequency) is how often a term appears in a document. More occurrences do suggest more relevance, but **not proportionally**: a document with tf = 20 is not 20× as relevant as one with tf = 1.\n\n**Log-frequency weighting** w = 1 + log₁₀ tf (0 if tf = 0) keeps the order but **dampens** large counts: tf 1 → 1, tf 10 → 2, tf 100 → 3, tf 1000 → 4.\n\nIt does not zero out stop words (that's what idf does), does not penalize high counts (weights still increase), and rarity of terms is handled by idf, not tf.",
+    "zh-CN": "**tf**（词频）是词在文档中出现的次数。出现越多确实说明越相关，但**不是成正比**的：tf = 20 的文档并不比 tf = 1 的相关 20 倍。\n\n**对数词频加权** w = 1 + log₁₀ tf（tf = 0 时为 0）保持了大小顺序，但**压缩**了大的计数：tf 1 → 1，tf 10 → 2，tf 100 → 3，tf 1000 → 4。\n\n它不会把停用词变成 0（那是 idf 的作用），也不会惩罚出现次数多的文档（权重仍然增大）；词的稀有程度由 idf 处理，不是 tf。"
+   }
   },
   {
    "id": "pf-euc",
@@ -2899,7 +3364,10 @@
     "It can't be computed for sparse vectors"
    ],
    "answer": 1,
-   "why": "Length dominates distance; use the angle."
+   "why": {
+    "en-US": "In the **vector space model** each document is a vector of term weights. D1 and D2 have the **same term proportions** (they point in the same direction) but D1 is much longer, so its vector is much longer.\n\n- **Euclidean distance** measures the straight-line distance between the vector tips, so it is dominated by **length**: the long D1 ends up far from the short query Q even though it's about exactly the same thing.\n- **Cosine similarity** measures the **angle** between vectors and ignores length, so D1, D2 and Q all score as highly similar.\n\nThat's why ranking uses cosine (or length-normalized vectors).",
+    "zh-CN": "在**向量空间模型**中，每篇文档是一个词项权重向量。D1 和 D2 的**词项比例相同**（方向相同），但 D1 长得多，所以它的向量也长得多。\n\n- **欧氏距离**度量两个向量端点之间的直线距离，主要受**长度**影响：较长的 D1 离较短的查询 Q 很远，尽管它们讲的是同一件事。\n- **余弦相似度**度量向量之间的**夹角**，忽略长度，所以 D1、D2 和 Q 都被判为高度相似。\n\n这就是排序用余弦（或长度归一化后的向量）的原因。"
+   }
   },
   {
    "id": "pf-55",
@@ -2917,7 +3385,10 @@
     "D2, D3, D1"
    ],
    "answer": 2,
-   "why": "cos with Q: D3 0.949, D2 0.894, D1 0.447."
+   "why": {
+    "en-US": "**Cosine similarity** cos(Q, D) = Q·D / (|Q| |D|) depends only on the **angle** between the vectors. Pick a vector on each line:\n\n- Q = (1, 2), |Q| = √5\n- D1 = (1, 0) on y = 0: cos = 1/√5 ≈ **0.447**\n- D2 = (0, 1) on x = 0: cos = 2/√5 ≈ **0.894**\n- D3 = (1, 1) on y = x: cos = (1 + 2)/(√5 · √2) = 3/√10 ≈ **0.949**\n\nRank, most to least similar: **D3, D2, D1**. Geometrically, y = 2x (about 63°) is closest to y = x (45°), then to the y-axis (90°), and farthest from the x-axis (0°).",
+    "zh-CN": "**余弦相似度** cos(Q, D) = Q·D / (|Q| |D|) 只取决于向量之间的**夹角**。在每条直线上取一个向量：\n\n- Q = (1, 2)，|Q| = √5\n- D1 = (1, 0)，在 y = 0 上：cos = 1/√5 ≈ **0.447**\n- D2 = (0, 1)，在 x = 0 上：cos = 2/√5 ≈ **0.894**\n- D3 = (1, 1)，在 y = x 上：cos = (1 + 2)/(√5 · √2) = 3/√10 ≈ **0.949**\n\n从最相似到最不相似：**D3, D2, D1**。从几何上看，y = 2x（约 63°）离 y = x（45°）最近，其次是 y 轴（90°），离 x 轴（0°）最远。"
+   }
   },
   {
    "id": "q4-turk2",
@@ -2935,7 +3406,10 @@
     "2/6"
    ],
    "answer": 1,
-   "why": "{turkey} / {turkey, breast, i, like, slow, roasted}."
+   "why": {
+    "en-US": "**Jaccard coefficient** J(A, B) = |A ∩ B| / |A ∪ B|, computed on the **sets of distinct words** (repeats count once).\n\n- Q = {turkey, breast}\n- S2 = \"I like slow slow roasted turkey\" = {i, like, slow, roasted, turkey} (\"slow\" once)\n- Intersection: {turkey} → **1**\n- Union: {turkey, breast, i, like, slow, roasted} → **6**\n\nJ = **1/6**.",
+    "zh-CN": "**Jaccard 系数** J(A, B) = |A ∩ B| / |A ∪ B|，在**不重复词的集合**上计算（重复的词只算一次）。\n\n- Q = {turkey, breast}\n- S2 = “I like slow slow roasted turkey” = {i, like, slow, roasted, turkey}（“slow” 只算一次）\n- 交集：{turkey} → **1**\n- 并集：{turkey, breast, i, like, slow, roasted} → **6**\n\nJ = **1/6**。"
+   }
   },
   {
    "id": "q4-turk3",
@@ -2953,7 +3427,10 @@
     "2/7"
    ],
    "answer": 1,
-   "why": "{turkey} / {turkey, breast, stuffing, contains, the, liver}."
+   "why": {
+    "en-US": "**Jaccard coefficient** J(A, B) = |A ∩ B| / |A ∪ B| on **sets of distinct words**.\n\n- Q = {turkey, breast}\n- S3 = \"turkey stuffing contains the turkey liver\" = {turkey, stuffing, contains, the, liver} (\"turkey\" once)\n- Intersection: {turkey} → **1**\n- Union: {turkey, breast, stuffing, contains, the, liver} → **6**\n\nJ = **1/6**. Counting \"turkey\" twice (2/7) is the trap: sets ignore repeats.",
+    "zh-CN": "**Jaccard 系数** J(A, B) = |A ∩ B| / |A ∪ B|，在**不重复词的集合**上计算。\n\n- Q = {turkey, breast}\n- S3 = “turkey stuffing contains the turkey liver” = {turkey, stuffing, contains, the, liver}（“turkey” 只算一次）\n- 交集：{turkey} → **1**\n- 并集：{turkey, breast, stuffing, contains, the, liver} → **6**\n\nJ = **1/6**。把 “turkey” 算两次（2/7）是陷阱：集合不计重复。"
+   }
   },
   {
    "id": "q4-df",
@@ -2971,7 +3448,10 @@
     "1"
    ],
    "answer": 0,
-   "why": "Documents, not occurrences."
+   "why": {
+    "en-US": "**Document frequency (df)** = the number of **documents** that contain the term at least once, not the number of occurrences.\n\n\"turkey\" appears in S1 (twice), S2 (once) and S3 (twice): 5 occurrences, but **3 documents**, so df = **3**.\n\n(Total occurrences across the collection is the **collection frequency, cf** = 5.)",
+    "zh-CN": "**文档频率（df）** = 至少包含一次该词的**文档数**，不是出现次数。\n\n“turkey” 出现在 S1（2 次）、S2（1 次）、S3（2 次）：共出现 5 次，但只在 **3 篇文档**里，所以 df = **3**。\n\n（整个集合中的总出现次数叫**集合频率 cf** = 5。）"
+   }
   },
   {
    "id": "q4-idfslow",
@@ -2989,7 +3469,10 @@
     "0"
    ],
    "answer": 1,
-   "why": "df(slow) = 1."
+   "why": {
+    "en-US": "**idf** (inverse document frequency) = log(N / df), where **N** = number of documents (here 3) and **df** = number of documents containing the term.\n\n\"slow\" appears only in S2 (twice, but that's one document), so df = **1** and idf = **log(3/1) = log 3** ≈ 0.477.\n\nlog(3/2) would need df = 2; log(2/3) has the fraction upside down.",
+    "zh-CN": "**idf**（逆文档频率）= log(N / df)，**N** 是文档总数（这里是 3），**df** 是包含该词的文档数。\n\n“slow” 只出现在 S2 中（出现 2 次，但只算 1 篇文档），所以 df = **1**，idf = **log(3/1) = log 3** ≈ 0.477。\n\nlog(3/2) 需要 df = 2；log(2/3) 把分子分母弄反了。"
+   }
   },
   {
    "id": "q4-tfidfturkey",
@@ -3007,7 +3490,10 @@
     "(1 + log 2) · log 3"
    ],
    "answer": 0,
-   "why": "idf = log(3/3) = 0."
+   "why": {
+    "en-US": "**tf-idf** = (1 + log tf) × log(N / df): **tf** is how often the term occurs in this document, **df** how many documents contain it, **N** the number of documents.\n\n\"turkey\" is in all three sentences, so df = 3 = N and **idf = log(3/3) = log 1 = 0**. Whatever its tf in S1 (2 → 1 + log 2), the product is **0**.\n\nA term that occurs in every document can't tell documents apart, so it gets no weight.",
+    "zh-CN": "**tf-idf** = (1 + log tf) × log(N / df)：**tf** 是词在本文档中的出现次数，**df** 是包含它的文档数，**N** 是文档总数。\n\n“turkey” 三句里都有，所以 df = 3 = N，**idf = log(3/3) = log 1 = 0**。不管它在 S1 里的 tf 是多少（2 → 1 + log 2），乘积都是 **0**。\n\n出现在每篇文档里的词无法区分文档，所以权重为零。"
+   }
   },
   {
    "id": "q4-the",
@@ -3025,7 +3511,10 @@
     "1"
    ],
    "answer": 1,
-   "why": "tf 1, df 2."
+   "why": {
+    "en-US": "**tf-idf** = (1 + log₁₀ tf) × log₁₀(N / df), with **tf** = occurrences in this document, **df** = documents containing the term, **N** = 3 documents.\n\n- tf(\"the\", S3) = **1** (\"…contains the turkey liver\") → 1 + log 1 = **1**\n- \"the\" is in S1 (\"is the bomb\") and S3 → df = **2** → idf = log(3/2) ≈ **0.176**\n- tf-idf = 1 × 0.176 = **0.176**\n\n\"the\" is a stop word, but tf-idf still gives it a small weight here because it is missing from S2.",
+    "zh-CN": "**tf-idf** = (1 + log₁₀ tf) × log₁₀(N / df)，**tf** = 在本文档中出现次数，**df** = 包含该词的文档数，**N** = 3 篇文档。\n\n- tf(“the”, S3) = **1**（“…contains the turkey liver”）→ 1 + log 1 = **1**\n- “the” 出现在 S1（“is the bomb”）和 S3 中 → df = **2** → idf = log(3/2) ≈ **0.176**\n- tf-idf = 1 × 0.176 = **0.176**\n\n“the” 是停用词，但因为 S2 里没有它，tf-idf 在这里仍给了它一点权重。"
+   }
   },
   {
    "id": "q4-onet",
@@ -3042,7 +3531,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "Every document gets the same idf factor."
+   "why": {
+    "en-US": "**False.** A document's tf-idf score for a query is Σ over query terms of tf-weight × **idf**. With **one** query term t, every document's score is tf-weight(t, d) × idf(t), and **idf(t) is the same number for every document** (it depends only on the term). Multiplying all scores by the same positive constant doesn't change their order, so the ranking is decided by tf alone.\n\nidf matters when a query has several terms: it decides which term's matches count more.",
+    "zh-CN": "**错误。** 文档对查询的 tf-idf 得分 = 对每个查询词求 tf 权重 × **idf** 之和。查询只有**一个**词 t 时，每篇文档的得分都是 tf 权重(t, d) × idf(t)，而 **idf(t) 对所有文档都是同一个数**（它只取决于词）。所有分数乘以同一个正常数不会改变顺序，所以排序完全由 tf 决定。\n\n查询有多个词时 idf 才起作用：它决定哪个词的匹配更重要。"
+   }
   },
   {
    "id": "q4-dec",
@@ -3059,7 +3551,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "It increases."
+   "why": {
+    "en-US": "**False.** tf-idf = tf-weight × idf. The **tf** part (term frequency, e.g. 1 + log tf) grows as the term occurs more often in the document, so tf-idf **increases** with the number of occurrences (more slowly with log-tf, but it never decreases).\n\nWhat makes tf-idf go **down** is the term appearing in **more documents** (higher df → lower idf).",
+    "zh-CN": "**错误。** tf-idf = tf 权重 × idf。**tf** 部分（词频，比如 1 + log tf）随词在文档中出现次数增多而增大，所以 tf-idf 随出现次数**增加**（用对数 tf 时增长变慢，但不会减小）。\n\n让 tf-idf **降低**的是这个词出现在**更多文档**中（df 越高 → idf 越低）。"
+   }
   },
   {
    "id": "q4-rare",
@@ -3075,7 +3570,11 @@
     "True",
     "False"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": {
+    "en-US": "**True.** The **idf** part of tf-idf is log(N / df), where **N** is the number of documents and **df** the number containing the term. The rarer the term in the corpus, the smaller df, the larger N/df, and the larger idf, so tf-idf **increases with rarity**.\n\nIntuition: a rare word like \"thermodynamics\" says much more about a document than a common word like \"good\".",
+    "zh-CN": "**正确。** tf-idf 中的 **idf** 部分是 log(N / df)，**N** 是文档总数，**df** 是包含该词的文档数。词在语料中越稀有，df 越小，N/df 越大，idf 越大，所以 tf-idf **随稀有度增大**。\n\n直观理解：像 “thermodynamics” 这样的罕见词，比 “good” 这样的常见词更能说明文档在讲什么。"
+   }
   },
   {
    "id": "q4-points",
@@ -3093,7 +3592,10 @@
     "The postings"
    ],
    "answer": 1,
-   "why": "Terms are the axes."
+   "why": {
+    "en-US": "In the **vector space model** there is one **dimension (axis) per term** in the vocabulary. Each **document** (and the query) is a **point / vector** in that space, its coordinate on each axis being the term's weight (e.g. tf-idf) in that document.\n\nRanking = finding the document vectors closest in angle to the query vector. Postings are an index data structure, not part of the model.",
+    "zh-CN": "在**向量空间模型**中，词表里**每个词是一个维度（坐标轴）**。每篇**文档**（以及查询）是这个空间中的一个**点/向量**，它在每个轴上的坐标就是该词在文档中的权重（比如 tf-idf）。\n\n排序就是找与查询向量夹角最小的文档向量。倒排记录（postings）是索引的数据结构，不属于这个模型。"
+   }
   },
   {
    "id": "q4-cos",
@@ -3111,7 +3613,10 @@
     "Tie"
    ],
    "answer": 1,
-   "why": "cos = 3/(2√5) = 0.671 vs 3/(2√3) = 0.866."
+   "why": {
+    "en-US": "**Cosine similarity** cos(Q, D) = Q·D / (|Q| |D|): the dot product divided by both vector lengths.\n\n- Q = [1, 1, 1, 1], |Q| = √4 = **2**\n- D1 = [0, 2, 1, 0]: Q·D1 = 0 + 2 + 1 + 0 = 3; |D1| = √(4 + 1) = √5 ≈ 2.236 → cos = 3 / (2 × 2.236) ≈ **0.671**\n- D2 = [1, 0, 1, 1]: Q·D2 = 1 + 0 + 1 + 1 = 3; |D2| = √3 ≈ 1.732 → cos = 3 / (2 × 1.732) ≈ **0.866**\n\nSame dot product, but D2 is shorter and spread over more query terms, so **D2 ranks first**.",
+    "zh-CN": "**余弦相似度** cos(Q, D) = Q·D / (|Q| |D|)：点积除以两个向量的长度。\n\n- Q = [1, 1, 1, 1]，|Q| = √4 = **2**\n- D1 = [0, 2, 1, 0]：Q·D1 = 0 + 2 + 1 + 0 = 3；|D1| = √(4 + 1) = √5 ≈ 2.236 → cos = 3 / (2 × 2.236) ≈ **0.671**\n- D2 = [1, 0, 1, 1]：Q·D2 = 1 + 0 + 1 + 1 = 3；|D2| = √3 ≈ 1.732 → cos = 3 / (2 × 1.732) ≈ **0.866**\n\n点积相同，但 D2 更短、覆盖的查询词更多，所以 **D2 排第一**。"
+   }
   },
   {
    "id": "q4-angle",
@@ -3127,7 +3632,11 @@
     "The Euclidean distance between the points",
     "The angle between the vectors"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "**Cosine similarity** = cos θ, where θ is the **angle between the query vector and the document vector**. cos = 1 means the same direction (same term proportions), 0 means no terms in common (perpendicular).\n\nIt deliberately ignores vector **length**, which is what Euclidean distance would be dominated by (long documents would look far from short queries).",
+    "zh-CN": "**余弦相似度** = cos θ，θ 是**查询向量与文档向量之间的夹角**。cos = 1 表示方向相同（词项比例相同），0 表示没有共同的词（相互垂直）。\n\n它刻意忽略向量的**长度**，而欧氏距离会被长度主导（长文档会显得离短查询很远）。"
+   }
   },
   {
    "id": "q4-ranked",
@@ -3143,7 +3652,10 @@
     "False"
    ],
    "answer": 1,
-   "why": "That's Boolean retrieval."
+   "why": {
+    "en-US": "**False.** That describes **Boolean retrieval**: a document either matches the query expression (1) or not (0), and the result is an unordered set.\n\n**Ranked retrieval** gives every document a **score** for how well it matches (e.g. tf-idf with cosine similarity) and returns them **ordered** by score, so partial matches can still appear, just lower.",
+    "zh-CN": "**错误。** 这描述的是**布尔检索**：文档要么满足查询表达式（1），要么不满足（0），结果是一个无序集合。\n\n**排序检索**给每篇文档一个表示匹配程度的**分数**（比如 tf-idf 加余弦相似度），按分数**排序**返回，所以部分匹配的文档也会出现，只是排得靠后。"
+   }
   },
   {
    "id": "q4-cat",
@@ -3161,7 +3673,10 @@
     "0"
    ],
    "answer": 1,
-   "why": "Union {kitty, loaf, cat, that, is, black, a, burnt} = 8."
+   "why": {
+    "en-US": "**Jaccard coefficient** J(A, B) = |A ∩ B| / |A ∪ B| on **sets of distinct words**.\n\n- Q = {kitty, loaf}\n- S3 = \"cat that is black is a burnt loaf\" = {cat, that, is, black, a, burnt, loaf} (\"is\" once) → 7 words\n- Intersection: {loaf} → **1** (\"kitty\" ≠ \"cat\": Jaccard only matches exact words)\n- Union: {kitty, loaf, cat, that, is, black, a, burnt} → **8**\n\nJ = **1/8**.",
+    "zh-CN": "**Jaccard 系数** J(A, B) = |A ∩ B| / |A ∪ B|，在**不重复词的集合**上计算。\n\n- Q = {kitty, loaf}\n- S3 = “cat that is black is a burnt loaf” = {cat, that, is, black, a, burnt, loaf}（“is” 只算一次）→ 7 个词\n- 交集：{loaf} → **1**（“kitty” ≠ “cat”：Jaccard 只匹配完全相同的词）\n- 并集：{kitty, loaf, cat, that, is, black, a, burnt} → **8**\n\nJ = **1/8**。"
+   }
   },
   {
    "id": "q4-catidf",
@@ -3179,7 +3694,10 @@
     "0"
    ],
    "answer": 0,
-   "why": "tf 2, df 2."
+   "why": {
+    "en-US": "**tf-idf** = (1 + log₁₀ tf) × log₁₀(N / df), with **tf** = occurrences in this document, **df** = documents containing the term, **N** = 3.\n\n- S1 = \"fat cat loaf is the best loaf\": tf(loaf) = **2** → 1 + log 2 ≈ 1.301\n- \"loaf\" is in S1 and S3 (not S2) → df = **2** → idf = log(3/2) ≈ 0.176\n- tf-idf = 1.301 × 0.176 ≈ **0.229**\n\n2 · log(3/2) uses raw tf instead of log-tf.",
+    "zh-CN": "**tf-idf** = (1 + log₁₀ tf) × log₁₀(N / df)，**tf** = 在本文档中的出现次数，**df** = 包含该词的文档数，**N** = 3。\n\n- S1 = “fat cat loaf is the best loaf”：tf(loaf) = **2** → 1 + log 2 ≈ 1.301\n- “loaf” 出现在 S1 和 S3（S2 没有）→ df = **2** → idf = log(3/2) ≈ 0.176\n- tf-idf = 1.301 × 0.176 ≈ **0.229**\n\n2 · log(3/2) 用的是原始 tf，而不是对数 tf。"
+   }
   },
   {
    "id": "pf-53",
@@ -3197,7 +3715,10 @@
     "Sum of the authority scores of pages that point to it"
    ],
    "answer": 0,
-   "why": "Hub ← authorities it points to; authority ← hubs pointing to it."
+   "why": {
+    "en-US": "**HITS** (Hyperlink-Induced Topic Search, Kleinberg) gives every page two scores:\n\n- **authority a(p)**: how good the page is as a *source of content*;\n- **hub h(p)**: how good the page is as a *list of links to good content*.\n\nThey reinforce each other, and each iteration does two updates:\n\n- **a(p) ← Σ h(q)** over every page q that **links to p** (good hubs point at good authorities);\n- **h(p) ← Σ a(q)** over every page q that **p links to** (a good hub points at good authorities).\n\nThen both vectors are normalized. So the authority score adds up the **hub** scores of the pages **pointing to it**. Choice 2 is the hub update; choices 3 and 4 mix up which score is summed.",
+    "zh-CN": "**HITS**（Hyperlink-Induced Topic Search，Kleinberg 提出）给每个网页两个分数：\n\n- **权威值 a(p)**：这个页面作为*内容来源*有多好；\n- **枢纽值 h(p)**：这个页面作为*指向好内容的链接列表*有多好。\n\n两者互相强化，每轮迭代做两次更新：\n\n- **a(p) ← Σ h(q)**，对所有**指向 p** 的页面 q 求和（好的枢纽指向好的权威）；\n- **h(p) ← Σ a(q)**，对所有 **p 指向的**页面 q 求和（好的枢纽会指向好的权威）。\n\n之后两个向量都要归一化。所以权威值累加的是**指向它的**页面的**枢纽值**。选项 2 是枢纽值的更新规则；选项 3、4 把求和的分数类型弄反了。"
+   }
   },
   {
    "id": "pf-54",
@@ -3215,7 +3736,10 @@
     "0.85"
    ],
    "answer": 0,
-   "why": "Follow a link with probability d, then pick one of 3 links."
+   "why": {
+    "en-US": "**The random surfer model.** PageRank imagines a surfer who, at every step:\n\n- with probability **d** (the *damping factor*, usually 0.85) **follows a link** on the current page, choosing one of its out-links uniformly at random;\n- with probability **1 − d** (0.15) **teleports** to a random page.\n\nPage A has 3 out-links (B, C, D). Going to B by following a link means: decide to follow a link (0.85) **and** pick B among 3 links (1/3), so **0.85 × 1/3 ≈ 0.283**.\n\nStrictly, *given* that the surfer doesn't teleport, the chance of B is 1/3; the options model the joint probability \"follows a link **and** picks B\", which is 0.85 × 1/3. 0.15 × 1/3 mixes in the teleport probability; 0.85 is the chance of following *some* link.",
+    "zh-CN": "**随机冲浪者模型。** PageRank 假想一个上网的人，每一步：\n\n- 以概率 **d**（*阻尼系数*，通常取 0.85）**沿当前页面上的某个链接走**，在所有出链中等概率选一个；\n- 以概率 **1 − d**（0.15）**随机跳转（teleport）**到任意一个页面。\n\n页面 A 有 3 条出链（B、C、D）。通过链接走到 B 需要：决定沿链接走（0.85）**并且**在 3 条链接里选中 B（1/3），所以是 **0.85 × 1/3 ≈ 0.283**。\n\n严格来说，*在已知不跳转的条件下*，走到 B 的概率是 1/3；选项表达的是联合概率“沿链接走**并且**选中 B”，即 0.85 × 1/3。0.15 × 1/3 用的是跳转概率；0.85 只是走*某一条*链接的概率。"
+   }
   },
   {
    "id": "pf-56",
@@ -3233,7 +3757,10 @@
     "The number of outgoing links from Ti"
    ],
    "answer": 3,
-   "why": "Divide by the voter's out-degree."
+   "why": {
+    "en-US": "Reading the formula **PR(A) = (1 − d) + d · Σ PR(Tᵢ) / C(Tᵢ)** term by term:\n\n- **PR(A)**: PageRank of page A, its importance from the link structure;\n- **d**: damping factor (0.85), the probability the surfer follows a link;\n- **(1 − d)**: the share every page gets from random teleporting;\n- **Tᵢ**: the pages that link **to** A;\n- **C(Tᵢ)**: the **number of out-links of Tᵢ**.\n\nEach page splits its PageRank evenly over all the links it gives out, like votes: a page with 10 out-links passes 1/10 of its score along each one. So C(Tᵢ) is Tᵢ's out-degree, not the number of links into A.",
+    "zh-CN": "逐项读公式 **PR(A) = (1 − d) + d · Σ PR(Tᵢ) / C(Tᵢ)**：\n\n- **PR(A)**：页面 A 的 PageRank，即由链接结构得到的重要性；\n- **d**：阻尼系数（0.85），冲浪者沿链接走的概率；\n- **(1 − d)**：每个页面从随机跳转中都能分到的那一份；\n- **Tᵢ**：所有**指向** A 的页面；\n- **C(Tᵢ)**：**Tᵢ 的出链数量**。\n\n每个页面把自己的 PageRank 平均分给它发出的所有链接，相当于投票：有 10 条出链的页面，每条链接只传出它分数的 1/10。所以 C(Tᵢ) 是 Tᵢ 的出度，不是指向 A 的链接数。"
+   }
   },
   {
    "id": "pf-57",
@@ -3251,7 +3778,10 @@
     "0.15 + 0.85 × (1/3 + 1/2 + 1/2)"
    ],
    "answer": 3,
-   "why": "C's in-links: A (3 out), B (2 out), D (2 out). = 1.283."
+   "why": {
+    "en-US": "Use **PR(p) = (1 − d) + d · Σ PR(q) / C(q)**, where d = 0.85 is the damping factor, the sum runs over pages q that **link to p**, and **C(q)** is q's number of **out-links**. Iteration 1 uses the starting values, all PR = 1.\n\n**Who links to C?**\n\n| in-link | out-links C(q) | contribution PR(q)/C(q) |\n|---|---|---|\n| A → B, C, D | 3 | 1/3 |\n| B → A, C | 2 | 1/2 |\n| D → B, C | 2 | 1/2 |\n\n**PR(C) = 0.15 + 0.85 × (1/3 + 1/2 + 1/2) = 0.15 + 0.85 × 1.333 ≈ 1.283.**\n\nC has no out-links (a *dead end*), but that only affects what C passes on, not what it receives.",
+    "zh-CN": "用公式 **PR(p) = (1 − d) + d · Σ PR(q) / C(q)**：d = 0.85 是阻尼系数，求和对象是所有**指向 p** 的页面 q，**C(q)** 是 q 的**出链数量**。第 1 轮迭代用初始值，所有 PR = 1。\n\n**谁指向 C？**\n\n| 入链来源 | 出链数 C(q) | 贡献 PR(q)/C(q) |\n|---|---|---|\n| A → B, C, D | 3 | 1/3 |\n| B → A, C | 2 | 1/2 |\n| D → B, C | 2 | 1/2 |\n\n**PR(C) = 0.15 + 0.85 × (1/3 + 1/2 + 1/2) = 0.15 + 0.85 × 1.333 ≈ 1.283。**\n\nC 没有出链（*死端 dead end*），但这只影响 C 往外传多少，不影响它收到多少。"
+   }
   },
   {
    "id": "p-pr1",
@@ -3269,7 +3799,10 @@
     "0.575"
    ],
    "answer": 1,
-   "why": "0.15 + 0.85 × (1/1 + 1/2) = 1.425."
+   "why": {
+    "en-US": "**Symbols.** **PR(p)** is page p's PageRank. **d = 0.85** is the *damping factor*: the probability that the random surfer follows a link; with probability **1 − d = 0.15** it jumps to a random page. **C(q)** is the number of out-links of q.\n\n**Formula (slides' version):** PR(p) = (1 − d) + d · Σ PR(q) / C(q), summing over pages q that link to p.\n\n**Iteration 1**, starting from PR = 1 everywhere:\n\n- B's in-links: **A** (A has 1 out-link → passes 1/1) and **C** (C has 2 out-links, to A and B → passes 1/2).\n- PR(B) = 0.15 + 0.85 × (1/1 + 1/2) = 0.15 + 0.85 × 1.5 = **1.425**.\n\n1.0 is the starting value; 0.575 = 0.15 + 0.85 × 1/2 counts only C's share and forgets A's link.",
+    "zh-CN": "**符号。** **PR(p)** 是页面 p 的 PageRank。**d = 0.85** 是*阻尼系数*：随机冲浪者沿链接走的概率；以概率 **1 − d = 0.15** 随机跳到任意页面。**C(q)** 是页面 q 的出链数量。\n\n**公式（课件版本）：** PR(p) = (1 − d) + d · Σ PR(q) / C(q)，对所有指向 p 的页面 q 求和。\n\n**第 1 轮迭代**，初始所有 PR = 1：\n\n- 指向 B 的有 **A**（A 只有 1 条出链 → 传出 1/1）和 **C**（C 有 2 条出链，指向 A 和 B → 传出 1/2）。\n- PR(B) = 0.15 + 0.85 × (1/1 + 1/2) = 0.15 + 0.85 × 1.5 = **1.425**。\n\n1.0 是初始值；0.575 = 0.15 + 0.85 × 1/2，只算了 C 的那一份，漏了 A 的链接。"
+   }
   },
   {
    "id": "p-pr2",
@@ -3287,7 +3820,10 @@
     "It depends on the graph"
    ],
    "answer": 1,
-   "why": "The average PageRank is 1."
+   "why": {
+    "en-US": "There are two common forms of PageRank:\n\n- **Google-paper form:** PR(p) = (1 − d) + d · Σ PR(q)/C(q). Each page gets a base of (1 − d), so scores are on a scale where the **average is 1** and the **sum over N pages is N**.\n- **Probability form:** PR(p) = (1 − d)/N + d · Σ PR(q)/C(q). Scores form a probability distribution and **sum to 1**.\n\n(d is the damping factor, C(q) the out-link count of q.) The question asks about the Google-paper form, so the answer is **N**. This holds when every page has out-links, as in this graph (no dead ends leak score).",
+    "zh-CN": "PageRank 有两种常见写法：\n\n- **Google 论文版：** PR(p) = (1 − d) + d · Σ PR(q)/C(q)。每个页面都有 (1 − d) 的基础分，分数的**平均值是 1**，N 个页面的**总和是 N**。\n- **概率版：** PR(p) = (1 − d)/N + d · Σ PR(q)/C(q)。分数是一个概率分布，**总和为 1**。\n\n（d 是阻尼系数，C(q) 是 q 的出链数。）题目问的是 Google 论文版，所以答案是 **N**。前提是每个页面都有出链，这张图正是如此（没有死端把分数漏掉）。"
+   }
   },
   {
    "id": "p-pr3",
@@ -3302,7 +3838,11 @@
     "To speed up the computation",
     "To give hubs higher scores"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "PageRank is the long-term fraction of time a **random surfer** spends on each page. Without teleporting the walk can get stuck:\n\n- **Dead ends**: pages with no out-links. The surfer has nowhere to go, and score leaks out of the system.\n- **Spider traps / closed loops**: a group of pages that only link to each other. Once inside, the surfer never leaves, so the loop absorbs all the score.\n\nIn both cases there is no meaningful long-term visit rate. **Teleporting** (with probability 1 − d, jump to a random page) lets the surfer escape, which guarantees a unique steady-state distribution.\n\nIt does not make PageRank query-dependent, does not speed it up, and hubs belong to HITS, not PageRank.",
+    "zh-CN": "PageRank 是**随机冲浪者**长期停留在每个页面上的时间比例。没有随机跳转，游走会卡住：\n\n- **死端（dead end）**：没有出链的页面。冲浪者无路可走，分数从系统中流失。\n- **蜘蛛陷阱 / 闭环（spider trap）**：一组只互相链接的页面。一旦进入就出不来，所有分数都被它吸走。\n\n这两种情况下都不存在有意义的长期访问率。**随机跳转**（以概率 1 − d 跳到任意页面）让冲浪者能够逃出来，从而保证存在唯一的稳态分布。\n\n它不会让 PageRank 依赖查询，也不是为了加速计算；hub（枢纽）是 HITS 的概念，不是 PageRank 的。"
+   }
   },
   {
    "id": "p-hits1",
@@ -3318,7 +3858,10 @@
     "h(Bob) = 1, a(Tmob) = 1"
    ],
    "answer": 0,
-   "why": "h(Bob) = a(AT&T) + a(Sprint) + a(Tmob) = 3; a(Tmob) = h(Bob) = 1."
+   "why": {
+    "en-US": "**HITS** gives every page a **hub score h** (how good its links are) and an **authority score a** (how good its content is). One iteration, using the old values (all = 1):\n\n- **h(p) = Σ a(q)** over pages q that **p links to**;\n- **a(p) = Σ h(q)** over pages q that **link to p**.\n\n**h(Bob):** Bob links to AT&T, Sprint and Tmob → a(AT&T) + a(Sprint) + a(Tmob) = 1 + 1 + 1 = **3**.\n\n**a(Tmob):** only Bob links to Tmob → h(Bob) = **1** (the old value; the update uses the previous iteration's scores).\n\n\"Unscaled\" means we skip the normalization step that HITS normally does after each iteration.",
+    "zh-CN": "**HITS** 给每个页面一个**枢纽值 h**（它的链接有多好）和一个**权威值 a**（它的内容有多好）。迭代一次，使用旧值（全部 = 1）：\n\n- **h(p) = Σ a(q)**，对 **p 指向的**页面 q 求和；\n- **a(p) = Σ h(q)**，对**指向 p** 的页面 q 求和。\n\n**h(Bob)：** Bob 指向 AT&T、Sprint、Tmob → a(AT&T) + a(Sprint) + a(Tmob) = 1 + 1 + 1 = **3**。\n\n**a(Tmob)：** 只有 Bob 指向 Tmob → h(Bob) = **1**（更新用的是上一轮的旧值）。\n\n“未缩放（unscaled）”是指跳过 HITS 每轮迭代后通常要做的归一化。"
+   }
   },
   {
    "id": "p-hits2",
@@ -3337,7 +3880,10 @@
     0,
     1
    ],
-   "why": "The overhead is NOT at query time."
+   "why": {
+    "en-US": "Lecture 24's slide *Hyper-link Induced Topic Search Issues* lists exactly two problems of **HITS** (hubs and authorities):\n\n- **Topic drift**: the base set is grown with pages linking to and from the top results, so it can end up about a broader \"super topic\", and off-topic pages become the top authorities.\n- **Mutually reinforcing affiliates**: affiliated pages or sites (same owner, link exchanges) link to each other and boost each other's scores; such links are not a useful signal, so they should be left out of the analysis.\n\nDead ends are a **PageRank** problem (fixed by teleporting). HITS is indeed computed per query, but the slides do not list that as one of its issues.",
+    "zh-CN": "第 24 讲的 *Hyper-link Induced Topic Search Issues* 这页课件只列了 **HITS**（枢纽与权威）的两个问题：\n\n- **主题漂移（topic drift）**：基础集合会加入与排名靠前结果互相链接的页面，结果可能变成一个更宽泛的“大主题”，离题的页面成了最高的权威页。\n- **互相增强的关联站点（mutually reinforcing affiliates）**：关联的页面或网站（同一所有者、互换链接）互相链接、互相抬分；这种链接不是有用的信号，分析时应排除。\n\n死端是 **PageRank** 的问题（靠随机跳转解决）。HITS 的确是每个查询都要计算，但课件没有把这一点列为它的问题。"
+   }
   },
   {
    "id": "p-hitspr",
@@ -3352,7 +3898,11 @@
     "PageRank gives two scores per page",
     "HITS ignores links"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "**HITS** (hubs and authorities) is **query-dependent**: for each query it builds a *base set* (the top results plus pages linking to or from them) and iterates hub/authority scores on that small graph. Every page gets **two** scores.\n\n**PageRank** is **query-independent**: it is computed **once, offline, for the whole web graph**, and gives every page **one** score. At query time that static score is combined with how well the page matches the query.\n\nSo choice 2 is right; PageRank gives one score, not two, and both algorithms are built on links.",
+    "zh-CN": "**HITS**（枢纽与权威）**依赖查询**：每个查询都要构建一个*基础集合*（排名靠前的结果，加上指向它们或被它们指向的页面），在这个小图上迭代计算枢纽值和权威值。每个页面有**两个**分数。\n\n**PageRank** **与查询无关**：它**离线对整个网页图只算一次**，每个页面只有**一个**分数。查询时再把这个静态分数和页面与查询的匹配程度结合起来。\n\n所以选项 2 正确；PageRank 每页只有一个分数，而且两种算法都基于链接。"
+   }
   },
   {
    "id": "p-f1",
@@ -3370,7 +3920,10 @@
     "0.3"
    ],
    "answer": 0,
-   "why": "P = 0.6, R = 0.3, F = 2·0.18/0.9 = 0.4."
+   "why": {
+    "en-US": "**Definitions.** **Precision P** = relevant retrieved / all retrieved (how much of what you got is useful). **Recall R** = relevant retrieved / all relevant (how much of the useful stuff you found). **F1** = the harmonic mean of the two: F1 = 2PR / (P + R).\n\n**Step by step**\n\n- P = 6 / 10 = **0.6**\n- R = 6 / 20 = **0.3**\n- F1 = 2 × 0.6 × 0.3 / (0.6 + 0.3) = 0.36 / 0.9 = **0.4**\n\n0.45 is the arithmetic mean (0.6 + 0.3)/2, which F deliberately avoids; 0.6 and 0.3 are P and R alone.",
+    "zh-CN": "**定义。** **准确率 P** = 检索到的相关文档数 / 检索到的文档总数（拿到的东西里有多少有用）。**召回率 R** = 检索到的相关文档数 / 所有相关文档数（有用的东西找到了多少）。**F1** 是两者的调和平均：F1 = 2PR / (P + R)。\n\n**逐步计算**\n\n- P = 6 / 10 = **0.6**\n- R = 6 / 20 = **0.3**\n- F1 = 2 × 0.6 × 0.3 / (0.6 + 0.3) = 0.36 / 0.9 = **0.4**\n\n0.45 是算术平均 (0.6 + 0.3)/2，F 值恰恰不用它；0.6 和 0.3 分别只是 P 和 R。"
+   }
   },
   {
    "id": "p-fall",
@@ -3386,7 +3939,10 @@
     "0.2"
    ],
    "answer": 0,
-   "why": "4 non-relevant retrieved / 80 non-relevant."
+   "why": {
+    "en-US": "**Fallout** (false-positive rate) = **non-relevant documents retrieved / all non-relevant documents in the collection**. It measures how much junk the system lets through, relative to how much junk exists.\n\n- Non-relevant in the collection: 100 − 20 = **80**\n- Non-relevant retrieved: 10 retrieved − 6 relevant = **4**\n- Fallout = 4 / 80 = **0.05**\n\nDon't confuse it with 1 − precision = 4/10 = 0.4, which divides by what was *retrieved*, not by all non-relevant documents.",
+    "zh-CN": "**误检率（fallout，假阳性率）** = **检索到的不相关文档数 / 集合中所有不相关文档数**。它衡量系统放进来的“垃圾”占所有“垃圾”的比例。\n\n- 集合中不相关文档：100 − 20 = **80**\n- 检索到的不相关文档：检索 10 篇 − 其中相关 6 篇 = **4**\n- 误检率 = 4 / 80 = **0.05**\n\n不要和 1 − 准确率 = 4/10 = 0.4 混淆，后者除的是*检索到的*文档数，而不是全部不相关文档数。"
+   }
   },
   {
    "id": "p-harm",
@@ -3404,7 +3960,10 @@
     "It equals the arithmetic mean when P = R only"
    ],
    "answer": 1,
-   "why": "The arithmetic mean is pulled up by one unusually large value."
+   "why": {
+    "en-US": "**Precision** (share of retrieved documents that are relevant) and **recall** (share of relevant documents that were retrieved) trade off against each other. A system can get recall = 1.0 just by returning the whole collection, with precision near 0.\n\n- Arithmetic mean: (1.0 + 0.01)/2 ≈ **0.5**: looks decent.\n- Harmonic mean: 2 × 1.0 × 0.01 / 1.01 ≈ **0.02**: exposes the bad system.\n\nThe harmonic mean is dominated by the **smaller** value, so a good F requires both P and R to be good. (It equals the arithmetic mean when P = R, but that's a property, not the reason it's chosen.)",
+    "zh-CN": "**准确率**（检索结果中相关文档的比例）和**召回率**（相关文档被检索到的比例）此消彼长。系统只要把整个集合都返回，召回率就是 1.0，但准确率接近 0。\n\n- 算术平均：(1.0 + 0.01)/2 ≈ **0.5**，看起来还不错；\n- 调和平均：2 × 1.0 × 0.01 / 1.01 ≈ **0.02**，暴露出系统很差。\n\n调和平均由**较小**的那个值主导，所以 F 值要高，P 和 R 必须都高。（P = R 时它与算术平均相等，但这只是一个性质，不是选它的原因。）"
+   }
   },
   {
    "id": "p-beta",
@@ -3419,7 +3978,11 @@
     "Makes F the arithmetic mean",
     "Nothing"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "**F_β** generalizes F1 with a weight **β** that says how much more you care about **recall (R)** than **precision (P)**:\n\nF_β = (β² + 1) · R · P / (R + β² · P)\n\n- **β = 1**: F1, P and R weighted equally.\n- **β > 1** (e.g. F2): **recall** matters more, e.g. legal discovery or medical search where missing a relevant document is costly.\n- **β < 1** (e.g. F0.5): **precision** matters more, e.g. web search where the first page must be clean.\n\nIt stays a weighted harmonic mean; it never becomes the arithmetic mean.",
+    "zh-CN": "**F_β** 是 F1 的推广，权重 **β** 表示你对**召回率 R** 的重视程度是对**准确率 P** 的多少倍：\n\nF_β = (β² + 1) · R · P / (R + β² · P)\n\n- **β = 1**：即 F1，P 和 R 同等重要。\n- **β > 1**（如 F2）：更看重**召回率**，比如法律取证、医疗检索，漏掉一篇相关文档代价很大。\n- **β < 1**（如 F0.5）：更看重**准确率**，比如网页搜索，第一页必须干净。\n\n它始终是加权调和平均，不会变成算术平均。"
+   }
   },
   {
    "id": "p-fn",
@@ -3437,7 +4000,10 @@
     "1 − Precision"
    ],
    "answer": 1,
-   "why": "Relevant but not retrieved."
+   "why": {
+    "en-US": "Sort every **relevant** document into two groups: retrieved (**true positives, TP**) or missed (**false negatives, FN**).\n\n- **Recall** = TP / (TP + FN), the share of relevant documents found.\n- So FN / (TP + FN), the share of relevant documents **missed**, is **1 − recall**.\n\nPrecision and 1 − precision are fractions of the *retrieved* set; fallout is a fraction of the *non-relevant* set.",
+    "zh-CN": "把每篇**相关**文档分成两类：被检索到的（**真阳性 TP**）和漏掉的（**假阴性 FN**）。\n\n- **召回率** = TP / (TP + FN)，即找到的相关文档比例；\n- 所以 FN / (TP + FN)，即**漏掉**的相关文档比例，就是 **1 − 召回率**。\n\n准确率和 1 − 准确率是相对于*检索结果*的比例；误检率是相对于*不相关文档*的比例。"
+   }
   },
   {
    "id": "p-pk",
@@ -3454,7 +4020,10 @@
     "2/3, 3/4, 3/5"
    ],
    "answer": 0,
-   "why": "Slide L26 p9."
+   "why": {
+    "en-US": "**P@k** (precision at rank k) = number of relevant documents in the **top k** / k.\n\nRanking: R N R N R (R = relevant, N = not).\n\n| k | top k | relevant | P@k |\n|---|---|---|---|\n| 3 | R N R | 2 | **2/3** |\n| 4 | R N R N | 2 | **2/4** |\n| 5 | R N R N R | 3 | **3/5** |\n\nThe denominator is always k, even when the extra document is not relevant (that's why P@4 drops to 2/4).",
+    "zh-CN": "**P@k**（前 k 名的准确率）= **前 k 个**结果中相关文档数 / k。\n\n排序：R N R N R（R = 相关，N = 不相关）。\n\n| k | 前 k 个 | 相关数 | P@k |\n|---|---|---|---|\n| 3 | R N R | 2 | **2/3** |\n| 4 | R N R N | 2 | **2/4** |\n| 5 | R N R N R | 3 | **3/5** |\n\n分母永远是 k，即使多出来的那篇不相关（所以 P@4 降到 2/4）。"
+   }
   },
   {
    "id": "p-ap",
@@ -3472,7 +4041,10 @@
     "0.53"
    ],
    "answer": 0,
-   "why": "(1/1 + 2/3 + 3/5)/3 = 0.756."
+   "why": {
+    "en-US": "**Average precision (AP)**: at the rank of **each relevant document**, compute P@k (precision of the top k); then average those values over the **total number of relevant documents**.\n\n| relevant doc at rank | relevant so far | P@k |\n|---|---|---|\n| 1 | 1 | 1/1 = 1.0 |\n| 3 | 2 | 2/3 ≈ 0.667 |\n| 5 | 3 | 3/5 = 0.6 |\n\nAP = (1.0 + 0.667 + 0.6) / 3 = 2.267 / 3 ≈ **0.756 ≈ 0.76**.\n\nAP rewards rankings that put relevant documents near the top.",
+    "zh-CN": "**平均准确率（AP）**：在**每一篇相关文档**所在的排名 k 处计算 P@k（前 k 个的准确率），再除以**相关文档总数**求平均。\n\n| 相关文档的排名 | 目前相关数 | P@k |\n|---|---|---|\n| 1 | 1 | 1/1 = 1.0 |\n| 3 | 2 | 2/3 ≈ 0.667 |\n| 5 | 3 | 3/5 = 0.6 |\n\nAP = (1.0 + 0.667 + 0.6) / 3 = 2.267 / 3 ≈ **0.756 ≈ 0.76**。\n\nAP 奖励把相关文档排在前面的排序。"
+   }
   },
   {
    "id": "p-ap2",
@@ -3488,7 +4060,10 @@
     "0.667"
    ],
    "answer": 1,
-   "why": "(1/2 + 2/3 + 3/6 + 0)/4: the never-retrieved one counts 0."
+   "why": {
+    "en-US": "**Average precision (AP)** = (sum of P@k at the rank k of each relevant document) / (**total** number of relevant documents for the query). A relevant document that is **never retrieved** contributes **0** but still counts in the denominator.\n\n| relevant at rank | relevant so far | P@k |\n|---|---|---|\n| 2 | 1 | 1/2 = 0.5 |\n| 3 | 2 | 2/3 ≈ 0.667 |\n| 6 | 3 | 3/6 = 0.5 |\n| (not retrieved) | | 0 |\n\nAP = (0.5 + 0.667 + 0.5 + 0) / **4** = 1.667 / 4 ≈ **0.417**.\n\nDividing by 3 (only the retrieved ones) gives 0.556, the trap answer.",
+    "zh-CN": "**平均准确率（AP）**=（每篇相关文档所在排名 k 处的 P@k 之和）/（该查询的相关文档**总数**）。**从未被检索到**的相关文档贡献 **0**，但仍算在分母里。\n\n| 相关文档的排名 | 目前相关数 | P@k |\n|---|---|---|\n| 2 | 1 | 1/2 = 0.5 |\n| 3 | 2 | 2/3 ≈ 0.667 |\n| 6 | 3 | 3/6 = 0.5 |\n| （未检索到） | | 0 |\n\nAP = (0.5 + 0.667 + 0.5 + 0) / **4** = 1.667 / 4 ≈ **0.417**。\n\n如果只除以 3（只算检索到的），得到 0.556，就是陷阱选项。"
+   }
   },
   {
    "id": "p-map",
@@ -3506,7 +4081,10 @@
     "0.44"
    ],
    "answer": 0,
-   "why": "Mean of the APs: each query counts equally."
+   "why": {
+    "en-US": "**MAP (mean average precision)** = the plain mean of the **AP** (average precision) of each query.\n\nMAP = (0.62 + 0.44) / 2 = **0.53**.\n\nEvery query counts equally, no matter how many relevant documents it has. (Adding them, 1.06, is not an average.)",
+    "zh-CN": "**MAP（平均准确率均值）** = 各个查询 **AP**（平均准确率）的简单平均。\n\nMAP = (0.62 + 0.44) / 2 = **0.53**。\n\n每个查询权重相同，不管它有多少篇相关文档。（直接相加得 1.06，那不是平均值。）"
+   }
   },
   {
    "id": "p-mapassume",
@@ -3526,7 +4104,11 @@
    "answer": [
     0,
     1
-   ]
+   ],
+   "why": {
+    "en-US": "**MAP** (mean of each query's average precision) looks at the rank of **every** relevant document, so:\n\n- it assumes the user **wants many relevant documents** (a recall-oriented task, like research), not just one;\n- it needs **relevance judgments for many documents** per query, since every relevant document must be known to compute AP.\n\nIt uses **binary** relevance (relevant or not); graded relevance is what **NDCG** uses. For a task with only one right answer, **MRR** fits better.",
+    "zh-CN": "**MAP**（每个查询平均准确率的均值）会看**每一篇**相关文档的排名，所以：\n\n- 它假设用户**想要很多篇相关文档**（偏重召回的任务，比如做研究），而不只是一篇；\n- 它需要每个查询有**大量文档的相关性判断**，因为计算 AP 必须知道所有相关文档。\n\n它用的是**二元**相关性（相关/不相关）；分级相关性是 **NDCG** 用的。只有一个正确答案的任务，用 **MRR** 更合适。"
+   }
   },
   {
    "id": "p-interp",
@@ -3544,7 +4126,10 @@
     "The minimum precision at any recall ≤ R"
    ],
    "answer": 1,
-   "why": "It produces a step function."
+   "why": {
+    "en-US": "Precision and recall are measured at each rank of a result list, giving a jagged **precision-recall curve**. To compare systems at standard recall levels (0.0, 0.1, …, 1.0), we **interpolate**:\n\n**interpolated precision at recall R = the maximum precision at any recall level ≥ R.**\n\nThe idea: a user willing to read further to reach recall R would accept the best precision available from there on. This turns the curve into a non-increasing **step function**.",
+    "zh-CN": "在结果列表的每个排名处都可以算出准确率和召回率，得到一条锯齿状的**准确率-召回率曲线**。为了在标准召回率水平（0.0, 0.1, …, 1.0）上比较系统，要做**插值**：\n\n**召回率 R 处的插值准确率 = 所有召回率 ≥ R 的位置上的最大准确率。**\n\n思路是：愿意继续往下看以达到召回率 R 的用户，会接受从那以后能得到的最好准确率。这样曲线就变成单调不增的**阶梯函数**。"
+   }
   },
   {
    "id": "p-mrr",
@@ -3562,7 +4147,10 @@
     "0.333"
    ],
    "answer": 0,
-   "why": "(1 + 1/3 + 1/2)/3."
+   "why": {
+    "en-US": "**Reciprocal rank (RR)** of a query = 1 / (rank of the **first** relevant result). **MRR** (mean reciprocal rank) averages it over queries.\n\n- Query 1: first relevant at rank 1 → 1/1 = 1\n- Query 2: rank 3 → 1/3 ≈ 0.333\n- Query 3: rank 2 → 1/2 = 0.5\n\nMRR = (1 + 0.333 + 0.5) / 3 = 1.833 / 3 ≈ **0.611**.\n\n2 is the average rank, not the average reciprocal rank.",
+    "zh-CN": "一个查询的**倒数排名（RR）** = 1 /（**第一个**相关结果的排名）。**MRR**（平均倒数排名）是对所有查询求平均。\n\n- 查询 1：第一个相关结果在第 1 名 → 1/1 = 1\n- 查询 2：第 3 名 → 1/3 ≈ 0.333\n- 查询 3：第 2 名 → 1/2 = 0.5\n\nMRR = (1 + 0.333 + 0.5) / 3 = 1.833 / 3 ≈ **0.611**。\n\n2 是平均排名，不是平均倒数排名。"
+   }
   },
   {
    "id": "p-patr",
@@ -3580,7 +4168,10 @@
     "Very sensitive to the first result"
    ],
    "answer": 1,
-   "why": "MRR is the very position-sensitive one."
+   "why": {
+    "en-US": "**P@R** (precision at a fixed rank R, e.g. P@10) only counts **how many** of the top R results are relevant. A ranking with relevant documents at positions 1–3 scores the same P@10 as one with them at positions 8–10, although the first is clearly better for the user.\n\nIt is easy to compute and needs only binary judgments. The measure that is **very** sensitive to the first relevant position is **MRR** (1/rank of the first relevant result).",
+    "zh-CN": "**P@R**（固定排名 R 处的准确率，比如 P@10）只统计前 R 个结果里**有几篇**相关。相关文档排在第 1–3 名和排在第 8–10 名，P@10 一样，尽管前者对用户明显更好。\n\n它很好算，只需要二元判断。对第一个相关结果位置**非常**敏感的指标是 **MRR**（第一个相关结果排名的倒数）。"
+   }
   },
   {
    "id": "p-dcg",
@@ -3598,7 +4189,10 @@
     "7.5"
    ],
    "answer": 1,
-   "why": "3 + 2/1 + 3/1.585 = 6.89."
+   "why": {
+    "en-US": "**DCG (discounted cumulative gain)** adds up the **graded relevance** of each result (here on a 0–3 scale), dividing results further down by a **log discount** because users are less likely to see them. In this formula, rank 1 is not discounted:\n\nDCG = rel₁ + Σ_{i≥2} relᵢ / log₂ i\n\n| rank i | relᵢ | log₂ i | relᵢ / log₂ i |\n|---|---|---|---|\n| 1 | 3 | — | 3 |\n| 2 | 2 | 1 | 2 |\n| 3 | 3 | 1.585 | 1.893 |\n\nDCG@3 = 3 + 2 + 1.893 ≈ **6.89**.\n\n8 is the sum with no discount; 5.89 forgets that log₂ 2 = 1.",
+    "zh-CN": "**DCG（折损累计增益）**把每个结果的**分级相关度**（这里是 0–3 分）加起来，排得越靠后的结果除以一个**对数折损**，因为用户越不容易看到它们。这个公式里第 1 名不打折：\n\nDCG = rel₁ + Σ_{i≥2} relᵢ / log₂ i\n\n| 排名 i | relᵢ | log₂ i | relᵢ / log₂ i |\n|---|---|---|---|\n| 1 | 3 | — | 3 |\n| 2 | 2 | 1 | 2 |\n| 3 | 3 | 1.585 | 1.893 |\n\nDCG@3 = 3 + 2 + 1.893 ≈ **6.89**。\n\n8 是不打折直接相加；5.89 是忘了 log₂ 2 = 1。"
+   }
   },
   {
    "id": "p-ndcg",
@@ -3614,7 +4208,10 @@
     "0.65"
    ],
    "answer": 0,
-   "why": "DCG 2 + 0 + 3/1.585 = 3.89; ideal (3, 2, 0) = 5."
+   "why": {
+    "en-US": "**NDCG = DCG / ideal DCG.** DCG (discounted cumulative gain) adds graded relevance with a log discount: DCG = rel₁ + Σ_{i≥2} relᵢ / log₂ i. The **ideal DCG** is the DCG of the best possible ordering (relevance sorted high to low), so NDCG is between 0 and 1.\n\n**Actual ranking 2, 0, 3:** 2 + 0/log₂2 + 3/log₂3 = 2 + 0 + 3/1.585 = **3.893**\n\n**Ideal ranking 3, 2, 0:** 3 + 2/1 + 0/1.585 = **5**\n\nNDCG@3 = 3.893 / 5 ≈ **0.779**.",
+    "zh-CN": "**NDCG = DCG / 理想 DCG。** DCG（折损累计增益）把分级相关度按对数折损相加：DCG = rel₁ + Σ_{i≥2} relᵢ / log₂ i。**理想 DCG** 是最佳排序（相关度从高到低排）的 DCG，所以 NDCG 在 0 到 1 之间。\n\n**实际排序 2, 0, 3：** 2 + 0/log₂2 + 3/log₂3 = 2 + 0 + 3/1.585 = **3.893**\n\n**理想排序 3, 2, 0：** 3 + 2/1 + 0/1.585 = **5**\n\nNDCG@3 = 3.893 / 5 ≈ **0.779**。"
+   }
   },
   {
    "id": "p-ndcgle1",
@@ -3631,7 +4228,11 @@
     "To make it binary",
     "To make it query-independent"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": {
+    "en-US": "**DCG** (discounted cumulative gain) grows with the number and grade of relevant documents a query has, so a query with many highly relevant documents gets a large DCG and an easy query a small one. Averaging raw DCG across queries would let some queries dominate.\n\n**NDCG** divides by the **ideal DCG** (the DCG of a perfect ordering), so every query's score is in **[0, 1]**, with 1 = perfect ranking, and queries can be averaged fairly.\n\nThe log discount stays, relevance stays graded, and the score still depends on the query.",
+    "zh-CN": "**DCG**（折损累计增益）会随查询的相关文档数量和等级增大：相关文档多且等级高的查询 DCG 很大，简单的查询 DCG 很小。直接对各查询的 DCG 求平均，会让某些查询占主导。\n\n**NDCG** 除以**理想 DCG**（完美排序的 DCG），让每个查询的分数都在 **[0, 1]** 之间，1 表示完美排序，这样不同查询才能公平地平均。\n\n对数折损仍然保留，相关度仍是分级的，分数也仍然依赖查询。"
+   }
   },
   {
    "id": "p-pool",
@@ -3647,7 +4248,10 @@
     "Grouping clicks by user"
    ],
    "answer": 1,
-   "why": "Full judgments are impossible."
+   "why": {
+    "en-US": "To compute recall you need to know **every** relevant document, but judging millions of documents per query is impossible. **Pooling** (used by TREC):\n\n1. Run several different retrieval systems on each query.\n2. Take the **top k** results (e.g. k = 100) from each.\n3. Merge them into one **pool** and have human assessors judge only the pool.\n4. Documents outside the pool are assumed non-relevant.\n\nThis gives good-enough relevance judgments at a fraction of the cost.",
+    "zh-CN": "算召回率需要知道**所有**相关文档，但每个查询都人工判断数百万篇文档不现实。**汇集法（pooling）**（TREC 使用的方法）：\n\n1. 对每个查询运行多个不同的检索系统；\n2. 每个系统取**前 k 个**结果（比如 k = 100）；\n3. 合并成一个**池子**，只让人工评估员判断池子里的文档；\n4. 池子外的文档默认不相关。\n\n这样用很小的代价就得到了足够好的相关性判断。"
+   }
   },
   {
    "id": "p-click",
@@ -3663,7 +4267,10 @@
     "Clicks are encrypted"
    ],
    "answer": 1,
-   "why": "Use preferences like Skip Above / Skip Next."
+   "why": {
+    "en-US": "Clicks from query logs are cheap and plentiful, but a click is not a clean relevance judgment:\n\n- **Position bias**: users click the top results far more often regardless of quality, because they trust the ranking and rarely scroll.\n- A click can also come from an attractive title or snippet, and a non-click can mean the snippet already answered the question.\n\nSo instead of \"clicked = relevant\", systems extract **relative preferences**, e.g. **Skip Above**: a clicked result is preferred over unclicked results ranked above it.",
+    "zh-CN": "查询日志里的点击数据便宜又多，但点击并不是干净的相关性判断：\n\n- **位置偏差**：用户点排在前面的结果的次数远多于后面的，无论质量如何，因为他们信任排序、很少往下翻。\n- 点击也可能只是因为标题或摘要吸引人；不点击也可能是摘要已经回答了问题。\n\n所以系统不直接认为“点了 = 相关”，而是提取**相对偏好**，比如 **Skip Above**：被点击的结果优于排在它上面却没被点击的结果。"
+   }
   },
   {
    "id": "p-skip",
@@ -3679,7 +4286,10 @@
     "d4 > d3"
    ],
    "answer": 0,
-   "why": "Clicked beats every unclicked result above it; Skip Next adds d3 > d4."
+   "why": {
+    "en-US": "Click-based **preference** rules turn clicks into pairwise judgments \"A is more relevant than B\":\n\n- **Skip Above**: a clicked result is preferred over **every unclicked result ranked above it** (the user saw them and skipped them).\n- **Skip Next**: a clicked result is preferred over the **unclicked result right below it**.\n\nThe user clicked only d3, after skipping d1 and d2, so Skip Above gives **d3 > d1** and **d3 > d2**. (Skip Next would add d3 > d4.)",
+    "zh-CN": "基于点击的**偏好**规则把点击转换成成对判断“A 比 B 更相关”：\n\n- **Skip Above**：被点击的结果优于**排在它上面所有未被点击的结果**（用户看到了却跳过了）；\n- **Skip Next**：被点击的结果优于**紧挨在它下面的那个未被点击结果**。\n\n用户跳过 d1、d2，只点了 d3，所以 Skip Above 得到 **d3 > d1** 和 **d3 > d2**。（Skip Next 还会加上 d3 > d4。）"
+   }
   },
   {
    "id": "p-measure",
@@ -3697,7 +4307,10 @@
     "Fallout"
    ],
    "answer": 2,
-   "why": "Recall isn't appropriate when there is one relevant document."
+   "why": {
+    "en-US": "In a **navigational** search the user wants one specific page (e.g. \"ucla homepage\"). What matters is **how high the one right answer is ranked**.\n\n**MRR** (mean reciprocal rank, 1 / rank of the first relevant result) measures exactly that: 1.0 if it's first, 0.5 if second, and so on.\n\nRecall and MAP assume many relevant documents; fallout measures non-relevant documents let through.",
+    "zh-CN": "**导航型**搜索中，用户要找一个特定的页面（比如“ucla homepage”），关键是**那唯一的正确答案排得有多靠前**。\n\n**MRR**（平均倒数排名，1 / 第一个相关结果的排名）正好衡量这一点：排第一得 1.0，排第二得 0.5，以此类推。\n\n召回率和 MAP 假设有很多相关文档；误检率衡量的是放进来的不相关文档。"
+   }
   },
   {
    "id": "p-clf1",
@@ -3719,7 +4332,10 @@
     1,
     2
    ],
-   "why": "γ is what you learn."
+   "why": {
+    "en-US": "The slides define **supervised text classification** by what you are given and what you learn:\n\n**Given:**\n- a **representation** of each document d (e.g. a bag-of-words vector);\n- a **fixed set of classes** C = {c₁, …, c_J} (e.g. sports, politics);\n- a **training set** D of documents already labeled with their class.\n\n**Learned:** a **classifier γ** (gamma), a function γ: documents → C that assigns a class to any new document.\n\nSo γ is the output of training, not an input.",
+    "zh-CN": "课件按“给定什么、学习什么”来定义**有监督文本分类**：\n\n**给定：**\n- 每篇文档 d 的**表示**（比如词袋向量）；\n- **固定的类别集合** C = {c₁, …, c_J}（比如体育、政治）；\n- 一个已标好类别的**训练集** D。\n\n**学习：**一个**分类器 γ**（gamma），即函数 γ：文档 → C，能给任何新文档分配类别。\n\n所以 γ 是训练的产出，不是输入。"
+   }
   },
   {
    "id": "p-clf2",
@@ -3734,7 +4350,10 @@
     "Tie"
    ],
    "answer": 0,
-   "why": "Centroids (3.5,0.5,0.5) and (0.5,3.5,0.5): distances 1.66 vs 2.96."
+   "why": {
+    "en-US": "**Nearest-centroid (Rocchio) classification**: the **centroid** of a class is the average of its training vectors; a new document goes to the class whose centroid is closest.\n\n**Centroids** (average each coordinate):\n- Sports: ((4+3)/2, (0+1)/2, (1+0)/2) = **(3.5, 0.5, 0.5)**\n- Politics: ((0+1)/2, (3+4)/2, (1+0)/2) = **(0.5, 3.5, 0.5)**\n\n**Euclidean distances from d = (2, 1, 1):**\n- to Sports: √((2−3.5)² + (1−0.5)² + (1−0.5)²) = √(2.25 + 0.25 + 0.25) = √2.75 ≈ **1.66**\n- to Politics: √((2−0.5)² + (1−3.5)² + (1−0.5)²) = √(2.25 + 6.25 + 0.25) = √8.75 ≈ **2.96**\n\nSports is closer → **Sports**.",
+    "zh-CN": "**最近质心（Rocchio）分类**：一个类别的**质心**是它所有训练向量的平均；新文档归到质心离它最近的类别。\n\n**质心**（每个坐标取平均）：\n- 体育：((4+3)/2, (0+1)/2, (1+0)/2) = **(3.5, 0.5, 0.5)**\n- 政治：((0+1)/2, (3+4)/2, (1+0)/2) = **(0.5, 3.5, 0.5)**\n\n**d = (2, 1, 1) 到质心的欧氏距离：**\n- 到体育：√((2−3.5)² + (1−0.5)² + (1−0.5)²) = √(2.25 + 0.25 + 0.25) = √2.75 ≈ **1.66**\n- 到政治：√((2−0.5)² + (1−3.5)² + (1−0.5)²) = √(2.25 + 6.25 + 0.25) = √8.75 ≈ **2.96**\n\n离体育更近 → **体育（Sports）**。"
+   }
   },
   {
    "id": "p-clf3",
@@ -3751,7 +4370,11 @@
     "The sum of the class vectors",
     "The vector of the most frequent terms"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": {
+    "en-US": "The **centroid** μ(c) of class c is the **average vector** of the class's training documents:\n\nμ(c) = (1 / |D_c|) · Σ_{d ∈ D_c} v(d)\n\nwhere **D_c** is the set of training documents in class c, **|D_c|** how many there are, and **v(d)** document d's vector. It is a point in the vector space, usually not any actual document.\n\nThe plain sum (without dividing by |D_c|) would make big classes' centroids huge and break distance comparisons.",
+    "zh-CN": "类别 c 的**质心** μ(c) 是该类所有训练文档向量的**平均向量**：\n\nμ(c) = (1 / |D_c|) · Σ_{d ∈ D_c} v(d)\n\n其中 **D_c** 是类别 c 的训练文档集合，**|D_c|** 是文档数量，**v(d)** 是文档 d 的向量。它是向量空间中的一个点，通常不是任何一篇真实文档。\n\n只求和不除以 |D_c|，大类别的质心会变得很大，距离比较就失效了。"
+   }
   },
   {
    "id": "p-clf4",
@@ -3774,7 +4397,10 @@
     2,
     3
    ],
-   "why": "All four."
+   "why": {
+    "en-US": "**Feature selection** = keeping only a subset of the vocabulary terms as features. Text has a huge vocabulary (10⁵–10⁶ terms), so it helps in all four ways the slides list:\n\n1. Many classifiers can't cope with that many dimensions (the **curse of dimensionality**: data becomes too sparse).\n2. **Training** is faster with fewer features.\n3. The resulting models are **smaller and faster** to run.\n4. Removing noisy, rare features often **improves generalization** (less overfitting).",
+    "zh-CN": "**特征选择** = 只保留词表中的一部分词作为特征。文本的词表非常大（10⁵–10⁶ 个词），所以它在课件列出的四个方面都有帮助：\n\n1. 很多分类器处理不了这么多维度（**维度灾难**：数据变得过于稀疏）；\n2. 特征少了，**训练**更快；\n3. 得到的模型**更小、运行更快**；\n4. 去掉噪声大的稀有特征通常能**提高泛化能力**（减少过拟合）。"
+   }
   },
   {
    "id": "p-clf5",
@@ -3794,7 +4420,11 @@
    "answer": [
     0,
     1
-   ]
+   ],
+   "why": {
+    "en-US": "**Vector-space classification** (e.g. nearest centroid, kNN) treats each document as a point in term space and draws boundaries between classes. That only works under two assumptions:\n\n- **Contiguity**: documents of the same class sit together in one region of the space;\n- **Separation**: regions of different classes don't overlap (much).\n\nClasses need not be the same size, and vectors are usually weighted (tf-idf), not binary.",
+    "zh-CN": "**向量空间分类**（比如最近质心、kNN）把每篇文档当作词项空间中的一个点，并在类别之间划分边界。它只有在两个假设下才有效：\n\n- **连续性**：同一类别的文档聚在空间中的同一个区域；\n- **可分性**：不同类别的区域（基本）不重叠。\n\n各类别不必大小相同，向量通常是加权的（tf-idf），不是二元的。"
+   }
   },
   {
    "id": "p-clf6",
@@ -3812,7 +4442,10 @@
     "Use document length"
    ],
    "answer": 1,
-   "why": "~90% as good as better methods."
+   "why": {
+    "en-US": "The simplest feature selection in the slides is **frequency-based**: keep the terms that occur more often than some threshold (in the training set or within a class), and drop the rest.\n\nIt ignores how well a term separates classes, yet the slides note it is about **90% as good** as smarter methods such as mutual information or χ², while being trivial to compute.",
+    "zh-CN": "课件中最简单的特征选择方法是**基于频率**的：保留出现次数超过某个阈值的词（在训练集或某个类别中），其余丢掉。\n\n它不考虑一个词区分类别的能力，但课件指出它的效果大约有更好方法（如互信息、χ²）的 **90%**，而且计算极其简单。"
+   }
   },
   {
    "id": "p-bow",
@@ -3826,7 +4459,10 @@
     "False"
    ],
    "answer": 0,
-   "why": "Order is ignored."
+   "why": {
+    "en-US": "**True.** The **bag-of-words** model represents a document only by **which words occur and how often** (term counts), throwing away word order, like dumping the words into a bag.\n\nBoth sentences contain exactly {John, is, quicker, than, Mary}, each once, so they get the **same vector** even though they mean opposite things. Positional indexes and phrase queries are needed to tell them apart.",
+    "zh-CN": "**正确。** **词袋（bag-of-words）**模型只用**出现了哪些词、各出现几次**（词频）来表示文档，丢掉了词序，就像把词倒进一个袋子里。\n\n两句话都恰好包含 {John, is, quicker, than, Mary} 各一次，所以**向量相同**，尽管意思相反。要区分它们需要位置索引和短语查询。"
+   }
   },
   {
    "id": "p-jac",
@@ -3842,7 +4478,10 @@
     "1/4"
    ],
    "answer": 0,
-   "why": "1 shared / 5 in the union."
+   "why": {
+    "en-US": "**Jaccard coefficient** J(A, B) = |A ∩ B| / |A ∪ B| on sets of distinct words.\n\n- Query = {ides, of, march}, d = {the, long, march}\n- Intersection: {march} → **1**\n- Union: {ides, of, march, the, long} → **5**\n\nJ = **1/5**. (This is the slides' example; it also shows Jaccard ignores how common \"march\" is.)",
+    "zh-CN": "**Jaccard 系数** J(A, B) = |A ∩ B| / |A ∪ B|，在不重复词的集合上计算。\n\n- 查询 = {ides, of, march}，d = {the, long, march}\n- 交集：{march} → **1**\n- 并集：{ides, of, march, the, long} → **5**\n\nJ = **1/5**。（这是课件里的例子；它也说明 Jaccard 不考虑 “march” 有多常见。）"
+   }
   },
   {
    "id": "p-idf6",
@@ -3860,7 +4499,10 @@
     "0.0001"
    ],
    "answer": 1,
-   "why": "log10(10⁴)."
+   "why": {
+    "en-US": "**idf** (inverse document frequency) = log₁₀(N / df), with **N** = number of documents and **df** = number of documents containing the term.\n\nidf = log₁₀(1,000,000 / 100) = log₁₀ 10,000 = log₁₀ 10⁴ = **4**.\n\n6 is log₁₀ N alone; 0.0001 is df/N without the log.",
+    "zh-CN": "**idf**（逆文档频率）= log₁₀(N / df)，**N** 是文档总数，**df** 是包含该词的文档数。\n\nidf = log₁₀(1,000,000 / 100) = log₁₀ 10,000 = log₁₀ 10⁴ = **4**。\n\n6 只是 log₁₀ N；0.0001 是没取对数的 df/N。"
+   }
   },
   {
    "id": "p-cf",
@@ -3877,7 +4519,10 @@
     "Equal"
    ],
    "answer": 0,
-   "why": "Lower df → higher idf."
+   "why": {
+    "en-US": "Two different counts:\n\n- **cf** (collection frequency): total occurrences in the whole collection.\n- **df** (document frequency): number of **documents** containing the term.\n\nThe two words have almost the same cf (≈10,400) but very different df. \"insurance\" is concentrated in **few** documents (df 3997): when it appears it tends to appear several times, so it's a sign of what the document is about. \"try\" is spread thinly over many documents (df 8760). idf = log(N/df) rewards the low-df word, so **insurance** is the better search term. This is why idf uses df, not cf.",
+    "zh-CN": "两个不同的计数：\n\n- **cf**（集合频率）：在整个集合中的总出现次数；\n- **df**（文档频率）：包含该词的**文档数**。\n\n两个词的 cf 几乎相同（≈10,400），但 df 差很多。“insurance” 集中在**较少**的文档里（df 3997）：一出现往往出现好几次，说明文档就是在讲它。“try” 稀疏地分布在很多文档里（df 8760）。idf = log(N/df) 奖励 df 低的词，所以 **insurance** 是更好的检索词。这就是 idf 用 df 而不用 cf 的原因。"
+   }
   },
   {
    "id": "p-lnc",
@@ -3895,7 +4540,10 @@
     "Neither"
    ],
    "answer": 1,
-   "why": "ddd.qqq: documents l-n-c, queries l-t-c."
+   "why": {
+    "en-US": "**SMART notation ddd.qqq**: three letters for the document weighting, then three for the query weighting. Each letter is (term frequency).(document frequency).(normalization):\n\n- **l** = logarithmic tf (1 + log tf)\n- **n** = no idf (document frequency not used) / or no normalization in the 3rd slot\n- **t** = idf, log(N/df)\n- **c** = cosine normalization (divide by vector length)\n\nlnc.ltc → documents: **l, n, c** (no idf); queries: **l, t, c** (with idf). So idf is applied **to queries only**, which saves recomputing document weights when df changes.",
+    "zh-CN": "**SMART 记法 ddd.qqq**：前三个字母是文档的加权方式，后三个是查询的。每个字母依次表示（词频）.（文档频率）.（归一化）：\n\n- **l** = 对数 tf（1 + log tf）\n- **n** = 不用 idf（第二位）；第三位的 n 表示不归一化\n- **t** = idf，log(N/df)\n- **c** = 余弦归一化（除以向量长度）\n\nlnc.ltc → 文档：**l, n, c**（无 idf）；查询：**l, t, c**（有 idf）。所以 idf **只用在查询上**，这样 df 变化时不必重算文档权重。"
+   }
   },
   {
    "id": "p-champ",
@@ -3915,7 +4563,10 @@
     1,
     2
    ],
-   "why": "Skip pointers keep exact Boolean results."
+   "why": {
+    "en-US": "**Inexact top-K** techniques return a top K that is *probably* (not guaranteed) the true top K, in exchange for scoring far fewer documents:\n\n- **Index elimination**: only consider query terms with high idf, and/or only documents containing many query terms.\n- **Champion lists**: precompute, per term, the r highest-weight documents and score only those.\n- **Tiered indexes**: score the top tier first and go deeper only if fewer than K results.\n\n**Skip pointers** only speed up intersecting sorted postings lists; the Boolean result is still **exact**.",
+    "zh-CN": "**非精确 top-K** 技术返回的前 K 名*很可能*（但不保证）就是真正的前 K 名，换来的是只需给少得多的文档打分：\n\n- **索引消除**：只考虑 idf 高的查询词，和/或只考虑包含很多查询词的文档；\n- **冠军列表**：为每个词预先算出权重最高的 r 篇文档，只给它们打分；\n- **分层索引**：先给最高层打分，结果少于 K 个才往下查。\n\n**跳跃指针**只是加快有序倒排记录的求交，布尔结果仍然**精确**。"
+   }
   },
   {
    "id": "p-heap",
@@ -3930,7 +4581,11 @@
     "Heaps use no memory",
     "It avoids scoring"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": {
+    "en-US": "We have **J** scored documents and want the **top K** (K ≪ J, e.g. J = 1,000,000, K = 10).\n\n- **Full sort**: O(J log J), ordering all J documents although we only need K.\n- **Heap**: build a max-heap of all J scores in about **2J** operations, then pop the top K, each pop costing about **2 log J**: total ≈ **2J + 2K log J**.\n\nWith K much smaller than J this is close to linear in J. Both are exact, and both need the scores first.",
+    "zh-CN": "有 **J** 篇已打分的文档，要取**前 K** 篇（K ≪ J，比如 J = 1,000,000，K = 10）。\n\n- **全排序**：O(J log J)，把 J 篇全部排好，尽管只需要 K 篇。\n- **堆**：用约 **2J** 次操作把 J 个分数建成最大堆，再弹出前 K 个，每次约 **2 log J**：总计约 **2J + 2K log J**。\n\nK 远小于 J 时这几乎是 J 的线性时间。两种方法都是精确的，也都需要先算出分数。"
+   }
   },
   {
    "id": "s-line14",
@@ -3961,6 +4616,10 @@
       "repeat"
      ]
     ]
+   },
+   "why": {
+    "en-US": "Context: in the A2 crawler loop, `get_tbd_url()` returns the next URL **to be downloaded** from the **frontier**, and `mark_url_complete(tbd_url)` (line #14) tells the frontier that URL is **done**.\n\nA full answer: without line #14 the URL is **never marked complete**, so the frontier keeps returning it (it's still \"to be downloaded\"); the crawler downloads the same page **over and over**, the frontier never becomes empty, and the crawl **never ends**.",
+    "zh-CN": "背景：在 A2 爬虫循环中，`get_tbd_url()` 从 **frontier** 返回下一个**待下载**的 URL，`mark_url_complete(tbd_url)`（第 14 行）告诉 frontier 这个 URL **已完成**。\n\n完整答案：没有第 14 行，URL **永远不会被标记为完成**，frontier 会一直返回它（它仍处于“待下载”状态）；爬虫**一遍又一遍**地下载同一个页面，frontier 永远不会变空，爬取**永不结束**。"
    }
   },
   {
@@ -3990,6 +4649,10 @@
       "find"
      ]
     ]
+   },
+   "why": {
+    "en-US": "Key terms: the **URL path** (e.g. `/papers/x.pdf`) is just a name; the **Content-Type** response header (e.g. `application/pdf`) and the file's first bytes (`%PDF`) tell you what the data really is.\n\nA full answer gives both problems:\n\n1. **URL ≠ data**: a `.pdf` URL may serve HTML or an error page, and many PDFs are served from URLs without the extension, so check the content type / bytes of the response.\n2. **Discovery**: rejecting every non-`.pdf` URL also rejects the **HTML pages** that link to the PDFs, so the crawler can't find them.",
+    "zh-CN": "关键术语：**URL 路径**（比如 `/papers/x.pdf`）只是一个名字；响应头 **Content-Type**（比如 `application/pdf`）和文件开头的字节（`%PDF`）才说明数据到底是什么。\n\n完整答案要说出两个问题：\n\n1. **URL ≠ 数据**：`.pdf` 结尾的 URL 可能返回 HTML 或错误页，很多 PDF 又放在不带扩展名的 URL 上，所以要检查响应的 Content-Type / 字节。\n2. **发现链接**：拒绝所有非 `.pdf` URL，也就拒绝了链接到 PDF 的 **HTML 页面**，爬虫就找不到 PDF 了。"
    }
   },
   {
@@ -4017,6 +4680,10 @@
       "postings"
      ]
     ]
+   },
+   "why": {
+    "en-US": "Terms: a **term-document incidence matrix** has a row per term, a column per document, 1 if the term occurs. A **postings list** is the list of docIDs containing a term.\n\nA full answer: (1) the matrix is **extremely sparse**: each document contains a tiny fraction of the vocabulary, so nearly all cells are 0 and it **wastes memory** (e.g. 500K terms × 1M documents = 5 × 10¹¹ cells); (2) the **inverted index** replaces it, storing only the 1s as term → postings list, and AND queries become linear-time merges of sorted lists, O(x + y).",
+    "zh-CN": "术语：**词项-文档关联矩阵**每个词一行、每篇文档一列，词出现就记 1。**倒排记录表**是包含某个词的 docID 列表。\n\n完整答案：(1) 矩阵**极度稀疏**：每篇文档只包含词表的极小一部分，几乎所有格子都是 0，**浪费内存**（比如 50 万词 × 100 万文档 = 5 × 10¹¹ 个格子）；(2) 用**倒排索引**取代它，只存 1，即词 → 倒排记录表，AND 查询变成有序列表的线性合并，O(x + y)。"
    }
   },
   {
@@ -4044,6 +4711,10 @@
       "merge"
      ]
     ]
+   },
+   "why": {
+    "en-US": "Terms: a **partial index** is an inverted index for one batch of documents; a **multi-way merge** reads several sorted files at once and combines them in one sequential pass.\n\nA full answer: (1) index documents in **batches**; (2) when memory fills up, **sort** the in-memory index by term and **write it to disk** as a partial index, then clear memory; (3) at the end, **merge** all partial indexes into the final index (for each term, concatenate its postings in docID order). Everything on disk is read and written sequentially, never randomly.",
+    "zh-CN": "术语：**部分索引**是一批文档的倒排索引；**多路归并**同时读取多个有序文件，一次顺序扫描把它们合并起来。\n\n完整答案：(1) **分批**建索引；(2) 内存满了就把内存中的索引按词**排序**，作为部分索引**写到磁盘**，再清空内存；(3) 最后把所有部分索引**归并**成最终索引（对每个词，按 docID 顺序拼接它的倒排记录）。磁盘上的读写全部是顺序的，从不随机。"
    }
   },
   {
@@ -4076,6 +4747,10 @@
       "does not change"
      ]
     ]
+   },
+   "why": {
+    "en-US": "Terms: **df** = number of documents containing the term; **N** = number of documents; **idf** = log(N / df).\n\nA full answer covers:\n\n1. **Why inverse**: rare terms (small df) are more informative than common ones, so the weight should *grow* as df *shrinks*; raw df goes the wrong way.\n2. **Why log**: N/df spans many orders of magnitude (1 to 10⁶); the log dampens it so one rare term doesn't swamp everything.\n3. **One-term queries**: every matching document is multiplied by the same idf(t), a constant, so the ranking is unchanged; idf only matters when weighing several query terms against each other.",
+    "zh-CN": "术语：**df** = 包含该词的文档数；**N** = 文档总数；**idf** = log(N / df)。\n\n完整答案包括：\n\n1. **为什么取倒数**：稀有词（df 小）比常见词更有信息量，所以权重应随 df *变小*而*变大*；直接用 df 方向是反的。\n2. **为什么取对数**：N/df 跨越很多个数量级（1 到 10⁶），取对数压缩它，免得一个稀有词压倒一切。\n3. **单词查询**：每篇匹配文档都乘以同一个 idf(t)，是个常数，排序不变；只有查询有多个词、需要权衡不同词时 idf 才起作用。"
    }
   },
   {
@@ -4100,6 +4775,10 @@
       "direction"
      ]
     ]
+   },
+   "why": {
+    "en-US": "In the **vector space model** documents and queries are vectors of term weights.\n\n- **Euclidean distance** = straight-line distance between the vector tips. A long document has a long vector, so it is far from a short query even if it has exactly the same term proportions (e.g. a document concatenated with itself).\n- **Cosine similarity** = cos of the **angle** between the vectors = Q·D / (|Q| |D|). It compares **direction** (term proportions) and ignores length.\n\nA full answer names the length problem and the angle as the fix.",
+    "zh-CN": "在**向量空间模型**中，文档和查询都是词项权重向量。\n\n- **欧氏距离** = 两个向量端点之间的直线距离。长文档的向量很长，所以即使它的词项比例与短查询完全相同（比如把一篇文档复制两遍），也会离查询很远。\n- **余弦相似度** = 两向量**夹角**的余弦 = Q·D / (|Q| |D|)。它比较**方向**（词项比例），忽略长度。\n\n完整的答案要说出长度问题，以及用夹角来解决。"
    }
   },
   {
@@ -4132,6 +4811,10 @@
       "long-term"
      ]
     ]
+   },
+   "why": {
+    "en-US": "Key words: **random surfer**: PageRank is the long-run share of time a surfer clicking random links spends on each page. **Dead end**: a page with no out-links, where the surfer is stuck. **Spider trap / closed loop**: pages that only link among themselves and absorb the surfer. **Teleporting**: with probability 1 − d (0.15), jump to a uniformly random page.\n\nA full answer names the problem (dead ends and loops trap the walk), the consequence (no well-defined long-term visit rate) and the fix (teleporting makes the walk able to reach every page, so a unique steady state exists).",
+    "zh-CN": "关键词：**随机冲浪者**：PageRank 是一个随机点链接的人长期停留在每个页面上的时间比例。**死端（dead end）**：没有出链的页面，冲浪者会卡住。**蜘蛛陷阱 / 闭环**：只在内部互相链接的一组页面，会把冲浪者困在里面。**随机跳转（teleport）**：以概率 1 − d（0.15）等概率跳到任意页面。\n\n完整的答案要说出问题（死端和闭环会困住游走）、后果（没有明确的长期访问率）和解决办法（随机跳转让游走能到达所有页面，从而存在唯一的稳态分布）。"
    }
   },
   {
@@ -4162,6 +4845,10 @@
       "independent"
      ]
     ]
+   },
+   "why": {
+    "en-US": "Compare along three axes:\n\n| | HITS | PageRank |\n|---|---|---|\n| When computed | per query, on a small base set | once, offline, whole web |\n| Scores per page | two: hub and authority | one |\n| Known problems | topic drift, mutually reinforcing affiliates | dead ends and spider traps (fixed by teleporting) |\n\nA **hub** is a page with good links (a directory); an **authority** is a page with good content that good hubs point to. PageRank's score is query-independent and is combined with the query match score at search time.",
+    "zh-CN": "从三个方面比较：\n\n| | HITS | PageRank |\n|---|---|---|\n| 何时计算 | 每个查询一次，在小的基础集合上 | 离线对整个 Web 算一次 |\n| 每页分数 | 两个：枢纽值和权威值 | 一个 |\n| 已知问题 | 主题漂移、互相增强的关联站点 | 死端和蜘蛛陷阱（靠随机跳转解决） |\n\n**枢纽（hub）**是链接质量好的页面（像目录）；**权威（authority）**是内容好、被好的枢纽指向的页面。PageRank 分数与查询无关，搜索时再与查询匹配分数结合。"
    }
   },
   {
@@ -4188,6 +4875,10 @@
       "game"
      ]
     ]
+   },
+   "why": {
+    "en-US": "Terms: **precision P** = share of retrieved documents that are relevant; **recall R** = share of relevant documents that were retrieved; **F** = 2PR / (P + R), their harmonic mean.\n\nExample: return the whole collection → R = 1.0, P = 0.01. Arithmetic mean ≈ 0.5 (looks fine); harmonic mean ≈ 0.02 (correctly bad). A full answer says the harmonic mean is pulled toward the **smaller** value, so you can't score well by maximizing one measure and ignoring the other.",
+    "zh-CN": "术语：**准确率 P** = 检索结果中相关文档的比例；**召回率 R** = 相关文档被检索到的比例；**F** = 2PR / (P + R)，即两者的调和平均。\n\n例子：把整个集合都返回 → R = 1.0，P = 0.01。算术平均 ≈ 0.5（看起来不错）；调和平均 ≈ 0.02（正确地反映出很差）。完整的答案要说出：调和平均会被**较小**的值拉低，所以不能靠只把一个指标做到极致来得高分。"
    }
   },
   {
@@ -4218,6 +4909,10 @@
       "judgements"
      ]
     ]
+   },
+   "why": {
+    "en-US": "**Average precision (AP)** for one query: go down the ranking; at the rank k of each relevant document compute **P@k** (precision of the top k); sum these and divide by the **total** number of relevant documents (relevant documents never retrieved count 0). Example: relevant at ranks 1, 3, 5 → (1 + 2/3 + 3/5)/3 ≈ 0.76.\n\n**MAP** = mean of AP over all queries, each query weighted equally.\n\nIt assumes the user **wants many relevant documents** and requires **many relevance judgments** (every relevant document must be known).",
+    "zh-CN": "一个查询的**平均准确率（AP）**：沿着排序往下看，在每篇相关文档所在的排名 k 处计算 **P@k**（前 k 个的准确率），把它们加起来再除以相关文档**总数**（从未检索到的相关文档算 0）。例：相关文档在第 1、3、5 名 → (1 + 2/3 + 3/5)/3 ≈ 0.76。\n\n**MAP** = 所有查询 AP 的平均，每个查询权重相同。\n\n它假设用户**想要很多相关文档**，并且需要**大量相关性判断**（必须知道所有相关文档）。"
    }
   },
   {
@@ -4246,6 +4941,10 @@
       "distance"
      ]
     ]
+   },
+   "why": {
+    "en-US": "**Nearest-centroid** (Rocchio) classification in three steps:\n\n1. **Represent** every document as a vector (e.g. tf-idf, length-normalized).\n2. **Train**: for each class c compute its **centroid** μ(c) = (1/|D_c|) Σ v(d), the average of its training documents' vectors.\n3. **Classify** a new document by computing its distance (or cosine similarity) to every centroid and assigning the class of the **nearest** one.\n\nIt is fast and simple, and assumes each class forms one compact region of the space.",
+    "zh-CN": "**最近质心**（Rocchio）分类分三步：\n\n1. **表示**：把每篇文档表示成向量（比如长度归一化的 tf-idf）。\n2. **训练**：对每个类别 c 计算**质心** μ(c) = (1/|D_c|) Σ v(d)，即该类训练文档向量的平均。\n3. **分类**：计算新文档到每个质心的距离（或余弦相似度），归到**最近**的那个类别。\n\n它快速简单，前提是每个类别在空间中形成一个紧凑的区域。"
    }
   }
  ]
