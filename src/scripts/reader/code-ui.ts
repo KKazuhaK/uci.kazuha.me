@@ -19,8 +19,9 @@ function writeClipboard(text: string): Promise<void> {
   });
 }
 
-export function bindCodeUi(container: HTMLElement, lang: Lang, onLayoutChange?: () => void): void {
-  const s = CODE_STRINGS[lang];
+// `lang` may be a function, for pages whose language can change after binding.
+export function bindCodeUi(container: HTMLElement, lang: Lang | (() => Lang), onLayoutChange?: () => void): void {
+  const strings = () => CODE_STRINGS[typeof lang === "function" ? lang() : lang];
   const resetTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
 
   container.addEventListener("click", (event) => {
@@ -32,7 +33,7 @@ export function bindCodeUi(container: HTMLElement, lang: Lang, onLayoutChange?: 
       if (!pre) return;
       writeClipboard((pre.textContent || "").replace(/\n$/, "")).then(() => {
         copyBtn.classList.add("is-copied");
-        copyBtn.innerHTML = CODE_ICONS.check + "<span>" + s.copied + "</span>";
+        copyBtn.innerHTML = CODE_ICONS.check + "<span>" + strings().copied + "</span>";
         clearTimeout(resetTimers.get(copyBtn));
         resetTimers.set(copyBtn, setTimeout(() => {
           copyBtn.classList.remove("is-copied");
@@ -48,7 +49,7 @@ export function bindCodeUi(container: HTMLElement, lang: Lang, onLayoutChange?: 
       const collapsing = !wrap.classList.contains("is-collapsed");
       wrap.classList.toggle("is-collapsed");
       const lines = Number(toggle.dataset["lines"]);
-      toggle.innerHTML = CODE_ICONS.chevron + "<span>" + (collapsing ? s.showAll(lines) : s.collapse) + "</span>";
+      toggle.innerHTML = CODE_ICONS.chevron + "<span>" + (collapsing ? strings().showAll(lines) : strings().collapse) + "</span>";
       toggle.setAttribute("aria-expanded", String(!collapsing));
       // After folding a long block, bring its top back into view.
       if (collapsing && wrap.getBoundingClientRect().top < 0) wrap.scrollIntoView({ block: "start" });

@@ -106,8 +106,9 @@ const bankQuestion = z
       z.number().int().min(0),
       z.array(z.number().int().min(0)).min(1),
       z.array(z.tuple([bankText, z.number().int().min(0)])).min(1),
+      // `rubric`: grading notes for the AI grader on this question only (what earns partial credit, common mistakes).
       // `code`: the answer is code in that language (a code editor box; the AI grader judges it as code).
-      z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional() }).strict(),
+      z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional(), rubric: z.string().min(1).max(1000).optional() }).strict(),
     ]),
     why: bankText.optional(),
     // Overrides the topic's link for this question.
@@ -150,7 +151,9 @@ const banks = defineCollection({
       kindLabels: z.object({ real: localizedText, pred: localizedText }).optional(),
       topics: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), label: localizedText, ref: bankRef.optional() }).strict()).min(1),
       // Reserved: an endpoint that grades short answers (contract in docs/question-banks.md).
-      grader: z.object({ ai: z.object({ endpoint: z.url() }).strict().optional() }).strict().optional(),
+      // ai.instructions: extra grading rules for every short answer in this bank (course conventions,
+      // how strict to be, notation); added to the grader's prompt. Plain text, ≤ 2000 chars.
+      grader: z.object({ ai: z.object({ endpoint: z.url(), instructions: z.string().min(1).max(2000).optional() }).strict().optional() }).strict().optional(),
       questions: z.array(bankQuestion).min(1),
     })
     .strict()

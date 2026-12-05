@@ -2,6 +2,7 @@
 // <script id="bank-data">, shows one question at a time and keeps progress in localStorage
 // (kzh-bank:<COURSE>/<slug>). Spec: docs/question-banks.md.
 import type { ClientBank, ClientQuestion, Html } from "../lib/banks";
+import { bindCodeUi } from "./reader/code-ui";
 
 type Lang = "en-US" | "zh-CN";
 type Rec = { n: number; c: number; ok: boolean; at: number };
@@ -10,7 +11,7 @@ type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; se
 type Pick = number | number[] | (number | null)[] | string | null;
 
 /** What an AI grader endpoint receives (POST, JSON) and must answer. See docs/question-banks.md. */
-export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string }
+export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string }
 export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number; feedback?: string }
 
 const T = {
@@ -213,10 +214,10 @@ export function startBank(): void {
     const tail = `${x.why ? h(x.why) : ""}${ref ? `<p><a href="${esc(ref[ui()])}">${esc(L.review)}</a></p>` : ""}`;
     if (submitted && x.type !== "short") {
       const ok = isRight(x, pick);
-      fb = `<div class="bk-fb ${ok ? "ok" : "no"}"><h3>${esc(ok ? L.right : L.wrong)}</h3>${ok ? "" : `<p><b>${esc(L.answer)}:</b><br>${answerHtml(x)}</p>`}${tail}</div>`;
+      fb = `<div class="bk-fb markdown-body ${ok ? "ok" : "no"}"><h3>${esc(ok ? L.right : L.wrong)}</h3>${ok ? "" : `<p><b>${esc(L.answer)}:</b><br>${answerHtml(x)}</p>`}${tail}</div>`;
     } else if (submitted && x.type === "short") {
       const hits = kwHits(x, typeof pick === "string" ? pick : "");
-      fb = `<div class="bk-fb${marked ? (S.ans[x.id]?.ok ? " ok" : " no") : ""}">` +
+      fb = `<div class="bk-fb markdown-body${marked ? (S.ans[x.id]?.ok ? " ok" : " no") : ""}">` +
         (x.keywords.length ? `<p><b>${esc(L.kw(hits.filter(Boolean).length, hits.length))}</b></p><div class="bk-kw">${x.keywords.map((g, i) => `<span class="${hits[i] ? "hit" : ""}">${esc(g[0] ?? "")}</span>`).join("")}</div>` : "") +
         `<p><b>${esc(L.model)}:</b></p>${x.model ? h(x.model) : ""}${tail}` +
         (aiNote ? `<div class="bk-ai">${esc(aiNote)}</div>` : "") +
@@ -231,7 +232,7 @@ export function startBank(): void {
       (!submitted && !hide ? `<button type="button" class="bk-btn" data-act="skip">${esc(L.skip)}</button>` : "") + `</div>`;
     // The buttons sit right under the answer, above the feedback, so Submit and
     // Next are in the same spot (feedback appears below them, not above).
-    card!.innerHTML = `${meta}<div class="bk-q prose">${h(x.q)}</div>${body}${acts}${fb}`;
+    card!.innerHTML = `${meta}<div class="bk-q prose markdown-body">${h(x.q)}</div>${body}${acts}${fb}`;
     grid();
     writeUrl();
   }
@@ -269,7 +270,7 @@ export function startBank(): void {
     const attempt = attemptNo;
     const btn = card!.querySelector<HTMLButtonElement>('[data-act="ai"]');
     if (btn) { btn.disabled = true; btn.textContent = t().aiBusy; }
-    const req: GradeRequest = { bank: B.id, id: x.id, lang: ui(), question: x.plain, model: x.modelPlain, keywords: x.keywords, answer: pick, ...(x.answerCode ? { answerCode: x.answerCode } : {}) };
+    const req: GradeRequest = { bank: B.id, id: x.id, lang: ui(), question: x.plain, model: x.modelPlain, keywords: x.keywords, answer: pick, ...(x.answerCode ? { answerCode: x.answerCode } : {}), ...(B.grader.instructions ? { instructions: B.grader.instructions } : {}), ...(x.rubric ? { rubric: x.rubric } : {}) };
     try {
       const r = await fetch(B.grader.ai, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(req) });
       const data = (await r.json().catch(() => null)) as (GradeResponse & { error?: unknown }) | null;
@@ -414,6 +415,9 @@ export function startBank(): void {
     if (q) { const ph = q.getAttribute(l === "zh-CN" ? "data-ph-zh-cn" : "data-ph-en-us") ?? ""; q.placeholder = ph; q.setAttribute("aria-label", ph); }
   }
   new MutationObserver(() => { uiText(); stats(); render(); }).observe(html, { attributes: true, attributeFilter: ["data-notes-lang"] });
+
+  // Copy / collapse buttons on code blocks, the same as on note pages.
+  bindCodeUi(card!, ui);
 
   // ---- Address bar ----
   // ?id=<question>&kind=&topic=&status=&order=&q=<search>, only the values that

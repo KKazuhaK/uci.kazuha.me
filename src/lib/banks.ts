@@ -75,6 +75,8 @@ export interface ClientQuestion {
   keywords: string[][];
   /** short: the language when the answer is code ("cpp", "python"), else null. */
   answerCode: string | null;
+  /** short: grading notes for the AI grader, else null. */
+  rubric: string | null;
   why: Html | null;
   ref: Record<Lang, string> | null;
 }
@@ -84,7 +86,7 @@ export interface ClientBank {
   id: string;
   topics: { id: string; label: Record<Lang, string>; ref: Record<Lang, string> | null }[];
   kindLabels: { real: Record<Lang, string>; pred: Record<Lang, string> };
-  grader: { ai: string | null };
+  grader: { ai: string | null; instructions: string | null };
   questions: ClientQuestion[];
 }
 
@@ -101,7 +103,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
     for (const l of LANGS) {
       const src = typeof t === "string" ? t : t[l];
       // Sequential on purpose: the renderer keeps per-call state.
-      const r = await renderMarkdown(src, { lang: l, codeUi: false, baseUrl: courseUrl(courseSlug(course)), resolveLink });
+      const r = await renderMarkdown(src, { lang: l, codeUi: true, baseUrl: courseUrl(courseSlug(course)), resolveLink });
       out[l] = r.html;
     }
     return out;
@@ -160,7 +162,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       }
     }
     const isShort = q.type === "short" && typeof a === "object" && !Array.isArray(a);
-    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string }) : null;
+    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string; rubric?: string }) : null;
     const pairs = q.type === "match" ? (a as [Text, number][]) : [];
     questions.push({
       id: q.id,
@@ -178,6 +180,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       modelPlain: short ? plainOf(short.model) : "",
       keywords: short ? short.keywords : [],
       answerCode: short?.code ?? null,
+      rubric: short?.rubric ?? null,
       why: q.why ? await md(q.why) : null,
       ref: ref(q.ref),
     });
@@ -191,7 +194,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
     id: bank.id,
     topics: bank.data.topics.map((t) => ({ id: t.id, label: t.label, ref: ref(t.ref) })),
     kindLabels: kl,
-    grader: { ai: bank.data.grader?.ai?.endpoint ?? null },
+    grader: { ai: bank.data.grader?.ai?.endpoint ?? null, instructions: bank.data.grader?.ai?.instructions ?? null },
     questions,
   };
 }

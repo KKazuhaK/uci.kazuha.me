@@ -10,7 +10,8 @@
  "order": 0,
  "grader": {
   "ai": {
-   "endpoint": "https://ics-uci-edu-ask-ai.cf-worker.kazuha.org/grade"
+   "endpoint": "https://ics-uci-edu-ask-ai.cf-worker.kazuha.org/grade",
+   "instructions": "CS 121 / IN4MATX 141 Information Retrieval (UCI). Definitions follow the lecture slides and Croft, Metzler & Strohman, Search Engines: Information Retrieval in Practice; definitions from Manning et al., Introduction to Information Retrieval, are also accepted. For calculations, accept results rounded to 2-3 decimals and any log base unless the question fixes one; a correct method with an arithmetic slip is partial. When the question asks why or how, naming the concept without the reason is partial."
   }
  },
  "topics": [
