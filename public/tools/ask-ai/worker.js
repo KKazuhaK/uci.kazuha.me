@@ -140,12 +140,19 @@ async function signInToken(env, code) {
   const now = Math.floor(Date.now() / 1000);
   return signJWT({ sub: "access-code", via: "code", ck: await accessCodeTag(code, env), iat: now, exp: now + 7 * 24 * 3600 }, env.JWT_SECRET);
 }
-// The token's payload when it is a valid sign-in, else null.
+// The token's payload when it is a valid sign-in, else null. Env SIGNIN_NOT_BEFORE
+// (Unix seconds, optional) signs everyone out: tokens issued before it are refused
+// (e.g. after re-adding a removed access code, or a suspected leak), without rotating
+// JWT_SECRET.
 async function signedIn(token, env) {
   if (typeof token !== "string" || !token || !env.JWT_SECRET) return null;
   let p = null;
   try { p = await verifyJWT(token, env.JWT_SECRET); } catch { return null; }
   if (!p || typeof p.sub !== "string" || !p.sub) return null;
+  // Ignored when it isn't a past time in seconds (a value in ms, or in the future,
+  // would refuse every sign-in, new ones included).
+  const notBefore = Number(env.SIGNIN_NOT_BEFORE) || 0;
+  if (notBefore > 0 && notBefore <= Date.now() / 1000 && !(Number(p.iat) >= notBefore)) return null;
   if (p.via === "code") {
     const codes = String(env.CHAT_PASSWORD || "").split(",").map(c => c.trim()).filter(Boolean);
     for (const c of codes) if (typeof p.ck === "string" && (await accessCodeTag(c, env)) === p.ck) return p;
@@ -162,6 +169,42 @@ async function whoIs(token, env) {
   const owner = ownerOf(payload, env);
   return { role: owner ? "owner" : payload ? "member" : "visitor", owner, payload };
 }
+// Daily DeepSeek requests per sign-in (SSO account, or access code: everyone using one
+// code shares it), so a token lifted from the shared ics.uci.edu origin, or a leaked
+// code, can't drain the balance from many IPs. Over it, the request runs on Workers AI.
+// Only answered requests count. Env DEEPSEEK_DAILY_LIMIT overrides it. Cache API: per
+// data center (so the real cap is this many per data center the sign-in is used from),
+// a rolling 24 h from the first request, not atomic, and evictable.
+const DEEPSEEK_DAILY_LIMIT = 300;
+async function memberSubject(who, password, env) {
+  if (who.payload) return who.payload.via === "code" ? `code:${who.payload.ck}` : `sso:${who.payload.sub}`;
+  if (typeof password === "string" && password) return `code:${await accessCodeTag(password.trim(), env)}`;
+  return "";
+}
+// null when this sign-in is over its cap, else a function that counts one request
+// (call it once DeepSeek has answered).
+async function deepseekDaily(subject, env) {
+  if (!subject) return null;
+  const max = Number(env.DEEPSEEK_DAILY_LIMIT) || DEEPSEEK_DAILY_LIMIT;
+  const key = new Request(`https://r-l.invalid/deepseek-day/${encodeURIComponent(subject)}`);
+  const read = async () => {
+    const now = Math.floor(Date.now() / 1000);
+    let r = null;
+    const c = await caches.default.match(key);
+    if (c) { try { r = await c.json(); } catch {} }
+    return !r || !(r.reset > now) ? { count: 0, reset: now + 24 * 3600 } : r;
+  };
+  if ((await read()).count >= max) return null;
+  return async () => {
+    const r = await read();
+    r.count++;
+    const now = Math.floor(Date.now() / 1000);
+    await caches.default.put(key, new Response(JSON.stringify(r), {
+      headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${Math.max(1, r.reset - now)}` },
+    }));
+  };
+}
+
 // The payload when this sign-in is the site owner's (SSO only, never an access code).
 function ownerOf(payload, env) {
   if (!payload || payload.via || !env.OPENCODE_API_KEY) return null;
@@ -725,12 +768,17 @@ async function handleGrade(request, env, origin, url) {
   let cfModel = cfOverride || AI_MODEL;
   if (!cfOverride) {
     const pick = pickSiteModel(role, aiModel, env) || pickSiteModel(role, "", env);
-    const target = pick && upstreamTarget(pick.route, env);
+    let target = pick && upstreamTarget(pick.route, env);
+    let countDeepseek = null;
+    if (target && pick.route.provider === "deepseek" && !(countDeepseek = await deepseekDaily(await memberSubject(who, "", env), env))) target = null;
     if (pick && pick.route.provider === "cf") cfModel = pick.route.model;
     if (target) {
       const sessionId = await openCodeGoSessionId("grade", owner ? owner.sub : role, String(body.bank), String(body.id));
       const grade = await upstreamGrade(target, sessionId, gradePrompt(g));
-      if (grade) return Response.json(grade, { headers: corsHeaders(origin) });
+      if (grade) {
+        if (countDeepseek) await countDeepseek();
+        return Response.json(grade, { headers: corsHeaders(origin) });
+      }
       // No usable grade: grade on Workers AI below.
     }
   }
@@ -1186,7 +1234,9 @@ ${truncatedContext}
     const fullMessages = systemPrompt ? [{ role: "system", content: systemPrompt }, ...cleaned] : cleaned;
 
     // Go / DeepSeek models for text; on any failure, Workers AI below.
-    const target = hasImage ? null : upstreamTarget(siteModel.route, env);
+    let target = hasImage ? null : upstreamTarget(siteModel.route, env);
+    let countDeepseek = null;
+    if (target && siteModel.route.provider === "deepseek" && !(countDeepseek = await deepseekDaily(await memberSubject(who, password, env), env))) target = null;
     if (target) {
       // DeepSeek's API is paid per token: cap what one request can send (the page
       // context plus the newest turns that fit; older turns are dropped).
@@ -1211,6 +1261,7 @@ ${truncatedContext}
         firstUser ? messageText(firstUser.content).slice(0, 2000) : "");
       const stream = await upstreamChatStream(target, sessionId, { messages: upstreamMessages, max_tokens: 6144 });
       if (stream) {
+        if (countDeepseek) await countDeepseek();
         return new Response(stream, {
           status: 200,
           headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...corsHeaders(origin) },

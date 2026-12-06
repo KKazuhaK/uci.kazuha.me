@@ -48,13 +48,6 @@ async function askAiPass(endpoint: string, force = false): Promise<string | unde
     return (await window.kzhAskAiPass.get(force)) || undefined;
   } catch { return undefined; }
 }
-// The widget's cached pass (sessionStorage), without fetching one.
-function cachedAskAiPass(): string | undefined {
-  try {
-    const p = JSON.parse(sessionStorage.getItem("kzh-ask-ai-pass") ?? "null") as { pass?: string; exp?: number } | null;
-    return p && typeof p.pass === "string" && p.pass && (p.exp ?? 0) > Date.now() / 1000 + 60 ? p.pass : undefined;
-  } catch { return undefined; }
-}
 export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number; feedback?: string }
 
 const T = {
@@ -131,6 +124,29 @@ export function startBank(): void {
   if (!S.set.source || (S.set.source !== "all" && !sourceOf.has(S.set.source))) S.set.source = "all";
   const fromSource = (x: ClientQuestion, id: string) => x.src.some((s) => sourceOf.get(id)!.match.some((m) => s.startsWith(m)));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
+
+  // ---- Ask AI sign-in (shared with the Ask AI page and the chat widget) ----
+  // Sign in → the Ask AI page, which comes back here afterwards (?return=); sign out
+  // forgets the sign-in on this whole site.
+  const signBox = document.querySelector<HTMLElement>("[data-signin]");
+  const syncSignIn = () => {
+    if (!signBox || !B.grader.ai) return;
+    const on = !!readAskAiToken(B.grader.ai);
+    signBox.hidden = false;
+    signBox.querySelectorAll<HTMLAnchorElement>("[data-signin-link]").forEach((a) => { a.hidden = on; });
+    signBox.querySelector<HTMLElement>("[data-signed]")!.hidden = !on;
+  };
+  syncSignIn();
+  // The address bar follows the current question, so the way back is read on click.
+  for (const ev of ["pointerdown", "focusin", "contextmenu", "click"]) signBox?.addEventListener(ev, (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>("[data-signin-link]");
+    if (!a) return;
+    const u = new URL(a.href, location.href);
+    u.searchParams.set("return", location.pathname + location.search + location.hash);
+    a.href = u.toString();
+  });
+  window.addEventListener("storage", (e) => { if (e.key === "kazuha_chat_token" || e.key === null) syncSignIn(); });
+  window.addEventListener("pageshow", syncSignIn);
   const merge = (r: unknown) => {
     const o = r as Partial<Store>;
     if (!o || typeof o !== "object" || typeof o.ans !== "object" || !o.ans) throw new Error("bad");
@@ -518,10 +534,10 @@ export function startBank(): void {
     if (askAiToken) req.token = askAiToken;
     let note = "";
     try {
-      // retry = the worker asked for a pass. With a sign-in (the owner needs none) no pass is
-      // fetched until then; a pass that was sent and refused is replaced by a fresh one.
+      // retry = the worker asked for a pass; a pass that was sent and refused is replaced by
+      // a fresh one. Signed-in readers send one too (only the owner needs none).
       const send = async (retry: boolean) => {
-        const pass = askAiToken && !retry ? cachedAskAiPass() : await askAiPass(B.grader.ai!, retry && !!req.pass);
+        const pass = await askAiPass(B.grader.ai!, retry && !!req.pass);
         if (pass) req.pass = pass; else delete req.pass;
         return fetch(B.grader.ai!, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(req) });
       };
@@ -603,6 +619,7 @@ export function startBank(): void {
     else if (act === "next" || act === "skip") goNext();
     else if (act === "prev") goPrev();
     else if (act === "export") doExport();
+    else if (act === "signout") { try { localStorage.removeItem("kazuha_chat_token"); localStorage.removeItem("kazuha_chat_pw"); } catch { /* storage blocked */ } syncSignIn(); }
     else if (act === "import") dialog(t().importT, t().importP, "", false, (v) => { try { merge(JSON.parse(v)); save(); rerender(); } catch { dialog(t().importT, t().importBad, null, true, null); } });
     else if (act === "reset") dialog(t().resetT, t().resetP, null, true, () => { S.ans = {}; S.star = {}; save(); rerender(); });
     else if (pt) {

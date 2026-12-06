@@ -602,6 +602,44 @@
 				return {};
 			}
 
+			// ?return=<path on this site>: where to go once signed in (the question bank's
+			// Sign in button). Kept for the tab, so it survives the SSO round trip.
+			// Only pages of this site: same origin and under this site's base (on the shared
+			// ics.uci.edu origin, other ~user pages could read the sign-in).
+			var RETURN_KEY = "kzh-ask-ai-return";
+			function safeReturn(r) {
+				if (typeof r !== "string" || r.charAt(0) !== "/" || /[\\\s]/.test(r)) return null;
+				var at = location.pathname.indexOf("/tools/ask-ai/");
+				if (at < 0) return null;
+				var base = location.pathname.slice(0, at + 1);
+				try {
+					var u = new URL(r, location.origin); // resolves "..", "%2e" and the like
+					if (u.origin !== location.origin || u.pathname.indexOf(base) !== 0) return null;
+					return u.pathname + u.search + u.hash;
+				} catch (e) { return null; }
+			}
+			(function() {
+				var q = new URLSearchParams(window.location.search);
+				var r = safeReturn(q.get("return"));
+				try {
+					if (r) sessionStorage.setItem(RETURN_KEY, r);
+					// A visit that isn't a sign-in round trip forgets an old one.
+					else if (!q.has("return") && !/(^|[#&])token=/.test(window.location.hash) && !q.has("token")) sessionStorage.removeItem(RETURN_KEY);
+				} catch (e) {}
+				if (q.has("return")) {
+					q.delete("return");
+					var rest = q.toString();
+					window.history.replaceState({}, "", window.location.pathname + (rest ? "?" + rest : "") + window.location.hash);
+				}
+			})();
+			function goBackIfAsked() {
+				var r = null;
+				try { r = sessionStorage.getItem(RETURN_KEY); sessionStorage.removeItem(RETURN_KEY); } catch (e) {}
+				r = safeReturn(r);
+				if (r) { window.location.replace(r); return true; }
+				return false;
+			}
+
 			// 1. Check for JWT token in URL (from the OAuth callback: #token=…, or
 			// ?token=… from the Worker before ask-ai.uci.kazuha.me). Taken only when
 			// this tab started the sign-in, so a link can't sign someone in as another user.
@@ -619,6 +657,7 @@
 				if (token && started) {
 					authToken = token;
 					localStorage.setItem(TOKEN_STORAGE_KEY, token);
+					if (goBackIfAsked()) return;
 					unlock();
 					return;
 				}
@@ -630,6 +669,7 @@
 						var payload = JSON.parse(atob(storedToken.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
 						if (payload.exp && payload.exp > Date.now() / 1000) {
 							authToken = storedToken;
+							if (goBackIfAsked()) return;
 							unlock();
 							return;
 						} else {
@@ -648,6 +688,7 @@
 						if (r.ok && r.token && !authToken) {
 							authToken = r.token; authPassword = "";
 							localStorage.setItem(TOKEN_STORAGE_KEY, r.token);
+							if (!chatInput.value.trim() && !chatHistory.length) goBackIfAsked(); // never mid-draft
 						} else if (!r.ok && typeof r.attemptsLeft === "number") {
 							localStorage.removeItem(PW_STORAGE_KEY);
 						}
@@ -753,6 +794,7 @@
 					if (result.token) {
 						authToken = result.token;
 						localStorage.setItem(TOKEN_STORAGE_KEY, result.token);
+						if (goBackIfAsked()) return;
 					} else {
 						authPassword = pw;
 					}

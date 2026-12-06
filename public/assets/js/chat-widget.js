@@ -704,7 +704,7 @@
   }
   function setOpen(open) {
     // Get the pass while the reader types (no-op when one is cached).
-    if (open && !readAskAiToken()) getPass(false).catch(function () {});
+    if (open) getPass(false).catch(function () {});
     panel.classList.toggle("open", open);
     bubble.classList.toggle("open", open);
     document.documentElement.classList.toggle("cw-sheet-open", open);
@@ -979,12 +979,12 @@
     try {
       var askAiToken = readAskAiToken();
       var sentPass = "";
-      // retry: false = first try, true = the worker asked for a pass.
+      // retry: false = first try, true = the worker asked for a pass (a refused pass
+      // is replaced). Signed-in readers send one too (only the owner needs none).
       var ask = async function (retry) {
-        // A cached pass always goes along. With a sign-in (the owner needs none) a new
-        // one is fetched only when the worker asks; a refused pass is replaced.
-        var cached = cachedPass();
-        var pass = retry || !askAiToken ? await getPass(retry && !!sentPass) : (cached ? cached.pass : "");
+        // A failed check sends none: the owner needs none, and others get the worker's error.
+        var pass = "";
+        try { pass = await getPass(retry && !!sentPass); } catch (e) {}
         sentPass = pass;
         return fetch(WORKER_URL, {
           method: "POST",

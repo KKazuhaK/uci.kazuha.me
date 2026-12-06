@@ -34,8 +34,8 @@ const nReal = payload.questions.filter((q) => q.kind === "real").length;
 const nPred = payload.questions.length - nReal;
 
 const S = {
-  "en-US": { bank: "Question bank", practice: "Practice", reviewAll: "Review (all answers)", kind: "Questions", both: "Both", topic: "Topic", allTopics: "All topics", source: "Source", allSources: "All sources", status: "Status", all: "All", fresh: "Not answered", wrong: "Not fully right last time", star: "Starred", order: "Order", seq: "In order", shuf: "Shuffled", recall: "Answer before seeing the choices", search: "Search questions…", sheet: "Answer sheet", legend: "Green: full marks last time · amber: partial credit · red: wrong · gold underline: starred", progress: "Progress by topic", progLegend: "Green full marks, amber partial, red wrong. Click a topic to filter.", data: "Your progress", export: "Copy progress", import: "Import progress", reset: "Reset", keys: "Keys: 1–9 choose · Enter submit / next · ← → move · S star", saved: "Progress is saved in this browser only. Copy it to move it to another device.", loading: "Loading questions…", ok: "OK", cancel: "Cancel" },
-  "zh-CN": { bank: "题库", practice: "做题", reviewAll: "复习（看全部答案）", kind: "题目", both: "全部", topic: "主题", allTopics: "全部主题", source: "来源", allSources: "全部来源", status: "状态", all: "全部", fresh: "未做", wrong: "上次没全对", star: "已标星", order: "顺序", seq: "按顺序", shuf: "打乱", recall: "先不看选项作答", search: "搜索题目…", sheet: "答题卡", legend: "绿 = 上次满分 · 黄 = 部分得分 · 红 = 答错 · 金色下划线 = 星标", progress: "各主题进度", progLegend: "绿为满分，黄为部分得分，红为答错。点击主题即筛选。", data: "进度数据", export: "复制进度", import: "导入进度", reset: "清空", keys: "快捷键：1–9 选择 · Enter 提交/下一题 · ← → 翻题 · S 标星", saved: "进度只保存在这个浏览器里；复制进度可以带到另一台设备。", loading: "题目加载中…", ok: "确定", cancel: "取消" },
+  "en-US": { bank: "Question bank", practice: "Practice", reviewAll: "Review (all answers)", kind: "Questions", both: "Both", topic: "Topic", allTopics: "All topics", source: "Source", allSources: "All sources", status: "Status", all: "All", fresh: "Not answered", wrong: "Not fully right last time", star: "Starred", order: "Order", seq: "In order", shuf: "Shuffled", recall: "Answer before seeing the choices", search: "Search questions…", sheet: "Answer sheet", legend: "Green: full marks last time · amber: partial credit · red: wrong · gold underline: starred", progress: "Progress by topic", progLegend: "Green full marks, amber partial, red wrong. Click a topic to filter.", data: "Your progress", export: "Copy progress", import: "Import progress", reset: "Reset", keys: "Keys: 1–9 choose · Enter submit / next · ← → move · S star", saved: "Progress is saved in this browser only. Copy it to move it to another device.", signIn: "Sign in", signInTip: "Sign in to Ask AI (SSO or access code): the AI check then uses a stronger model. One sign-in covers the whole site.", signedIn: "Signed in", signOut: "Sign out", loading: "Loading questions…", ok: "OK", cancel: "Cancel" },
+  "zh-CN": { bank: "题库", practice: "做题", reviewAll: "复习（看全部答案）", kind: "题目", both: "全部", topic: "主题", allTopics: "全部主题", source: "来源", allSources: "全部来源", status: "状态", all: "全部", fresh: "未做", wrong: "上次没全对", star: "已标星", order: "顺序", seq: "按顺序", shuf: "打乱", recall: "先不看选项作答", search: "搜索题目…", sheet: "答题卡", legend: "绿 = 上次满分 · 黄 = 部分得分 · 红 = 答错 · 金色下划线 = 星标", progress: "各主题进度", progLegend: "绿为满分，黄为部分得分，红为答错。点击主题即筛选。", data: "进度数据", export: "复制进度", import: "导入进度", reset: "清空", keys: "快捷键：1–9 选择 · Enter 提交/下一题 · ← → 翻题 · S 标星", saved: "进度只保存在这个浏览器里；复制进度可以带到另一台设备。", signIn: "登录", signInTip: "登录 Ask AI（SSO 或访问码）后，AI 批改会用更强的模型。登录一次，全站通用。", signedIn: "已登录", signOut: "退出", loading: "题目加载中…", ok: "确定", cancel: "取消" },
 } satisfies Record<Lang, unknown>;
 ---
 
@@ -61,6 +61,15 @@ const S = {
             <button type="button" class="bk-btn bk-sm" data-act="import">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].import}</span>)}</button>
             <button type="button" class="bk-btn bk-sm" data-act="reset">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].reset}</span>)}</button>
           </span>
+          {b.grader?.ai && (
+            <span class="bk-tools bk-signin" data-signin hidden>
+              {LANGS.map((l) => <a class="bk-btn bk-sm" data-pane={l} lang={l} data-signin-link href={url("tools/ask-ai/")} title={S[l].signInTip}>{S[l].signIn}</a>)}
+              <span class="bk-signed" data-signed hidden>
+                {LANGS.map((l) => <span class="bk-muted" data-pane={l} lang={l}>{S[l].signedIn}</span>)}
+                <button type="button" class="bk-btn bk-sm" data-act="signout">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].signOut}</span>)}</button>
+              </span>
+            </span>
+          )}
         </div>
         <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].saved} {S[l].keys}</span>)}</p>
         <section class="bk-topics">
@@ -199,6 +208,10 @@ const S = {
   .bk-topics .bk-track { grid-column: 1 / -1; height: 6px; border-radius: 6px; background: var(--card-2); overflow: hidden; display: flex; }
   .bk-topics .bk-track i { display: block; height: 100%; }
   .bk-tools, .bk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bk-signin { margin-left: auto; align-items: center; }
+  .bk-signin a.bk-btn { display: inline-flex; align-items: center; text-decoration: none; }
+  .bk-signed { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+  .bk-signin[hidden], .bk-signed[hidden], .bk-signin a[hidden] { display: none; }
   .bk-acts { margin-top: 18px; }
   .bk-btn {
     font: inherit; font-size: 13.5px; font-weight: 600; padding: 9px 16px; min-height: 40px; border-radius: var(--r-pill); cursor: pointer;
