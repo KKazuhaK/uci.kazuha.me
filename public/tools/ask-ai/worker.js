@@ -152,7 +152,7 @@ async function openCodeGoChatStream(env, sessionId, body) {
         end(c);
       }
     },
-    cancel() { return deltas.return().catch(() => {}); },
+    async cancel() { await deltas.return().catch(() => {}); },
   });
 }
 
