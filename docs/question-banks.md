@@ -31,6 +31,7 @@ Adding a bank to a new course: write the JSON file (the course needs `src/conten
 
 - `title`, `summary`: both languages. `order`: position among the course's banks (default 0).
 - `kindLabels` (optional): names for the two kinds of question. Default: Past exams / 真题 and Predicted / 预测题. When a bank has both kinds, the page shows a three-way switch (first kind, both, second kind) that starts on `real`.
+- `sources` (optional): a **Source** filter, e.g. quizzes vs homework vs the sample exam: `[{ "id": "quiz", "label": {…}, "match": ["Quiz"] }]`. A question belongs to a source when one of its `src` entries starts with one of `match`. Choosing a source that has no question of the current kind switches the kind to both. Address bar: `?source=<id>`.
 - `topics`: the filter and progress groups, in order. `ref` (optional) is the "Review in the notes" link for the topic's questions (see Links).
 - `grader` (optional): see AI grading. `grader.ai.instructions` (≤ 2000 chars) are the course's own grading rules, added to the grader's prompt for every short answer in the bank. Leave it out and the page has no AI button.
 
@@ -95,9 +96,9 @@ The reader types an answer and submits. The page then shows:
 
 ## The page
 
-- Filters: kind (when the bank has both), topic, status (all / not answered / wrong last time / starred), order (in order / shuffled, a fixed shuffle until changed), search (question text, choices, code, `src`). All remembered.
+- Filters: kind (when the bank has both), topic, source (when the bank defines `sources`), status (all / not answered / wrong last time / starred), order (in order / shuffled, a fixed shuffle until changed), search (question text, choices, code, `src`). All remembered.
 - Modes: **Practice** (one question at a time) and **Review** (`?mode=review`: every question in the current filters, one after another, with the answer, model answer, explanation and note link shown; stars can be toggled, nothing is recorded; the answer sheet jumps to a question, ← → / j k move).
-- Address bar: `?id=<question>&mode=&kind=&topic=&status=&order=&q=<search>` (only values that differ from the defaults; `?lang=` is left alone), updated with `replaceState` as the reader moves. On load the URL wins over the saved settings; when the linked question is filtered out, the filters are widened until it shows.
+- Address bar: `?id=<question>&mode=&kind=&topic=&source=&status=&order=&q=<search>` (only values that differ from the defaults; `?lang=` is left alone), updated with `replaceState` as the reader moves. On load the URL wins over the saved settings; when the linked question is filtered out, the filters are widened until it shows.
 - **Answer before seeing the choices**: choice questions first show a free-text box and a Show the choices button (practice for written exams); what the reader wrote stays above the choices.
 - After submitting: right/wrong with the correct choices marked, `why`, and the notes link. Answer sheet (green = right last time, red = wrong, gold = starred), progress by topic (click to filter).
 - Keys: 1–9 choose, Enter submit / next, ← → move, S star (also the star icon at the card's top right). Submit / Next sit directly under the answer, above the feedback, so they stay in one place.

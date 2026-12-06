@@ -162,6 +162,8 @@ const banks = defineCollection({
       // Names for the two kinds of question, e.g. { real: "Past exams", pred: "Predicted" }.
       kindLabels: z.object({ real: localizedText, pred: localizedText }).optional(),
       topics: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), label: localizedText, ref: bankRef.optional() }).strict()).min(1),
+      // Optional "Source" filter: a question belongs to a source when one of its `src` entries starts with one of `match`.
+      sources: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), label: localizedText, match: z.array(z.string().min(1)).min(1) }).strict()).optional(),
       // Reserved: an endpoint that grades short answers (contract in docs/question-banks.md).
       // ai.instructions: extra grading rules for every short answer in this bank (course conventions,
       // how strict to be, notation); added to the grader's prompt. Plain text, ≤ 2000 chars.

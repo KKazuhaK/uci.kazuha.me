@@ -93,6 +93,78 @@
    }
   }
  ],
+ "sources": [
+  {
+   "id": "quiz",
+   "label": {
+    "en-US": "Quizzes",
+    "zh-CN": "小测（Quiz）"
+   },
+   "match": [
+    "Quiz"
+   ]
+  },
+  {
+   "id": "sample",
+   "label": {
+    "en-US": "Sample final",
+    "zh-CN": "期末样卷"
+   },
+   "match": [
+    "Sample final"
+   ]
+  },
+  {
+   "id": "hw",
+   "label": {
+    "en-US": "Homework",
+    "zh-CN": "作业"
+   },
+   "match": [
+    "HW"
+   ]
+  },
+  {
+   "id": "lecture",
+   "label": {
+    "en-US": "Lecture activities",
+    "zh-CN": "课堂活动"
+   },
+   "match": [
+    "Lecture"
+   ]
+  },
+  {
+   "id": "mock",
+   "label": {
+    "en-US": "Mock final",
+    "zh-CN": "模拟期末"
+   },
+   "match": [
+    "Predicted"
+   ]
+  },
+  {
+   "id": "code",
+   "label": {
+    "en-US": "Code identification",
+    "zh-CN": "代码识别"
+   },
+   "match": [
+    "Code identification"
+   ]
+  },
+  {
+   "id": "variant",
+   "label": {
+    "en-US": "Variants",
+    "zh-CN": "变体"
+   },
+   "match": [
+    "Variant"
+   ]
+  }
+ ],
  "questions": [
   {
    "id": "q5-1",

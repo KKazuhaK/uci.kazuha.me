@@ -8,7 +8,7 @@ import { applyVizRendering } from "./reader/viz";
 
 type Lang = "en-US" | "zh-CN";
 type Rec = { n: number; c: number; ok: boolean; at: number };
-type Settings = { mode: "practice" | "review"; kind: "real" | "pred" | "both"; topic: string; status: "all" | "fresh" | "wrong" | "star"; order: "seq" | "shuf"; recall: boolean; q: string };
+type Settings = { mode: "practice" | "review"; kind: "real" | "pred" | "both"; topic: string; source: string; status: "all" | "fresh" | "wrong" | "star"; order: "seq" | "shuf"; recall: boolean; q: string };
 type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; set: Settings; seed: number };
 type Pick = number | number[] | (number | null)[] | string | null;
 
@@ -78,7 +78,7 @@ export function startBank(): void {
 
   // ---- Storage ----
   const KEY = `kzh-bank:${B.id}`;
-  const defaults: Store = { v: 1, ans: {}, star: {}, set: { mode: "practice", kind: hasBoth ? "real" : "both", topic: "all", status: "all", order: "seq", recall: false, q: "" }, seed: 1 };
+  const defaults: Store = { v: 1, ans: {}, star: {}, set: { mode: "practice", kind: hasBoth ? "real" : "both", topic: "all", source: "all", status: "all", order: "seq", recall: false, q: "" }, seed: 1 };
   let S: Store = { ...defaults, set: { ...defaults.set } }; // never mutate defaults (writeUrl compares against them)
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Store> | null;
@@ -86,6 +86,9 @@ export function startBank(): void {
   } catch { /* storage blocked or corrupt: start fresh */ }
   if (!hasBoth) S.set.kind = "both";
   if (S.set.topic !== "all" && !topicOf.has(S.set.topic)) S.set.topic = "all";
+  const sourceOf = new Map(B.sources.map((x) => [x.id, x]));
+  if (!S.set.source || (S.set.source !== "all" && !sourceOf.has(S.set.source))) S.set.source = "all";
+  const fromSource = (x: ClientQuestion, id: string) => x.src.some((s) => sourceOf.get(id)!.match.some((m) => s.startsWith(m)));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
   const merge = (r: unknown) => {
     const o = r as Partial<Store>;
@@ -131,6 +134,7 @@ export function startBank(): void {
     view = B.questions.filter((x) =>
       (f.kind === "both" || x.kind === f.kind) &&
       (f.topic === "all" || x.topic === f.topic) &&
+      (f.source === "all" || fromSource(x, f.source)) &&
       (f.status === "all" || (f.status === "fresh" && status(x.id) === "new") || (f.status === "wrong" && status(x.id) === "no") || (f.status === "star" && S.star[x.id])) &&
       words.every((w) => (x.plain + " " + x.src.join(" ")).toLowerCase().includes(w)));
     if (f.order === "shuf") {
@@ -504,13 +508,16 @@ export function startBank(): void {
       b.setAttribute("aria-pressed", String(on));
     });
     const tp = ctl<HTMLSelectElement>("topic"); if (tp) tp.value = S.set.topic;
+    const sc = ctl<HTMLSelectElement>("source"); if (sc) sc.value = S.set.source;
     const st = ctl<HTMLSelectElement>("status"); if (st) st.value = S.set.status;
     const od = ctl<HTMLSelectElement>("order"); if (od) od.value = S.set.order;
     const rc = ctl<HTMLInputElement>("recall"); if (rc) rc.checked = S.set.recall;
     const q = ctl<HTMLInputElement>("q"); if (q) q.value = S.set.q;
   }
-  for (const k of ["topic", "status", "order"] as const) ctl<HTMLSelectElement>(k)?.addEventListener("change", (e) => {
+  for (const k of ["topic", "source", "status", "order"] as const) ctl<HTMLSelectElement>(k)?.addEventListener("change", (e) => {
     (S.set as Record<string, unknown>)[k] = (e.target as HTMLSelectElement).value;
+    // A source with no question of the current kind (e.g. predicted questions while "Past exams" is on) widens the kind.
+    if (k === "source" && S.set.source !== "all" && S.set.kind !== "both" && !B.questions.some((x) => x.kind === S.set.kind && fromSource(x, S.set.source))) { S.set.kind = "both"; syncControls(); }
     if (k === "order") S.seed = Math.floor(Math.random() * 1e9);
     cur = 0; save(); rerender();
   });
@@ -556,16 +563,18 @@ export function startBank(): void {
   bindCodeUi(card!, ui);
 
   // ---- Address bar ----
-  // ?id=<question>&kind=&topic=&status=&order=&q=<search>, only the values that
+  // ?id=<question>&kind=&topic=&source=&status=&order=&q=<search>, only the values that
   // differ from the defaults; other parameters (?lang=) are left alone. The URL
   // wins over saved settings on load, so a shared link opens the same question.
-  const P = { id: "id", mode: "mode", kind: "kind", topic: "topic", status: "status", order: "order", q: "q" } as const;
+  const P = { id: "id", mode: "mode", kind: "kind", topic: "topic", source: "source", status: "status", order: "order", q: "q" } as const;
   function readUrl(): string | null {
     const u = new URLSearchParams(location.search);
     if (u.get(P.mode) === "review") S.set.mode = "review"; else if (u.get(P.mode) === "practice") S.set.mode = "practice";
     const kind = u.get(P.kind), topic = u.get(P.topic), status = u.get(P.status), order = u.get(P.order), q = u.get(P.q);
     if (kind === "real" || kind === "pred" || kind === "both") S.set.kind = hasBoth ? kind : "both";
     if (topic && (topic === "all" || topicOf.has(topic))) S.set.topic = topic;
+    const source = u.get(P.source);
+    if (source && (source === "all" || sourceOf.has(source))) S.set.source = source;
     if (status === "all" || status === "fresh" || status === "wrong" || status === "star") S.set.status = status;
     if (order === "seq" || order === "shuf") S.set.order = order;
     if (q != null) S.set.q = q;
@@ -576,7 +585,7 @@ export function startBank(): void {
     const u = new URLSearchParams(location.search);
     const d = defaults.set;
     const put = (k: string, v: string, def: string) => { if (v && v !== def) u.set(k, v); else u.delete(k); };
-    put(P.mode, S.set.mode, d.mode); put(P.kind, S.set.kind, d.kind); put(P.topic, S.set.topic, d.topic); put(P.status, S.set.status, d.status);
+    put(P.mode, S.set.mode, d.mode); put(P.kind, S.set.kind, d.kind); put(P.topic, S.set.topic, d.topic); put(P.source, S.set.source, d.source); put(P.status, S.set.status, d.status);
     put(P.order, S.set.order, d.order); put(P.q, S.set.q.trim(), "");
     put(P.id, view[cur]?.id ?? "", "");
     const qs = u.toString();
@@ -591,7 +600,7 @@ export function startBank(): void {
   build();
   if (startId && !view.some((x) => x.id === startId)) {
     // The linked question is filtered out: widen the filters until it shows.
-    S.set = { ...S.set, kind: "both", topic: "all", status: "all", q: "" };
+    S.set = { ...S.set, kind: "both", topic: "all", source: "all", status: "all", q: "" };
     syncControls(); save(); build();
   }
   stats();

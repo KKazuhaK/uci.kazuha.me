@@ -89,6 +89,7 @@ export interface ClientBank {
   id: string;
   topics: { id: string; label: Record<Lang, string>; ref: Record<Lang, string> | null }[];
   kindLabels: { real: Record<Lang, string>; pred: Record<Lang, string> };
+  sources: { id: string; label: Record<Lang, string>; match: string[] }[];
   grader: { ai: string | null; instructions: string | null };
   questions: ClientQuestion[];
 }
@@ -224,6 +225,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
     id: bank.id,
     topics: bank.data.topics.map((t) => ({ id: t.id, label: t.label, ref: ref(t.ref) })),
     kindLabels: kl,
+    sources: bank.data.sources ?? [],
     grader: { ai: bank.data.grader?.ai?.endpoint ?? null, instructions: bank.data.grader?.ai?.instructions ?? null },
     questions,
   };

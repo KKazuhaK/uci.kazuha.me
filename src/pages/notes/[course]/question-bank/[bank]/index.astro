@@ -34,8 +34,8 @@ const nReal = payload.questions.filter((q) => q.kind === "real").length;
 const nPred = payload.questions.length - nReal;
 
 const S = {
-  "en-US": { bank: "Question bank", practice: "Practice", reviewAll: "Review (all answers)", kind: "Questions", both: "Both", topic: "Topic", allTopics: "All topics", status: "Status", all: "All", fresh: "Not answered", wrong: "Wrong last time", star: "Starred", order: "Order", seq: "In order", shuf: "Shuffled", recall: "Answer before seeing the choices", search: "Search questions…", sheet: "Answer sheet", legend: "Green: right last time · red: wrong · gold underline: starred", progress: "Progress by topic", progLegend: "Green right, red wrong. Click a topic to filter.", data: "Your progress", export: "Copy progress", import: "Import progress", reset: "Reset", keys: "Keys: 1–9 choose · Enter submit / next · ← → move · S star", saved: "Progress is saved in this browser only. Copy it to move it to another device.", loading: "Loading questions…", ok: "OK", cancel: "Cancel" },
-  "zh-CN": { bank: "题库", practice: "做题", reviewAll: "复习（看全部答案）", kind: "题目", both: "全部", topic: "主题", allTopics: "全部主题", status: "状态", all: "全部", fresh: "未做", wrong: "上次做错", star: "已标星", order: "顺序", seq: "按顺序", shuf: "打乱", recall: "先不看选项作答", search: "搜索题目…", sheet: "答题卡", legend: "绿 = 上次答对 · 红 = 答错 · 金色下划线 = 星标", progress: "各主题进度", progLegend: "绿为答对，红为答错。点击主题即筛选。", data: "进度数据", export: "复制进度", import: "导入进度", reset: "清空", keys: "快捷键：1–9 选择 · Enter 提交/下一题 · ← → 翻题 · S 标星", saved: "进度只保存在这个浏览器里；复制进度可以带到另一台设备。", loading: "题目加载中…", ok: "确定", cancel: "取消" },
+  "en-US": { bank: "Question bank", practice: "Practice", reviewAll: "Review (all answers)", kind: "Questions", both: "Both", topic: "Topic", allTopics: "All topics", source: "Source", allSources: "All sources", status: "Status", all: "All", fresh: "Not answered", wrong: "Wrong last time", star: "Starred", order: "Order", seq: "In order", shuf: "Shuffled", recall: "Answer before seeing the choices", search: "Search questions…", sheet: "Answer sheet", legend: "Green: right last time · red: wrong · gold underline: starred", progress: "Progress by topic", progLegend: "Green right, red wrong. Click a topic to filter.", data: "Your progress", export: "Copy progress", import: "Import progress", reset: "Reset", keys: "Keys: 1–9 choose · Enter submit / next · ← → move · S star", saved: "Progress is saved in this browser only. Copy it to move it to another device.", loading: "Loading questions…", ok: "OK", cancel: "Cancel" },
+  "zh-CN": { bank: "题库", practice: "做题", reviewAll: "复习（看全部答案）", kind: "题目", both: "全部", topic: "主题", allTopics: "全部主题", source: "来源", allSources: "全部来源", status: "状态", all: "全部", fresh: "未做", wrong: "上次做错", star: "已标星", order: "顺序", seq: "按顺序", shuf: "打乱", recall: "先不看选项作答", search: "搜索题目…", sheet: "答题卡", legend: "绿 = 上次答对 · 红 = 答错 · 金色下划线 = 星标", progress: "各主题进度", progLegend: "绿为答对，红为答错。点击主题即筛选。", data: "进度数据", export: "复制进度", import: "导入进度", reset: "清空", keys: "快捷键：1–9 选择 · Enter 提交/下一题 · ← → 翻题 · S 标星", saved: "进度只保存在这个浏览器里；复制进度可以带到另一台设备。", loading: "题目加载中…", ok: "确定", cancel: "取消" },
 } satisfies Record<Lang, unknown>;
 ---
 
@@ -74,6 +74,12 @@ const S = {
         <option value="all" data-en-US={S["en-US"].allTopics} data-zh-CN={S["zh-CN"].allTopics}>{S["en-US"].allTopics}</option>
         {payload.topics.map((t) => <option value={t.id} data-en-US={t.label["en-US"]} data-zh-CN={t.label["zh-CN"]}>{t.label["en-US"]}</option>)}
       </select>
+      {payload.sources.length > 0 && (
+        <select class="bk-select" data-f="source" aria-label={S["en-US"].source}>
+          <option value="all" data-en-US={S["en-US"].allSources} data-zh-CN={S["zh-CN"].allSources}>{S["en-US"].allSources}</option>
+          {payload.sources.map((s) => <option value={s.id} data-en-US={s.label["en-US"]} data-zh-CN={s.label["zh-CN"]}>{s.label["en-US"]}</option>)}
+        </select>
+      )}
       <select class="bk-select" data-f="status" aria-label={S["en-US"].status}>
         {(["all", "fresh", "wrong", "star"] as const).map((k) => <option value={k} data-en-US={S["en-US"][k]} data-zh-CN={S["zh-CN"][k]}>{S["en-US"][k]}</option>)}
       </select>
@@ -162,10 +168,10 @@ const S = {
   }
   /* A multi-part question on a wide screen: the shared stem (figure, code) on the left, kept in view; the part and its answer on the right. */
   @media (min-width: 1150px) {
-    .bk-card.bk-split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto repeat(10, auto) 1fr; column-gap: 24px; align-items: start; }
+    .bk-card.bk-split { overflow: visible; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto repeat(10, auto) 1fr; column-gap: 24px; align-items: start; }
     .bk-card.bk-split > * { grid-column: 2; }
     .bk-card.bk-split > .bk-meta { grid-column: 1 / -1; grid-row: 1; }
-    .bk-card.bk-split > .bk-stem { grid-column: 1; grid-row: 2 / -1; position: sticky; top: var(--bk-top, 90px); max-height: calc(100vh - var(--bk-top, 90px) - 16px); overflow: auto; }
+    .bk-card.bk-split > .bk-stem { grid-column: 1; grid-row: 2 / -1; align-self: start; margin-top: 14px; position: sticky; top: var(--bk-top, 90px); max-height: calc(100vh - var(--bk-top, 90px) - 16px); overflow: auto; }
   }
   .bk-panel { padding: 16px 18px; }
   .bk-panel h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
