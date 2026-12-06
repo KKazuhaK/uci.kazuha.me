@@ -413,7 +413,7 @@
     "Quiz 5 '26 (Ver B)"
    ],
    "type": "group",
-   "q": "`BinaryTree` stores `int` items in `Node`s with `left` and `right` pointers (Lab 5).",
+   "q": "Lab 5's `BinaryTree` stores `int` items in nodes:\n\n```cpp\nstruct Node {\n    int item;\n    Node* left;\n    Node* right;\n};\n```",
    "parts": [
     {
      "id": "a",
@@ -440,7 +440,25 @@
       ],
       "starter": "BinaryTree::Node* BinaryTree::findBST(Node* x, int item) const {\n    if (!x) ______;\n    if (item == x->item) ______;\n    if (item < x->item) ______;\n    ______;\n}",
       "rubric": "All four blanks: return nullptr; return x; return findBST(x->left, item); return findBST(x->right, item). Missing 'return' before the recursive calls is a real bug (partial).",
-      "code": "cpp"
+      "code": "cpp",
+      "rubricItems": [
+       {
+        "points": 1,
+        "text": "`if (!x) return nullptr;` — empty subtree: not found"
+       },
+       {
+        "points": 1,
+        "text": "`return x;` when the item matches"
+       },
+       {
+        "points": 1,
+        "text": "`return findBST(x->left, item);` when the item is smaller (with `return`)"
+       },
+       {
+        "points": 1,
+        "text": "`return findBST(x->right, item);` otherwise (with `return`)"
+       }
+      ]
      }
     },
     {
@@ -2081,7 +2099,7 @@
     "Sample final '26"
    ],
    "type": "short",
-   "q": "Write a recursive static method `countSumInRange(Node* root, int low, int high)` that returns the sum of the items in the BST that lie in [low, high]. `Node` has `int item` and `left`, `right` pointers. Full points for efficient solutions.\n\nExample: for the tree 39 (21 (14 (–, 18)), 77 (60, 84)) with low = 14, high = 30, it returns 53 (14 + 18 + 21).",
+   "q": "Please write a recursive static method `countSumInRange` that takes the root of a binary search tree and returns the sum of nodes whose contents fall in the range [`low`, `high`], that is the sum of nodes that are greater than or equal to `low` and less than or equal to `high`. In the binary search tree shown below, `countSumInRange` would return 53 for `low` = 14 and `high` = 30 (sum of nodes 14, 18, and 21).\n\n```viz bst\n{\"keys\": \"39, 21, 77, 14, 60, 84, 18\", \"figure\": true}\n```\n\nYou can assume that there are `left` and `right` `Node` pointers. For simplicity, `Node` will hold an `item` of type `int` rather than of type `Item`:\n\n```cpp\nstruct Node {\n    int item;\n    Node* left;\n    Node* right;\n};\n```\n\nFull points will be given to efficient solutions.",
    "answer": {
     "model": "```cpp\nstatic int countSumInRange(Node* root, int low, int high) {\n    if (root == nullptr) return 0;\n    if (root->item < low)\n        return countSumInRange(root->right, low, high);\n    if (root->item > high)\n        return countSumInRange(root->left, low, high);\n    return root->item\n         + countSumInRange(root->left, low, high)\n         + countSumInRange(root->right, low, high);\n}\n```\nPruning with the BST order makes it O(h + k) instead of O(n).",
     "keywords": [
@@ -2098,7 +2116,29 @@
     ],
     "starter": "static int countSumInRange(Node* root, int low, int high) {\n    \n}",
     "rubric": "Correct base case and sum. 'Efficient' = prune: below low go right only, above high go left only. A correct full traversal without pruning is partial.",
-    "code": "cpp"
+    "code": "cpp",
+    "rubricItems": [
+     {
+      "points": 2,
+      "text": "Base case: an empty tree (`nullptr`) returns 0"
+     },
+     {
+      "points": 2,
+      "text": "A node in range (`low <= item && item <= high`, both ends inclusive) adds its item"
+     },
+     {
+      "points": 2,
+      "text": "Recurses into the subtrees, passing `low` and `high`, and returns the total (no globals)"
+     },
+     {
+      "points": 3,
+      "text": "Pruning: item < low → search only the right subtree; item > high → only the left"
+     },
+     {
+      "points": 1,
+      "text": "Correct on the example: 53 for [14, 30]"
+     }
+    ]
    }
   },
   {
@@ -2870,7 +2910,7 @@
     "Predicted"
    ],
    "type": "group",
-   "q": "`Node` has `int item` and `left` / `right` pointers.",
+   "q": "A binary tree is made of these nodes (a BST in part (b)):\n\n```cpp\nstruct Node {\n    int item;\n    Node* left;\n    Node* right;\n};\n```",
    "parts": [
     {
      "id": "a",
@@ -2888,7 +2928,21 @@
        ]
       ],
       "starter": "int countLeaves(Node* t) {\n    \n}",
-      "code": "cpp"
+      "code": "cpp",
+      "rubricItems": [
+       {
+        "points": 1,
+        "text": "`nullptr` → 0"
+       },
+       {
+        "points": 1,
+        "text": "A node with no children → 1"
+       },
+       {
+        "points": 1,
+        "text": "Otherwise the sum of both subtrees' counts"
+       }
+      ]
      }
     },
     {
@@ -2910,7 +2964,25 @@
       ],
       "starter": "int rangeMin(Node* t, int low) {\n    \n}",
       "rubric": "Must use BST order to go down one path (O(h)); a full traversal is partial.",
-      "code": "cpp"
+      "code": "cpp",
+      "rubricItems": [
+       {
+        "points": 1,
+        "text": "`nullptr` → `INT_MAX`"
+       },
+       {
+        "points": 1,
+        "text": "item < low → only the right subtree"
+       },
+       {
+        "points": 1,
+        "text": "item ≥ low → look for a smaller candidate in the left subtree"
+       },
+       {
+        "points": 1,
+        "text": "Returns the smaller of that and the item; one root-to-leaf path, O(h)"
+       }
+      ]
      }
     }
    ]

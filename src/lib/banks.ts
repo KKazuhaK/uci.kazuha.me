@@ -80,6 +80,9 @@ export interface ClientQuestion {
   starter: string | null;
   /** AI grader model for this question (overrides the bank's). */
   aiModel: string | null;
+  /** What the question is worth, and the rubric items that make it up (short answers). */
+  points: number;
+  rubricItems: { points: number; text: Html }[];
   /** short: grading notes for the AI grader, else null. */
   rubric: string | null;
   why: Html | null;
@@ -179,7 +182,9 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
   async function ask(q: Single | Part, head: { id: string; topic: string; kind: "real" | "pred"; src: string[]; ref: Text | undefined; stemPlain: string; group: ClientQuestion["group"] }): Promise<ClientQuestion> {
     const a = q.answer;
     const isShort = q.type === "short" && typeof a === "object" && !Array.isArray(a);
-    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string; starter?: string; aiModel?: string; rubric?: string }) : null;
+    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string; starter?: string; aiModel?: string; rubric?: string; rubricItems?: { points: number; text: Text }[] }) : null;
+    const items = short?.rubricItems ?? [];
+    const points = (q as { points?: number }).points ?? (items.length ? items.reduce((t, i) => t + i.points, 0) : 1);
     const pairs = q.type === "match" ? (a as [Text, number][]) : [];
     return {
       id: head.id,
@@ -200,7 +205,10 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       answerCode: short?.code ?? null,
       starter: short?.code ? (short.starter ?? null) : null,
       aiModel: short?.aiModel ?? null,
-      rubric: short?.rubric ?? null,
+      // The AI grader sees the rubric items with their points, then the free-text notes.
+      rubric: [items.length ? `Rubric (${points} pts total; score = points earned / ${points}):\n` + items.map((i) => `- [${i.points} pts] ${plainOf(i.text)}`).join("\n") : "", short?.rubric ?? ""].filter(Boolean).join("\n").slice(0, 1000) || null,
+      points,
+      rubricItems: await Promise.all(items.map(async (i) => ({ points: i.points, text: await inline(i.text) }))),
       why: q.why ? await md(q.why) : null,
       ref: ref(q.ref ?? head.ref),
       group: head.group,

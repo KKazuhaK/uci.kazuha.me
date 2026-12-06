@@ -91,7 +91,9 @@ const bankAnswer = z.union([
   z.array(z.tuple([bankText, z.number().int().min(0)])).min(1),
   // `rubric`: grading notes for the AI grader on this question only (what earns partial credit, common mistakes).
   // `code`: the answer is code in that language (a code editor box; the AI grader judges it as code).
-  z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional(), starter: z.string().optional(), aiModel: z.string().regex(/^@[a-z]+\/[\w.-]+\/[\w.-]+$/).optional(), rubric: z.string().min(1).max(1000).optional() }).strict(),
+  z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional(), starter: z.string().optional(), aiModel: z.string().regex(/^@[a-z]+\/[\w.-]+\/[\w.-]+$/).optional(), rubric: z.string().min(1).max(1000).optional(),
+    // Gradescope-style rubric: what earns the points; the reader ticks the items earned, the AI grader sees them.
+    rubricItems: z.array(z.object({ points: z.number().positive(), text: bankText }).strict()).optional() }).strict(),
 ]);
 // What one answerable question (or one part of a multi-part question) has.
 const bankAsk = {
@@ -108,6 +110,9 @@ const bankAsk = {
   why: bankText.optional(),
   // Overrides the topic's link for this question.
   ref: bankRef.optional(),
+  // Points (default: the sum of the rubric items, else 1). Choices score partial credit:
+  // multi (right picks − wrong picks) / answer size, match by rows; short answers are self-graded in points.
+  points: z.number().positive().optional(),
 };
 type Ask = { id: string; type: string; options?: unknown[] | undefined; answer: unknown };
 function checkAsk(x: Ask, ctx: z.RefinementCtx<unknown>) {
