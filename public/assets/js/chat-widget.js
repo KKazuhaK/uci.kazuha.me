@@ -14,8 +14,8 @@
   /* ---------- helpers ---------- */
   var pageContextTruncated = false;
 
-  // Sign-in from /tools/ask-ai/ (SSO), if still valid; the worker uses it to pick
-  // the model for the site owner. Visitors without one are unaffected.
+  // Sign-in from /tools/ask-ai/ (SSO or access code), if still valid; the worker uses
+  // it to pick the signed-in default model. Visitors without one are unaffected.
   function readAskAiToken() {
     try {
       var tok = localStorage.getItem("kazuha_chat_token");

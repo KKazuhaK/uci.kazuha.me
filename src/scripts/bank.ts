@@ -1,7 +1,7 @@
 // Question bank page (pages/notes/[course]/question-bank/[bank]/). Reads the rendered bank from
 // <script id="bank-data">, shows one question at a time and keeps progress in localStorage
 // (kzh-bank:<COURSE>/<slug>). Spec: docs/question-banks.md.
-import type { ClientBank, ClientQuestion, Html } from "../lib/banks";
+import type { ClientBank, ClientQuestion, GradeModel, Html } from "../lib/banks";
 import { bindCodeUi } from "./reader/code-ui";
 import { applyMermaidRendering } from "./reader/mermaid";
 import { applyVizRendering } from "./reader/viz";
@@ -15,11 +15,21 @@ type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; se
 type Pick = number | number[] | (number | null)[] | string | null;
 
 /** What an AI grader endpoint receives (POST, JSON) and must answer. See docs/question-banks.md. */
-export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string; aiModel?: string /* a site model id (e.g. "glm-5.3-flash") or a Workers AI id; the question's answer.aiModel, else the bank's grader.ai.model */; token?: string /* Ask AI sign-in, only sent to ASK_AI_WORKER_ORIGIN */; pass?: string /* Turnstile pass from the page's chat widget, only sent to ASK_AI_WORKER_ORIGIN */ }
+export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string; aiModel?: GradeModel /* a site model id (e.g. "glm-5.3-flash") or a Workers AI id, for everyone or per sign-in state; per state, the question's answer.aiModel, else the bank's grader.ai.model */; token?: string /* Ask AI sign-in (SSO or access code), only sent to ASK_AI_WORKER_ORIGIN */; pass?: string /* Turnstile pass from the page's chat widget, only sent to ASK_AI_WORKER_ORIGIN */ }
 
-// The Ask AI worker. The site owner's Ask AI sign-in (SSO token from /tools/ask-ai/)
-// goes with grade requests to it, never to another grader endpoint.
+// The Ask AI worker. The reader's Ask AI sign-in (token from /tools/ask-ai/, SSO or
+// access code) goes with grade requests to it, never to another grader endpoint.
 const ASK_AI_WORKER_ORIGIN = "https://ask-ai.uci.kazuha.me";
+// The grading model per sign-in state: the question's choice for a state, else the bank's;
+// one id when both states agree, undefined when neither names one (the worker's defaults).
+function mergeGradeModel(bank: GradeModel | null, question: GradeModel | null): GradeModel | undefined {
+  const split = (m: GradeModel | null) => (m == null ? {} : typeof m === "string" ? { signedOut: m, signedIn: m } : m);
+  const b = split(bank), q = split(question);
+  const signedOut = q.signedOut ?? b.signedOut, signedIn = q.signedIn ?? b.signedIn;
+  if (signedOut === signedIn) return signedOut;
+  return { ...(signedOut ? { signedOut } : {}), ...(signedIn ? { signedIn } : {}) };
+}
+
 function readAskAiToken(endpoint: string): string | undefined {
   try {
     if (new URL(endpoint).origin !== ASK_AI_WORKER_ORIGIN) return undefined;
@@ -491,8 +501,8 @@ export function startBank(): void {
     const st = stOf(x.id);
     if (!B.grader.ai || typeof st.pick !== "string" || st.aiBusy) return;
     const answer = st.pick;
-    const aiModel = x.aiModel ?? B.grader.model;
-    const cacheKey = `${x.id}\u0000${ui()}\u0000${aiModel ?? ""}\u0000${answer.trim()}`;
+    const aiModel = mergeGradeModel(B.grader.model, x.aiModel);
+    const cacheKey = `${x.id}\u0000${ui()}\u0000${JSON.stringify(aiModel ?? "")}\u0000${answer.trim()}`;
     const cached = aiCache.get(cacheKey);
     if (cached && !again) { st.aiNote = cached; renderPart(x.id); return; }
     const mine = st.token;

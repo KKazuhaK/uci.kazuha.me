@@ -10,9 +10,9 @@
 //   JWT_SECRET         - random string for signing JWTs (encrypt it)
 //   OPENCODE_API_KEY   - OpenCode Go key (encrypt it); optional, see "OpenCode Go" below
 //   OPENCODE_GO_OWNER_IDS - comma-separated SSO `sub` ids whose requests use OpenCode Go
-//   DEEPSEEK_API_KEY   - DeepSeek platform key (encrypt it); optional. When set, visitors and
-//                        members get the default model (DeepSeek V4.1 Flash) through DeepSeek's
-//                        own pay-as-you-go API; without it they get Gemma 4 on Workers AI.
+//   DEEPSEEK_API_KEY   - DeepSeek platform key (encrypt it); optional. When set, signed-in
+//                        members get DeepSeek V4.1 Flash through DeepSeek's own pay-as-you-go
+//                        API; without it they get Gemma 4 on Workers AI. Never used for visitors.
 //   DEEPSEEK_MODEL     - optional; DeepSeek API model id, default DEEPSEEK_API_MODEL below
 //   TURNSTILE_SECRET   - secret key of the invisible Turnstile widget (encrypt it); optional.
 //                        When set, the page widget and /grade need a pass from POST /pass.
@@ -66,19 +66,23 @@ const OPENCODE_GO_TIMEOUT_MS = 90_000;
 // Every model the site offers, and who may use it. Chat page, page widget and grades
 // only ever run models from this list; an unknown or forbidden `model` in a request is
 // refused. Roles: "visitor" (page widget, question banks, no sign-in), "member" (Ask AI
-// page: access code or an invited SSO account), "owner" (SSO `sub` in
-// OPENCODE_GO_OWNER_IDS, with a Go key set).
+// page, widget and banks: a sign-in token from an access code or an invited SSO account),
+// "owner" (SSO `sub` in OPENCODE_GO_OWNER_IDS, with a Go key set). Visitors (signed out)
+// only ever get free Workers AI models.
 // Kept to DeepSeek V4.1 Flash's value tier (on Go, each model has its own monthly dollar
 // allowance; GLM 5.3 and Kimi K3 get about a fifth of DeepSeek's, so they're left out).
 // Each model lists where it can run, tried in order for the role:
 //   go       - the owner's OpenCode Go plan (owner only: Go's terms allow only the
 //              subscriber's own use)
-//   deepseek - DeepSeek's own API (anyone, when DEEPSEEK_API_KEY is set)
+//   deepseek - DeepSeek's own API (members, when DEEPSEEK_API_KEY is set)
 //   cf       - Workers AI (anyone)
 // Images always go to AI_VISION_MODEL.
-const DEFAULT_MODEL_ID = "deepseek-v4.1-flash"; // the one global default, everywhere
+// The global defaults, for every place that names no model (widget, Ask AI page, grades):
+// one for visitors (signed out), one for anyone signed in (members and the owner).
+const DEFAULT_MODELS = { signedOut: "gemma-4", signedIn: "deepseek-v4.1-flash" };
+const signState = (role) => (role === "visitor" ? "signedOut" : "signedIn");
 const SITE_MODELS = [
-  { id: "deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", run: { go: "deepseek-v4.1-flash", deepseek: true }, roles: ["visitor", "member", "owner"] },
+  { id: "deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", run: { go: "deepseek-v4.1-flash", deepseek: true }, roles: ["member", "owner"] },
   { id: "glm-5.3-flash",       label: "GLM 5.3 Flash",       run: { go: "glm-5.3-flash" },                      roles: ["owner"] },
   { id: "gemma-4",             label: "Gemma 4 26B",         run: { cf: AI_MODEL },                             roles: ["visitor", "member", "owner"] },
 ];
@@ -86,18 +90,19 @@ const SITE_MODELS = [
 function siteModelRoute(m, role, env) {
   if (!m.roles.includes(role)) return null;
   if (m.run.go && role === "owner" && env.OPENCODE_API_KEY) return { provider: "go", model: m.run.go };
-  if (m.run.deepseek && env.DEEPSEEK_API_KEY) return { provider: "deepseek", model: String(env.DEEPSEEK_MODEL || DEEPSEEK_API_MODEL) };
+  if (m.run.deepseek && role !== "visitor" && env.DEEPSEEK_API_KEY) return { provider: "deepseek", model: String(env.DEEPSEEK_MODEL || DEEPSEEK_API_MODEL) };
   if (m.run.cf) return { provider: "cf", model: m.run.cf };
   return null;
 }
 // The models this role can use right now, the default first.
 function siteModelsFor(role, env) {
+  const def = DEFAULT_MODELS[signState(role)];
   const ok = SITE_MODELS.filter(m => siteModelRoute(m, role, env));
-  return ok.sort((a, b) => (b.id === DEFAULT_MODEL_ID) - (a.id === DEFAULT_MODEL_ID));
+  return ok.sort((a, b) => (b.id === def) - (a.id === def));
 }
 // The model a request gets, with its route: its `model` when that role may use it,
-// the default (DEFAULT_MODEL_ID, or the role's first model when that can't run) when
-// it names none, else null (refused).
+// the role's default (DEFAULT_MODELS, or its first model when that can't run) when it
+// names none, else null (refused).
 function pickSiteModel(role, id, env) {
   const allowed = siteModelsFor(role, env);
   const m = id === undefined || id === null || id === "" ? allowed[0] : allowed.find(x => x.id === id);
@@ -119,12 +124,49 @@ function upstreamTarget(route, env) {
 // is set; otherwise null (bad or expired tokens included). Matched on `sub`, not
 // email: Entra's email / preferred_username claims are mutable and can be
 // unverified, so they must not decide who gets the paid plan.
-async function verifyOpenCodeGoOwner(token, env) {
-  if (typeof token !== "string" || !token || !env.OPENCODE_API_KEY || !env.JWT_SECRET) return null;
-  let payload = null;
-  try { payload = await verifyJWT(token, env.JWT_SECRET); } catch { return null; }
+// --- Sign-ins ---
+// One sign-in token (localStorage.kazuha_chat_token) works on every page of the site
+// it was made on: the Ask AI page, the page widget and the question banks. SSO gives
+// one (`sub` = the Entra account); so does an access code at /auth/verify (`via:
+// "code"`, `ck` = a keyed hash of the code, so the token stops working once that code
+// is removed from CHAT_PASSWORD, without revealing the code).
+async function accessCodeTag(code, env) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.JWT_SECRET + ":access-code"),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(code)));
+  return [...mac.slice(0, 12)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function signInToken(env, code) {
+  const now = Math.floor(Date.now() / 1000);
+  return signJWT({ sub: "access-code", via: "code", ck: await accessCodeTag(code, env), iat: now, exp: now + 7 * 24 * 3600 }, env.JWT_SECRET);
+}
+// The token's payload when it is a valid sign-in, else null.
+async function signedIn(token, env) {
+  if (typeof token !== "string" || !token || !env.JWT_SECRET) return null;
+  let p = null;
+  try { p = await verifyJWT(token, env.JWT_SECRET); } catch { return null; }
+  if (!p || typeof p.sub !== "string" || !p.sub) return null;
+  if (p.via === "code") {
+    const codes = String(env.CHAT_PASSWORD || "").split(",").map(c => c.trim()).filter(Boolean);
+    for (const c of codes) if (typeof p.ck === "string" && (await accessCodeTag(c, env)) === p.ck) return p;
+    return null;
+  }
+  return p;
+}
+
+// Who sent this token: { role: "owner" | "member" | "visitor", owner (payload or null),
+// payload (the sign-in, or null) }. "member" = a valid sign-in (SSO or access code);
+// no token or a bad one = visitor.
+async function whoIs(token, env) {
+  const payload = await signedIn(token, env);
+  const owner = ownerOf(payload, env);
+  return { role: owner ? "owner" : payload ? "member" : "visitor", owner, payload };
+}
+// The payload when this sign-in is the site owner's (SSO only, never an access code).
+function ownerOf(payload, env) {
+  if (!payload || payload.via || !env.OPENCODE_API_KEY) return null;
   const ownerIds = String(env.OPENCODE_GO_OWNER_IDS || "").split(",").map(s => s.trim()).filter(Boolean);
-  return payload && typeof payload.sub === "string" && ownerIds.includes(payload.sub) ? payload : null;
+  return ownerIds.includes(payload.sub) ? payload : null;
 }
 
 // Stable id for one conversation (Go wants one per conversation, for routing and
@@ -398,7 +440,7 @@ async function exchangeCode(code, env, workerURL) {
 const GRADE_MAX_PER_WINDOW = 40;       // grades per IP … (pages grade every submitted short answer)
 const GRADE_WINDOW         = 10 * 60;  // … per this many seconds
 // Workers AI models a bank (grader.ai.model) or a question (answer.aiModel) may ask for
-// besides the site models (SITE_MODELS ids; the default is DEFAULT_MODEL_ID). A fixed
+// besides the site models (SITE_MODELS ids; the defaults are DEFAULT_MODELS). A fixed
 // list keeps a public endpoint from spending the daily quota on arbitrary models; add
 // more without a code change in the GRADE_MODELS variable (comma-separated ids). Only
 // Gemma takes the thinking switch.
@@ -549,9 +591,14 @@ function parseGradeRequest(b) {
   const instructions = opt(b.instructions, GRADE_LIMITS.instructions);
   const rubric = opt(b.rubric, GRADE_LIMITS.rubric);
   if (instructions === null || rubric === null) return null;
-  const aiModel = b.aiModel === undefined || b.aiModel === null || b.aiModel === "" ? "" : str(b.aiModel, 100);
-  if (aiModel === null) return null;
-  return { lang: b.lang === "zh-CN" ? "zh-CN" : "en-US", question, model, keywords: groups, answer: clean, course, code, instructions, rubric, aiModel };
+  // aiModel: one id for everyone, or { signedOut?, signedIn? }; "" = that state's default.
+  const one = (v) => (v === undefined || v === null || v === "" ? "" : str(v, 100));
+  const am = b.aiModel;
+  const aiModels = am && typeof am === "object" && !Array.isArray(am)
+    ? { signedOut: one(am.signedOut), signedIn: one(am.signedIn) }
+    : { signedOut: one(am), signedIn: one(am) };
+  if (aiModels.signedOut === null || aiModels.signedIn === null) return null;
+  return { lang: b.lang === "zh-CN" ? "zh-CN" : "en-US", question, model, keywords: groups, answer: clean, course, code, instructions, rubric, aiModels };
 }
 
 function gradePrompt(g) {
@@ -643,9 +690,10 @@ async function handleGrade(request, env, origin, url) {
   }
   const g = parseGradeRequest(body);
   if (!g) return errorResponse(zh ? "答案或题目太长，无法批改。" : "The answer or question is too long to check.", 400, origin);
-  const cfOverride = g.aiModel.startsWith("@") ? g.aiModel : "";
-  if (g.aiModel && !(cfOverride ? gradeModelOk(g.aiModel, env) : SITE_MODELS.some(m => m.id === g.aiModel))) {
-    return errorResponse(zh ? `这个批改模型没有开放：${g.aiModel}` : `This grading model isn't enabled: ${g.aiModel}`, 400, origin);
+  for (const id of [g.aiModels.signedOut, g.aiModels.signedIn]) {
+    if (id && !(id.startsWith("@") ? gradeModelOk(id, env) : SITE_MODELS.some(m => m.id === id))) {
+      return errorResponse(zh ? `这个批改模型没有开放：${id}` : `This grading model isn't enabled: ${id}`, 400, origin);
+    }
   }
   if (!g.answer.trim()) {
     return Response.json({ verdict: "incorrect", score: 0, feedback: zh ? "没有作答。" : "No answer was given." },
@@ -654,7 +702,8 @@ async function handleGrade(request, env, origin, url) {
 
   // The site owner's grades skip the pass and the per-IP limit, and their site models
   // run on OpenCode Go.
-  const owner = await verifyOpenCodeGoOwner(body.token, env);
+  const who = await whoIs(body.token, env);
+  const owner = who.owner;
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   if (owner) {
     const ownerWait = await ipLimit("owner", ip);
@@ -664,20 +713,22 @@ async function handleGrade(request, env, origin, url) {
   const wait = owner ? 0 : await ipLimit("grade", ip);
   if (wait) return tooManyResponse(wait, zh, origin);
 
-  // Which model grades: the question's answer.aiModel, else the bank's grader.ai.model
-  // (the page sends whichever applies), else the global default (DEFAULT_MODEL_ID).
-  // A site model id runs on its route for this role (Go for the owner, DeepSeek's API
-  // for others when its key is set, else Workers AI); one the role can't use (an
-  // owner-only model, for a visitor) gets the default instead. A Workers AI id
-  // (GRADE_MODELS) runs on Workers AI for everyone.
+  // Which model grades: the page sends the question's answer.aiModel, else the bank's
+  // grader.ai.model, each either one id or one per sign-in state; with none, the
+  // global default for the state (DEFAULT_MODELS). A site model id runs on its route
+  // for this role (Go for the owner, DeepSeek's API for members when its key is set,
+  // else Workers AI); one the role can't use (a paid model, for a visitor) gets the
+  // role's default instead. A Workers AI id (GRADE_MODELS) runs on Workers AI.
+  const role = who.role;
+  const aiModel = g.aiModels[signState(role)];
+  const cfOverride = aiModel.startsWith("@") ? aiModel : "";
   let cfModel = cfOverride || AI_MODEL;
   if (!cfOverride) {
-    const role = owner ? "owner" : "visitor";
-    const pick = pickSiteModel(role, g.aiModel, env) || pickSiteModel(role, "", env);
+    const pick = pickSiteModel(role, aiModel, env) || pickSiteModel(role, "", env);
     const target = pick && upstreamTarget(pick.route, env);
     if (pick && pick.route.provider === "cf") cfModel = pick.route.model;
     if (target) {
-      const sessionId = await openCodeGoSessionId("grade", owner ? owner.sub : "visitor", String(body.bank), String(body.id));
+      const sessionId = await openCodeGoSessionId("grade", owner ? owner.sub : role, String(body.bank), String(body.id));
       const grade = await upstreamGrade(target, sessionId, gradePrompt(g));
       if (grade) return Response.json(grade, { headers: corsHeaders(origin) });
       // No usable grade: grade on Workers AI below.
@@ -968,7 +1019,9 @@ export default {
       if (!password) return errorResponse("Password required", 400, origin);
       const auth = await authenticatePassword(env, password, ip, origin);
       if (!auth.ok) return auth.response;
-      return new Response(JSON.stringify({ ok: true }), {
+      // A sign-in token for the whole site (widget and banks too), like SSO's.
+      const token = env.JWT_SECRET ? await signInToken(env, String(password).trim()) : undefined;
+      return new Response(JSON.stringify({ ok: true, token }), {
         status: 200,
         headers: { "Content-Type": "application/json", ...corsHeaders(origin) },
       });
@@ -992,7 +1045,7 @@ export default {
       if (!allowedOrigin(origin) || !API_HOSTS.includes(url.hostname)) return errorResponse("Not available", 403, origin);
       let body;
       try { body = await request.json(); } catch { body = null; }
-      const role = (await verifyOpenCodeGoOwner(body && body.token, env)) ? "owner" : "member";
+      const role = (await whoIs(body && body.token, env)).owner ? "owner" : "member";
       return Response.json({
         role,
         models: siteModelsFor(role, env).map(m => ({ id: m.id, label: m.label })),
@@ -1023,8 +1076,10 @@ export default {
 
     // Who is asking decides which site models they may use (SITE_MODELS), and the
     // pass and per-IP limit come before any AI call (PDF conversion included).
-    const owner = await verifyOpenCodeGoOwner(token, env);
-    const role = owner ? "owner" : mode === "chat" ? "member" : "visitor";
+    // The chat page is members only (checked below); in the widget a sign-in makes a member.
+    const who = await whoIs(token, env);
+    const owner = who.owner;
+    const role = owner ? "owner" : mode === "chat" ? "member" : who.role;
     const siteModel = requestedModel === null ? null : pickSiteModel(role, requestedModel, env);
     if (!siteModel) {
       return errorResponse(zh ? `这个模型不可用：${String(requestedModel || "").slice(0, 60)}` : `This model isn't available: ${String(requestedModel || "").slice(0, 60)}`, 400, origin);
@@ -1048,12 +1103,7 @@ export default {
       // Authenticate via JWT (Entra ID) or password
       let authenticated = false;
 
-      if (token) {
-        let payload = null;
-        try { payload = await verifyJWT(token, env.JWT_SECRET); } catch {}
-        // Only SSO sign-ins carry `sub`.
-        if (payload && typeof payload.sub === "string" && payload.sub) { authenticated = true; userName = payload.name || payload.email; }
-      }
+      if (who.payload) { authenticated = true; userName = who.payload.name || who.payload.email || null; }
 
       // Password path goes through the same rate limiter as /auth/verify
       // so brute-force against the chat endpoint is throttled too.

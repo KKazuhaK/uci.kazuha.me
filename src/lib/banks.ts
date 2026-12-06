@@ -9,6 +9,9 @@ import { noteLinkResolver } from "./note-links";
 import { courseSlug } from "./notes";
 import { courseUrl, url } from "./urls";
 
+/** A grading model id for everyone, or one per sign-in state (docs/question-banks.md). */
+export type GradeModel = string | { signedOut?: string | undefined; signedIn?: string | undefined };
+
 export type BankEntry = CollectionEntry<"banks">;
 type Text = string | Record<Lang, string>;
 
@@ -79,7 +82,7 @@ export interface ClientQuestion {
   /** Code the editor starts with (and Reset brings back). */
   starter: string | null;
   /** AI grader model for this question (overrides the bank's). */
-  aiModel: string | null;
+  aiModel: GradeModel | null;
   /** What the question is worth, and the rubric items that make it up (short answers). */
   points: number;
   rubricItems: { points: number; text: Html }[];
@@ -97,7 +100,7 @@ export interface ClientBank {
   topics: { id: string; label: Record<Lang, string>; ref: Record<Lang, string> | null }[];
   kindLabels: { real: Record<Lang, string>; pred: Record<Lang, string> };
   sources: { id: string; label: Record<Lang, string>; match: string[] }[];
-  grader: { ai: string | null; instructions: string | null; model: string | null };
+  grader: { ai: string | null; instructions: string | null; model: GradeModel | null };
   questions: ClientQuestion[];
 }
 
@@ -182,7 +185,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
   async function ask(q: Single | Part, head: { id: string; topic: string; kind: "real" | "pred"; src: string[]; ref: Text | undefined; stemPlain: string; group: ClientQuestion["group"] }): Promise<ClientQuestion> {
     const a = q.answer;
     const isShort = q.type === "short" && typeof a === "object" && !Array.isArray(a);
-    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string; starter?: string; aiModel?: string; rubric?: string; rubricItems?: { points: number; text: Text }[] }) : null;
+    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string; starter?: string; aiModel?: GradeModel; rubric?: string; rubricItems?: { points: number; text: Text }[] }) : null;
     const items = short?.rubricItems ?? [];
     const points = (q as { points?: number }).points ?? (items.length ? items.reduce((t, i) => t + i.points, 0) : 1);
     const pairs = q.type === "match" ? (a as [Text, number][]) : [];

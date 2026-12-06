@@ -639,7 +639,20 @@
 				}
 				// 3. Check stored password
 				var storedPw = localStorage.getItem(PW_STORAGE_KEY);
-				if (storedPw) { authPassword = storedPw; unlock(); }
+				if (storedPw) {
+					authPassword = storedPw; unlock();
+					// No valid token (expired, or saved before access codes gave one): trade
+					// the code for a new site-wide token. A refused code is forgotten, so a
+					// removed code doesn't count a failed attempt on every visit.
+					verifyPassword(storedPw).then(function(r) {
+						if (r.ok && r.token && !authToken) {
+							authToken = r.token; authPassword = "";
+							localStorage.setItem(TOKEN_STORAGE_KEY, r.token);
+						} else if (!r.ok && typeof r.attemptsLeft === "number") {
+							localStorage.removeItem(PW_STORAGE_KEY);
+						}
+					});
+				}
 			})();
 			// No site sign-in but a saved key: straight into the chat with own keys only.
 			if (!unlocked && keys.length) unlock();
@@ -648,7 +661,7 @@
 
 			// Hits a dedicated /auth/verify endpoint that just checks the password
 			// (no AI round-trip) and returns one of:
-			//   { ok: true }                                       → success
+			//   { ok: true, token }                                → success (token: site-wide sign-in)
 			//   401 + { error, attemptsLeft }                      → wrong code, attempts remaining
 			//   429 + { error, retryAfter } (+ Retry-After header) → locked out, seconds until unlock
 			async function verifyPassword(pw) {
@@ -660,7 +673,7 @@
 					});
 					var data = null;
 					try { data = await res.json(); } catch(e) {}
-					if (res.ok) return { ok: true };
+					if (res.ok) return { ok: true, token: data && typeof data.token === "string" ? data.token : "" };
 					if (res.status === 429) {
 						var retryAfter = (data && data.retryAfter) || parseInt(res.headers.get("Retry-After") || "0", 10) || 60;
 						return { ok: false, lockedFor: retryAfter };
@@ -734,8 +747,15 @@
 				pwError.textContent = "";
 				var result = await verifyPassword(pw);
 				if (result.ok) {
-					authPassword = pw;
+					// The token works site-wide (page widget, question banks); the code is kept
+					// to get a new token when this one expires (7 days).
 					localStorage.setItem(PW_STORAGE_KEY, pw);
+					if (result.token) {
+						authToken = result.token;
+						localStorage.setItem(TOKEN_STORAGE_KEY, result.token);
+					} else {
+						authPassword = pw;
+					}
 					unlock();
 					return;
 				}
