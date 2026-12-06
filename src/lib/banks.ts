@@ -4,6 +4,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { LANGS, type Lang } from "./i18n";
 import { renderMarkdown } from "./markdown/render";
+import { validateViz } from "./viz-validate";
 import { noteLinkResolver } from "./note-links";
 import { courseSlug } from "./notes";
 import { courseUrl, url } from "./urls";
@@ -107,6 +108,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       // Sequential on purpose: the renderer keeps per-call state.
       const r = await renderMarkdown(src, { lang: l, codeUi: true, baseUrl: courseUrl(courseSlug(course)), resolveLink });
       out[l] = r.html;
+      if (r.viz.length) await validateViz(r.viz, `${bank.id} (${l})`);
     }
     return out;
   };

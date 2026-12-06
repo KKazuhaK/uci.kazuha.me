@@ -19,7 +19,7 @@ export const meta = {
 	] },
 	params: {
 		keys: { type: "string", default: "", desc: "Starting tree: keys put in this order (with the LLRB put), comma-separated, 1–3 characters, distinct, at most 20." },
-		tree: { type: "string", default: "", desc: "Starting tree given by heap positions instead (\"C, *A, Y, -, -, H\"): \"-\" = empty, a \"*\" before a key = the link from its parent is red. Not with keys." },
+		tree: { type: "string", default: "", desc: "Starting tree given by heap positions instead (\"C, *A, Y, -, -, H\"): \"-\" = empty, a \"*\" before a key = the link from its parent is red, a \"?\" = its color is not shown (dashed; a figure for questions — put and check() treat it as black). Not with keys." },
 		ops: { type: "string", default: "", desc: "Operations separated by ';': put(k), get(k), check(). At most 12. Empty = just show the tree." },
 		view: { type: "enum", values: ["llrb", "23"], default: "llrb", desc: "llrb = ordinary BST drawing; 23 = red children drawn on their parent's level." },
 		code: { type: "enum", values: ["cpp", "none"], default: "cpp", desc: "Code panel." }
@@ -53,14 +53,14 @@ function parseTree(text) {
 	for (let i = 0; i < parts.length; i++) {
 		const s = parts[i];
 		if (s === "-") { slots.push(null); continue; }
-		const m = new RegExp("^(\\*?)(" + KEY + ")$").exec(s);
-		if (!m) return { error: "\"tree\": can't read \"" + s + "\" (a key, *key for a red link, or -)" };
+		const m = new RegExp("^([*?]?)(" + KEY + ")$").exec(s);
+		if (!m) return { error: "\"tree\": can't read \"" + s + "\" (a key, *key for a red link, ?key for a link whose color isn't shown, or -)" };
 		const pos = i + 1;
 		if (pos > 1 && !slots[Math.floor(pos / 2)]) return { error: "\"tree\": " + m[2] + " (position " + pos + ") has no parent" };
-		if (pos === 1 && m[1]) return { error: "\"tree\": the root has no parent link, so it can't be red" };
+		if (pos === 1 && m[1]) return { error: "\"tree\": the root has no parent link, so it can't be red or unknown" };
 		if (seen[m[2]]) return { error: "\"tree\": key " + m[2] + " appears twice" };
 		seen[m[2]] = true;
-		slots.push({ key: m[2], red: !!m[1] });
+		slots.push({ key: m[2], red: m[1] === "*", unk: m[1] === "?" });
 		n++;
 	}
 	if (n > MAXN) return { error: "\"tree\" has " + n + " keys; at most " + MAXN };
@@ -215,6 +215,7 @@ export function steps(config) {
 
 	let nextId = 1;
 	let root = null;
+	let anyUnk = false;
 	let rotations = 0, flips = 0;
 	let result = "—";
 	const frames = [];
@@ -241,6 +242,7 @@ export function steps(config) {
 			if (i >= slots.length || !slots[i]) return null;
 			const nd = mk(slots[i].key);
 			nd.red = slots[i].red;
+			if (slots[i].unk) { nd.unk = true; anyUnk = true; }
 			nd.left = build(2 * i);
 			nd.right = build(2 * i + 1);
 			return nd;
@@ -263,7 +265,7 @@ export function steps(config) {
 			walk(x.right, d + 1, myDepth, x);
 			if (parent) {
 				const em = edgeMarks && edgeMarks[x.id];
-				edges.push({ from: parent.id, to: x.id, role: x.red ? "red" : (em || "") });
+				edges.push({ from: parent.id, to: x.id, role: x.red ? "red" : (em || ""), dashed: !!x.unk && !x.red });
 			}
 		})(root, 0, 0, null);
 		return { nodes: nodes, edges: edges };
@@ -293,8 +295,8 @@ export function steps(config) {
 			? (startKeys.length
 				? T("LLRB built by putting " + startKeys.join(", ") + " in that order. Red links are drawn red." + (flat ? " Red children sit on their parent's level: each group joined by a red link is one 3-node." : ""),
 					"依次 put " + startKeys.join("、") + " 建成的 LLRB，红链接画成红色。" + (flat ? "红色孩子画在父节点同一层：被红链接连起来的一组就是一个 3-节点。" : ""))
-				: T("The given tree. Red links are drawn red." + (flat ? " Red children sit on their parent's level." : ""),
-					"给定的树，红链接画成红色。" + (flat ? "红色孩子画在父节点同一层。" : "")))
+				: T("The given tree. Red links are drawn red." + (anyUnk ? " Dashed links: color not shown." : "") + (flat ? " Red children sit on their parent's level." : ""),
+					"给定的树，红链接画成红色。" + (anyUnk ? "虚线链接：颜色未给出。" : "") + (flat ? "红色孩子画在父节点同一层。" : "")))
 			: T("Empty tree (`root == nullptr`).", "空树（`root == nullptr`）。") });
 	}
 

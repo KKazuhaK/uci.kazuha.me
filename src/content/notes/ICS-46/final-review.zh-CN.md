@@ -1117,21 +1117,9 @@ Quiz 5（平均分 78%）是唯一一次考查期中后搜索树内容的测验�
 
 **Q1. (a)** 用数字 {2, 23, 8, 33, 21, 19, 41} 为这棵二叉树的节点编号，使其成为合法的 BST。**(b)** 然后为每条边标注 R 或 B（红或黑），使其成为合法的左倾红黑树。
 
-```mermaid
-graph TD
-  r((" ")) --> a((" "))
-  r --> b((" "))
-  a --> c((" "))
-  a --> d((" "))
-  d --> e((" "))
-  d ~~~ x1[" "]
-  b --> f((" "))
-  b ~~~ x2[" "]
-  classDef nil fill:none,stroke:none
-  class x1,x2 nil
+```viz binary-tree
+{"title": "The tree to label", "tree": "*, *, *, *, *, -, *, -, -, *"}
 ```
-
-（根的左子节点左边是叶子，右边是只有左子节点的节点；根的右子节点只有一个左子节点。）
 
 <details>
 <summary>解答</summary>
@@ -1152,37 +1140,11 @@ graph TD
 
 </details>
 
-**Q2.** 一棵以 A–Z 为键的左倾红黑 BST（粗线 = 红链接，虚线 = 颜色未显示）：
+**Q2.** 一棵以 A–Z 为键的左倾红黑 BST（红线 = 红链接，虚线 = 颜色未给出）：
 
-```mermaid
-graph TD
-  O ==> F
-  O --> X["?"]
-  F --> B
-  F --> L
-  B --> A
-  B --> D
-  D ==> C
-  D ~~~ e1[" "]
-  L ==> J
-  L --> M
-  J --> I
-  J --> K
-  I ==> H
-  I ~~~ e2[" "]
-  X -.-> S
-  X --> Z
-  S -.-> Q
-  S -.-> T
-  Q ==> P
-  Q ~~~ e3[" "]
-  Z ==> Y
-  Z ~~~ e4[" "]
-  classDef nil fill:none,stroke:none
-  class e1,e2,e3,e4 nil
+```viz llrb
+{"title": "Quiz 5 Q2: red links in red, dashed = color not shown", "tree": "O, *F, ?, B, L, ?S, Z, A, D, *J, M, ?Q, ?T, *Y, -, -, -, *C, -, I, K, -, -, *P, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, *H", "code": "none"}
 ```
-
-（文字形式，节点：左，右 — O：F, ?；F：B, L；B：A, D；D：C, –；L：J, M；J：I, K；I：H, –；?：S, Z；S：Q, T；Q：P, –；Z：Y, –。）
 
 **(a)** 圈出所有可能出现在标记为 "?" 的节点（O 的右子节点）中的键（一个或多个）。**(b)** P、Q、S、Z、T、Y 中，哪些**必须**为红色（即它与父节点之间的链接为红）？**(c)** 对原树分别插入 **E**、**N**、**G**（始终从原始 LLRB 出发），各需要多少次 rotateLeft、rotateRight 和 flipColors 操作？**(d)** 当我们向 LLRB 中初始插入一个值时，它等价于 2-3 树中的什么操作？**(e)** 颜色翻转等价于 2-3 树中的什么操作？
 

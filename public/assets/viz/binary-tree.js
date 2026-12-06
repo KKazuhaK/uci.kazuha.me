@@ -15,7 +15,7 @@ export const meta = {
 	summary: "Draws a binary tree and highlights one idea per step: root, parent, siblings, ancestors, subtree, leaves, internal nodes, path, depth, height, degree, full, complete, null links.",
 	groupLabel: { en: "tree", zh: "树" },
 	params: {
-		tree: { type: "string", required: true, desc: "One or more trees separated by \"|\", each optionally prefixed with \"Label = \". Nodes by heap position, comma-separated: root first, children of p at 2p and 2p+1, \"-\" = empty. Labels 1–3 chars, unique per tree, at most 31 positions (depth ≤ 4)." },
+		tree: { type: "string", required: true, desc: "One or more trees separated by \"|\", each optionally prefixed with \"Label = \". Nodes by heap position, comma-separated: root first, children of p at 2p and 2p+1, \"-\" = empty, \"*\" = a node drawn without a label (a shape to fill in; only with views that don't name nodes). Labels 1–3 chars, unique per tree, at most 31 positions (depth ≤ 4)." },
 		views: { type: "string", default: "plain", desc: "Steps shown for each tree, separated by \";\": plain, root, leaves, internal, depth, height, degree, full, complete, nulls, parent:X, siblings:X, ancestors:X, subtree:X, path:X-Y-Z. At most 14." }
 	},
 	example: { tree: "K, C, N, A, F, M, V, -, B, D, H, -, -, U", views: "root; leaves; subtree:N; path:K-N-V-U; depth; height" }
@@ -38,8 +38,9 @@ function parseOne(text) {
 	const seen = {};
 	for (const s of parts) {
 		if (s === "-" || s === "_") { pos.push(null); continue; }
+		if (s === "*") { pos.push("*" + pos.length); continue; } // an unlabeled node (a shape to fill in)
 		if (s.length > 3) return { error: "\"tree\": label \"" + s + "\" is longer than 3 characters" };
-		if (/[-|=;:]/.test(s)) return { error: "\"tree\": label \"" + s + "\" can't contain - | = ; :" };
+		if (/[-|=;:*]/.test(s)) return { error: "\"tree\": label \"" + s + "\" can't contain - | = ; : *" };
 		if (seen[s]) return { error: "\"tree\": label \"" + s + "\" appears twice; labels must be unique in a tree" };
 		seen[s] = true;
 		pos.push(s);
@@ -177,7 +178,9 @@ export function steps(config) {
 			if (t.label) vars.unshift([T("tree", "树"), t.label]);
 			switch (v.name) {
 			case "plain":
-				f.msg = name + T("A binary tree with " + n + " node" + (n === 1 ? "" : "s") + ", root `" + pos[1] + "`.", "一棵有 " + n + " 个节点的二叉树，根是 `" + pos[1] + "`。");
+				f.msg = pos[1].charAt(0) === "*"
+					? name + T("A binary tree with " + n + " node" + (n === 1 ? "" : "s") + ".", "一棵有 " + n + " 个节点的二叉树。")
+					: name + T("A binary tree with " + n + " node" + (n === 1 ? "" : "s") + ", root `" + pos[1] + "`.", "一棵有 " + n + " 个节点的二叉树，根是 `" + pos[1] + "`。");
 				break;
 			case "root":
 				f.hl = [1];
@@ -322,7 +325,7 @@ export function render(stage, frame) {
 	for (let p = 1; p < pos.length; p++) {
 		if (!has(pos, p)) continue;
 		const role = frame.bad.indexOf(p) >= 0 ? "swap" : frame.hl.indexOf(p) >= 0 ? "cmp" : frame.rel.indexOf(p) >= 0 ? "min" : "";
-		add(p, { label: pos[p], role: role, badge: frame.badge ? frame.badge[p] : undefined });
+		add(p, { label: pos[p].charAt(0) === "*" ? "" : pos[p], role: role, badge: frame.badge ? frame.badge[p] : undefined });
 		if (p > 1) edges.push({ from: p >> 1, to: p, role: frame.edges.indexOf(p) >= 0 ? frame.edgeRole : "" });
 	}
 	// Gaps of a not-complete tree and null links are dashed placeholders.

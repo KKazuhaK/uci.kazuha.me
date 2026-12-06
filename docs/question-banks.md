@@ -77,7 +77,7 @@ Every question must stand on its own: questions are shuffled, filtered and shown
 | `why` | The explanation shown after answering (Markdown, optional) |
 | `ref` | Overrides the topic's notes link for this question (optional) |
 
-Every text field (`q`, `options`, rows, `model`, `why`) is Markdown, rendered at build time with the note renderer (inline code, `$…$` math, links, tables, code fences; not `viz` or `mermaid` blocks, which this page doesn't load), either one string or `{ "en-US": …, "zh-CN": … }`. A one-paragraph option or row renders inline. Since it is Markdown: escape a literal `<`, `_`, `*` or a `#` at line start (`&lt;`, `\_`, `\*`, `\#`), and end a line with two spaces to keep a line break.
+Every text field (`q`, `options`, rows, `model`, `why`) is Markdown, rendered at build time with the note renderer (inline code, `$…$` math, links, tables, code fences, ` ```mermaid ` figures and ` ```viz ` demos — validated at build time like a note's, and played in the page's UI language; a demo that steps through the solution gives the answer away, so in a question use one that only draws the figure, e.g. `binary-tree` with `*` for unlabeled nodes or `llrb` with `tree` and no `ops`), either one string or `{ "en-US": …, "zh-CN": … }`. A one-paragraph option or row renders inline. Since it is Markdown: escape a literal `<`, `_`, `*` or a `#` at line start (`&lt;`, `\_`, `\*`, `\#`), and end a line with two spaces to keep a line break.
 
 The build fails on a broken bank: unknown topic, duplicate id, an answer index out of range, a `short` question with options, or a `ref` to a note that doesn't exist.
 

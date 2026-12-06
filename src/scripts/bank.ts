@@ -4,6 +4,7 @@
 import type { ClientBank, ClientQuestion, Html } from "../lib/banks";
 import { bindCodeUi } from "./reader/code-ui";
 import { applyMermaidRendering } from "./reader/mermaid";
+import { applyVizRendering } from "./reader/viz";
 
 type Lang = "en-US" | "zh-CN";
 type Rec = { n: number; c: number; ok: boolean; at: number };
@@ -60,6 +61,16 @@ export function startBank(): void {
   const B = JSON.parse(dataEl.textContent ?? "{}") as ClientBank;
   const html = document.documentElement;
   const ui = (): Lang => (html.dataset["notesLang"] === "zh-CN" ? "zh-CN" : "en-US");
+  // Mermaid figures and ```viz demos inside question text (the demos follow the UI language).
+  // Sticky panels sit below the sticky filter bar, whose height changes as it wraps.
+  const bar = document.querySelector<HTMLElement>(".bk-bar");
+  if (bar) new ResizeObserver(() => html.style.setProperty("--bk-top", `${bar.offsetHeight + 22}px`)).observe(bar);
+  const decorate = (el: HTMLElement) => {
+    void applyMermaidRendering(el, ui());
+    const d = document.querySelector<HTMLElement>("[data-card]")!.dataset;
+    el.dataset["lang"] = ui();
+    applyVizRendering(el, d["vizBase"]!, d["vizVersion"]!).catch((e) => console.warn("viz rendering failed.", e));
+  };
   const t = () => T[ui()];
   const h = (x: Html) => x[ui()];
   const topicOf = new Map(B.topics.map((x) => [x.id, x]));
@@ -222,14 +233,15 @@ export function startBank(): void {
       const head = x.group ? `<p class="bk-part">${esc(L.part(x.group.label, x.group.i + 1, x.group.n))}</p>` : "";
       return `<article class="bk-rv${x.group && !newGroup ? " bk-rv-part" : ""}${i === cur ? " cur" : ""}" id="bk-rv-${i}" data-rv="${i}">${meta}${stem}<div class="bk-q prose markdown-body">${head}${h(x.q)}</div>${body}${tail ? `<div class="bk-fb markdown-body">${tail}</div>` : ""}</article>`;
     }).join("");
-    void applyMermaidRendering(card!, ui());
+    decorate(card!);
     grid();
     writeUrl();
   }
 
   function render() {
-    if (S.set.mode === "review") { renderReview(); return; }
+    if (S.set.mode === "review") { card!.classList.remove("bk-split"); renderReview(); return; }
     html.dataset["bankMode"] = "practice";
+    card!.classList.toggle("bk-split", !!view[cur]?.group);
     card!.setAttribute("aria-live", "polite");
     const x = view[cur];
     if (!x) { card!.innerHTML = `<p class="bk-empty">${esc(t().none)}</p>`; grid(); writeUrl(); return; }
@@ -256,7 +268,9 @@ export function startBank(): void {
         : `<textarea data-short maxlength="3000" placeholder="${esc(L.shortPh)}"${submitted ? " readonly" : ""}>${esc(text)}</textarea>`;
     } else {
       const multi = x.type === "multi";
-      body = `<div class="bk-opts" role="${multi ? "group" : "radiogroup"}">` + x.options.map((o, i) => {
+      // Short choices (letters, numbers) sit side by side so the question stays in view.
+      const compact = x.options.every((o) => h(o).replace(/<[^>]*>/g, "").trim().length <= 8);
+      body = `<div class="bk-opts${compact ? " bk-opts-compact" : ""}" role="${multi ? "group" : "radiogroup"}">` + x.options.map((o, i) => {
         const on = multi ? Array.isArray(pick) && (pick as number[]).includes(i) : pick === i;
         let cls = on ? " sel" : "";
         if (submitted) { const ans = multi ? Array.isArray(x.key) && x.key.includes(i) : x.key === i; cls = ans ? " right" : on ? " miss" : ""; }
@@ -315,8 +329,8 @@ export function startBank(): void {
       const head = x.group ? `<p class="bk-part">${esc(L.part(x.group.label, x.group.i + 1, x.group.n))}</p>` : "";
       card!.innerHTML = `${meta}${stem}<div class="bk-q prose markdown-body" data-key="${esc(qKey)}">${head}${h(x.q)}</div>${body}${acts}${fb}`;
       if (keepStem) card!.querySelector(":scope > .bk-stem")!.replaceWith(oldStem!);
-      else if (x.group) void applyMermaidRendering(card!.querySelector<HTMLElement>(":scope > .bk-stem")!, ui());
-      void applyMermaidRendering(card!.querySelector<HTMLElement>(":scope > .bk-q")!, ui());
+      else if (x.group) decorate(card!.querySelector<HTMLElement>(":scope > .bk-stem")!);
+      decorate(card!.querySelector<HTMLElement>(":scope > .bk-q")!);
     }
     grid();
     writeUrl();

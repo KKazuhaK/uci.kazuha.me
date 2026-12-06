@@ -86,7 +86,7 @@ const S = {
     </div>
 
     <div class="bk-main">
-      <section class="card bk-card" data-card aria-live="polite">
+      <section class="card bk-card" data-card aria-live="polite" data-viz-base={url("assets/viz/")} data-viz-version={String(Math.floor(Date.now() / 1000))}>
         <p class="bk-empty">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].loading}</span>)}</p>
       </section>
       <aside class="bk-side">
@@ -156,6 +156,17 @@ const S = {
   .bk-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
   .bk-card { padding: clamp(18px, 3vw, 28px); min-height: 320px; }
   .bk-side { display: flex; flex-direction: column; gap: 14px; }
+  /* The answer sheet stays in view while scrolling through a long question or the review list. */
+  @media (min-width: 901px) {
+    .bk-side { position: sticky; top: var(--bk-top, 90px); max-height: calc(100vh - var(--bk-top, 90px) - 12px); overflow-y: auto; scrollbar-width: thin; }
+  }
+  /* A multi-part question on a wide screen: the shared stem (figure, code) on the left, kept in view; the part and its answer on the right. */
+  @media (min-width: 1150px) {
+    .bk-card.bk-split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto repeat(10, auto) 1fr; column-gap: 24px; align-items: start; }
+    .bk-card.bk-split > * { grid-column: 2; }
+    .bk-card.bk-split > .bk-meta { grid-column: 1 / -1; grid-row: 1; }
+    .bk-card.bk-split > .bk-stem { grid-column: 1; grid-row: 2 / -1; position: sticky; top: var(--bk-top, 90px); max-height: calc(100vh - var(--bk-top, 90px) - 16px); overflow: auto; }
+  }
   .bk-panel { padding: 16px 18px; }
   .bk-panel h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
   .bk-muted { color: var(--subtle); font-weight: 500; }
@@ -207,12 +218,13 @@ const S = {
   .bk-card .bk-opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--hairline); border-radius: 14px; padding: 11px 14px; min-height: 46px; cursor: pointer; }
   .bk-card .bk-opt input { margin-top: 4px; width: 17px; height: 17px; flex: none; accent-color: var(--uci-blue); }
   .bk-card .bk-opt .bk-k { flex: none; width: 18px; font-size: 12px; color: var(--subtle); padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .bk-card .bk-opts-compact { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
   .bk-card .bk-opt.sel { border-color: var(--uci-blue); background: var(--uci-blue-soft); }
   .bk-card .bk-opt.right { border-color: var(--bk-ok); background: var(--bk-ok-bg); }
   .bk-card .bk-opt.miss { border-color: var(--bk-no); background: var(--bk-no-bg); }
   .bk-card .bk-opt:has(input:disabled) { cursor: default; }
   /* Review mode: every question with its answer, one after another */
-  .bk-card .bk-rv { padding: 18px 0; border-top: 1px solid var(--hairline); scroll-margin-top: 90px; }
+  .bk-card .bk-rv { padding: 18px 0; border-top: 1px solid var(--hairline); scroll-margin-top: var(--bk-top, 90px); }
   .bk-card .bk-rv:first-of-type { border-top: 0; padding-top: 0; }
   .bk-card .bk-rv .bk-opt { cursor: default; }
   .bk-card .bk-rv .bk-opt .bk-mark { flex: none; width: 17px; text-align: center; color: var(--bk-ok); font-weight: 700; }

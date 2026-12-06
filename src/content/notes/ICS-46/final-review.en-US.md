@@ -1117,21 +1117,9 @@ Quiz 5 (mean 78%) is the only quiz on the post-midterm search trees, so its ques
 
 **Q1. (a)** Label the nodes of this binary tree with the numbers {2, 23, 8, 33, 21, 19, 41} so that it is a legal BST. **(b)** Then label each edge R or B (red or black) to make it a legal left-leaning red-black tree.
 
-```mermaid
-graph TD
-  r((" ")) --> a((" "))
-  r --> b((" "))
-  a --> c((" "))
-  a --> d((" "))
-  d --> e((" "))
-  d ~~~ x1[" "]
-  b --> f((" "))
-  b ~~~ x2[" "]
-  classDef nil fill:none,stroke:none
-  class x1,x2 nil
+```viz binary-tree
+{"title": "The tree to label", "tree": "*, *, *, *, *, -, *, -, -, *"}
 ```
-
-(The root's left child has a leaf on the left and, on the right, a node with only a left child; the root's right child has only a left child.)
 
 <details>
 <summary>Solution</summary>
@@ -1152,37 +1140,11 @@ No node touches two red links, and every path to null has one black link.
 
 </details>
 
-**Q2.** A left-leaning red-black BST on the keys A–Z (thick = red link, dotted = color not shown):
+**Q2.** A left-leaning red-black BST on the keys A–Z (red = red link, dashed = color not shown):
 
-```mermaid
-graph TD
-  O ==> F
-  O --> X["?"]
-  F --> B
-  F --> L
-  B --> A
-  B --> D
-  D ==> C
-  D ~~~ e1[" "]
-  L ==> J
-  L --> M
-  J --> I
-  J --> K
-  I ==> H
-  I ~~~ e2[" "]
-  X -.-> S
-  X --> Z
-  S -.-> Q
-  S -.-> T
-  Q ==> P
-  Q ~~~ e3[" "]
-  Z ==> Y
-  Z ~~~ e4[" "]
-  classDef nil fill:none,stroke:none
-  class e1,e2,e3,e4 nil
+```viz llrb
+{"title": "Quiz 5 Q2: red links in red, dashed = color not shown", "tree": "O, *F, ?, B, L, ?S, Z, A, D, *J, M, ?Q, ?T, *Y, -, -, -, *C, -, I, K, -, -, *P, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, *H", "code": "none"}
 ```
-
-(As text, node: left, right — O: F, ?; F: B, L; B: A, D; D: C, –; L: J, M; J: I, K; I: H, –; ?: S, Z; S: Q, T; Q: P, –; Z: Y, –.)
 
 **(a)** Circle all keys (one or more) that could be in the node labeled "?" (the right child of O). **(b)** Which of P, Q, S, Z, T, Y **must** be red (the link between it and its parent is red)? **(c)** How many rotateLeft, rotateRight and flipColors operations does inserting each of **E**, **N**, **G** into the original tree use (always starting from the original LLRB)? **(d)** What is the equivalent 2-3 tree operation when we initially insert a value into an LLRB? **(e)** What is the equivalent 2-3 operation of a color flip?
 

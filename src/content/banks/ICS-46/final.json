@@ -102,7 +102,7 @@
     "Quiz 5 '26 (Ver B)"
    ],
    "type": "group",
-   "q": "Consider this unlabeled binary tree:\n\n```mermaid\ngraph TD\n  r((\" \")) --> a((\" \"))\n  r --> b((\" \"))\n  a --> c((\" \"))\n  a --> d((\" \"))\n  d --> e((\" \"))\n  d ~~~ x1[\" \"]\n  b --> f((\" \"))\n  b ~~~ x2[\" \"]\n  classDef nil fill:none,stroke:none\n  class x1,x2 nil\n```\n\n(The root's left child has a leaf on the left and, on the right, a node with only a left child; the root's right child has only a left child.)",
+   "q": "Consider this unlabeled binary tree:\n\n```viz binary-tree\n{\"title\": \"The tree to label\", \"tree\": \"*, *, *, *, *, -, *, -, -, *\"}\n```",
    "parts": [
     {
      "id": "a",
@@ -177,7 +177,7 @@
     "Quiz 5 '26 (Ver B)"
    ],
    "type": "group",
-   "q": "A legal left-leaning red-black BST on letter keys:\n\n```mermaid\ngraph TD\n  O ==> F\n  O --> X[\"?\"]\n  F --> B\n  F --> L\n  B --> A\n  B --> D\n  D ==> C\n  D ~~~ e1[\" \"]\n  L ==> J\n  L --> M\n  J --> I\n  J --> K\n  I ==> H\n  I ~~~ e2[\" \"]\n  X -.-> S\n  X --> Z\n  S -.-> Q\n  S -.-> T\n  Q ==> P\n  Q ~~~ e3[\" \"]\n  Z ==> Y\n  Z ~~~ e4[\" \"]\n  classDef nil fill:none,stroke:none\n  class e1,e2,e3,e4 nil\n```\n\nThick = red link, dotted = color not shown. As text (node: left, right): O: F, ?; F: B, L; B: A, D; D: C, –; L: J, M; J: I, K; I: H, –; ?: S, Z; S: Q, T; Q: P, –; Z: Y, –.",
+   "q": "A legal left-leaning red-black BST on letter keys:\n\n```viz llrb\n{\"title\": \"Quiz 5 Q2: red links in red, dashed = color not shown\", \"tree\": \"O, *F, ?, B, L, ?S, Z, A, D, *J, M, ?Q, ?T, *Y, -, -, -, *C, -, I, K, -, -, *P, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, *H\", \"code\": \"none\"}\n```",
    "parts": [
     {
      "id": "a",
