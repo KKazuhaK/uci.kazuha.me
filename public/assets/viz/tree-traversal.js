@@ -3,7 +3,7 @@
 // The tree is given in heap positions: position 1 is the root, the children
 // of position p are 2p and 2p + 1, "-" marks an empty position.
 import { checkParams, tr } from "./_core.js";
-import { treeView, heapPlace } from "./_tree.js";
+import { treeView, heapPlace, tidyFrame } from "./_tree.js";
 import { arrayView } from "./_array.js";
 
 const MAXPOS = 31;
@@ -259,7 +259,7 @@ export function render(stage, frame) {
 			edges.push({ from: p >> 1, to: p, role: on ? "active" : "" });
 		}
 	}
-	treeView(stage).update({ nodes: nodes, edges: edges, cols: Math.pow(2, D), rows: D + 1 });
+	treeView(stage).update({ nodes: nodes, edges: edges, cols: tidyFrame(nodes, edges), rows: D + 1 });
 
 	// Output row: visited nodes in order, then empty slots so the row keeps its width.
 	const cells = frame.visited.map(function(p) { return { id: p, label: pos[p], role: "sorted" }; });

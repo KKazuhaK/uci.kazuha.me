@@ -4,7 +4,7 @@
 // parent — repeatedly, splitting the root (height + 1) if needed. Every key
 // is its own circle; keys of one node are joined by a thick "glue" bar.
 import { checkParams, tr } from "./_core.js";
-import { treeView } from "./_tree.js";
+import { treeView, tidyFrames } from "./_tree.js";
 
 const MAXN = 16;
 const MAXOPS = 16;
@@ -238,7 +238,7 @@ export function steps(config) {
 	const inorder = [];
 	(function w(n) { if (!n) return; n.keys.forEach(function(kk, i) { w(n.kids[i]); inorder.push(kk); }); w(n.kids[n.keys.length]); })(root);
 	if (ops.length) push({ group: ops.length, msg: T("Done. In-order: " + inorder.join(" ") + ". Height " + height(root) + " (levels); every path from the root to a null link has the same length.", "完成。中序：" + inorder.join(" ") + "。高度 " + height(root) + "（层）；从根到任一空链接的路径长度都相同。") });
-	const cols = frames.reduce(function(m, f) { return Math.max(m, f.nodes.length); }, 1);
+	const cols = tidyFrames(frames);
 	const rows = frames.reduce(function(m, f) { return f.nodes.reduce(function(r, nd) { return Math.max(r, nd.depth + 1); }, m); }, 1);
 	frames.forEach(function(f) { f.cols = cols; f.rows = rows; f.empty = T("(empty tree)", "（空树）"); });
 	return frames;

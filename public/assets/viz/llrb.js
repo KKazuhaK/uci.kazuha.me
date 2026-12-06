@@ -4,7 +4,7 @@
 // are drawn red. The "2-3 view" draws every red child on its parent's level
 // (red links horizontal), which is the 2-3 tree the LLRB encodes.
 import { checkParams, tr } from "./_core.js";
-import { treeView } from "./_tree.js";
+import { treeView, tidyFrames } from "./_tree.js";
 
 const MAXN = 20;
 const MAXOPS = 12;
@@ -470,7 +470,7 @@ export function steps(config) {
 
 	const map = lineMap(config);
 	frames.forEach(function(f) { f.lines = f.lines.map(function(l) { return map[l]; }).filter(Boolean); });
-	const cols = frames.reduce(function(m, f) { return Math.max(m, f.nodes.length); }, 1);
+	const cols = tidyFrames(frames);
 	const rows = frames.reduce(function(m, f) { return f.nodes.reduce(function(r, nd) { return Math.max(r, nd.depth + 1); }, m); }, 1);
 	frames.forEach(function(f) { f.cols = cols; f.rows = rows; f.empty = T("(empty tree)", "（空树）"); });
 	return frames;

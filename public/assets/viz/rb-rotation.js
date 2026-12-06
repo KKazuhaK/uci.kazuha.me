@@ -8,7 +8,7 @@
 // parent keeps pointing at h until the function returns x). The last step says
 // whether the result is a legal LLRB again.
 import { checkParams, tr } from "./_core.js";
-import { treeView } from "./_tree.js";
+import { treeView, tidyCols } from "./_tree.js";
 
 const TOP = 0.6; // room above the root for the pointer tags
 const OPS = ["rotateLeft", "rotateRight", "flipColors"];
@@ -236,7 +236,7 @@ function run(config, T) {
 	let rootLine = false;
 
 	function layout() {
-		const out = {};
+		const out = {}, links = [];
 		let col = 0;
 		const swapIn = x && x[L] === h && (!par ? root === h : par.node[par.side] === h);
 		(function walk(nd, d, from, side) {
@@ -247,7 +247,11 @@ function run(config, T) {
 			walk(shown.left, d + 1, shown, "left");
 			out[shown.id] = { col: col++, depth: d + TOP };
 			walk(shown.right, d + 1, shown, "right");
+			if (from) links.push({ from: from.id, to: shown.id });
 		})(root, 0, null, null);
+		// textbook (tidy) positions for the tree as drawn
+		const tc = tidyCols(Object.keys(out).map(function(id) { return { id: id, col: out[id].col, depth: out[id].depth }; }), links);
+		if (tc) for (const id in out) out[id].col = tc[id];
 		return out;
 	}
 
@@ -370,7 +374,7 @@ function run(config, T) {
 		: T("Result: a legal LLRB again — red links lean left, no node touches two red links, every path has the same number of black links.", "结果：又是一棵合法的 LLRB——红链接左倾、没有节点连着两条红链接、每条路径的黑链接数相同。") });
 
 	if (!dry) {
-		const cols = frames.reduce(function(m, f) { return Math.max(m, f.nodes.length); }, 1);
+		const cols = frames.reduce(function(m, f) { return f.nodes.reduce(function(c, nd) { return Math.max(c, nd.col + 1); }, m); }, 1);
 		const rows = frames.reduce(function(m, f) { return f.nodes.reduce(function(r, nd) { return Math.max(r, nd.depth + 1); }, m); }, 1);
 		frames.forEach(function(f) { f.cols = cols; f.rows = rows; });
 	}

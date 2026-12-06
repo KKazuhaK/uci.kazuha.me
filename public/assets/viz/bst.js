@@ -3,7 +3,7 @@
 // in its in-order column and its depth as the row, so symmetric order is
 // visible as left-to-right order.
 import { checkParams, tr } from "./_core.js";
-import { treeView } from "./_tree.js";
+import { treeView, tidyFrames } from "./_tree.js";
 
 const MAXN = 15;
 const MAXOPS = 10;
@@ -373,7 +373,7 @@ export function steps(config) {
 		"完成。中序：" + (inorder.length ? inorder.join(" ") : "（空）") +
 		"。高度 " + height(root) + "；每次操作只走一条从根到节点的路径，代价为 O(height)。") });
 	// One drawing size for the whole demo, so the page doesn't jump between steps.
-	const cols = frames.reduce(function(m, f) { return Math.max(m, f.nodes.length); }, 1);
+	const cols = tidyFrames(frames);
 	const rows = frames.reduce(function(m, f) { return f.nodes.reduce(function(r, nd) { return Math.max(r, nd.depth + 1); }, m); }, 1);
 	frames.forEach(function(f) { f.cols = cols; f.rows = rows; f.empty = T("(empty tree)", "（空树）"); });
 	return frames;

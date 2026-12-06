@@ -15,9 +15,12 @@
 //     });
 //   }
 //
-// col / depth are grid units: x = (col + 0.5) columns, y = depth rows. Use
-// `heapPlace(i, depth)` for heap positions (1-based index in a tree of `depth`
-// levels below the root) or in-order columns (bst). role is one of the shared
+// col / depth are grid units: x = (col + 0.5) columns, y = depth rows (cols may
+// be fractional). Trees are drawn the textbook way: build the frame with any
+// left-to-right cols (in-order, heap positions), then call
+// `tidyFrame(nodes, edges)` (Reingold–Tilford: parents centred over their
+// children, short even edges) and size `cols` from its result. Only a heap,
+// whose links belong to fixed slots, keeps `heapPlace(i, depth)` positions. role is one of the shared
 // state names (the same as the array cells and the legend swatches):
 //   cmp (being compared), min (chosen / successor), swap (moved / changed),
 //   sorted (done / hit), ghost (placeholder), out (left the structure), dim.
@@ -122,6 +125,125 @@ export function heapPlace(i, depth) {
 	const d = Math.floor(Math.log2(i));
 	const span = Math.pow(2, depth - d);
 	return { col: (i - Math.pow(2, d)) * span + span / 2 - 0.5, depth: d };
+}
+
+/**
+ * Tidy layout (Reingold–Tilford): the textbook tree drawing. Given the nodes
+ * (id, col, depth) and edges of one tree, returns { id: col } where every
+ * parent sits centred over its children, a lone child sits half a gap to its
+ * own side, and subtrees are pushed apart only as far as their facing
+ * contours need (TIDY_GAP columns), so edges stay short and even. The
+ * incoming cols only give the left-to-right order of siblings and which side
+ * a lone child is on. Keys joined by "glue" edges (a 2-3 node) move as one
+ * node, one column per key. Returns null when the edges don't form one tree
+ * (e.g. a fixed-slot heap, or a frame half-way through a pointer change).
+ */
+export const TIDY_GAP = 1.5;
+export function tidyCols(list, edges) {
+	if (!list.length) return null;
+	const byId = {};
+	list.forEach(function(n) { byId[n.id] = n; });
+	// glue groups: union-find over glue edges
+	const up = {};
+	const find = function(x) { while (up[x] !== undefined && up[x] !== x) x = up[x]; return x; };
+	list.forEach(function(n) { up[n.id] = n.id; });
+	const links = [];
+	for (const e of edges || []) {
+		if (e.at) return null;
+		if (!(e.from in byId) || !(e.to in byId)) continue;
+		// glue: keys of one 2-3 node, or any link drawn flat on one level (an LLRB red link in its 2-3 view)
+		if (e.role === "glue" || byId[e.from].depth === byId[e.to].depth) up[find(e.to)] = find(e.from);
+		else links.push(e);
+	}
+	const groups = {};
+	list.forEach(function(n) { const g = find(n.id); (groups[g] = groups[g] || []).push(n); });
+	const kids = {}, hasParent = {};
+	for (const g in groups) {
+		groups[g].sort(function(p, q) { return p.col - q.col; });
+		kids[g] = [];
+	}
+	for (const e of links) {
+		const from = find(e.from), to = find(e.to);
+		if (from === to || hasParent[to]) return null;
+		kids[from].push(to); hasParent[to] = true;
+	}
+	const roots = Object.keys(groups).filter(function(g) { return !hasParent[g]; });
+	if (roots.length !== 1) return null;
+	const colOf = function(g) { return groups[g][0].col; };
+	const half = function(g) { return (groups[g].length - 1) / 2; };
+	const center = {}, seen = {};
+	// place(g) → contours relative to g's centre: lc[d] / rc[d] = leftmost / rightmost edge at depth d
+	function place(g) {
+		if (seen[g]) throw new Error("cycle");
+		seen[g] = true;
+		center[g] = 0;
+		const ch = kids[g].slice().sort(function(a, b) { return colOf(a) - colOf(b); });
+		const lc = [-half(g)], rc = [half(g)], sub = [g];
+		if (!ch.length) return { lc: lc, rc: rc, sub: sub };
+		const parts = ch.map(place);
+		const offs = [0];
+		// pack the children left to right against the contour built so far
+		let accL = parts[0].lc.slice(), accR = parts[0].rc.slice();
+		for (let k = 1; k < parts.length; k++) {
+			const P = parts[k];
+			let o = -Infinity;
+			for (let d = 0; d < Math.min(accR.length, P.lc.length); d++) o = Math.max(o, accR[d] - P.lc[d] + TIDY_GAP);
+			offs.push(o);
+			P.lc.forEach(function(v, d) { accL[d] = accL[d] === undefined ? v + o : Math.min(accL[d], v + o); });
+			P.rc.forEach(function(v, d) { accR[d] = accR[d] === undefined ? v + o : Math.max(accR[d], v + o); });
+		}
+		let shift;
+		if (parts.length === 1) {
+			// a lone child: half a gap (plus the node widths) to the side it hangs on
+			const side = colOf(ch[0]) < groups[g][0].col ? -1 : 1;
+			shift = side * (TIDY_GAP / 2 + half(g) / 2 + half(ch[0]) / 2);
+		} else shift = -(offs[0] + offs[offs.length - 1]) / 2;
+		parts.forEach(function(P, k) {
+			const o = offs[k] + shift;
+			P.sub.forEach(function(x) { center[x] += o; sub.push(x); });
+			P.lc.forEach(function(v, d) { lc[d + 1] = lc[d + 1] === undefined ? v + o : Math.min(lc[d + 1], v + o); });
+			P.rc.forEach(function(v, d) { rc[d + 1] = rc[d + 1] === undefined ? v + o : Math.max(rc[d + 1], v + o); });
+		});
+		return { lc: lc, rc: rc, sub: sub };
+	}
+	try { place(roots[0]); } catch (err) { return null; }
+	const out = {};
+	let min = Infinity;
+	for (const g in groups) groups[g].forEach(function(n, i) { out[n.id] = center[g] + i - half(g); min = Math.min(min, out[n.id]); });
+	for (const id in out) out[id] -= min;
+	return out;
+}
+
+/**
+ * Lay a frame out tidily in place: sets each node's col from tidyCols (edges as
+ * { from, to, role } or [from, to]). Leaves the cols alone when the edges don't
+ * form one tree. Returns the width in columns.
+ */
+export function tidyFrame(nodes, edges) {
+	const es = (edges || []).map(function(e) { return Array.isArray(e) ? { from: e[0], to: e[1] } : e; });
+	const tc = tidyCols(nodes, es);
+	if (tc) nodes.forEach(function(n) { n.col = tc[n.id]; });
+	return nodes.reduce(function(m, n) { return Math.max(m, n.col + 1); }, 1);
+}
+
+/**
+ * Tidy every frame of a demo (tidyFrame) and line them up: the root keeps one
+ * x for the whole demo, so a growing tree spreads out around it instead of
+ * sliding sideways. Returns the shared width in columns (use it as `cols`).
+ */
+export function tidyFrames(frames) {
+	let L = 0, R = 0;
+	const roots = frames.map(function(f) {
+		tidyFrame(f.nodes, f.edges);
+		if (!f.nodes.length) return 0;
+		const top = f.nodes.reduce(function(m, n) { return Math.min(m, n.depth); }, Infinity);
+		const at = f.nodes.filter(function(n) { return n.depth === top; });
+		const rx = at.reduce(function(a, n) { return a + n.col; }, 0) / at.length;
+		f.nodes.forEach(function(n) { L = Math.max(L, rx - n.col); R = Math.max(R, n.col - rx); });
+		return rx;
+	});
+	frames.forEach(function(f, i) { f.nodes.forEach(function(n) { n.col += L - roots[i]; }); });
+	return Math.ceil(L + R + 1);
 }
 
 function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }

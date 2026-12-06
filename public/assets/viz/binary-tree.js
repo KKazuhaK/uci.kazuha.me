@@ -6,7 +6,7 @@
 // Trees are given in heap positions: position 1 is the root, the children
 // of p are 2p and 2p + 1, "-" marks an empty position.
 import { checkParams, tr } from "./_core.js";
-import { treeView, heapPlace } from "./_tree.js";
+import { treeView, heapPlace, tidyFrame } from "./_tree.js";
 
 const MAXPOS = 31;
 
@@ -302,6 +302,18 @@ export function steps(config) {
 			frames.push(f);
 		});
 	});
+	// One layout per tree: every placeholder any of its steps shows gets its place
+	// from the start, so the real nodes never move between steps.
+	const extra = {};
+	frames.forEach(function(f) {
+		const set = extra[f.tree] || (extra[f.tree] = new Set());
+		f.ghosts.forEach(function(p) { set.add(p); });
+		if (f.nulls) for (let p = 1; p < f.pos.length; p++) {
+			if (!has(f.pos, p)) continue;
+			[2 * p, 2 * p + 1].forEach(function(c) { if (!has(f.pos, c)) set.add(c); });
+		}
+	});
+	frames.forEach(function(f) { f.extra = Array.from(extra[f.tree]).sort(function(a, b) { return a - b; }); });
 	return frames;
 }
 
@@ -343,5 +355,19 @@ export function render(stage, frame) {
 			});
 		}
 	}
-	view.update({ nodes: nodes, edges: edges, cols: Math.pow(2, D), rows: frame.rows });
+	// Textbook layout of the tree plus every placeholder its steps show (frame.extra),
+	// the same for every step of this tree.
+	const lay = [], layEdges = [];
+	const inTree = function(p) { return has(pos, p) || (frame.extra || []).indexOf(p) >= 0; };
+	for (let p = 1; p < Math.max(pos.length, 2 * pos.length + 2); p++) {
+		if (!inTree(p)) continue;
+		const at = heapPlace(p, D);
+		lay.push({ id: p, col: at.col, depth: at.depth });
+		if (p > 1 && inTree(p >> 1)) layEdges.push({ from: p >> 1, to: p });
+	}
+	const cols = tidyFrame(lay, layEdges);
+	const colOf = {};
+	lay.forEach(function(n) { colOf[n.id] = n.col; });
+	nodes.forEach(function(n) { if (n.id in colOf) n.col = colOf[n.id]; });
+	view.update({ nodes: nodes, edges: edges, cols: cols, rows: frame.rows });
 }
