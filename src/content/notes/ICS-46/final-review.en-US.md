@@ -9,24 +9,26 @@ kind: "review"
 ## Table of Contents
 
 - [1. Scope and Format](#1-scope-and-format)
-- [2. What the Midterm Taught Us: Sample vs Real](#2-what-the-midterm-taught-us-sample-vs-real)
-- [3. Hash Tables (Sample Q1)](#3-hash-tables-sample-q1)
-- [4. Graphs, BFS and DFS (Sample Q2)](#4-graphs-bfs-and-dfs-sample-q2)
-- [5. Shortest Paths: Dijkstra and Bellman-Ford (Lecture 18)](#5-shortest-paths-dijkstra-and-bellman-ford-lecture-18)
-- [6. Shortest Paths on the Exam (Sample Q3)](#6-shortest-paths-on-the-exam-sample-q3)
-- [7. True/False and Short Answers (Sample Q4–Q5)](#7-truefalse-and-short-answers-sample-q4q5)
-- [8. Binary Search Trees and Tree Code (Sample Q8)](#8-binary-search-trees-and-tree-code-sample-q8)
-- [9. Balanced Search Trees: 2-3 Trees and LLRBs (Sample Q9)](#9-balanced-search-trees-2-3-trees-and-llrbs-sample-q9)
-- [10. Heaps and Priority Queues](#10-heaps-and-priority-queues)
-- [11. Choosing a Data Structure (Sample Q10)](#11-choosing-a-data-structure-sample-q10)
-- [12. Code Identification Drill](#12-code-identification-drill)
-- [13. Predicted Final: a Mock Exam](#13-predicted-final-a-mock-exam)
-- [14. Lab Code to Know by Heart (Labs 5–7)](#14-lab-code-to-know-by-heart-labs-57)
-- [15. Quick Reference and Last-Night Checklist](#15-quick-reference-and-last-night-checklist)
+- [2. Trees, Heaps and Heap Sort](#2-trees-heaps-and-heap-sort)
+- [3. Binary Search Trees](#3-binary-search-trees)
+- [4. Balanced Search Trees: 2-3 Trees and LLRBs](#4-balanced-search-trees-2-3-trees-and-llrbs)
+- [5. Hash Tables](#5-hash-tables)
+- [6. Graphs: Representation, DFS and BFS](#6-graphs-representation-dfs-and-bfs)
+- [7. Shortest Paths: Dijkstra and Bellman-Ford (Lecture 18)](#7-shortest-paths-dijkstra-and-bellman-ford-lecture-18)
+- [8. Lab Code to Know by Heart (Labs 5–7)](#8-lab-code-to-know-by-heart-labs-57)
+- [9. Quick Reference](#9-quick-reference)
+- [10. What the Midterm Taught Us: Sample vs Real](#10-what-the-midterm-taught-us-sample-vs-real)
+- [11. The Sample Final, Solved](#11-the-sample-final-solved)
+- [12. Homework and Lecture Problems](#12-homework-and-lecture-problems)
+- [13. Variants to Drill](#13-variants-to-drill)
+- [14. Code Identification Drill](#14-code-identification-drill)
+- [15. Predicted Final: a Mock Exam](#15-predicted-final-a-mock-exam)
+- [16. Last-Night Checklist](#16-last-night-checklist)
 
 > UCI ICS 46: Data Structure Implementation and Analysis — Prof. Tom Yeh, Fall 2026. Final: **Tuesday 12/8, 4:00–6:00 pm, BS3 1200**.
-> Built from the sample final ("ics46_final_practice_problems"), the TAs' final review deck (12/4), the sample and real midterms, Lectures 12–18, HW 6–8 and Labs 5–7. Each topic links to its topic note for the full explanation; this page is the exam layer on top. Shortest paths (Lecture 18) have no lecture note yet, so [§5](#5-shortest-paths-dijkstra-and-bellman-ford-lecture-18) teaches them in full.
+> Built from the sample final ("ics46_final_practice_problems"), the TAs' final review deck (12/4), the sample and real midterms, Lectures 10–18, HW 6–8 and Labs 5–7. Each topic links to its topic note for the full explanation; this page is the exam layer on top. Shortest paths (Lecture 18) have no lecture note yet, so [§7](#7-shortest-paths-dijkstra-and-bellman-ford-lecture-18) teaches them in full.
 > Every complete program here was compiled with `g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined` and run; printed results are real output.
+> **How this page is organized**: Part I (§2–9) reviews each topic in lecture order; Part II (§10–16) works the problems — the sample final, homework, variants and a mock final.
 
 ---
 
@@ -36,16 +38,17 @@ The "Final Info" slide (Lecture 17) says the final **focuses on the material aft
 
 | Final topic | Lectures | Topic note |
 |---|---|---|
-| Trees, binary trees, traversals, heaps, priority queues | 10–12 | [Trees](topic-trees.en-US.md), [Heaps](topic-heaps.en-US.md) |
+| Trees, binary trees, traversals, heaps, priority queues, heap sort | 10–12 | [Trees](topic-trees.en-US.md), [Heaps](topic-heaps.en-US.md) |
 | Binary search trees | 12 | [Search Trees §1–5](topic-search-trees.en-US.md) |
 | Balanced BST (2-3 trees, left-leaning red-black) | 14 | [Search Trees §6–8](topic-search-trees.en-US.md) |
 | Hash tables 1: separate chaining, linear and quadratic probing | 14–15 | [Hashing §1–6](topic-hashing.en-US.md) |
 | Hash tables 2: cuckoo hashing | 16 | [Hashing §7](topic-hashing.en-US.md) |
 | Graphs 1: representation, DFS, BFS, connectivity | 16–17 | [Graphs](topic-graphs.en-US.md) |
-| Graphs 2: shortest paths (Dijkstra, Bellman-Ford) | 18 | [§5](#5-shortest-paths-dijkstra-and-bellman-ford-lecture-18) below |
+| Graphs 2: shortest paths (Dijkstra, Bellman-Ford) | 18 | [§7](#7-shortest-paths-dijkstra-and-bellman-ford-lecture-18) below |
 
 - **Trees, heaps and BSTs are in.** They were taught before the midterm but the midterm never asked about them, so for grading purposes they are "after the midterm". The sample final has a BST coding question (Q8) and two questions that need heaps and LLRBs (Q9, Q10).
-- **"Focus" is not "only".** Sample Q9 and Q10 compare sorted ArrayLists, stacks and queues with the new structures. Keep the Big-O of the first-half structures at hand ([§15](#15-quick-reference-and-last-night-checklist)); the [Midterm Review](midterm-review.en-US.md) has them.
+- **Sorting: heap sort only.** Asked on Ed whether sorting is on the final (it was on the practice exam but not on the topics slide), Yeh answered that the only sorting covered is **heap sort**, because heaps came after the sorting unit. Selection, insertion, Shell, merge and quick sort are out; heap sort is reviewed in [§2.3](#23-heap-sort). So the final effectively starts at **Lecture 10 (trees)**.
+- **"Focus" is not "only".** Sample Q9 and Q10 compare sorted ArrayLists, stacks and queues with the new structures. Keep the Big-O of the first-half structures at hand ([§9](#9-quick-reference)); the [Midterm Review](midterm-review.en-US.md) has them.
 - **Prep material** in the Final Prep folder: the sample final, quiz solutions (Quiz 4) and homework solutions (HW 5). HW 8 and Lab 7 were called "good preparation for the final". The TAs' review (Friday 12/4 discussion) worked through sample final Q1–Q5 and Q8–Q10; their answers are folded into the sections below, and where their conventions differ from the slides' code the TA version is given first ([§1.1](#11-conventions-from-the-ta-review)).
 - **Logistics** (TA review): Tuesday 12/8, 4–6 pm, **BS3 1200**; closed book, closed notes, no electronic devices; **bring an ID** (UCI student ID, driver's license, state ID, or an electronic ID) — it is checked when you turn the exam in. The TAs list the topics as weeks 6–10 of lecture (trees, binary trees, traversals, heaps, priority queues, BST, red-black, hash tables, graphs) **plus labs and homeworks**.
 - **Format** (same as the midterm): free response on paper, C++ written by hand, extra-credit parts, **only what is inside an answer box is graded**. The final is 2 hours (the midterm was 80 minutes), so expect roughly half again as much: the sample final has eight questions (numbered 1–5 and 8–10).
@@ -66,40 +69,188 @@ The TAs' worked answers to the sample final fix a few choices the questions leav
 
 ---
 
-## 2. What the Midterm Taught Us: Sample vs Real
+## 2. Trees, Heaps and Heap Sort
 
-The sample midterm had five questions; the real one kept five topics but rewrote every question. Side by side:
+> 📗 **Part I — Review (§2–9).** One section per topic, in lecture order: the definitions, operations, costs and code you need, with links to the topic notes for the full story. Read this first; Part II assumes it.
 
-| Sample midterm | Real midterm | What changed |
-|---|---|---|
-| Q1–Q2: simplify Big-O expressions; count `method()` calls in four loops | Q1: four code samples (selection sort, `merge`, insertion sort, `partition`); **name the function**, give worst and best case, then an "explain / improve" part | Recognize code instead of counting loops; every part has a **why** or **how would you improve it** (double selection sort, reversed-half merge, Shell sort, `<=` in partition) |
-| Q3: `removeLast` on a circular SLL with a `tail` pointer | Q2: `removeThird` on a **reverse** circular SLL (nodes have `prev`), with a `head` pointer | Same shape (special cases → code → Big-O, then "what if we had the other pointer"), but the direction of the links and the position changed |
-| Q4: a stack with one queue, any design | Q3: a stack with one queue where **pop does the work**; draw the queue after push A, push B, pop; worst cases; name two structures that give O(1) **worst-case** enqueue/dequeue | The design was constrained, and the follow-ups tested the constraint |
-| Q5: match intermediate array states to five sorts; compares on sorted input | Q4: factors for choosing a sort; why someone else's quicksort is slower than merge sort; why yours is **faster**; levels of merge-sort recursion; one partition | Mechanical traces became **explanations**; only one small trace stayed |
-| — | Q5 (12 pts, the biggest): design an "IndexedList", an ArrayList of SLLs with O(log n) `get`, **extending Lab 2's BalancedList**; draw levels, write `get`, how many levels | A **new design question built on a lab**, not on the sample at all |
+Full material: [Trees](topic-trees.en-US.md), [Heaps](topic-heaps.en-US.md), heap sort in [Sorting §7](topic-sorting.en-US.md).
 
-Six patterns to expect again:
+### 2.1 Binary trees
 
-1. **Same skeleton, one detail flipped.** For every sample question, ask "what if the pointer, the direction, the start vertex, the probing rule or the order were different?" — and practice that version.
-2. **Constraints in the wording.** "Pop does most of the work", "worst-case O(1)", "without changing the sorting method". Underline them; an answer that ignores the constraint scores like a wrong answer even when it works.
-3. **"Explain why" beats "compute".** Real-world speed questions want constant-factor reasons (cache locality, in-place work, memory allocation, load factor), not input-order reasons.
-4. **Function vs whole algorithm.** `merge` and `partition` are O(n) per call; merge sort and quicksort are O(n log n). On the final: `relax` is O(1) (O(log V) with a heap update), Dijkstra is O(E log V); `sink` is O(log n), heap sort is O(n log n); one LLRB rotation is O(1), `put` is O(log n).
-5. **A lab becomes a design question.** Lab 2 turned into the skip-list question. The labs since the midterm are Lab 5 (heap + BST, array ↔ tree), Lab 6 (Knight's Tour with BST vs LLRB) and Lab 7 (text generator with three hash tables). [§13.7](#137-m7-design-extending-lab-7) predicts what an extension could look like.
-6. **Extra credit asks for the next idea.** Each one asked for the standard improvement of what the question showed. Final candidates are listed in [§13.8](#138-extra-credit-candidates).
+- Each node has at most two children (left, right). **Depth** of a node = edges from the root; **height** of a tree = edges on the longest root-to-leaf path: **−1 for an empty tree, 0 for a single node** (Lab 5's convention); **size** = number of nodes.
+- **Full**: every node has 0 or 2 children. **Complete**: every level is full except possibly the last, which is filled **left to right** (the heap shape). **Perfect**: every level full, n = 2^(h+1) − 1. A complete tree with n nodes has height ⌊lg n⌋.
+- **Traversals**: pre-order (node, left, right), **in-order** (left, node, right — sorted order in a BST), post-order (left, right, node; deleting a tree), **level order** (a queue, top to bottom, left to right). Each visits every node once: O(n).
+- Most tree code is one recursion on the two subtrees: size = 1 + size(left) + size(right); height = 1 + max(height(left), height(right)); the base case is the null pointer.
 
-Points were lost on the midterm mostly by: answering the design the question did not ask for; leaving a part blank instead of writing the idea; swapping best and worst case; forgetting to update the size (`--count`); leaving data out of a drawing that said "show the data"; and doing the work in scratch space outside the box. Each fix is one habit:
+### 2.2 Binary heaps and priority queues
 
-- Before writing, restate the constraint in one line at the top of the box.
-- For every worst/best answer, name the input that causes it ("already sorted", "all keys hash to one slot", "keys inserted in increasing order").
-- Every structure-changing method ends with the same checklist: links, size, `delete`, return.
-- Draw inside the box, with values in every node and every arrow.
-- Never leave a part blank: the idea plus the target complexity earns partial credit.
+- A **priority queue** supports insert and delete-max (or delete-min). Unordered array: insert O(1), delMax O(n); ordered array: O(n) / O(1); **binary heap: O(log n) / O(log n)**.
+- A binary heap is a **complete** binary tree in **heap order** (every parent ≥ its children in a max-heap), stored in an array from **index 1**: children of i at 2i and 2i + 1, parent at i/2. No pointers.
+- **insert** = append at position n + 1, then **swim** (exchange with the parent while larger). **delMax** = save a[1], exchange a[1] with a[n], shrink, then **sink** a[1] (exchange with the **larger** child while smaller). Both O(log n); the max is a[1], O(1).
+- **Bottom-up construction**: sink k = n/2, n/2 − 1, …, 1 — **O(n)** (most nodes are near the bottom and sink only a little). Inserting one key at a time is O(n log n).
+- A **min-heap** flips every comparison; a min-PQ keyed by distTo is what Dijkstra uses ([§7.3](#73-dijkstras-algorithm)).
+- A heap is **not** a search structure: finding an arbitrary key is O(n) (Lab 5's `findHeap` can only prune subtrees whose root is smaller than the key).
+
+### 2.3 Heap sort
+
+The only sort on the final ([§1](#1-scope-and-format)). Two phases on the same array: **(1) heap construction** — build a max-heap bottom-up, O(n); **(2) sortdown** — repeatedly exchange the max (position 1) with the last heap position, shrink the heap by one, and sink the new root, O(n log n). Each removed max is parked just past the end of the shrinking heap, so the array ends up **ascending**. Heap positions are 1 … n, stored in `a[k - 1]` (the slides' version that sorts any `T* a`):
+
+```cpp
+#include <iostream>
+#include <utility>
+
+template <typename T>
+void sink(T* a, int k, int n) {
+    while (2 * k <= n) {
+        int j = 2 * k;
+        if (j < n && a[j - 1] < a[j]) j++;    // the larger child
+        if (!(a[k - 1] < a[j - 1])) break;    // heap order restored
+        std::swap(a[k - 1], a[j - 1]);
+        k = j;
+    }
+}
+
+template <typename T>
+void buildBottomUp(T* a, int n) {             // phase 1: O(n)
+    for (int k = n / 2; k >= 1; k--)
+        sink(a, k, n);
+}
+
+template <typename T>
+void sortdown(T* a, int n) {                  // phase 2: O(n log n)
+    while (n > 1) {
+        std::swap(a[0], a[n - 1]);            // exchange positions 1 and n
+        n--;                                  // the heap shrinks
+        sink(a, 1, n);                        // repair the new root
+    }
+}
+
+template <typename T>
+void heapSort(T* a, int n) {
+    buildBottomUp(a, n);
+    sortdown(a, n);
+}
+
+int main() {
+    int a[] = {2, 9, 7, 6, 5, 8};
+    buildBottomUp(a, 6);
+    for (int x : a) std::cout << x << ' ';
+    std::cout << '\n';
+    sortdown(a, 6);
+    for (int x : a) std::cout << x << ' ';
+    std::cout << '\n';
+}
+```
+
+Output:
+
+```text
+9 6 8 2 5 7
+2 5 6 7 8 9
+```
+
+| | Heap sort |
+|---|---|
+| Worst / average / best | **O(n log n)** (best too: a sorted array isn't a heap, sortdown always does n − 1 sinks) |
+| Extra space | **O(1)** — in place |
+| Stable | **no** (long-distance exchanges) |
+| In practice | slower than quicksort: longer inner loop and **poor cache locality** (sink jumps from k to 2k) |
+
+The choice of phase-1 method doesn't change the worst case: top-down construction is O(n log n), bottom-up O(n), but sortdown is O(n log n) either way (HW 6 2a, [§12.2](#122-hw-6-problem-2)). The demo runs both phases:
+
+```viz binary-heap
+{"title": "Heap sort on [2, 9, 7, 6, 5, 8]: phase 1, then phase 2", "heap": "2, 9, 7, 6, 5, 8", "ops": "heapsort()"}
+```
 
 ---
 
-## 3. Hash Tables (Sample Q1)
+## 3. Binary Search Trees
 
-Full material: [Hashing](topic-hashing.en-US.md). The facts this question needs:
+Full material: [Search Trees §1–5](topic-search-trees.en-US.md).
+
+- **Symmetric order**: every key in the left subtree < node < every key in the right subtree. **In-order traversal gives sorted order** (Lab 5's `bstSort`).
+- **search / insert**: compare and go left or right until a match or null; insert hangs a new node at the null it reached. Cost = depth: **O(h)**, where h is between ⌊lg n⌋ (balanced) and **n − 1** (keys inserted in sorted order → a path). Average O(log n) for random insertion order.
+- **min / max**: follow left / right links to the end. **Floor / ceiling, range queries** prune with the order: a node below `low` means its whole left subtree is too ([§11.6](#116-q8-binary-search-trees)).
+- **Hibbard deletion**: no child → remove; one child → replace with the child; two children → replace with the **successor** (min of the right subtree), then delete that min from the right subtree. O(h).
+- Lab 5's insert and search (duplicates ignored):
+
+```cpp
+BinaryTree::Node* BSTTree::insertBST(Node* x, int item) {
+    // Ignore duplicates (do not insert if item already exists).
+    if (x == nullptr) return new Node(item);
+    if (item < x->item) x->left = insertBST(x->left, item);
+    else if (item > x->item) x->right = insertBST(x->right, item);
+
+    return x;
+}
+
+BinaryTree::Node* BSTTree::findBST(Node* x, int item) const {
+    if (x == nullptr) return nullptr;
+    if (x->item == item) return x;
+
+    if (item < x->item) return findBST(x->left, item);
+    else if (item > x->item) return findBST(x->right, item);
+    else return nullptr;
+}
+```
+
+---
+
+## 4. Balanced Search Trees: 2-3 Trees and LLRBs
+
+Full material: [Search Trees §6–8](topic-search-trees.en-US.md). The sample final has **no** LLRB trace — the real final probably does (the sample predates the current lectures, and Quiz 5 and Lab 6 were on it). The facts:
+
+- **2-3 tree**: 2-nodes (1 key, 2 children) and 3-nodes (2 keys, 3 children); insertion makes a temporary 4-node and **splits** it, pushing the middle key up; only a root split grows the height, so **every leaf is at the same depth**: height between log₃ n and lg n.
+- **LLRB** = a 2-3 tree drawn as a BST: a **red link** glues two 2-nodes into a 3-node. Rules: **no node has two red links; red links lean left; every root-to-null path has the same number of black links** (perfect black balance).
+- Insert = BST insert of a **red** node, then on the way up, in this order: **rotateLeft** if right is red and left isn't; **rotateRight** if left and left-left are red; **flipColors** if both children are red. Root is then colored black.
+- Height ≤ 2 lg n (black height ≤ lg n, at most one red per black) → **search, insert O(log n) worst case**.
+
+The three fix-ups (Lab 6's code, the slides' logic):
+
+```cpp
+Node* rotateLeft(Node* h) {
+    Node* x = h->right;
+    h->right = x->left;
+    x->left = h;
+    x->red = h->red;
+    h->red = true;
+    return x;
+}
+
+Node* rotateRight(Node* h) {
+    Node* x = h->left;
+    h->left = x->right;
+    x->right = h;
+    x->red = h->red;
+    h->red = true;
+    return x;
+}
+
+void flipColors(Node* h) {
+    h->red = !h->red;
+    h->left->red = !h->left->red;
+    h->right->red = !h->right->red;
+}
+
+Node* insertLLRB(Node* h, const T& item) {
+    if (!h) return new Node(item, true);          // new node is red
+    if (item < h->value)      h->left  = insertLLRB(h->left, item);
+    else if (h->value < item) h->right = insertLLRB(h->right, item);
+    else                      h->value = item;
+
+    if (isRed(h->right) && !isRed(h->left))     h = rotateLeft(h);
+    if (isRed(h->left) && isRed(h->left->left)) h = rotateRight(h);
+    if (isRed(h->left) && isRed(h->right))      flipColors(h);
+    return h;
+}
+// insert(): root_ = insertLLRB(root_, item); root_->red = false;
+```
+
+---
+
+## 5. Hash Tables
+
+Full material: [Hashing](topic-hashing.en-US.md). The facts:
 
 - **Load factor α = n / m** (keys / slots or chains).
 - **Separate chaining**: α may be above 1 (it is the average chain length); never "full"; delete is an ordinary list removal.
@@ -107,75 +258,9 @@ Full material: [Hashing](topic-hashing.en-US.md). The facts this question needs:
 - **Quadratic probing** (h(k) + i²) % m: breaks up primary clusters, but the probe sequence may not reach every slot.
 - **Resizing = rehashing**: every key's slot depends on m, so every key is re-inserted with the new m; you cannot copy slots across like an ArrayList.
 - With a uniform hash function and α kept constant: search and insert are **O(1) on average** for both; **O(n) worst case** (everything in one chain or one cluster).
+- **Hash function → index**: `hashCode` gives an int; compress with `(hash & 0x7fffffff) % m` (clear the sign bit, then mod; m prime spreads keys better). For a composite key (a string, a `StringPair`), combine the parts: h = 31·h + hash(part) for each part, so order matters and every part contributes.
 
-### 3.1 Sample Q1 solved
-
-**(a)** Insert 11, 13, 3, 4, 9, 16, 12, 15 into m = 13 with h(k) = k mod 13 and linear probing (h(k) + i) mod 13.
-
-| key | 11 | 13 | 3 | 4 | 9 | 16 | 12 | 15 |
-|---|---|---|---|---|---|---|---|---|
-| h(k) | 11 | 0 | 3 | 4 | 9 | 3 | 12 | 2 |
-| probes | 11 | 0 | 3 | 4 | 9 | 3, 4, **5** | 12 | 2 |
-
-| slot | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| key | 13 | | 15 | 3 | 4 | 16 | | | | 9 | | 11 | 12 |
-
-Only 16 collides (3 and 4 are taken). The demo runs (a), then (f)–(g): delete 3, search 16 (← / → keys work when the demo is focused):
-
-```viz hash-table
-{"title": "Sample final Q1 (a), (f), (g): linear probing, m = 13", "m": 13, "mode": "linear", "ops": "put(11); put(13); put(3); put(4); put(9); put(16); put(12); put(15); remove(3); get(16)", "interactive": true}
-```
-
-**(b)** α = 8 / 13 ≈ **0.62**.
-
-**(c)** The fraction of slots in use. With linear probing it predicts the cost: probes per search hit ≈ ½(1 + 1/(1 − α)) and per miss/insert ≈ ½(1 + 1/(1 − α)²). At α ≈ 0.62 a miss already costs about 3.9 probes; as α → 1 clusters merge and the cost blows up. α must stay below 1 because each key needs its own slot.
-
-**(d)** When α passes about ½ (double m; here 8/13 is already past it), and when the table is full of tombstones (rehash to clear them). Halve when α drops to about ⅛ to save memory.
-
-**(e)** No. A key's slot is h(k) mod m, so with the new m most keys belong somewhere else (15 mod 13 = 2 but 15 mod 26 = 15). Copied slot by slot, searches with the new m would miss them. Resizing **rehashes**: allocate the new array and re-insert every key, O(n) once, amortized O(1) per insert because m doubles.
-
-**(f)** Deleting 3 empties slot 3. Search for 16 starts at h(16) = 3, finds an **empty** slot and stops: "not found", although 16 sits in slot 5. Emptying a slot breaks every probe sequence that passed through it.
-
-**(g)** **Lazy deletion with a tombstone**: mark slot 3 "deleted" instead of empty. Search skips tombstones (keeps probing), insert may reuse them. (The other fix, from algs4: after emptying the slot, re-insert every key in the rest of the cluster.)
-
-**(h)** **Primary clustering**: in linear probing a collision puts the key at the end of the cluster, so big clusters grow faster (a big cluster is a big target). Quadratic probing jumps 1, 4, 9, … away from the home slot, so keys that collide don't pile onto one contiguous run.
-
-**(i)** Separate chaining, m = 5, h(k) = k mod 5. The TA review **appends** each key to the end of its chain:
-
-| chain | 0 | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|---|
-| keys (in insertion order) | 15 | 11 → 16 | 12 | 13 → 3 | 4 → 9 |
-
-(With the slides' `add` at the head each chain is reversed: 16 → 11, 3 → 13, 9 → 4. Either is right if you say which.)
-
-**(j)** α = 8 / 5 = **1.6**: on average 1.6 keys per chain, so an unsuccessful search looks at about 1.6 nodes. Above 1 is fine for chaining; it says when to grow the array (keep it near a small constant).
-
-**(k)** (The question says "the keys in (h)"; it means (i).) No problem: 3 is unlinked from chain 3, and 16 is found in chain 1 as before. Chaining needs no tombstones — deleting from one chain never affects a search in another, and in the same chain the list stays linked.
-
-**(l)** Uniform hashing with α kept constant: **O(1) average** for search and insert in both (expected 1 + α nodes with chaining; constant probes for α ≤ ½ with probing). Worst case O(n) for both.
-
-**(m)** Primary clustering (above), made worse by a high load factor. Fixes: keep α ≤ ½ by resizing; quadratic probing or double hashing; a better hash function.
-
-### 3.2 The scratch-page hints, worked
-
-The sample's scratch page has three notes from the TAs: *try the insertions with quadratic probing, h(x, i) = h(x) + i²; try deletion with linear probing vs separate chaining; delete 15, insert 5, search for 5*. Those are the variants they expect.
-
-**Quadratic probing**, same keys, m = 13: everything lands as before except 16: h = 3 taken, 3 + 1 = 4 taken, 3 + 4 = **7**.
-
-| slot | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| key | 13 | | 15 | 3 | 4 | | | 16 | | 9 | | 11 | 12 |
-
-**Delete 15, insert 5, search 5.**
-
-- *Linear probing*: slot 2 becomes a tombstone †. 5 hashes to 5, which holds 16, so it goes to 6. Search 5: slots 5, 6 → found.
-- *Quadratic probing*: slot 2 becomes †. 5 hashes to 5 (empty here) → slot 5. Search 5 → found at once.
-- *Separate chaining* (m = 5): 15 is unlinked from chain 0, so chain 0 is empty; 5 mod 5 = 0 → chain 0 = [5]. Search 5 walks chain 0 → found.
-
-The lesson the hint is after: with probing, *what you remove leaves a mark* (the tombstone) that later searches must step over and later inserts may reuse; with chaining nothing is left behind.
-
-### 3.3 Cuckoo hashing (not on the sample — expect it)
+### 5.1 Cuckoo hashing
 
 The sample final predates Lecture 16, and the real midterm added material that wasn't on its sample. Cuckoo hashing is the obvious candidate. What to know ([Hashing §7](topic-hashing.en-US.md)):
 
@@ -196,17 +281,9 @@ Final: T₁[2] = 32, T₁[3] = 3; T₂[1] = 7, T₂[2] = 12, T₂[3] = 17, T₂[
 {"title": "Cuckoo hashing, two tables of 5", "m": 5, "ops": "insert(7); insert(12); insert(22); insert(3); insert(17); insert(32)", "interactive": true}
 ```
 
-### 3.4 Variants to drill
-
-- Different keys, m or probing rule; quadratic probing that **fails** with free slots left (m = 13 reaches only 7 offsets: 0, 1, 3, 4, 9, 10, 12).
-- Delete → insert → search sequences that make an insert **reuse a tombstone**, and a search that must **step over** one ([§13.1](#131-m1-hashing)).
-- "Which hash table can always insert without resizing?" (HW 8 problem 1, [Hashing §7.6](topic-hashing.en-US.md)): chaining yes; linear probing only while a slot is empty; cuckoo no.
-- Load factors relative to 1: chaining may be > 1; probing and cuckoo < 1.
-- Lab 7 code: write `find` / `remove` for linear probing with tombstones, or cuckoo `insert` ([§14.3](#143-lab-7-text-generator-hash-tables)).
-
 ---
 
-## 4. Graphs, BFS and DFS (Sample Q2)
+## 6. Graphs: Representation, DFS and BFS
 
 Full material: [Graphs](topic-graphs.en-US.md). The facts:
 
@@ -216,76 +293,66 @@ Full material: [Graphs](topic-graphs.en-US.md). The facts:
 - **DFS** (recursion = an implicit stack): finds every vertex reachable from s and *a* path to each (edgeTo), O(V + E). **BFS** (queue): same, plus **shortest paths by number of edges** (distTo), O(V + E).
 - In both, a vertex is marked once and its edgeTo / distTo are set once. The only cross-out in the TA's BFS table is the initial **INF** in distTo (~~INF~~ 1); unlike Dijkstra, a value never changes after it is set.
 
-### 4.1 Sample Q2 solved
+The slides' DFS and BFS (both O(V + E) with adjacency lists):
 
-graph.txt (one undirected edge per line): 3-1, 4-2, 1-4, 0-5, 3-4, 4-5, 1-0.
-
-**(a)** The TA review lists each vertex's neighbors in increasing order:
-
-| v | adj[v] |
-|---|---|
-| 0 | 1, 5 |
-| 1 | 0, 3, 4 |
-| 2 | 4 |
-| 3 | 1, 4 |
-| 4 | 1, 2, 3, 5 |
-| 5 | 0, 4 |
-
-Every edge appears twice (14 entries for 7 edges). Built with the slides' `addEdge` at the head, the lists follow the file in reverse: 1: 0, 4, 3; 3: 4, 1; 4: 5, 3, 1, 2; 5: 4, 0. Say which you used.
-
-**(b)** Dense: the number of edges is close to the maximum V(V − 1)/2 (order V²). Sparse: close to V (each vertex has a few neighbors).
-
-**(c)** Adjacency matrix for dense graphs (V² space is used anyway, O(1) edge test); adjacency lists for sparse graphs (V + E space, iterate only real neighbors).
-
-**(d)** **Sparse** (road maps, the web, social networks: each vertex has few neighbors compared with V).
-
-**(e)** BFS from 0 (increasing lists): dequeue 0 → set 1, 5 (distance 1, edge from 0); dequeue 1 → 0 marked, set 3, 4 (distance 2, edges 1→3, 1→4); dequeue 5 → nothing new; dequeue 3 → nothing new; dequeue 4 → set 2 (distance 3, edge 4→2); dequeue 2 → nothing new. In the TA's table every distTo starts at INF and is crossed out once:
-
-| V | edgeTo | distTo |
-|---|---|---|
-| 0 | – | 0 |
-| 1 | 0→1 | ~~INF~~ 1 |
-| 2 | 4→2 | ~~INF~~ 3 |
-| 3 | 1→3 | ~~INF~~ 2 |
-| 4 | 1→4 | ~~INF~~ 2 |
-| 5 | 0→5 | ~~INF~~ 1 |
-
-**(f)** DFS from 0 (increasing lists): dfs(0) → 1 → dfs(1): 0 marked, → 3 → dfs(3): 1 marked, → 4 → dfs(4): 1, → 2 → dfs(2): 4 marked, return; 3 marked, → 5 → dfs(5): 0, 4 marked, return; all return. Visit order 0, 1, 3, 4, 2, 5.
-
-| V | marked | edgeTo |
-|---|---|---|
-| 0 | T | – |
-| 1 | T | 0→1 |
-| 2 | T | 4→2 |
-| 3 | T | 1→3 |
-| 4 | T | 3→4 |
-| 5 | T | 4→5 |
-
-With the slides' head-built lists instead, DFS goes 0 → 1 → 4 → 5, back to 4 → 3, then 2: edgeTo 1 = 0→1, 4 = 1→4, 5 = 4→5, 3 = 4→3, 2 = 4→2. BFS gives the same table either way here. Switch between DFS and BFS in the demo:
-
-```viz graph-search
-{"title": "Sample final Q2: graph.txt, lists in increasing order", "edges": "3-1, 4-2, 1-4, 0-5, 3-4, 4-5, 1-0", "adj": "sorted", "layout": "3:0,0 4:2,0 5:4,0 1:0,1 2:2,1 0:1,2", "interactive": true}
+```cpp
+class DepthFirstSearch {
+public:
+    DepthFirstSearch(const Graph& G, int s)
+    : marked(G.getV(), false), edgeTo(G.getV(), -1) { dfs(G, s); }
+private:
+    std::vector<bool> marked;   // marked[v] = is there an s-v path?
+    std::vector<int> edgeTo;    // edgeTo[v] = prev vertex on path from s to v
+    void dfs(const Graph& G, int v) {
+        marked[v] = true;
+        for (int w : G.adj(v)) {
+            if (!marked[w]) {
+                edgeTo[w] = v;
+                dfs(G, w);
+            }
+        }
+    }
+};
 ```
 
-**(g)** BFS: **queue**. **(h)** DFS: **stack** (the recursion's call stack, or an explicit one).
-
-**(i)** **Yes** (the TA answer) — a queue can be implemented with stacks, specifically **two** of them. With *one* stack it can't: a stack is LIFO, so the vertex taken next would be the newest, not the oldest, and BFS would stop visiting in distance order (it would behave like DFS). With two stacks it works — the classic queue from two stacks (push onto `in`; to dequeue, if `out` is empty move everything from `in` to `out`, then pop `out`): each vertex is moved at most twice, so enqueue/dequeue are **amortized O(1)** and BFS stays O(V + E).
-
-### 4.2 Variants to drill
-
-- **Digraphs**: `addEdge(v, w)` only adds to adj[v]; reachability is one-way. HW 8 problems 4–5 are solved in [Lecture 17 §12.1](lec-17.en-US.md).
-- **Strong connectivity**: a digraph is strongly connected iff DFS from any s reaches every vertex **and** DFS from s in the *reversed* graph reaches every vertex. A vertex with no incoming (or no outgoing) edge proves "no" at once.
-- **Connected components** of an undirected graph: run DFS from every unmarked vertex; each run is one component, O(V + E).
-- **Edge counts** (HW 8 problem 3): undirected, no parallel edges: max V(V − 1)/2; none isolated: min ⌈V/2⌉. Digraph: max V(V − 1); none isolated: min ⌈V/2⌉ as well (an edge touches two vertices whatever its direction).
-- **pathTo(t)**: follow edgeTo back from t to s and reverse. From BFS it is a shortest path in edges; from DFS just *a* path.
+```cpp
+class BreadthFirstSearch {
+public:
+    BreadthFirstSearch(const Graph& G, int s)
+    : marked(G.getV(), false), edgeTo(G.getV(), -1),
+      distTo(G.getV(), std::numeric_limits<int>::max()) { bfs(G, s); }
+private:
+    std::vector<bool> marked;   // marked[v] = is there an s-v path
+    std::vector<int> edgeTo;    // edgeTo[v] = previous vertex on shortest s-v path
+    std::vector<int> distTo;    // distTo[v] = number of edges shortest s-v path
+    void bfs(const Graph& G, int s) {
+        std::queue<int> q;
+        distTo[s] = 0;
+        marked[s] = true;
+        q.push(s);                     // enqueue
+        while (!q.empty()) {
+            int v = q.front();         // dequeue
+            q.pop();
+            for (int w : G.adj(v)) {
+                if (!marked[w]) {
+                    edgeTo[w] = v;
+                    distTo[w] = distTo[v] + 1;
+                    marked[w] = true;
+                    q.push(w);
+                }
+            }
+        }
+    }
+};
+```
 
 ---
 
-## 5. Shortest Paths: Dijkstra and Bellman-Ford (Lecture 18)
+## 7. Shortest Paths: Dijkstra and Bellman-Ford (Lecture 18)
 
 This lecture (12/3) has no notes yet, and the sample final spends 15 points on it plus most of Q4 and Q5. Everything below is from the Lecture 18 slides, with the algs4 §4.4 background they follow.
 
-### 5.1 The problem and the API
+### 7.1 The problem and the API
 
 An **edge-weighted digraph** gives each directed edge v→w a weight (distance, time, cost). A **shortest path** from s to t is a directed path whose total weight is minimal. Variants on the slides: single source (s to every vertex — what we compute), source–sink (one pair), all pairs. Navigation software answers source–sink queries with non-negative weights (times or distances): it runs Dijkstra from s (or the A\* refinement) and stops once t is settled.
 
@@ -314,7 +381,7 @@ The APIs:
 
 The data structures: **`distTo[v]`** = length of the shortest path from s to v found so far; **`edgeTo[v]`** = the last edge on that path. The edgeTo edges form the **shortest-path tree**, and pathTo(v) follows them back to s.
 
-### 5.2 Edge relaxation
+### 7.2 Edge relaxation
 
 The one operation both algorithms are built on: does going through edge v→w give a shorter path to w than the best one known?
 
@@ -332,7 +399,7 @@ void relax(const DirectedEdge& e) {
 
 Relaxation only ever **lowers** distTo[w] (or leaves it): a value never goes back up. Initially distTo[s] = 0 and every other distTo = ∞. When no edge can be relaxed any more — distTo[w] ≤ distTo[v] + weight(v→w) for every edge — the distTo values are the shortest distances (the *optimality condition*).
 
-### 5.3 Dijkstra's algorithm
+### 7.3 Dijkstra's algorithm
 
 1. distTo[s] = 0, all others ∞; put s in a **min-priority queue** keyed by distTo.
 2. Repeatedly **delete the vertex v with the smallest distTo** from the PQ; its distance is now final. **Relax every edge leaving v**: when distTo[w] drops, insert w into the PQ, or *decrease its key* if it is already there.
@@ -346,13 +413,13 @@ Relaxation only ever **lowers** distTo[w] (or leaves it): a value never goes bac
 
 **Why not negative weights?** Dijkstra treats a vertex as finished the moment it is deleted from the PQ: no later path can be shorter, because every other path goes through a vertex that is at least as far away and adds non-negative weights. A negative edge breaks that: a path found later can come back to a deleted vertex and be shorter. Example: 0→1 (2), 0→2 (5), 2→1 (−4), 1→3 (3). Dijkstra deletes 0, then 1 (distance 2) and relaxes 1→3 (distance 5), then 2 (5): relaxing 2→1 lowers distTo[1] to 1, but 1 is already gone, so 1→3 is never relaxed again — Dijkstra reports distTo[3] = 5, while 0→2→1→3 costs 4.
 
-Run Dijkstra on the sample final's graph ([§6](#6-shortest-paths-on-the-exam-sample-q3)); the table keeps each overwritten value crossed out, as the exam asks, and the switch runs Bellman-Ford on the same graph:
+Run Dijkstra on the sample final's graph ([§11.4](#114-q3-shortest-paths)); the table keeps each overwritten value crossed out, as the exam asks, and the switch runs Bellman-Ford on the same graph:
 
 ```viz shortest-path
 {"title": "Dijkstra on the sample final's digraph (Q3)", "edges": "0->1:1, 0->2:7, 1->5:15, 1->3:9, 1->4:3, 2->4:4, 3->5:5, 3->4:10, 4->5:3", "algo": "dijkstra", "path": 5, "layout": "0:1,1 1:2.5,0 5:5,0 3:3.5,1 2:0,2.5 4:3.5,2.5", "interactive": true}
 ```
 
-### 5.4 Bellman-Ford
+### 7.4 Bellman-Ford
 
 1. distTo[s] = 0, all others ∞.
 2. **Repeat V − 1 times: relax every edge** (in any order within a pass — the slide's note).
@@ -374,9 +441,9 @@ Switch the demo to Bellman-Ford (vertex by vertex, each vertex's edges in input 
 {"title": "Bellman-Ford with a negative edge (1→3 = −3)", "edges": "0->1:1, 0->2:7, 1->5:15, 1->3:-3, 1->4:3, 2->4:4, 3->5:5, 3->4:10, 4->5:3", "algo": "bellman-ford", "path": 5, "layout": "0:1,1 1:2.5,0 5:5,0 3:3.5,1 2:0,2.5 4:3.5,2.5"}
 ```
 
-> ⚠️ **Pitfall**: In an **undirected** graph, one negative edge u-v *is* a negative cycle: u → v → u costs 2·w < 0. Bellman-Ford then never settles (and the V-th pass says so); Dijkstra can't be used either. Sample Q3(g)–(h) is exactly this trap ([§6](#6-shortest-paths-on-the-exam-sample-q3)).
+> ⚠️ **Pitfall**: In an **undirected** graph, one negative edge u-v *is* a negative cycle: u → v → u costs 2·w < 0. Bellman-Ford then never settles (and the V-th pass says so); Dijkstra can't be used either. Sample Q3(g)–(h) is exactly this trap ([§11.4](#114-q3-shortest-paths)).
 
-### 5.5 Complete implementation
+### 7.5 Complete implementation
 
 Dijkstra here uses `std::priority_queue` in the "lazy" way: instead of decrease-key, push the vertex again with its new key and skip stale entries when they come out. Same O(E log V) (the heap holds at most E entries, and log E ≤ 2 log V).
 
@@ -547,56 +614,225 @@ undirected, -3: negative cycle? true
 Dijkstra refuses: negative edge
 ```
 
-### 5.6 Lecture 18 activities
+---
 
-The two trace activities (Dijkstra on an 8-vertex graph from 0; Bellman-Ford from 1) are drawn as pictures that aren't in the available copy of the deck; practice the same tables on the sample final's graph ([§6](#6-shortest-paths-on-the-exam-sample-q3)) and HW 8 problem 6 below.
+## 8. Lab Code to Know by Heart (Labs 5–7)
 
-**Activity 2: What is the time complexity of Dijkstra's? Why can't Dijkstra's handle negative edges?**
+"Lab implementations will be covered" applied to the midterm and almost certainly to the final. What we wrote ourselves (the TODOs) matters more than the provided code.
 
-<details>
-<summary>Solution</summary>
+### 8.1 Lab 5: binary trees, heap and BST
 
-O(E log V) with a binary-heap PQ (O(E log V + V log V) in general; V delMins and up to E decrease-keys, each O(log V)); O(V) extra space. It can't handle negative edges because it finalizes a vertex when it leaves the PQ; a negative edge found later could still shorten that vertex's path (example in [§5.3](#53-dijkstras-algorithm)).
+- `calculateSize` = 1 + size(left) + size(right); `calculateHeight` = −1 for null, else 1 + max(heights).
+- Heap in `heapArray_`, **1-indexed**, `heapArray_[0]` unused, children 2i / 2i + 1, parent i/2.
+- `swimArray`: `while (index > 1 && a[index] > a[index/2])` swap and halve.
+- `sinkArray`: pick the larger child (`child < n && a[child] < a[child+1]`), stop when `a[index] >= a[child]`.
+- `deleteMaxArray`: save a[1], swap with the last, `pop_back`, sink(1).
+- `heapSort` (non-destructive): copy the array, delMax repeatedly, reverse → ascending.
+- `arrayToTreeHelper(i)`: null if i > size, else node(a[i]) with children built from 2i and 2i + 1.
+- `findHeap`: prune when `item > node->item` (everything below is smaller in a max-heap); otherwise search both children — O(n) worst case, unlike a BST.
+- BST: `insertBST` ignores duplicates; `findBST` goes left/right by comparison; `bstSortHelper` = in-order traversal.
 
-</details>
+### 8.2 Lab 6: Knight's Tour, BST vs LLRB
 
-**Bellman-Ford Summary: what does running one more iteration (V in total) tell us?**
+- Warnsdorff's rule: score each legal move by the number of onward legal moves; take the **minimum** (greedy, no backtracking).
+- `ScoredMove::operator<`: by score, then row, then column (ties broken so keys are distinct).
+- Both trees receive the same scored moves; `findMin` = follow left links to the end.
+- LLRB code: [§4](#4-balanced-search-trees-2-3-trees-and-llrbs) (insert, rotateLeft, rotateRight, flipColors, root black after every insert).
+- Why the LLRB's average and max heights came out lower: the BST's shape depends on insertion order (scores often arrive nearly sorted → long paths), the LLRB's height is ≤ 2 lg n whatever the order. With at most 8 moves per step the difference is small in time — a design question could ask whether a min-heap (or a linear scan of 8 items) would be simpler: yes, findMin is all the AI needs.
 
-<details>
-<summary>Solution</summary>
+### 8.3 Lab 7: text generator, hash tables
 
-Whether there is a negative cycle reachable from s. After V − 1 passes every simple shortest path is settled; if pass V still lowers some distTo, a path with V or more edges is shorter, which only a negative cycle allows. If pass V changes nothing, the distances are final.
-
-</details>
-
-**HW 8 problem 6: Run Dijkstra's algorithm on this weighted directed graph, starting at vertex A.** Edges: A→B 2, A→C 7, A→E 12, B→D 2, C→B 3, C→D 1, C→E 2, D→F 2, E→A 4, E→G 7, F→G 2, G→D 1.
-
-<details>
-<summary>Solution</summary>
-
-Delete order (distance): A 0, B 2, D 4, F 6, C 7, G 8, E 9.
-
-| v | distTo | edgeTo |
-|---|---|---|
-| A | 0 | – |
-| B | 2 | A→B |
-| C | 7 | A→C |
-| D | 4 | B→D |
-| E | ~~12~~ 9 | ~~A→E~~ C→E |
-| F | 6 | D→F |
-| G | 8 | F→G |
-
-Only E is ever overwritten: A→E sets 12, then C (deleted at 7) relaxes C→E to 9. C→B (10) and C→D (8) don't improve B (2) or D (4); G→D (9) doesn't improve D; E→A and E→G come too late to matter.
-
-```viz shortest-path
-{"title": "HW 8 problem 6: Dijkstra from A", "edges": "0->1:2, 0->2:7, 0->4:12, 1->3:2, 2->1:3, 2->3:1, 2->4:2, 3->5:2, 4->0:4, 4->6:7, 5->6:2, 6->3:1", "names": "A B C D E F G", "algo": "dijkstra", "layout": "0:0,1 1:1,0 2:1.6,1.2 3:3,1.2 4:1.6,2.3 5:3,2.3 6:2.3,3.2"}
-```
-
-</details>
+- `FreqList::add`: `++flist_[word]; ++totalFreq_;` (one lookup covers both cases). `get(p)`: empty → `""` (checked before the bounds check), p outside [0, 1) → `std::invalid_argument`, else walk the map accumulating counts until p × total < running sum.
+- `SeparateChaining`: buckets = ArrayList of linked lists; `insert` updates an existing key or adds at the head; `remove` unlinks; no tombstones, no resizing in the lab.
+- `LinearProbing`: slots EMPTY / OCCUPIED / DELETED; `find` stops only at EMPTY; `insert` remembers the **first free slot** (EMPTY or DELETED) while checking the key isn't further on, rehashes when `count + 1 > capacity × 0.5` (or no free slot), and `rehash` doubles and **re-inserts** occupied slots only (tombstones vanish).
+- `CuckooHash`: one table, two hash functions; `find` / `remove` check `hash1` then `hash2`; `insert` kicks occupants to their other index, at most `maxKick` times, then rehashes (double) and retries; load factor kept ≤ 0.5.
+- `operator[]` (all three): `find`; if missing, `insert(key, Value())` and return the new value.
+- `TextGenerator::enter(a, b, c)`: find the pair's FreqList, insert an empty one if missing, `add(c)`. `getNextWord(a, b)`: find the pair, `""` if missing, else `get(p)` with p uniform in [0, 1).
 
 ---
 
-## 6. Shortest Paths on the Exam (Sample Q3)
+## 9. Quick Reference
+
+| Structure / algorithm | Search | Insert | Delete | Notes |
+|---|---|---|---|---|
+| Sorted ArrayList | log n | n | n | binary search; shifting |
+| BST | n (avg log n) | n (avg log n) | n | sorted inserts → path |
+| LLRB | log n | log n | log n | height ≤ 2 lg n |
+| Binary heap | n (find any) | log n | log n (max) | max in O(1); build O(n) |
+| Separate chaining | n (avg 1) | n (avg 1) | n (avg 1) | α may be > 1 |
+| Linear / quadratic probing | n (avg 1) | n (avg 1) | n (avg 1) | α < 1, keep ≤ ½; tombstones |
+| Cuckoo hashing | **1** | n (amortized 1) | **1** | 2 nests; cycle → rehash |
+
+| Graph algorithm | Time | Space | Gives |
+|---|---|---|---|
+| DFS | V + E | V | reachability, a path, components |
+| BFS | V + E | V | fewest-edge paths (distTo) |
+| Dijkstra (binary heap) | E log V | V | weighted shortest paths, weights ≥ 0 |
+| Bellman-Ford | E · V | V | negative weights; detects negative cycles |
+| Adjacency matrix / lists | edge test 1 / degree; adj(v) V / degree | V² / V + E | |
+
+---
+
+## 10. What the Midterm Taught Us: Sample vs Real
+
+> 📕 **Part II — Exam Practice (§10–16).** How Yeh's real exams differ from the samples, the sample final solved question by question, the homework and lecture problems, variants, a code-identification drill and a predicted mock final.
+
+The sample midterm had five questions; the real one kept five topics but rewrote every question. Side by side:
+
+| Sample midterm | Real midterm | What changed |
+|---|---|---|
+| Q1–Q2: simplify Big-O expressions; count `method()` calls in four loops | Q1: four code samples (selection sort, `merge`, insertion sort, `partition`); **name the function**, give worst and best case, then an "explain / improve" part | Recognize code instead of counting loops; every part has a **why** or **how would you improve it** (double selection sort, reversed-half merge, Shell sort, `<=` in partition) |
+| Q3: `removeLast` on a circular SLL with a `tail` pointer | Q2: `removeThird` on a **reverse** circular SLL (nodes have `prev`), with a `head` pointer | Same shape (special cases → code → Big-O, then "what if we had the other pointer"), but the direction of the links and the position changed |
+| Q4: a stack with one queue, any design | Q3: a stack with one queue where **pop does the work**; draw the queue after push A, push B, pop; worst cases; name two structures that give O(1) **worst-case** enqueue/dequeue | The design was constrained, and the follow-ups tested the constraint |
+| Q5: match intermediate array states to five sorts; compares on sorted input | Q4: factors for choosing a sort; why someone else's quicksort is slower than merge sort; why yours is **faster**; levels of merge-sort recursion; one partition | Mechanical traces became **explanations**; only one small trace stayed |
+| — | Q5 (12 pts, the biggest): design an "IndexedList", an ArrayList of SLLs with O(log n) `get`, **extending Lab 2's BalancedList**; draw levels, write `get`, how many levels | A **new design question built on a lab**, not on the sample at all |
+
+Six patterns to expect again:
+
+1. **Same skeleton, one detail flipped.** For every sample question, ask "what if the pointer, the direction, the start vertex, the probing rule or the order were different?" — and practice that version.
+2. **Constraints in the wording.** "Pop does most of the work", "worst-case O(1)", "without changing the sorting method". Underline them; an answer that ignores the constraint scores like a wrong answer even when it works.
+3. **"Explain why" beats "compute".** Real-world speed questions want constant-factor reasons (cache locality, in-place work, memory allocation, load factor), not input-order reasons.
+4. **Function vs whole algorithm.** `merge` and `partition` are O(n) per call; merge sort and quicksort are O(n log n). On the final: `relax` is O(1) (O(log V) with a heap update), Dijkstra is O(E log V); `sink` is O(log n), heap sort is O(n log n); one LLRB rotation is O(1), `put` is O(log n).
+5. **A lab becomes a design question.** Lab 2 turned into the skip-list question. The labs since the midterm are Lab 5 (heap + BST, array ↔ tree), Lab 6 (Knight's Tour with BST vs LLRB) and Lab 7 (text generator with three hash tables). [§13.7](#157-m7-design-extending-lab-7) predicts what an extension could look like.
+6. **Extra credit asks for the next idea.** Each one asked for the standard improvement of what the question showed. Final candidates are listed in [§15.8](#158-extra-credit-candidates).
+
+Points were lost on the midterm mostly by: answering the design the question did not ask for; leaving a part blank instead of writing the idea; swapping best and worst case; forgetting to update the size (`--count`); leaving data out of a drawing that said "show the data"; and doing the work in scratch space outside the box. Each fix is one habit:
+
+- Before writing, restate the constraint in one line at the top of the box.
+- For every worst/best answer, name the input that causes it ("already sorted", "all keys hash to one slot", "keys inserted in increasing order").
+- Every structure-changing method ends with the same checklist: links, size, `delete`, return.
+- Draw inside the box, with values in every node and every arrow.
+- Never leave a part blank: the idea plus the target complexity earns partial credit.
+
+---
+
+## 11. The Sample Final, Solved
+
+In the sample's order. The background for each question is in Part I; the TA review's conventions are in [§1.1](#11-conventions-from-the-ta-review).
+
+### 11.1 Q1. Hash tables
+
+**(a)** Insert 11, 13, 3, 4, 9, 16, 12, 15 into m = 13 with h(k) = k mod 13 and linear probing (h(k) + i) mod 13.
+
+| key | 11 | 13 | 3 | 4 | 9 | 16 | 12 | 15 |
+|---|---|---|---|---|---|---|---|---|
+| h(k) | 11 | 0 | 3 | 4 | 9 | 3 | 12 | 2 |
+| probes | 11 | 0 | 3 | 4 | 9 | 3, 4, **5** | 12 | 2 |
+
+| slot | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| key | 13 | | 15 | 3 | 4 | 16 | | | | 9 | | 11 | 12 |
+
+Only 16 collides (3 and 4 are taken). The demo runs (a), then (f)–(g): delete 3, search 16 (← / → keys work when the demo is focused):
+
+```viz hash-table
+{"title": "Sample final Q1 (a), (f), (g): linear probing, m = 13", "m": 13, "mode": "linear", "ops": "put(11); put(13); put(3); put(4); put(9); put(16); put(12); put(15); remove(3); get(16)", "interactive": true}
+```
+
+**(b)** α = 8 / 13 ≈ **0.62**.
+
+**(c)** The fraction of slots in use. With linear probing it predicts the cost: probes per search hit ≈ ½(1 + 1/(1 − α)) and per miss/insert ≈ ½(1 + 1/(1 − α)²). At α ≈ 0.62 a miss already costs about 3.9 probes; as α → 1 clusters merge and the cost blows up. α must stay below 1 because each key needs its own slot.
+
+**(d)** When α passes about ½ (double m; here 8/13 is already past it), and when the table is full of tombstones (rehash to clear them). Halve when α drops to about ⅛ to save memory.
+
+**(e)** No. A key's slot is h(k) mod m, so with the new m most keys belong somewhere else (15 mod 13 = 2 but 15 mod 26 = 15). Copied slot by slot, searches with the new m would miss them. Resizing **rehashes**: allocate the new array and re-insert every key, O(n) once, amortized O(1) per insert because m doubles.
+
+**(f)** Deleting 3 empties slot 3. Search for 16 starts at h(16) = 3, finds an **empty** slot and stops: "not found", although 16 sits in slot 5. Emptying a slot breaks every probe sequence that passed through it.
+
+**(g)** **Lazy deletion with a tombstone**: mark slot 3 "deleted" instead of empty. Search skips tombstones (keeps probing), insert may reuse them. (The other fix, from algs4: after emptying the slot, re-insert every key in the rest of the cluster.)
+
+**(h)** **Primary clustering**: in linear probing a collision puts the key at the end of the cluster, so big clusters grow faster (a big cluster is a big target). Quadratic probing jumps 1, 4, 9, … away from the home slot, so keys that collide don't pile onto one contiguous run.
+
+**(i)** Separate chaining, m = 5, h(k) = k mod 5. The TA review **appends** each key to the end of its chain:
+
+| chain | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| keys (in insertion order) | 15 | 11 → 16 | 12 | 13 → 3 | 4 → 9 |
+
+(With the slides' `add` at the head each chain is reversed: 16 → 11, 3 → 13, 9 → 4. Either is right if you say which.)
+
+**(j)** α = 8 / 5 = **1.6**: on average 1.6 keys per chain, so an unsuccessful search looks at about 1.6 nodes. Above 1 is fine for chaining; it says when to grow the array (keep it near a small constant).
+
+**(k)** (The question says "the keys in (h)"; it means (i).) No problem: 3 is unlinked from chain 3, and 16 is found in chain 1 as before. Chaining needs no tombstones — deleting from one chain never affects a search in another, and in the same chain the list stays linked.
+
+**(l)** Uniform hashing with α kept constant: **O(1) average** for search and insert in both (expected 1 + α nodes with chaining; constant probes for α ≤ ½ with probing). Worst case O(n) for both.
+
+**(m)** Primary clustering (above), made worse by a high load factor. Fixes: keep α ≤ ½ by resizing; quadratic probing or double hashing; a better hash function.
+
+### 11.2 Q1, the scratch-page hints
+
+The sample's scratch page has three notes from the TAs: *try the insertions with quadratic probing, h(x, i) = h(x) + i²; try deletion with linear probing vs separate chaining; delete 15, insert 5, search for 5*. Those are the variants they expect.
+
+**Quadratic probing**, same keys, m = 13: everything lands as before except 16: h = 3 taken, 3 + 1 = 4 taken, 3 + 4 = **7**.
+
+| slot | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| key | 13 | | 15 | 3 | 4 | | | 16 | | 9 | | 11 | 12 |
+
+**Delete 15, insert 5, search 5.**
+
+- *Linear probing*: slot 2 becomes a tombstone †. 5 hashes to 5, which holds 16, so it goes to 6. Search 5: slots 5, 6 → found.
+- *Quadratic probing*: slot 2 becomes †. 5 hashes to 5 (empty here) → slot 5. Search 5 → found at once.
+- *Separate chaining* (m = 5): 15 is unlinked from chain 0, so chain 0 is empty; 5 mod 5 = 0 → chain 0 = [5]. Search 5 walks chain 0 → found.
+
+The lesson the hint is after: with probing, *what you remove leaves a mark* (the tombstone) that later searches must step over and later inserts may reuse; with chaining nothing is left behind.
+
+### 11.3 Q2. Graphs, BFS and DFS
+
+graph.txt (one undirected edge per line): 3-1, 4-2, 1-4, 0-5, 3-4, 4-5, 1-0.
+
+**(a)** The TA review lists each vertex's neighbors in increasing order:
+
+| v | adj[v] |
+|---|---|
+| 0 | 1, 5 |
+| 1 | 0, 3, 4 |
+| 2 | 4 |
+| 3 | 1, 4 |
+| 4 | 1, 2, 3, 5 |
+| 5 | 0, 4 |
+
+Every edge appears twice (14 entries for 7 edges). Built with the slides' `addEdge` at the head, the lists follow the file in reverse: 1: 0, 4, 3; 3: 4, 1; 4: 5, 3, 1, 2; 5: 4, 0. Say which you used.
+
+**(b)** Dense: the number of edges is close to the maximum V(V − 1)/2 (order V²). Sparse: close to V (each vertex has a few neighbors).
+
+**(c)** Adjacency matrix for dense graphs (V² space is used anyway, O(1) edge test); adjacency lists for sparse graphs (V + E space, iterate only real neighbors).
+
+**(d)** **Sparse** (road maps, the web, social networks: each vertex has few neighbors compared with V).
+
+**(e)** BFS from 0 (increasing lists): dequeue 0 → set 1, 5 (distance 1, edge from 0); dequeue 1 → 0 marked, set 3, 4 (distance 2, edges 1→3, 1→4); dequeue 5 → nothing new; dequeue 3 → nothing new; dequeue 4 → set 2 (distance 3, edge 4→2); dequeue 2 → nothing new. In the TA's table every distTo starts at INF and is crossed out once:
+
+| V | edgeTo | distTo |
+|---|---|---|
+| 0 | – | 0 |
+| 1 | 0→1 | ~~INF~~ 1 |
+| 2 | 4→2 | ~~INF~~ 3 |
+| 3 | 1→3 | ~~INF~~ 2 |
+| 4 | 1→4 | ~~INF~~ 2 |
+| 5 | 0→5 | ~~INF~~ 1 |
+
+**(f)** DFS from 0 (increasing lists): dfs(0) → 1 → dfs(1): 0 marked, → 3 → dfs(3): 1 marked, → 4 → dfs(4): 1, → 2 → dfs(2): 4 marked, return; 3 marked, → 5 → dfs(5): 0, 4 marked, return; all return. Visit order 0, 1, 3, 4, 2, 5.
+
+| V | marked | edgeTo |
+|---|---|---|
+| 0 | T | – |
+| 1 | T | 0→1 |
+| 2 | T | 4→2 |
+| 3 | T | 1→3 |
+| 4 | T | 3→4 |
+| 5 | T | 4→5 |
+
+With the slides' head-built lists instead, DFS goes 0 → 1 → 4 → 5, back to 4 → 3, then 2: edgeTo 1 = 0→1, 4 = 1→4, 5 = 4→5, 3 = 4→3, 2 = 4→2. BFS gives the same table either way here. Switch between DFS and BFS in the demo:
+
+```viz graph-search
+{"title": "Sample final Q2: graph.txt, lists in increasing order", "edges": "3-1, 4-2, 1-4, 0-5, 3-4, 4-5, 1-0", "adj": "sorted", "layout": "3:0,0 4:2,0 5:4,0 1:0,1 2:2,1 0:1,2", "interactive": true}
+```
+
+**(g)** BFS: **queue**. **(h)** DFS: **stack** (the recursion's call stack, or an explicit one).
+
+**(i)** **Yes** (the TA answer) — a queue can be implemented with stacks, specifically **two** of them. With *one* stack it can't: a stack is LIFO, so the vertex taken next would be the newest, not the oldest, and BFS would stop visiting in distance order (it would behave like DFS). With two stacks it works — the classic queue from two stacks (push onto `in`; to dequeue, if `out` is empty move everything from `in` to `out`, then pop `out`): each vertex is moved at most twice, so enqueue/dequeue are **amortized O(1)** and BFS stays O(V + E).
+
+### 11.4 Q3. Shortest paths
 
 The digraph: 0→1 (1), 0→2 (7), 1→3 (9), 1→4 (3), 1→5 (15), 2→4 (4), 3→4 (10), 3→5 (5), 4→5 (3).
 
@@ -660,11 +896,9 @@ Even the source drops (from pass 2 on, through 1→0): on a negative cycle nothi
 {"title": "Sample Q3 (g)–(h): undirected, 1-3 = −3", "edges": "0-1:1, 0-2:7, 1-3:-3, 1-4:3, 1-5:15, 2-4:4, 3-4:10, 3-5:5, 4-5:3", "algo": "bellman-ford", "detail": "pass", "layout": "0:1,1 1:2.5,0 5:5,0 3:3.5,1 2:0,2.5 4:3.5,2.5"}
 ```
 
-> 💡 **Key Insight**: If the question meant only the −3 change (directed), Bellman-Ford finishes in one pass with distTo = 0, 1, 7, −2, 4, 3 (5 via 3→5) — the second demo in [§5.4](#54-bellman-ford). Write both if the wording is unclear: it shows you saw the trap.
+> 💡 **Key Insight**: If the question meant only the −3 change (directed), Bellman-Ford finishes in one pass with distTo = 0, 1, 7, −2, 4, 3 (5 via 3→5) — the second demo in [§7.4](#74-bellman-ford). Write both if the wording is unclear: it shows you saw the trap.
 
----
-
-## 7. True/False and Short Answers (Sample Q4–Q5)
+### 11.5 Q4–Q5. True/false and short answers
 
 **Q4. True or False** (positive weights where stated).
 
@@ -674,7 +908,7 @@ Even the source drops (from pass 2 on, through 1→0): on a negative cycle nothi
 | b | Different SP algorithms from the same s give the same distTo[] | **True** | the shortest *distance* is unique |
 | c | ... the same edgeTo[] | **False** | two different paths can tie; algorithms may pick different ones |
 | d | ... the same edgeTo[] when all edge weights are distinct | **False** | distinct edges can still give equal path sums (1 + 4 = 2 + 3) |
-| e | Dijkstra cannot handle graphs with negative weights | **True** | it may finalize a vertex too early ([§5.3](#53-dijkstras-algorithm)) |
+| e | Dijkstra cannot handle graphs with negative weights | **True** | it may finalize a vertex too early ([§7.3](#73-dijkstras-algorithm)) |
 
 **Q5. Short answers** (in V and E).
 
@@ -686,13 +920,7 @@ Even the source drops (from pass 2 on, through 1→0): on a negative cycle nothi
 | d | "Is u → v an edge?": matrix vs lists | matrix **faster**: O(1) vs O(degree(u)), up to O(V) |
 | e | "Does u have any outgoing edge?": matrix vs lists | matrix **slower**: scan row u, O(V), vs check whether adj[u] is empty, O(1) |
 
----
-
-## 8. Binary Search Trees and Tree Code (Sample Q8)
-
-Full material: [Search Trees §1–5](topic-search-trees.en-US.md), [Trees](topic-trees.en-US.md). The facts: symmetric order (left < node < right), in-order traversal = sorted order, search/insert/delete cost the depth, height between ⌊lg n⌋ and n − 1 (sorted inserts give a path), Hibbard deletion replaces a two-child node by its successor (min of the right subtree).
-
-### 8.1 Sample Q8 solved: `countSumInRange`
+### 11.6 Q8. Binary search trees
 
 > Write a recursive static method `countSumInRange` that takes the root of a BST and returns the sum of the nodes in [low, high]. For the tree 39 (21 (14 (–, 18)), 77 (60, 84)), low = 14, high = 30 returns 53. Full points for efficient solutions.
 
@@ -714,7 +942,186 @@ static int countSumInRange(Node* root, int low, int high) {
 
 On the sample tree: 39 > 30 → go left; 21 in range → 21 + left + right; 14 in range → 14 + (18 in range → 18); 21's right is empty. 21 + 14 + 18 = **53**. With [50, 80] it returns 60 + 77 = 137.
 
-### 8.2 Variants (compiled)
+### 11.7 Q9. Sorting/searching costs
+
+> A phone book with lots of searches, plus additions and deletions: sorted ArrayList vs BST (vs LLRB) of `ComparableAssociation<String, Integer>`. Worst-case Big-O in n.
+
+| | Sorted ArrayList | BST | LLRB |
+|---|---|---|---|
+| find | **O(log n)** — binary search | **O(n)** — a degenerate (path) tree | **O(log n)** — height ≤ 2 lg n |
+| add, keeping it sorted | **O(n)** — find the spot in O(log n), but shifting is O(n) | **O(n)** — walk the path, then O(1) to attach | **O(log n)** — descent plus O(1) fix-ups per level |
+
+(A hash table would make find/add O(1) on average but loses the sorted order — that's why the question picks ordered structures.)
+
+### 11.8 Q10. Choosing a data structure
+
+Choices: (0) stack, (1) queue, (2) binary tree, (3) BST, (4) binary heap, (5) hash table.
+
+| | Situation | Choice | Why |
+|---|---|---|---|
+| a | School directory: print every student sorted by name, and search for a student | **3, BST** | in-order traversal prints sorted in O(n); search O(log n) when balanced (LLRB). A hash table searches faster but can't print in order without sorting |
+| b | Look up whether a user is free or paid by user name | **5, hash table** | exact-match lookup by key, O(1) average; no ordering needed |
+| c | Printer that prints the document with the fewest pages first | **4, binary heap** | a min-priority queue keyed by page count: insert and delMin O(log n) |
+| d | AI for a 2-player game, 2 moves per turn, track what can be played in each position | **2, binary tree** | a game tree: each position has two children (the two moves), levels alternate players |
+| e | Text editor: undo any number of commands | **0, stack** | the last command is undone first (LIFO) |
+
+More of the same, likely as replacements: "process requests in arrival order" → queue; "find whether a word was seen before" → hash table; "always remove the earliest deadline" → min-heap; "find all keys between two values" → BST (range search); "shortest route between intersections" → graph + Dijkstra (min-heap); "fewest hops" → graph + BFS (queue).
+
+---
+
+## 12. Homework and Lecture Problems
+
+### 12.1 HW 6 problem 1
+
+**(a) Given a pointer to the root of a structure made of `Node`s, how do we determine if it's a binary tree?** Traverse it (pre-order or level order) and keep a set of visited node addresses; if any node is reached twice there is a cycle or a shared child, so it is not a tree. Each `Node` has at most two child pointers, so "binary" is guaranteed by the type. O(n) time, O(n) space for the set (`isTree` above).
+
+**(b) How do we determine if a binary tree is full?** Every node has 0 or 2 children: recursively reject a node with exactly one child (`isFull`). O(n).
+
+**(c) How do you verify max-heap ordering? Is it sufficient for a max-heap?** Check every node is ≥ its children (`isMaxHeapOrdered`), O(n). **Not sufficient**: a heap must also be a **complete** binary tree (every level full except the last, filled left to right), or it can't live in an array with children at 2i and 2i + 1. The sample tree is neither ordered nor complete; a path 9 → 8 → 7 down the left is ordered but not complete.
+
+### 12.2 HW 6 problem 2
+
+**(a) Does the choice of heap construction affect heap sort's worst case?** No. Bottom-up construction is O(n) and top-down is O(n log n), but the sortdown phase does n delMax operations at O(log n) each — O(n log n) — which dominates either way. Worst case stays **O(n log n)**; bottom-up only saves a constant factor.
+
+**(b) Insert O(log n), median O(1), remove median O(log n).** Two heaps:
+
+- a **max-heap `lo`** with the smaller half, a **min-heap `hi`** with the larger half;
+- invariant: every key in lo ≤ every key in hi, and |lo| = |hi| or |lo| = |hi| + 1.
+- **insert(x)**: push into lo if x ≤ lo.top(), else into hi; if a heap got too big, move its top to the other. A constant number of heap operations: O(log n).
+- **median()**: odd n → lo.top(); even n → (lo.top() + hi.top()) / 2. O(1).
+- **removeMedian()**: odd n → pop lo; even n → the median is an average, not a stored key, so state an assumption — e.g. remove the lower middle, lo.top() — then rebalance. O(log n).
+
+```cpp
+#include <iostream>
+#include <queue>
+#include <vector>
+#include <functional>
+
+class MedianHeap {
+public:
+    void insert(int x) {                        // O(log n)
+        if (lo_.empty() || x <= lo_.top()) lo_.push(x);
+        else hi_.push(x);
+        rebalance();
+    }
+    double median() const {                     // O(1)
+        if (lo_.size() > hi_.size()) return lo_.top();
+        return (lo_.top() + hi_.top()) / 2.0;
+    }
+    void removeMedian() {                       // O(log n)
+        lo_.pop();         // odd: the median; even: the lower middle
+        rebalance();
+    }
+private:
+    std::priority_queue<int> lo_;               // max-heap, smaller half
+    std::priority_queue<int, std::vector<int>,
+                        std::greater<int>> hi_; // min-heap, larger half
+    void rebalance() {               // keep |lo| == |hi| or |hi| + 1
+        if (lo_.size() > hi_.size() + 1) {
+            hi_.push(lo_.top());
+            lo_.pop();
+        } else if (hi_.size() > lo_.size()) {
+            lo_.push(hi_.top());
+            hi_.pop();
+        }
+    }
+};
+
+int main() {
+    MedianHeap m;
+    for (int x : {5, 1, 9, 3, 7, 2}) m.insert(x);   // 1 2 3 5 7 9
+    std::cout << m.median();                        // (3 + 5) / 2
+    m.removeMedian();                               // removes 3
+    std::cout << ' ' << m.median() << '\n';         // 1 2 5 7 9
+}
+```
+
+Output:
+
+```text
+4 5
+```
+
+**(c) Heap sort with delete-2max.** (i) The two largest values are the **root** (a[1]) and the **larger of the root's two children** (a[2] or a[3]) — the second largest must be a child of the largest, since every other key has a larger ancestor below the root. (ii) Swap them with the **last two** heap elements, a[n] and a[n − 1] (they go to the end, which is where heap sort keeps the sorted part), and shrink n by 2. (iii) Reheapify: **sink the child position first, then sink the root** — sink assumes both subtrees below are already heaps, so the lower broken spot must be fixed first. Each sink is O(log n). Edge case: when the second max sits at n or n − 1 (n ≤ 3), just order the last elements directly. Example on 90 80 70 50 60 30 20 10 40: remove 90 and 80, giving 40 10 70 50 60 30 20 → sink position 2 (10 ↔ 60) → sink the root (40 ↔ 70) → **70 60 40 50 10 30 20**.
+
+### 12.3 HW 7
+
+**1. Insert ascending vs descending keys into an LLRB: what's different about the height, and why?** Ascending inserts keep the tree **perfectly balanced**: the height is exactly ⌊lg n⌋ (1 … 15 gives height 3, a perfect tree at 2ᵏ − 1 keys). Descending inserts give a **taller** tree (1 … 14 ascending: height 3; descending: 5; 1 … 30: 4 vs 7). The black height is the same in both — both are legal 2-3 trees — but the BST height also counts red links. With ascending keys each new key goes to the far right, is rotated left at once, and the flips push middle keys up evenly. With descending keys each new key lands at the bottom of the **left spine**, where 3-nodes (left-leaning red links) pile up along one path, so that path has the most red links. The height is still ≤ 2 lg n.
+
+**2a. What does a color flip do logically in the 2-3 tree?** It **splits a temporary 4-node**: a node with two red children is a 4-node (three keys glued). (i) The two red links become black: the left and right keys become separate 2-nodes. (ii) The link to the middle key becomes red: the middle key moves up and joins its parent's node — exactly the "push the middle key up" of a 2-3 split.
+
+**2b. How do rotations keep symmetric order?** A rotation only re-hangs one subtree between two nodes whose order it already respects. rotateLeft(h) with x = h→right: the keys in x's left subtree are between h and x; after the rotation they become h's right subtree — still right of h and left of x. The in-order sequence is unchanged. Example: h = 20, x = 40, x→left = 30 (from the default `rb-rotation` demo): before, in-order is 10 20 30 40 50; after rotateLeft, 40 is the root, 20 its left child with 30 as 20's right child: still 10 20 30 40 50.
+
+**3. Can a red-black tree lean right instead?** Yes — the mirror image (a right-leaning RB tree) is equally valid: it's still a one-to-one encoding of 2-3 trees. The same three operations are needed, mirrored: rotateRight when the left link is red and the right isn't, rotateLeft when right and right-right are red, flipColors unchanged. The definition changes "red links lean left" to "red links lean right"; get, the black-balance rule and the O(log n) bounds are the same.
+
+### 12.4 Lecture 18 activities and HW 8 problem 6
+
+The two trace activities (Dijkstra on an 8-vertex graph from 0; Bellman-Ford from 1) are drawn as pictures that aren't in the available copy of the deck; practice the same tables on the sample final's graph ([§11.4](#114-q3-shortest-paths)) and HW 8 problem 6 below.
+
+**Activity 2: What is the time complexity of Dijkstra's? Why can't Dijkstra's handle negative edges?**
+
+<details>
+<summary>Solution</summary>
+
+O(E log V) with a binary-heap PQ (O(E log V + V log V) in general; V delMins and up to E decrease-keys, each O(log V)); O(V) extra space. It can't handle negative edges because it finalizes a vertex when it leaves the PQ; a negative edge found later could still shorten that vertex's path (example in [§7.3](#73-dijkstras-algorithm)).
+
+</details>
+
+**Bellman-Ford Summary: what does running one more iteration (V in total) tell us?**
+
+<details>
+<summary>Solution</summary>
+
+Whether there is a negative cycle reachable from s. After V − 1 passes every simple shortest path is settled; if pass V still lowers some distTo, a path with V or more edges is shorter, which only a negative cycle allows. If pass V changes nothing, the distances are final.
+
+</details>
+
+**HW 8 problem 6: Run Dijkstra's algorithm on this weighted directed graph, starting at vertex A.** Edges: A→B 2, A→C 7, A→E 12, B→D 2, C→B 3, C→D 1, C→E 2, D→F 2, E→A 4, E→G 7, F→G 2, G→D 1.
+
+<details>
+<summary>Solution</summary>
+
+Delete order (distance): A 0, B 2, D 4, F 6, C 7, G 8, E 9.
+
+| v | distTo | edgeTo |
+|---|---|---|
+| A | 0 | – |
+| B | 2 | A→B |
+| C | 7 | A→C |
+| D | 4 | B→D |
+| E | ~~12~~ 9 | ~~A→E~~ C→E |
+| F | 6 | D→F |
+| G | 8 | F→G |
+
+Only E is ever overwritten: A→E sets 12, then C (deleted at 7) relaxes C→E to 9. C→B (10) and C→D (8) don't improve B (2) or D (4); G→D (9) doesn't improve D; E→A and E→G come too late to matter.
+
+```viz shortest-path
+{"title": "HW 8 problem 6: Dijkstra from A", "edges": "0->1:2, 0->2:7, 0->4:12, 1->3:2, 2->1:3, 2->3:1, 2->4:2, 3->5:2, 4->0:4, 4->6:7, 5->6:2, 6->3:1", "names": "A B C D E F G", "algo": "dijkstra", "layout": "0:0,1 1:1,0 2:1.6,1.2 3:3,1.2 4:1.6,2.3 5:3,2.3 6:2.3,3.2"}
+```
+
+</details>
+
+---
+
+## 13. Variants to Drill
+
+### 13.1 Hashing
+
+- Different keys, m or probing rule; quadratic probing that **fails** with free slots left (m = 13 reaches only 7 offsets: 0, 1, 3, 4, 9, 10, 12).
+- Delete → insert → search sequences that make an insert **reuse a tombstone**, and a search that must **step over** one ([§15.1](#151-m1-hashing)).
+- "Which hash table can always insert without resizing?" (HW 8 problem 1, [Hashing §7.6](topic-hashing.en-US.md)): chaining yes; linear probing only while a slot is empty; cuckoo no.
+- Load factors relative to 1: chaining may be > 1; probing and cuckoo < 1.
+- Lab 7 code: write `find` / `remove` for linear probing with tombstones, or cuckoo `insert` ([§8.3](#83-lab-7-text-generator-hash-tables)).
+
+### 13.2 Graphs
+
+- **Digraphs**: `addEdge(v, w)` only adds to adj[v]; reachability is one-way. HW 8 problems 4–5 are solved in [Lecture 17 §12.1](lec-17.en-US.md).
+- **Strong connectivity**: a digraph is strongly connected iff DFS from any s reaches every vertex **and** DFS from s in the *reversed* graph reaches every vertex. A vertex with no incoming (or no outgoing) edge proves "no" at once.
+- **Connected components** of an undirected graph: run DFS from every unmarked vertex; each run is one component, O(V + E).
+- **Edge counts** (HW 8 problem 3): undirected, no parallel edges: max V(V − 1)/2; none isolated: min ⌈V/2⌉. Digraph: max V(V − 1); none isolated: min ⌈V/2⌉ as well (an edge touches two vertices whatever its direction).
+- **pathTo(t)**: follow edgeTo back from t to s and reverse. From BFS it is a shortest path in edges; from DFS just *a* path.
+
+### 13.3 Tree code (compiled)
 
 The same pruning pattern answers most "recursive BST method" questions; checks of shape and order follow the HW 6 questions.
 
@@ -822,184 +1229,16 @@ Output:
 
 > ⚠️ **Pitfall**: Checking only `left->item < item < right->item` at each node is **not** an isBST test: in 39 (21 (–, 45), …) the 45 is fine next to 21 but sits in 39's left subtree. Pass the allowed interval down, as `isBST` does.
 
-### 8.3 HW 6 problem 1, answered
+### 13.4 LLRBs
 
-**(a) Given a pointer to the root of a structure made of `Node`s, how do we determine if it's a binary tree?** Traverse it (pre-order or level order) and keep a set of visited node addresses; if any node is reached twice there is a cycle or a shared child, so it is not a tree. Each `Node` has at most two child pointers, so "binary" is guaranteed by the type. O(n) time, O(n) space for the set (`isTree` above).
-
-**(b) How do we determine if a binary tree is full?** Every node has 0 or 2 children: recursively reject a node with exactly one child (`isFull`). O(n).
-
-**(c) How do you verify max-heap ordering? Is it sufficient for a max-heap?** Check every node is ≥ its children (`isMaxHeapOrdered`), O(n). **Not sufficient**: a heap must also be a **complete** binary tree (every level full except the last, filled left to right), or it can't live in an array with children at 2i and 2i + 1. The sample tree is neither ordered nor complete; a path 9 → 8 → 7 down the left is ordered but not complete.
-
----
-
-## 9. Balanced Search Trees: 2-3 Trees and LLRBs (Sample Q9)
-
-Full material: [Search Trees §6–8](topic-search-trees.en-US.md). The sample final has **no** LLRB trace — the real final probably does (the sample predates the current lectures, and Quiz 5 and Lab 6 were on it). The facts:
-
-- **2-3 tree**: 2-nodes (1 key, 2 children) and 3-nodes (2 keys, 3 children); insertion makes a temporary 4-node and **splits** it, pushing the middle key up; only a root split grows the height, so **every leaf is at the same depth**: height between log₃ n and lg n.
-- **LLRB** = a 2-3 tree drawn as a BST: a **red link** glues two 2-nodes into a 3-node. Rules: **no node has two red links; red links lean left; every root-to-null path has the same number of black links** (perfect black balance).
-- Insert = BST insert of a **red** node, then on the way up, in this order: **rotateLeft** if right is red and left isn't; **rotateRight** if left and left-left are red; **flipColors** if both children are red. Root is then colored black.
-- Height ≤ 2 lg n (black height ≤ lg n, at most one red per black) → **search, insert O(log n) worst case**.
-
-The three fix-ups (Lab 6's code, the slides' logic):
-
-```cpp
-Node* rotateLeft(Node* h) {
-    Node* x = h->right;
-    h->right = x->left;
-    x->left = h;
-    x->red = h->red;
-    h->red = true;
-    return x;
-}
-
-Node* rotateRight(Node* h) {
-    Node* x = h->left;
-    h->left = x->right;
-    x->right = h;
-    x->red = h->red;
-    h->red = true;
-    return x;
-}
-
-void flipColors(Node* h) {
-    h->red = !h->red;
-    h->left->red = !h->left->red;
-    h->right->red = !h->right->red;
-}
-
-Node* insertLLRB(Node* h, const T& item) {
-    if (!h) return new Node(item, true);          // new node is red
-    if (item < h->value)      h->left  = insertLLRB(h->left, item);
-    else if (h->value < item) h->right = insertLLRB(h->right, item);
-    else                      h->value = item;
-
-    if (isRed(h->right) && !isRed(h->left))     h = rotateLeft(h);
-    if (isRed(h->left) && isRed(h->left->left)) h = rotateRight(h);
-    if (isRed(h->left) && isRed(h->right))      flipColors(h);
-    return h;
-}
-// insert(): root_ = insertLLRB(root_, item); root_->red = false;
-```
-
-### 9.1 Sample Q9 solved
-
-> A phone book with lots of searches, plus additions and deletions: sorted ArrayList vs BST (vs LLRB) of `ComparableAssociation<String, Integer>`. Worst-case Big-O in n.
-
-| | Sorted ArrayList | BST | LLRB |
-|---|---|---|---|
-| find | **O(log n)** — binary search | **O(n)** — a degenerate (path) tree | **O(log n)** — height ≤ 2 lg n |
-| add, keeping it sorted | **O(n)** — find the spot in O(log n), but shifting is O(n) | **O(n)** — walk the path, then O(1) to attach | **O(log n)** — descent plus O(1) fix-ups per level |
-
-(A hash table would make find/add O(1) on average but loses the sorted order — that's why the question picks ordered structures.)
-
-### 9.2 HW 7, answered
-
-**1. Insert ascending vs descending keys into an LLRB: what's different about the height, and why?** Ascending inserts keep the tree **perfectly balanced**: the height is exactly ⌊lg n⌋ (1 … 15 gives height 3, a perfect tree at 2ᵏ − 1 keys). Descending inserts give a **taller** tree (1 … 14 ascending: height 3; descending: 5; 1 … 30: 4 vs 7). The black height is the same in both — both are legal 2-3 trees — but the BST height also counts red links. With ascending keys each new key goes to the far right, is rotated left at once, and the flips push middle keys up evenly. With descending keys each new key lands at the bottom of the **left spine**, where 3-nodes (left-leaning red links) pile up along one path, so that path has the most red links. The height is still ≤ 2 lg n.
-
-**2a. What does a color flip do logically in the 2-3 tree?** It **splits a temporary 4-node**: a node with two red children is a 4-node (three keys glued). (i) The two red links become black: the left and right keys become separate 2-nodes. (ii) The link to the middle key becomes red: the middle key moves up and joins its parent's node — exactly the "push the middle key up" of a 2-3 split.
-
-**2b. How do rotations keep symmetric order?** A rotation only re-hangs one subtree between two nodes whose order it already respects. rotateLeft(h) with x = h→right: the keys in x's left subtree are between h and x; after the rotation they become h's right subtree — still right of h and left of x. The in-order sequence is unchanged. Example: h = 20, x = 40, x→left = 30 (from the default `rb-rotation` demo): before, in-order is 10 20 30 40 50; after rotateLeft, 40 is the root, 20 its left child with 30 as 20's right child: still 10 20 30 40 50.
-
-**3. Can a red-black tree lean right instead?** Yes — the mirror image (a right-leaning RB tree) is equally valid: it's still a one-to-one encoding of 2-3 trees. The same three operations are needed, mirrored: rotateRight when the left link is red and the right isn't, rotateLeft when right and right-right are red, flipColors unchanged. The definition changes "red links lean left" to "red links lean right"; get, the black-balance rule and the O(log n) bounds are the same.
-
-### 9.3 Variants to drill
-
-- Insert a sequence and draw the LLRB **after each insert**, naming each rotation and flip ([§13.4](#134-m4-llrb)).
+- Insert a sequence and draw the LLRB **after each insert**, naming each rotation and flip ([§15.4](#154-m4-llrb)).
 - "Which of these trees are legal LLRBs?" — check the three rules (no two reds in a row, no right-leaning red, equal black counts) plus BST order.
 - Convert an LLRB to its 2-3 tree (flatten red links) and back.
-- Lab 6: why the LLRB's average and maximum heights were lower than the BST's on the Knight's Tour scores ([§14.2](#142-lab-6-knights-tour-bst-vs-llrb)).
+- Lab 6: why the LLRB's average and maximum heights were lower than the BST's on the Knight's Tour scores ([§8.2](#82-lab-6-knights-tour-bst-vs-llrb)).
 
 ---
 
-## 10. Heaps and Priority Queues
-
-Full material: [Heaps](topic-heaps.en-US.md). The facts: a binary heap is a **complete** binary tree in **heap order**, stored in an array from index 1 (children 2i and 2i + 1, parent i/2); insert = append + **swim**, delMax = swap root with last, remove last, **sink**; both O(log n); bottom-up construction (sink from n/2 down to 1) is **O(n)**; heap sort O(n log n), in place, not stable. A min-heap keyed by distTo is Dijkstra's PQ.
-
-### 10.1 HW 6 problem 2, answered
-
-**(a) Does the choice of heap construction affect heap sort's worst case?** No. Bottom-up construction is O(n) and top-down is O(n log n), but the sortdown phase does n delMax operations at O(log n) each — O(n log n) — which dominates either way. Worst case stays **O(n log n)**; bottom-up only saves a constant factor.
-
-**(b) Insert O(log n), median O(1), remove median O(log n).** Two heaps:
-
-- a **max-heap `lo`** with the smaller half, a **min-heap `hi`** with the larger half;
-- invariant: every key in lo ≤ every key in hi, and |lo| = |hi| or |lo| = |hi| + 1.
-- **insert(x)**: push into lo if x ≤ lo.top(), else into hi; if a heap got too big, move its top to the other. A constant number of heap operations: O(log n).
-- **median()**: odd n → lo.top(); even n → (lo.top() + hi.top()) / 2. O(1).
-- **removeMedian()**: odd n → pop lo; even n → the median is an average, not a stored key, so state an assumption — e.g. remove the lower middle, lo.top() — then rebalance. O(log n).
-
-```cpp
-#include <iostream>
-#include <queue>
-#include <vector>
-#include <functional>
-
-class MedianHeap {
-public:
-    void insert(int x) {                        // O(log n)
-        if (lo_.empty() || x <= lo_.top()) lo_.push(x);
-        else hi_.push(x);
-        rebalance();
-    }
-    double median() const {                     // O(1)
-        if (lo_.size() > hi_.size()) return lo_.top();
-        return (lo_.top() + hi_.top()) / 2.0;
-    }
-    void removeMedian() {                       // O(log n)
-        lo_.pop();         // odd: the median; even: the lower middle
-        rebalance();
-    }
-private:
-    std::priority_queue<int> lo_;               // max-heap, smaller half
-    std::priority_queue<int, std::vector<int>,
-                        std::greater<int>> hi_; // min-heap, larger half
-    void rebalance() {               // keep |lo| == |hi| or |hi| + 1
-        if (lo_.size() > hi_.size() + 1) {
-            hi_.push(lo_.top());
-            lo_.pop();
-        } else if (hi_.size() > lo_.size()) {
-            lo_.push(hi_.top());
-            hi_.pop();
-        }
-    }
-};
-
-int main() {
-    MedianHeap m;
-    for (int x : {5, 1, 9, 3, 7, 2}) m.insert(x);   // 1 2 3 5 7 9
-    std::cout << m.median();                        // (3 + 5) / 2
-    m.removeMedian();                               // removes 3
-    std::cout << ' ' << m.median() << '\n';         // 1 2 5 7 9
-}
-```
-
-Output:
-
-```text
-4 5
-```
-
-**(c) Heap sort with delete-2max.** (i) The two largest values are the **root** (a[1]) and the **larger of the root's two children** (a[2] or a[3]) — the second largest must be a child of the largest, since every other key has a larger ancestor below the root. (ii) Swap them with the **last two** heap elements, a[n] and a[n − 1] (they go to the end, which is where heap sort keeps the sorted part), and shrink n by 2. (iii) Reheapify: **sink the child position first, then sink the root** — sink assumes both subtrees below are already heaps, so the lower broken spot must be fixed first. Each sink is O(log n). Edge case: when the second max sits at n or n − 1 (n ≤ 3), just order the last elements directly. Example on 90 80 70 50 60 30 20 10 40: remove 90 and 80, giving 40 10 70 50 60 30 20 → sink position 2 (10 ↔ 60) → sink the root (40 ↔ 70) → **70 60 40 50 10 30 20**.
-
----
-
-## 11. Choosing a Data Structure (Sample Q10)
-
-Choices: (0) stack, (1) queue, (2) binary tree, (3) BST, (4) binary heap, (5) hash table.
-
-| | Situation | Choice | Why |
-|---|---|---|---|
-| a | School directory: print every student sorted by name, and search for a student | **3, BST** | in-order traversal prints sorted in O(n); search O(log n) when balanced (LLRB). A hash table searches faster but can't print in order without sorting |
-| b | Look up whether a user is free or paid by user name | **5, hash table** | exact-match lookup by key, O(1) average; no ordering needed |
-| c | Printer that prints the document with the fewest pages first | **4, binary heap** | a min-priority queue keyed by page count: insert and delMin O(log n) |
-| d | AI for a 2-player game, 2 moves per turn, track what can be played in each position | **2, binary tree** | a game tree: each position has two children (the two moves), levels alternate players |
-| e | Text editor: undo any number of commands | **0, stack** | the last command is undone first (LIFO) |
-
-More of the same, likely as replacements: "process requests in arrival order" → queue; "find whether a word was seen before" → hash table; "always remove the earliest deadline" → min-heap; "find all keys between two values" → BST (range search); "shortest route between intersections" → graph + Dijkstra (min-heap); "fewest hops" → graph + BFS (queue).
-
----
-
-## 12. Code Identification Drill
+## 14. Code Identification Drill
 
 The real midterm's first question showed code and asked **name it, give the worst and best case, then explain or improve it**. The final version of that question would use the post-midterm code. For each snippet below: name the function, its cost, and the follow-up.
 
@@ -1138,9 +1377,9 @@ insert(curKey, curVal);
 
 ---
 
-## 13. Predicted Final: a Mock Exam
+## 15. Predicted Final: a Mock Exam
 
-What the comparison in [§2](#2-what-the-midterm-taught-us-sample-vs-real) suggests, question by question:
+What the comparison in [§10](#10-what-the-midterm-taught-us-sample-vs-real) suggests, question by question:
 
 | Sample final | Most likely twist on the real final |
 |---|---|
@@ -1150,11 +1389,11 @@ What the comparison in [§2](#2-what-the-midterm-taught-us-sample-vs-real) sugge
 | Q4–Q5 T/F, short answers | the same facts, reworded; matrix vs lists costs |
 | Q8 BST recursive method | another range/pruning method, or an LLRB question (insert trace, rotations, legal?) — the sample has none |
 | Q9–Q10 costs, choose a structure | same tables with hash tables and LLRBs added |
-| (new) | a **design question extending a lab** (Lab 7 or Lab 5) and "name this code" ([§12](#12-code-identification-drill)) |
+| (new) | a **design question extending a lab** (Lab 7 or Lab 5) and "name this code" ([§14](#14-code-identification-drill)) |
 
 The mock questions below follow that table. Try each on paper first.
 
-### 13.1 M1. Hashing
+### 15.1 M1. Hashing
 
 Insert 22, 9, 35, 14, 48, 3, 61, 27 into m = 13 with h(k) = k mod 13, **(a)** with linear probing and **(b)** with quadratic probing (h(k) + i²) mod 13. **(c)** In each table delete 35, insert 74, then search for 61: list the slots probed. **(d)** What do these tables show about clustering?
 
@@ -1187,7 +1426,7 @@ Home slots: 22 → 9, 9 → 9, 35 → 9, 14 → 1, 48 → 9, 3 → 3, 61 → 9, 
 
 </details>
 
-### 13.2 M2. Digraph search
+### 15.2 M2. Digraph search
 
 graph.txt (V = 6, E = 8, one directed edge per line): 0 1, 0 2, 1 3, 2 3, 3 4, 4 1, 4 5, 5 2. **(a)** Adjacency lists built with `addEdge` at the head. **(b)** DFS from 0: marked and edgeTo. **(c)** BFS from 0: edgeTo and distTo. **(d)** Is the digraph strongly connected? Its strong components?
 
@@ -1218,7 +1457,7 @@ graph.txt (V = 6, E = 8, one directed edge per line): 0 1, 0 2, 1 3, 2 3, 3 4, 4
 
 </details>
 
-### 13.3 M3. Shortest paths with a negative edge
+### 15.3 M3. Shortest paths with a negative edge
 
 Edges: 0→1 (2), 0→2 (5), 2→1 (−4), 1→3 (3). **(a)** Run Dijkstra from 0 as written in the slides (deleted vertices are never re-inserted). What does it report for vertex 3? **(b)** Run Bellman-Ford (relax edges in the order listed). **(c)** Explain the difference.
 
@@ -1237,7 +1476,7 @@ Edges: 0→1 (2), 0→2 (5), 2→1 (−4), 1→3 (3). **(a)** Run Dijkstra from 
 
 </details>
 
-### 13.4 M4. LLRB
+### 15.4 M4. LLRB
 
 Insert 10, 20, 30, 40, 50, 25 into an empty LLRB. After each insert, draw the tree (mark red links) and name every rotation and color flip. Then draw the equivalent 2-3 tree.
 
@@ -1261,7 +1500,7 @@ Final (heap positions, `*` = red link): 40, \*20, 50, 10, 30, –, –, –, –
 
 </details>
 
-### 13.5 M5. Recursive BST method
+### 15.5 M5. Recursive BST method
 
 Write a recursive method `int countLeaves(Node* t)` and a method `int rangeMin(Node* t, int low)` that returns the smallest key ≥ low (or `INT_MAX` if none), in O(h).
 
@@ -1288,9 +1527,9 @@ On the sample Q8 tree, `countLeaves` returns **3** (18, 60, 84 — 14 has a chil
 
 </details>
 
-### 13.6 M6. Heaps
+### 15.6 M6. Heaps
 
-**(a)** Build a max-heap bottom-up from 3, 9, 2, 7, 5, 8 (array positions 1–6). **(b)** Apply delete-2max ([§10.1](#101-hw-6-problem-2-answered)) to the result. **(c)** Why is bottom-up construction O(n)?
+**(a)** Build a max-heap bottom-up from 3, 9, 2, 7, 5, 8 (array positions 1–6). **(b)** Apply delete-2max ([§12.2](#122-hw-6-problem-2)) to the result. **(c)** Why is bottom-up construction O(n)?
 
 <details>
 <summary>Solution</summary>
@@ -1307,7 +1546,7 @@ On the sample Q8 tree, `countLeaves` returns **3** (18, 60, 84 — 14 has a chil
 
 </details>
 
-### 13.7 M7. Design: extending Lab 7
+### 15.7 M7. Design: extending Lab 7
 
 In Lab 7, `TextGenerator` maps each word pair (`StringPair`) to a `FreqList` (a `std::map` from word to count, plus `totalFreq_`); `FreqList::get(p)` walks the map adding counts until the running sum passes p × total. **(a)** What does generating m words cost, if a pair has at most k followers? **(b)** Redesign `FreqList` so `get(p)` is O(log k) without slowing `add` asymptotically for the read-then-generate workflow. **(c)** Generalize to n-grams (the next word depends on the previous n − 1 words): what is the key, and how should it be hashed? **(d)** Which of the lab's three hash tables would you pick for the trigram table, and why?
 
@@ -1324,7 +1563,7 @@ In Lab 7, `TextGenerator` maps each word pair (`StringPair`) to a `FreqList` (a 
 
 </details>
 
-### 13.8 Extra-credit candidates
+### 15.8 Extra-credit candidates
 
 The standard "next idea" for each topic — one or two lines each, enough for an extra-credit box:
 
@@ -1340,60 +1579,7 @@ The standard "next idea" for each topic — one or two lines each, enough for an
 
 ---
 
-## 14. Lab Code to Know by Heart (Labs 5–7)
-
-"Lab implementations will be covered" applied to the midterm and almost certainly to the final. What we wrote ourselves (the TODOs) matters more than the provided code.
-
-### 14.1 Lab 5: binary trees, heap and BST
-
-- `calculateSize` = 1 + size(left) + size(right); `calculateHeight` = −1 for null, else 1 + max(heights).
-- Heap in `heapArray_`, **1-indexed**, `heapArray_[0]` unused, children 2i / 2i + 1, parent i/2.
-- `swimArray`: `while (index > 1 && a[index] > a[index/2])` swap and halve.
-- `sinkArray`: pick the larger child (`child < n && a[child] < a[child+1]`), stop when `a[index] >= a[child]`.
-- `deleteMaxArray`: save a[1], swap with the last, `pop_back`, sink(1).
-- `heapSort` (non-destructive): copy the array, delMax repeatedly, reverse → ascending.
-- `arrayToTreeHelper(i)`: null if i > size, else node(a[i]) with children built from 2i and 2i + 1.
-- `findHeap`: prune when `item > node->item` (everything below is smaller in a max-heap); otherwise search both children — O(n) worst case, unlike a BST.
-- BST: `insertBST` ignores duplicates; `findBST` goes left/right by comparison; `bstSortHelper` = in-order traversal.
-
-### 14.2 Lab 6: Knight's Tour, BST vs LLRB
-
-- Warnsdorff's rule: score each legal move by the number of onward legal moves; take the **minimum** (greedy, no backtracking).
-- `ScoredMove::operator<`: by score, then row, then column (ties broken so keys are distinct).
-- Both trees receive the same scored moves; `findMin` = follow left links to the end.
-- LLRB code: [§9](#9-balanced-search-trees-2-3-trees-and-llrbs-sample-q9) (insert, rotateLeft, rotateRight, flipColors, root black after every insert).
-- Why the LLRB's average and max heights came out lower: the BST's shape depends on insertion order (scores often arrive nearly sorted → long paths), the LLRB's height is ≤ 2 lg n whatever the order. With at most 8 moves per step the difference is small in time — a design question could ask whether a min-heap (or a linear scan of 8 items) would be simpler: yes, findMin is all the AI needs.
-
-### 14.3 Lab 7: text generator, hash tables
-
-- `FreqList::add`: `++flist_[word]; ++totalFreq_;` (one lookup covers both cases). `get(p)`: empty → `""` (checked before the bounds check), p outside [0, 1) → `std::invalid_argument`, else walk the map accumulating counts until p × total < running sum.
-- `SeparateChaining`: buckets = ArrayList of linked lists; `insert` updates an existing key or adds at the head; `remove` unlinks; no tombstones, no resizing in the lab.
-- `LinearProbing`: slots EMPTY / OCCUPIED / DELETED; `find` stops only at EMPTY; `insert` remembers the **first free slot** (EMPTY or DELETED) while checking the key isn't further on, rehashes when `count + 1 > capacity × 0.5` (or no free slot), and `rehash` doubles and **re-inserts** occupied slots only (tombstones vanish).
-- `CuckooHash`: one table, two hash functions; `find` / `remove` check `hash1` then `hash2`; `insert` kicks occupants to their other index, at most `maxKick` times, then rehashes (double) and retries; load factor kept ≤ 0.5.
-- `operator[]` (all three): `find`; if missing, `insert(key, Value())` and return the new value.
-- `TextGenerator::enter(a, b, c)`: find the pair's FreqList, insert an empty one if missing, `add(c)`. `getNextWord(a, b)`: find the pair, `""` if missing, else `get(p)` with p uniform in [0, 1).
-
----
-
-## 15. Quick Reference and Last-Night Checklist
-
-| Structure / algorithm | Search | Insert | Delete | Notes |
-|---|---|---|---|---|
-| Sorted ArrayList | log n | n | n | binary search; shifting |
-| BST | n (avg log n) | n (avg log n) | n | sorted inserts → path |
-| LLRB | log n | log n | log n | height ≤ 2 lg n |
-| Binary heap | n (find any) | log n | log n (max) | max in O(1); build O(n) |
-| Separate chaining | n (avg 1) | n (avg 1) | n (avg 1) | α may be > 1 |
-| Linear / quadratic probing | n (avg 1) | n (avg 1) | n (avg 1) | α < 1, keep ≤ ½; tombstones |
-| Cuckoo hashing | **1** | n (amortized 1) | **1** | 2 nests; cycle → rehash |
-
-| Graph algorithm | Time | Space | Gives |
-|---|---|---|---|
-| DFS | V + E | V | reachability, a path, components |
-| BFS | V + E | V | fewest-edge paths (distTo) |
-| Dijkstra (binary heap) | E log V | V | weighted shortest paths, weights ≥ 0 |
-| Bellman-Ford | E · V | V | negative weights; detects negative cycles |
-| Adjacency matrix / lists | edge test 1 / degree; adj(v) V / degree | V² / V + E | |
+## 16. Last-Night Checklist
 
 Last night:
 
