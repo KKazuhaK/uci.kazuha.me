@@ -97,9 +97,10 @@ export function refresh(ta: HTMLTextAreaElement): void {
   if (g.textContent!.split("\n").length !== n) g.textContent = gutter(n);
 }
 
-/** Keys inside the editor: Tab / Shift+Tab indent, Enter keeps the indentation (one more level after "{"), Esc leaves. */
+/** Keys inside the editor, as in VS Code: brackets and quotes close themselves, Tab / Shift+Tab indent,
+ *  Enter keeps the indentation (one more level after an opening bracket or ":"), Esc leaves. */
 export function editorKey(e: KeyboardEvent, ta: HTMLTextAreaElement): void {
-  if (ta.readOnly || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (ta.readOnly || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
   const v = ta.value, s = ta.selectionStart, end = ta.selectionEnd;
   const lineStart = v.lastIndexOf("\n", s - 1) + 1;
   const put = (text: string, a: number, b: number, mode: SelectionMode = "end") => {
@@ -107,6 +108,41 @@ export function editorKey(e: KeyboardEvent, ta: HTMLTextAreaElement): void {
     ta.dispatchEvent(new Event("input", { bubbles: true }));
   };
   if (e.key === "Escape") { ta.blur(); return; }
+  // VS Code's bracket and quote behaviour: auto-close, wrap a selection, type over the
+  // closing character, delete an empty pair together.
+  const OPEN: Record<string, string> = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`" };
+  const CLOSE = new Set([")", "]", "}", '"', "'", "`"]);
+  const next = v.charAt(s), prev = v.charAt(s - 1);
+  if (Object.hasOwn(OPEN, e.key)) {
+    const close = OPEN[e.key]!;
+    const quote = close === e.key;
+    if (s !== end) {
+      e.preventDefault();
+      put(e.key + v.slice(s, end) + close, s, end, "end");
+      ta.setSelectionRange(s + 1, end + 1);
+      return;
+    }
+    if (quote && next === e.key) { e.preventDefault(); ta.setSelectionRange(s + 1, s + 1); return; }
+    // Close only before whitespace, the end, or a closing character; a quote not right after a word character.
+    const okNext = next === "" || /[\s)\]};,:]/.test(next);
+    const okPrev = !quote || !/[\w]/.test(prev);
+    if (okNext && okPrev) {
+      e.preventDefault();
+      put(e.key + close, s, end, "start");
+      ta.setSelectionRange(s + 1, s + 1);
+      return;
+    }
+  }
+  if (CLOSE.has(e.key) && s === end && next === e.key) {
+    e.preventDefault();
+    ta.setSelectionRange(s + 1, s + 1);
+    return;
+  }
+  if (e.key === "Backspace" && s === end && s > 0 && Object.hasOwn(OPEN, prev) && OPEN[prev] === next) {
+    e.preventDefault();
+    put("", s - 1, s + 1);
+    return;
+  }
   if (e.key === "Tab") {
     e.preventDefault();
     if (s === end && !e.shiftKey) { put("    ", s, end); return; }
@@ -120,9 +156,9 @@ export function editorKey(e: KeyboardEvent, ta: HTMLTextAreaElement): void {
     e.preventDefault();
     const indent = /^[ \t]*/.exec(v.slice(lineStart, s))![0];
     const before = v.slice(lineStart, s).trimEnd();
-    const after = v.slice(end).match(/^[ \t]*\}/);
-    if (before.endsWith("{") && after) {
-      // {|} → {\n    |\n}
+    const after = v.slice(end).match(/^[ \t]*[}\])]/);
+    if (/[{[(]$/.test(before) && after) {
+      // {|} → {\n    |\n}  (also for [] and ())
       put("\n" + indent + "    " + "\n" + indent, s, end, "start");
       const caret = s + 1 + indent.length + 4;
       ta.setSelectionRange(caret, caret);

@@ -20,7 +20,7 @@ export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; s
 const T = {
   "en-US": {
     total: "questions", done: "answered", acc: "correct", stars: "starred",
-    submit: "Submit", next: "Next →", prev: "← Previous", skip: "Skip", star: "Star (S)", reveal: "Show the choices",
+    submit: "Submit", retry: "Edit and resubmit", next: "Next →", prev: "← Previous", skip: "Skip", star: "Star (S)", reveal: "Show the choices",
     recallPh: "Write your answer and the reason first, then show the choices…", mine: "Your answer", shortPh: "Type your answer…", codePh: (l: string) => `Write your ${langName(l)} code… (Tab indents, Esc leaves the box)`, codeReset: "Reset",
     right: "✓ Right", wrong: "✗ Not quite", answer: "Answer", model: "Model answer", why: "Why", review: "Review in the notes ↗",
     multi: "Select every correct choice.", choose: "— choose —", last: (ok: boolean, n: number) => `last time ${ok ? "✓" : "✗"} (${n}×)`,
@@ -35,7 +35,7 @@ const T = {
   },
   "zh-CN": {
     total: "题", done: "已做", acc: "正确率", stars: "星标",
-    submit: "提交", next: "下一题 →", prev: "← 上一题", skip: "跳过", star: "星标（S）", reveal: "显示选项",
+    submit: "提交", retry: "修改后重交", next: "下一题 →", prev: "← 上一题", skip: "跳过", star: "星标（S）", reveal: "显示选项",
     recallPh: "先写下自己的答案和理由，再显示选项…", mine: "你写的答案", shortPh: "写下你的答案…", codePh: (l: string) => `写下你的 ${langName(l)} 代码…（Tab 缩进，Esc 离开输入框）`, codeReset: "重置",
     right: "✓ 答对了", wrong: "✗ 不对", answer: "正确答案", model: "参考答案", why: "解析", review: "回笔记复习 ↗",
     multi: "多选题：选出全部正确项。", choose: "— 选择 —", last: (ok: boolean, n: number) => `上次${ok ? "✓" : "✗"}（${n} 次）`,
@@ -313,7 +313,7 @@ export function startBank(): void {
     }
 
     const acts = `<div class="bk-acts"><button type="button" class="bk-btn" data-act="prev"${cur ? "" : " disabled"}>${esc(L.prev)}</button>` +
-      (hide ? "" : submitted ? `<button type="button" class="bk-btn bk-pri" data-act="next">${esc(L.next)}</button>` : `<button type="button" class="bk-btn bk-pri" data-act="submit">${esc(L.submit)}</button>`) +
+      (hide ? "" : submitted ? `<button type="button" class="bk-btn bk-pri" data-act="next">${esc(L.next)}</button><button type="button" class="bk-btn" data-act="retry">${esc(L.retry)}</button>` : `<button type="button" class="bk-btn bk-pri" data-act="submit">${esc(L.submit)}</button>`) +
       (!submitted && !hide ? `<button type="button" class="bk-btn" data-act="skip">${esc(L.skip)}</button>` : "") + `</div>`;
     // The buttons sit right under the answer, above the feedback, so Submit and
     // Next are in the same spot (feedback appears below them, not above).
@@ -456,6 +456,12 @@ export function startBank(): void {
     else if (b.dataset["starId"] != null) { const id = b.dataset["starId"]!; S.star[id] = !S.star[id]; save(); stats(); b.setAttribute("aria-pressed", String(!!S.star[id])); grid(); }
     else if (b.dataset["kind"] != null && b.closest("[data-kind-seg]")) { S.set.kind = b.dataset["kind"] as Settings["kind"]; syncControls(); save(); cur = 0; rerender(); }
     else if (act === "submit") submit();
+    else if (act === "retry" && x) {
+      // Keep the answer, unlock it, and grade the next submit as a new attempt.
+      submitted = false; aiNote = ""; marked = false; showModel = false; attemptNo++;
+      render();
+      card!.querySelector<HTMLElement>("textarea[data-short], .bk-opts input:not(:disabled), select[data-row]")?.focus();
+    }
     else if (act === "next" || act === "skip") go(cur + 1);
     else if (act === "prev") go(cur - 1);
     else if (act === "reveal") { revealed = true; render(); }
