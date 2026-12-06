@@ -14,6 +14,17 @@
   /* ---------- helpers ---------- */
   var pageContextTruncated = false;
 
+  // Sign-in from /tools/ask-ai/ (SSO), if still valid; the worker uses it to pick
+  // the model for the site owner. Visitors without one are unaffected.
+  function readAskAiToken() {
+    try {
+      var tok = localStorage.getItem("kazuha_chat_token");
+      if (!tok) return null;
+      var p = JSON.parse(atob(tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      return p.exp && p.exp > Date.now() / 1000 ? tok : null;
+    } catch (e) { return null; }
+  }
+
   function getPageContext() {
     var el =
       document.querySelector(".markdown-body") ||
@@ -852,14 +863,15 @@
     var katexLoading = false;
 
     try {
+      var askAiToken = readAskAiToken();
       var res = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify(Object.assign({
           mode: "page",
           context: getPageContext(),
           messages: chatHistory,
-        }),
+        }, askAiToken ? { token: askAiToken } : {})),
       });
 
       if (!res.ok) {

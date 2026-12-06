@@ -15,7 +15,20 @@ type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; se
 type Pick = number | number[] | (number | null)[] | string | null;
 
 /** What an AI grader endpoint receives (POST, JSON) and must answer. See docs/question-banks.md. */
-export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string; aiModel?: string /* Workers AI model id; the bank's grader.ai.model or the question's answer.aiModel */ }
+export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string; aiModel?: string /* Workers AI model id; the bank's grader.ai.model or the question's answer.aiModel */; token?: string /* Ask AI sign-in, only sent to ASK_AI_WORKER_ORIGIN */ }
+
+// The Ask AI worker. The site owner's Ask AI sign-in (SSO token from /tools/ask-ai/)
+// goes with grade requests to it, never to another grader endpoint.
+const ASK_AI_WORKER_ORIGIN = "https://ics-uci-edu-ask-ai.cf-worker.kazuha.org";
+function readAskAiToken(endpoint: string): string | undefined {
+  try {
+    if (new URL(endpoint).origin !== ASK_AI_WORKER_ORIGIN) return undefined;
+    const tok = localStorage.getItem("kazuha_chat_token");
+    if (!tok) return undefined;
+    const p = JSON.parse(atob(tok.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/"))) as { exp?: number };
+    return p.exp && p.exp > Date.now() / 1000 ? tok : undefined;
+  } catch { return undefined; }
+}
 export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number; feedback?: string }
 
 const T = {
@@ -475,6 +488,8 @@ export function startBank(): void {
       if (el) el.textContent = t().aiWait(Math.floor((Date.now() - st.aiStart) / 1000));
     }, 1000);
     const req: GradeRequest = { bank: B.id, id: x.id, lang: ui(), question: x.plain, model: x.modelPlain, keywords: x.keywords, answer, ...(x.answerCode ? { answerCode: x.answerCode } : {}), ...(B.grader.instructions ? { instructions: B.grader.instructions } : {}), ...(x.rubric ? { rubric: x.rubric } : {}), ...(aiModel ? { aiModel } : {}) };
+    const askAiToken = readAskAiToken(B.grader.ai);
+    if (askAiToken) req.token = askAiToken;
     let note = "";
     try {
       const r = await fetch(B.grader.ai, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(req) });

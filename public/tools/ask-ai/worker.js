@@ -8,6 +8,8 @@
 //   AZURE_CLIENT_SECRET- Entra ID app registration client secret (encrypt it)
 //   AZURE_TENANT_ID    - Entra ID tenant ID
 //   JWT_SECRET         - random string for signing JWTs (encrypt it)
+//   OPENCODE_API_KEY   - OpenCode Go key (encrypt it); optional, see "OpenCode Go" below
+//   OPENCODE_GO_OWNER_IDS - comma-separated SSO `sub` ids whose requests use OpenCode Go
 //
 // Bindings (Dashboard → Worker → Settings → Bindings):
 //   AI                 - Workers AI binding (Add binding → Workers AI, name "AI")
@@ -29,6 +31,146 @@ const AI_VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 // the UI only shows "Thinking" until the first answer token. Set false for
 // faster answers with no thinking phase.
 const AI_THINKING = true;
+
+// --- OpenCode Go (site owner only) ---
+// Requests signed in through SSO as one of OPENCODE_GO_OWNER_IDS (chat page, page
+// widget and /grade) use DeepSeek V4.1 Flash on the owner's OpenCode Go subscription instead
+// of Workers AI. Go's terms allow only the subscriber's own use, so access-code
+// users and visitors never get it. Any Go failure (limit reached, outage) falls
+// back to Workers AI. Images stay on AI_VISION_MODEL.
+// In the OpenCode workspace's privacy settings, Regions must include "Global"
+// (DeepSeek's requirement), or every request fails over to Workers AI.
+const OPENCODE_GO_ENDPOINT   = "https://opencode.ai/inference/go/openai/v1/chat/completions";
+const OPENCODE_GO_MODEL      = "deepseek-v4.1-flash";
+const OPENCODE_GO_USER_AGENT = "kzh-site/1.0"; // Go asks clients for their own user agent
+
+// How long Go may take to the first answer token (chat; reasoning comes first)
+// or to the whole reply (grade) before the request falls back to Workers AI.
+const OPENCODE_GO_TIMEOUT_MS = 90_000;
+
+// The verified JWT payload when its `sub` is in OPENCODE_GO_OWNER_IDS and a Go key
+// is set; otherwise null (bad or expired tokens included). Matched on `sub`, not
+// email: Entra's email / preferred_username claims are mutable and can be
+// unverified, so they must not decide who gets the paid plan.
+async function verifyOpenCodeGoOwner(token, env) {
+  if (typeof token !== "string" || !token || !env.OPENCODE_API_KEY || !env.JWT_SECRET) return null;
+  let payload = null;
+  try { payload = await verifyJWT(token, env.JWT_SECRET); } catch { return null; }
+  const ownerIds = String(env.OPENCODE_GO_OWNER_IDS || "").split(",").map(s => s.trim()).filter(Boolean);
+  return payload && typeof payload.sub === "string" && ownerIds.includes(payload.sub) ? payload : null;
+}
+
+// Stable id for one conversation (Go wants one per conversation, for routing and
+// prompt caching): a hash, so nothing readable leaves the Worker.
+async function openCodeGoSessionId(...parts) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts.join("\n")));
+  return "kzh-" + [...new Uint8Array(digest)].slice(0, 16).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// The text parts of a chat message's content (no image / PDF data URLs).
+function messageText(content) {
+  if (typeof content === "string") return content;
+  return Array.isArray(content) ? content.filter(p => p && p.type === "text").map(p => p.text || "").join("\n") : "";
+}
+
+// POST to Go; the Response when it is 2xx, else null (the caller falls back).
+async function requestOpenCodeGo(env, sessionId, body, signal) {
+  try {
+    const res = await fetch(OPENCODE_GO_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.OPENCODE_API_KEY}`,
+        "Content-Type": "application/json",
+        "User-Agent": OPENCODE_GO_USER_AGENT,
+        "x-opencode-session": sessionId,
+      },
+      body: JSON.stringify({ model: OPENCODE_GO_MODEL, ...body }),
+      signal,
+    });
+    if (res.ok) return res;
+    console.log("OpenCode Go", res.status, (await res.text().catch(() => "")).slice(0, 300));
+  } catch (err) {
+    console.log("OpenCode Go", String(err && err.message || err));
+  }
+  return null;
+}
+
+// Answer text deltas of an OpenAI-style SSE body. Accepts "data:" with or without
+// the space; throws on an in-stream error event; reasoning deltas are skipped.
+async function* openCodeGoDeltas(body) {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      buf += done ? decoder.decode() : decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = done ? "" : lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (data === "[DONE]") return;
+        let event;
+        try { event = JSON.parse(data); } catch { continue; }
+        if (event && event.error) throw new Error("stream error " + JSON.stringify(event.error).slice(0, 300));
+        const delta = event && event.choices && event.choices[0] && event.choices[0].delta;
+        if (delta && typeof delta.content === "string" && delta.content) yield delta.content;
+      }
+      if (done) return;
+    }
+  } finally {
+    reader.cancel().catch(() => {});
+  }
+}
+
+// Streams a chat reply from Go in the frontends' SSE shape (see toOpenAiSse), or
+// returns null when Go fails, times out or ends before the first answer token,
+// so the caller can still fall back. A failure after that ends the reply early.
+async function openCodeGoChatStream(env, sessionId, body) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), OPENCODE_GO_TIMEOUT_MS);
+  const res = await requestOpenCodeGo(env, sessionId, { ...body, stream: true }, abort.signal);
+  if (!res || !res.body) { clearTimeout(timer); return null; }
+  const deltas = openCodeGoDeltas(res.body);
+  let first;
+  try { first = await deltas.next(); } catch (err) { first = null; console.log("OpenCode Go", String(err && err.message || err)); }
+  clearTimeout(timer);
+  if (!first || first.done) { await deltas.return().catch(() => {}); return null; }
+
+  const enc = new TextEncoder();
+  const frame = text => enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`);
+  const end = c => { c.enqueue(enc.encode("data: [DONE]\n\n")); c.close(); };
+  return new ReadableStream({
+    start(c) { c.enqueue(frame(first.value)); },
+    async pull(c) {
+      try {
+        const next = await deltas.next();
+        if (next.done) end(c); else c.enqueue(frame(next.value));
+      } catch (err) {
+        console.log("OpenCode Go", String(err && err.message || err));
+        end(c);
+      }
+    },
+    cancel() { return deltas.return().catch(() => {}); },
+  });
+}
+
+// One grade from Go, or null (the caller grades on Workers AI instead).
+async function openCodeGoGrade(env, sessionId, messages) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), OPENCODE_GO_TIMEOUT_MS);
+  try {
+    // Room for reasoning before the JSON.
+    const res = await requestOpenCodeGo(env, sessionId, { messages, max_tokens: 4096, temperature: 0.2 }, abort.signal);
+    return res ? parseGrade(aiText(await res.json())) : null;
+  } catch (err) {
+    console.log("OpenCode Go", String(err && err.message || err));
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 // Page widget only: stay on-topic and never name the model or provider.
 const SCOPE_RULES = `- Only help with questions about this website: the current page, Kazuha's course notes, demos and tools, Kazuha (the site owner), and the course topics those notes cover. For anything unrelated, politely decline in one sentence and suggest what you can help with on this site.
@@ -343,8 +485,18 @@ async function handleGrade(request, env, origin, url) {
       { headers: corsHeaders(origin) });
   }
 
+  // The site owner's grades go to OpenCode Go (whatever model the bank picks) and
+  // skip the per-IP limit, which only protects the Workers AI quota.
+  const owner = await verifyOpenCodeGoOwner(body.token, env);
+  if (owner) {
+    const sessionId = await openCodeGoSessionId("grade", owner.sub, String(body.bank), String(body.id));
+    const grade = await openCodeGoGrade(env, sessionId, gradePrompt(g));
+    if (grade) return Response.json(grade, { headers: corsHeaders(origin) });
+    // No usable grade from Go: grade on Workers AI below.
+  }
+
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const wait = await gradeLimit(ip);
+  const wait = owner ? 0 : await gradeLimit(ip);
   if (wait) {
     return new Response(JSON.stringify({
       error: zh ? `批改太频繁了，请 ${Math.ceil(wait / 60)} 分钟后再试。` : `Too many checks. Try again in ${Math.ceil(wait / 60)} min.`,
@@ -703,11 +855,30 @@ ${truncatedContext}
       return { role: msg.role, content: parts };
     }));
 
+    const hasImage = cleaned.some(m => Array.isArray(m.content) && m.content.some(p => p.type === "image_url"));
+    const fullMessages = systemPrompt ? [{ role: "system", content: systemPrompt }, ...cleaned] : cleaned;
+
+    // The site owner (SSO) gets OpenCode Go for text; on any Go failure, Workers AI below.
+    const owner = hasImage ? null : await verifyOpenCodeGoOwner(token, env);
+    if (owner) {
+      // One conversation = same owner, mode, page and first question.
+      const firstUser = messages.find(m => m && m.role === "user");
+      const sessionId = await openCodeGoSessionId("chat", owner.sub, mode === "chat" ? "chat" : "page",
+        mode === "chat" ? "" : String(context || "").slice(0, 2000),
+        firstUser ? messageText(firstUser.content).slice(0, 2000) : "");
+      const stream = await openCodeGoChatStream(env, sessionId, { messages: fullMessages, max_tokens: 6144 });
+      if (stream) {
+        return new Response(stream, {
+          status: 200,
+          headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...corsHeaders(origin) },
+        });
+      }
+    }
+
     let aiStream;
     try {
-      const hasImage = cleaned.some(m => Array.isArray(m.content) && m.content.some(p => p.type === "image_url"));
       const input = {
-        messages: systemPrompt ? [{ role: "system", content: systemPrompt }, ...cleaned] : cleaned,
+        messages: fullMessages,
         stream: true,
         // Reasoning tokens count against max_tokens, so leave room for the answer.
         max_tokens: AI_THINKING && !hasImage ? 6144 : 2048,
