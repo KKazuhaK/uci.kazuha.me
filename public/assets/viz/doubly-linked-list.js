@@ -198,7 +198,7 @@ const STYLE = `
 .vz-dll-row { display: flex; align-items: flex-start; gap: 0.1rem; }
 .vz-dll-node { display: flex; flex-direction: column; align-items: center; }
 .vz-dll-box { display: flex; border: 1.5px solid var(--vz-border); border-radius: 0.55rem; background: var(--vz-surface); overflow: hidden;
-	transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+	transition: background-color var(--vz-t, 0.25s), border-color var(--vz-t, 0.25s), color var(--vz-t, 0.25s); }
 .vz-dll-box span { padding: 0.45rem 0.4rem; display: grid; place-items: center; }
 .vz-dll-box .vz-dll-item { padding: 0.45rem 0.6rem; font-weight: 600; white-space: nowrap; border-left: 1.5px solid var(--vz-border); border-right: 1.5px solid var(--vz-border); }
 .vz-dll-box .vz-dll-p { color: var(--vz-muted); font-size: 0.8rem; }

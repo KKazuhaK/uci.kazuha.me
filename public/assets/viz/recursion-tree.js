@@ -258,7 +258,7 @@ const CSS = `
 .vz-rt-wrap { overflow-x: auto; }
 .vz-rt { width: 100%; height: auto; display: block; font-family: "Consolas", "Menlo", monospace; }
 .vz-rt .rt-edge { stroke: var(--vz-muted); stroke-width: 1.2; fill: none; }
-.vz-rt .rt-node rect { fill: var(--vz-surface); stroke: var(--vz-border); stroke-width: 1.5; transition: fill .25s, stroke .25s; }
+.vz-rt .rt-node rect { fill: var(--vz-surface); stroke: var(--vz-border); stroke-width: 1.5; transition: fill var(--vz-t, .25s), stroke var(--vz-t, .25s); }
 .vz-rt .rt-node text { fill: var(--vz-ink); font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 .vz-rt .rt-node.is-done rect { fill: var(--vz-sorted-bg); stroke: var(--vz-sorted-bd); }
 .vz-rt .rt-node.is-done text { fill: var(--vz-sorted-fg); }

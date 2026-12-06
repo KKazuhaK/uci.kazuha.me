@@ -317,7 +317,7 @@ const CSS = `
 .vz-ht-idx.is-cmp { border-color: var(--vz-cmp-bd); box-shadow: 0 0 0 2px var(--vz-cmp-bd); color: var(--vz-ink); }
 .vz-ht-arrow { color: var(--vz-muted); font-size: 0.9rem; }
 .vz-ht-null { color: var(--vz-muted); font-size: 0.75rem; }
-.vz-ht-node { min-width: 2.9rem; height: 2.1rem; padding: 0 0.4rem; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--vz-border); border-radius: 0.4rem; background: var(--vz-surface); font-weight: 600; font-size: 0.85rem; white-space: nowrap; transition: background .3s, border-color .3s; }
+.vz-ht-node { min-width: 2.9rem; height: 2.1rem; padding: 0 0.4rem; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--vz-border); border-radius: 0.4rem; background: var(--vz-surface); font-weight: 600; font-size: 0.85rem; white-space: nowrap; transition: background var(--vz-t, .3s), border-color var(--vz-t, .3s); }
 .vz-ht-node.is-cmp { border-color: var(--vz-cmp-bd); box-shadow: 0 0 0 2px var(--vz-cmp-bd); background: var(--vz-cmp-bg); }
 .vz-ht-node.is-swap { background: var(--vz-swap-bg); color: var(--vz-swap-fg); border-color: var(--vz-swap-bd); }
 .vz-ht-node.is-sorted { background: var(--vz-sorted-bg); color: var(--vz-sorted-fg); border-color: var(--vz-sorted-bd); }

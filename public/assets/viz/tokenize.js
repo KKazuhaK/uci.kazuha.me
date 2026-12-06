@@ -183,7 +183,7 @@ const STYLE = `
 .vz-tk { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
 .vz-tk-chars { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.18rem; font: 0.92rem "Consolas", "Menlo", monospace; }
 .vz-tk-ch { min-width: 1.15rem; padding: 0.2rem 0.1rem; text-align: center; border: 1.5px solid var(--vz-border); border-radius: 0.3rem; background: var(--vz-surface);
-	transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+	transition: background-color var(--vz-t, 0.2s), border-color var(--vz-t, 0.2s), color var(--vz-t, 0.2s); }
 .vz-tk-ch.is-space { color: var(--vz-muted); }
 .vz-tk-ch.is-unread { opacity: 0.55; }
 .vz-tk-ch.is-sep { color: var(--vz-muted); opacity: 0.6; }

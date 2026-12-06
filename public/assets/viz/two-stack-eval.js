@@ -159,7 +159,7 @@ const STYLE = `
 .vz-ev-col { display: flex; flex-direction: column; align-items: stretch; min-width: 5rem; }
 .vz-ev-cap { color: var(--vz-muted); font-size: 0.78rem; text-align: center; margin-bottom: 0.3rem; }
 .vz-ev-cell { margin-top: 0.3rem; padding: 0.35rem 0.6rem; text-align: center; border: 1.5px solid var(--vz-border); border-radius: 0.5rem; background: var(--vz-surface); font-weight: 600;
-	transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+	transition: background-color var(--vz-t, 0.25s), border-color var(--vz-t, 0.25s), color var(--vz-t, 0.25s); }
 .vz-ev-cell.is-sorted { background: var(--vz-sorted-bg); color: var(--vz-sorted-fg); border-color: var(--vz-sorted-bd); }
 .vz-ev-cell.is-swap { background: var(--vz-swap-bg); color: var(--vz-swap-fg); border-color: var(--vz-swap-bd); border-style: dashed; }
 .vz-ev-base { margin-top: 0.3rem; border-top: 2px solid var(--vz-muted); color: var(--vz-muted); font: 0.72rem "Consolas", "Menlo", monospace; text-align: center; padding-top: 0.15rem; }

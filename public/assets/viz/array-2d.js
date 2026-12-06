@@ -93,7 +93,7 @@ const STYLE = `
 .vz-a2-blocks { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
 .vz-a2-grid { display: grid; gap: 0.25rem; }
 .vz-a2-c { min-width: 2.6rem; padding: 0.3rem 0.2rem; text-align: center; border: 1.5px solid var(--vz-border); border-radius: 0.4rem; background: var(--vz-surface);
-	font: 0.72rem "Consolas", "Menlo", monospace; color: var(--vz-muted); transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+	font: 0.72rem "Consolas", "Menlo", monospace; color: var(--vz-muted); transition: background-color var(--vz-t, 0.2s), border-color var(--vz-t, 0.2s), color var(--vz-t, 0.2s); }
 .vz-a2-c.is-done { background: var(--vz-sorted-bg); border-color: var(--vz-sorted-bd); color: var(--vz-sorted-fg); }
 .vz-a2-c.is-cur { background: var(--vz-min-bg); border-color: var(--vz-min-bd); color: var(--vz-min-fg); font-weight: 600; }
 .vz-a2-flat { display: flex; flex-wrap: wrap; gap: 0.15rem; justify-content: center; max-width: 48rem; }

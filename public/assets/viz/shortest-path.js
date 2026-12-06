@@ -311,7 +311,7 @@ const STYLE = `
 .vz-sp .sp-edge.is-path { stroke: var(--vz-sorted-fg); stroke-width: 4.5; }
 .vz-sp .sp-w { fill: var(--vz-ink); font: 600 12px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--vz-surface); stroke-width: 4px; }
 .vz-sp .sp-w.is-neg { fill: var(--vz-red, #c0392b); }
-.vz-sp .sp-node circle { fill: var(--vz-surface); stroke: var(--vz-ink); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.vz-sp .sp-node circle { fill: var(--vz-surface); stroke: var(--vz-ink); stroke-width: 1.5; transition: fill var(--vz-t, .3s), stroke var(--vz-t, .3s); }
 .vz-sp .sp-node.is-swap circle { fill: var(--vz-swap-bg); stroke: var(--vz-swap-bd); stroke-width: 2.5; }
 .vz-sp .sp-node.is-sorted circle { fill: var(--vz-sorted-bg); stroke: var(--vz-sorted-bd); stroke-width: 2; }
 .vz-sp .sp-node.is-new circle { fill: var(--vz-min-bg); stroke: var(--vz-min-bd); stroke-width: 3; }

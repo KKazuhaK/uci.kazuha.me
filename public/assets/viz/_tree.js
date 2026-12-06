@@ -37,18 +37,24 @@ export const ROW_H = 62;
 const PAD = 28;
 const MOVE_MS = 450;
 
+// The player's motion budget for this step (see motionFor in _player.js), capped at `base`.
+function motionMs(host, base) {
+	const v = host.dataset ? host.dataset.vzMotion : undefined;
+	return v === undefined || v === "" ? base : Math.min(base, Number(v));
+}
+
 const CSS = `
 .vz-tree-wrap { overflow-x: auto; }
 .vz-tree { display: block; margin: 0 auto; font-family: "Consolas", "Menlo", monospace; overflow: visible; }
-.vz-te { stroke: var(--vz-muted); stroke-width: 1.4; fill: none; transition: stroke .3s, stroke-width .3s, opacity .3s; }
+.vz-te { stroke: var(--vz-muted); stroke-width: 1.4; fill: none; transition: stroke var(--vz-t, .3s), stroke-width var(--vz-t, .3s), opacity var(--vz-t, .3s); }
 .vz-te.is-path { stroke: var(--vz-swap-bd); stroke-width: 3.5; }
 .vz-te.is-active { stroke: var(--vz-cmp-bd); stroke-width: 3; }
 .vz-te.is-dashed { stroke-dasharray: 4 3; }
 .vz-te.is-red { stroke: #d1453b; stroke-width: 5; }
 .vz-te.is-glue { stroke: var(--vz-border); stroke-width: 7; stroke-linecap: round; opacity: .55; }
-.vz-tn { transition: opacity .3s; }
-.vz-tn circle { fill: var(--vz-surface); stroke: var(--vz-border); stroke-width: 1.6; transition: fill .3s, stroke .3s, stroke-width .3s; }
-.vz-tn text { fill: var(--vz-ink); font-weight: 600; text-anchor: middle; dominant-baseline: central; font-size: 15px; transition: fill .3s; }
+.vz-tn { transition: opacity var(--vz-t, .3s); }
+.vz-tn circle { fill: var(--vz-surface); stroke: var(--vz-border); stroke-width: 1.6; transition: fill var(--vz-t, .3s), stroke var(--vz-t, .3s), stroke-width var(--vz-t, .3s); }
+.vz-tn text { fill: var(--vz-ink); font-weight: 600; text-anchor: middle; dominant-baseline: central; font-size: 15px; transition: fill var(--vz-t, .3s); }
 .vz-tn .vz-tn-val { fill: var(--vz-blue); font-size: 10px; font-weight: 700; text-anchor: start; }
 .vz-tn .vz-tn-badge { fill: var(--vz-blue); font-size: 10px; font-weight: 700; text-anchor: end; }
 .vz-tn.is-cmp circle { fill: var(--vz-cmp-bg); stroke: var(--vz-cmp-bd); stroke-width: 3; }
@@ -62,7 +68,7 @@ const CSS = `
 .vz-tn.is-ghost circle { stroke-dasharray: 4 3; fill: none; }
 .vz-tn.is-ghost text, .vz-tn.is-dim text { fill: var(--vz-muted); }
 .vz-tn.is-dim circle { stroke-dasharray: 2 3; }
-.vz-tn .vz-tn-val, .vz-tn .vz-tn-badge { transition: fill .3s; }
+.vz-tn .vz-tn-val, .vz-tn .vz-tn-badge { transition: fill var(--vz-t, .3s); }
 .vz-tn.is-rbred circle { fill: #d1453b; }
 .vz-tn.is-rbblack circle { fill: #2b3445; }
 .vz-tn.is-rbred:not(.is-cmp):not(.is-swap) circle { stroke: #a8322a; }
@@ -71,7 +77,7 @@ const CSS = `
 .viz-legend .vz-swatch.is-rbred { background: #d1453b; border-color: #a8322a; border-radius: 50%; }
 .viz-legend .vz-swatch.is-rbchanged { background: none; border: 2.5px solid var(--vz-swap-bd); border-radius: 50%; }
 .viz-legend .vz-swatch.is-rbblack { background: #2b3445; border-color: #1b2230; border-radius: 50%; }
-.vz-tn-tag { transition: opacity .3s; }
+.vz-tn-tag { transition: opacity var(--vz-t, .3s); }
 .vz-tn-tag rect { fill: var(--vz-blue); }
 .vz-tn-tag line { stroke: var(--vz-blue); stroke-width: 1.6; }
 .vz-tree .vz-tn .vz-tn-tag text { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
@@ -119,6 +125,8 @@ export function heapPlace(i, depth) {
 }
 
 function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+// For a glide that interrupts one still running: starts at speed, no stop-and-go.
+function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
 
 // Edge endpoints cut back by the node radius, so lines stop at the circles
 // (node fills are translucent in dark mode).
@@ -197,10 +205,10 @@ function createView(host) {
 		n.g.setAttribute("transform", "translate(" + n.cur.x + "," + n.cur.y + ")");
 	}
 
-	function tick(start) {
+	function tick(start, dur, easing) {
 		cancelAnimationFrame(raf);
 		const step = function(now) {
-			const t = Math.min(1, (now - start) / MOVE_MS), k = ease(t);
+			const t = Math.min(1, (now - start) / dur), k = easing(t);
 			nodes.forEach(function(n) {
 				if (!n.from) return;
 				// bow: perpendicular offset, largest half-way
@@ -225,7 +233,17 @@ function createView(host) {
 		empty.setAttribute("x", W / 2); empty.setAttribute("y", H / 2);
 		empty.textContent = list.length ? "" : (view.empty || "");
 
-		const animate = !first && !reducedMotion();
+		const dur = motionMs(host, MOVE_MS);
+		const animate = !first && !reducedMotion() && dur > 0;
+		// Was anything still gliding from the last step?
+		let wasMoving = false;
+		nodes.forEach(function(n) { if (n.from) wasMoving = true; });
+		if (!animate && wasMoving) {
+			// No time to move this step: land every glide now.
+			cancelAnimationFrame(raf);
+			nodes.forEach(function(n) { if (n.from) { n.cur = n.to; n.from = null; placeNode(n); } });
+			wasMoving = false;
+		}
 		const seen = new Set();
 		const retargeted = new Set();
 		let moving = false;
@@ -263,13 +281,15 @@ function createView(host) {
 			n.g.setAttribute("class", "vz-tn" + roleClasses(d.role) + (d.dashed ? " is-dashed" : "") + (n.g.classList.contains("is-entering") ? " is-entering" : ""));
 			if (n.cur.x !== to.x || n.cur.y !== to.y) {
 				if (animate) {
+					const inFlight = !!n.from;
 					n.from = { x: n.cur.x, y: n.cur.y };
 					n.to = to;
 					// Two nodes trading places (a heap exchange) bow to opposite sides so
 					// they don't run through each other: perpendicular, signed by direction.
 					const dx = to.x - n.from.x, dy = to.y - n.from.y, len = Math.hypot(dx, dy) || 1;
 					// (-dy, dx) already points the other way for the node going the other way.
-					n.bowX = -dy / len * 14; n.bowY = dx / len * 14;
+					// A node redirected mid-glide goes straight, or its path kinks.
+					n.bowX = inFlight ? 0 : -dy / len * 14; n.bowY = inFlight ? 0 : dx / len * 14;
 					retargeted.add(id);
 					moving = true;
 				} else {
@@ -283,7 +303,7 @@ function createView(host) {
 				n.leaving = true;
 				if (n.from) { n.from = null; placeNode(n); } // fade out where it is, no jump back
 				n.g.classList.add("is-leaving");
-				n.leaveTimer = setTimeout(function() { n.g.remove(); nodes.delete(id); }, 320);
+				n.leaveTimer = setTimeout(function() { n.g.remove(); nodes.delete(id); }, dur);
 			} else {
 				n.g.remove(); nodes.delete(id);
 			}
@@ -313,7 +333,7 @@ function createView(host) {
 			if (animate) {
 				e.leaving = true;
 				e.line.classList.add("is-leaving");
-				e.leaveTimer = setTimeout(function() { e.line.remove(); edges.delete(k); }, 320);
+				e.leaveTimer = setTimeout(function() { e.line.remove(); edges.delete(k); }, dur);
 			} else {
 				e.line.remove(); edges.delete(k);
 			}
@@ -326,7 +346,7 @@ function createView(host) {
 				if (n.from && !retargeted.has(id)) { n.from = { x: n.cur.x, y: n.cur.y }; n.bowX = 0; n.bowY = 0; }
 			});
 			placeEdges();
-			tick(performance.now());
+			tick(performance.now(), dur, wasMoving ? easeOut : ease);
 		} else {
 			// Nothing new to move: a glide still running from the last frame (fast
 			// Play) carries on to its end.

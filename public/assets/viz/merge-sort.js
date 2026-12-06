@@ -342,7 +342,7 @@ const STYLE = `
 .vz-cell.is-empty { color: transparent; border-style: dashed; }
 .vz-mt { display: grid; gap: 0.55rem 0; justify-content: center; justify-content: safe center; overflow-x: auto; }
 .vz-mt-idx { text-align: center; color: var(--vz-muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
-.vz-mt-node { display: flex; gap: 0.2rem; padding: 0.2rem; margin: 0 0.15rem; border: 1.5px solid transparent; border-radius: 0.7rem; transition: opacity 0.25s, border-color 0.25s; }
+.vz-mt-node { display: flex; gap: 0.2rem; padding: 0.2rem; margin: 0 0.15rem; border: 1.5px solid transparent; border-radius: 0.7rem; transition: opacity var(--vz-t, 0.25s), border-color var(--vz-t, 0.25s); }
 .vz-mt-node.is-hidden { visibility: hidden; }
 .vz-mt-node.is-cur { border-color: var(--vz-min-bd); background: var(--vz-min-bg); }
 .vz-mt-node.is-faded { opacity: 0.45; }

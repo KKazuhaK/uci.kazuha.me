@@ -197,7 +197,7 @@ const STYLE = `
 .vz-st-cap { color: var(--vz-muted); font-size: 0.78rem; text-align: center; margin-bottom: 0.3rem; }
 .vz-st-cell { display: flex; justify-content: space-between; gap: 0.6rem; align-items: center; padding: 0.38rem 0.7rem; margin-top: 0.3rem;
 	border: 1.5px solid var(--vz-border); border-radius: 0.5rem; background: var(--vz-surface); font-weight: 600;
-	transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+	transition: background-color var(--vz-t, 0.25s), border-color var(--vz-t, 0.25s), color var(--vz-t, 0.25s); }
 .vz-st-cell small { color: var(--vz-muted); font-weight: 400; font: 0.72rem "Consolas", "Menlo", monospace; }
 .vz-st-cell.is-sorted { background: var(--vz-sorted-bg); color: var(--vz-sorted-fg); border-color: var(--vz-sorted-bd); }
 .vz-st-cell.is-min { background: var(--vz-min-bg); color: var(--vz-min-fg); border-color: var(--vz-min-bd); }

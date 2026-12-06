@@ -21,6 +21,12 @@
 
 const MOVE_MS = 450;
 
+// The player's motion budget for this step (see motionFor in _player.js), capped at `base`.
+function motionMs(host, base) {
+	const v = host.dataset ? host.dataset.vzMotion : undefined;
+	return v === undefined || v === "" ? base : Math.min(base, Number(v));
+}
+
 const CSS = `
 .vz-arr { display: flex; flex-direction: column; gap: 0.3rem; align-items: stretch; }
 .vz-arr + .vz-arr, .vz-tree-wrap + .vz-arr, .vz-arr + .vz-tree-wrap { margin-top: 0.9rem; }
@@ -79,6 +85,7 @@ function createView(host) {
 	ptrRow.className = "vz-row vz-arr-ptrs";
 	root.append(caption, row, idxRow, ptrRow);
 	host.appendChild(root);
+	const stageEl = host;
 
 	const cols = new Map(); // id → { col, cell, anim }
 	let first = true;
@@ -93,7 +100,11 @@ function createView(host) {
 		const n = cells.length;
 		caption.textContent = view.caption || "";
 		caption.style.display = view.caption ? "" : "none";
-		const animate = !first && !reducedMotion();
+		const dur = motionMs(stageEl, MOVE_MS);
+		const animate = !first && !reducedMotion() && dur > 0;
+		// No time to move this step: drop glides still running, or a cell would
+		// finish an old glide relative to its new slot.
+		if (!animate) cols.forEach(function(c) { if (c.anim) { c.anim.cancel(); c.anim = null; } });
 
 		// FLIP: each element's slot, and where its cell is on screen (mid-glide, if a
 		// glide from the last frame is still running)…
@@ -160,7 +171,7 @@ function createView(host) {
 			cols.forEach(function(c, id) {
 				const now = c.col.getBoundingClientRect().left;
 				if (c.fresh) {
-					if (c.cell.animate) c.anim = c.cell.animate([{ opacity: 0, transform: "translateY(-10px) scale(0.92)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "ease-out" });
+					if (c.cell.animate) c.anim = c.cell.animate([{ opacity: 0, transform: "translateY(-10px) scale(0.92)" }, { opacity: 1, transform: "none" }], { duration: Math.min(320, dur), easing: "ease-out" });
 					return;
 				}
 				if (!slotBefore.has(id) || Math.abs(slotBefore.get(id) - now) <= 0.5) return;
@@ -170,13 +181,19 @@ function createView(host) {
 			const isSwap = moved.length === 2 && Math.abs(moved[0].slotDx + moved[1].slotDx) < 1;
 			moved.forEach(function(m) {
 				if (!m.c.cell.animate) return;
+				// Caught mid-glide: carry on from there at speed (ease-out, straight),
+				// instead of starting again from rest, which stutters on fast Play.
+				const inFlight = !!m.c.anim && m.c.anim.playState === "running";
 				if (m.c.anim) m.c.anim.cancel();
-				const lift = isSwap ? (m.slotDx > 0 ? -1 : 1) * 18 : 0;
-				m.c.anim = m.c.cell.animate([
+				const lift = isSwap && !inFlight ? (m.slotDx > 0 ? -1 : 1) * 18 : 0;
+				m.c.anim = m.c.cell.animate(lift ? [
 					{ transform: "translate(" + m.dx + "px, 0)" },
 					{ transform: "translate(" + m.dx / 2 + "px, " + lift + "px)", offset: 0.5 },
 					{ transform: "none" }
-				], { duration: MOVE_MS, easing: "cubic-bezier(0.45, 0, 0.25, 1)" });
+				] : [
+					{ transform: "translate(" + m.dx + "px, 0)" },
+					{ transform: "none" }
+				], { duration: dur, easing: inFlight ? "cubic-bezier(0.2, 0.6, 0.35, 1)" : "cubic-bezier(0.45, 0, 0.25, 1)" });
 			});
 		}
 		cols.forEach(function(c) { c.fresh = false; });

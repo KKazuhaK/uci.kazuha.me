@@ -261,7 +261,7 @@ const STYLE = `
 .vz-cf-rest { color: var(--vz-min-fg); font-weight: 400; white-space: nowrap; }
 .vz-cf-pages { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .vz-cf-page { font: 0.76rem/1.2 "Consolas", "Menlo", monospace; padding: 0.18rem 0.4rem; border: 1px dashed var(--vz-border); border-radius: 0.4rem; color: var(--vz-muted); overflow-wrap: anywhere;
-	transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+	transition: background-color var(--vz-t, 0.25s), border-color var(--vz-t, 0.25s), color var(--vz-t, 0.25s); }
 .vz-cf-page.is-cmp { border: 1.5px solid var(--vz-cmp-bd); background: var(--vz-cmp-bg); color: var(--vz-ink); }
 .vz-cf-page.is-sorted { border: 1px solid var(--vz-sorted-bd); background: var(--vz-sorted-bg); color: var(--vz-sorted-fg); }
 .vz-cf-page.is-swap { border: 1px dashed var(--vz-swap-bd); background: var(--vz-swap-bg); color: var(--vz-swap-fg); text-decoration: line-through; }

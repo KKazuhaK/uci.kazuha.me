@@ -24,6 +24,16 @@ function icon(name) {
 // Delay between steps for speed 1 (slow) … 5 (fast).
 const SPEED_MS = [1500, 1050, 700, 420, 220];
 
+// How long this step's motion may take, given the time until the next step
+// (the Play interval, or the gap since the last manual step). Motion that runs
+// past the next step gets cut off and restarted, which reads as twitching, so
+// it uses at most 60% of the gap, and below 80 ms it snaps instead. Exposed to
+// the views as stage.dataset.vzMotion and to CSS as --vz-t on the block.
+function motionFor(gap) {
+	const ms = Math.round(gap * 0.6);
+	return ms < 80 ? 0 : Math.min(450, ms);
+}
+
 function escapeHtml(text) {
 	return String(text).replace(/[&<>"']/g, function(ch) {
 		return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
@@ -190,7 +200,7 @@ html.viz-modal-open { overflow: hidden; }
 	position: relative; width: 100%; aspect-ratio: 1 / 1.05; display: grid; place-items: center;
 	border: 1.5px solid var(--vz-border); border-radius: 0.6rem; background: var(--vz-surface);
 	font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums;
-	transition: background-color 0.25s, border-color 0.25s, color 0.25s, box-shadow 0.25s;
+	transition: background-color var(--vz-t, 0.25s), border-color var(--vz-t, 0.25s), color var(--vz-t, 0.25s), box-shadow var(--vz-t, 0.25s);
 }
 .vz-cell.is-sorted { background: var(--vz-sorted-bg); color: var(--vz-sorted-fg); border-color: var(--vz-sorted-bd); }
 .vz-cell.is-min { background: var(--vz-min-bg); color: var(--vz-min-fg); border-color: var(--vz-min-bd); }
@@ -255,17 +265,17 @@ const UI = {
 // frame.swap = [p, q] on an array component: the two cells (already showing
 // their new values) fly from each other's slot along opposite arcs, so the
 // exchange is visible. Only on a forward step; skipped for reduced motion.
-function animateSwap(stage, swap) {
-	if (!swap || swap[0] === swap[1] || !stage.animate) return;
-	if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-	const row = stage.querySelector(".vz-row");
-	// Rows drawn by _array.js animate their own moves (by element id).
-	if (!row || row.dataset.keyed) return;
+function animateSwap(stage, swap, motion) {
 	// Finish any arc still flying from the previous step (fast stepping / Play),
 	// so cells never stack up mid-air. Only the arcs made here are cancelled;
 	// the cells' CSS colour transitions keep running.
 	(stage._vzSwapAnims || []).forEach(function(an) { an.cancel(); });
 	stage._vzSwapAnims = [];
+	if (!swap || swap[0] === swap[1] || !stage.animate || !motion) return;
+	if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+	const row = stage.querySelector(".vz-row");
+	// Rows drawn by _array.js animate their own moves (by element id).
+	if (!row || row.dataset.keyed) return;
 	const a = row.children[swap[0]] && row.children[swap[0]].querySelector(".vz-cell");
 	const b = row.children[swap[1]] && row.children[swap[1]].querySelector(".vz-cell");
 	if (!a || !b) return;
@@ -273,7 +283,7 @@ function animateSwap(stage, swap) {
 	const rb = b.getBoundingClientRect();
 	const dx = rb.left - ra.left;
 	const lift = Math.min(ra.height * 0.75, 40);
-	const opts = { duration: 520, easing: "cubic-bezier(0.45, 0, 0.25, 1)" };
+	const opts = { duration: Math.min(520, Math.round(motion * 1.15)), easing: "cubic-bezier(0.45, 0, 0.25, 1)" };
 	[[a, dx, -lift], [b, -dx, lift]].forEach(function(t) {
 		stage._vzSwapAnims.push(t[0].animate([
 			{ transform: "translate(" + t[1] + "px, 0)", zIndex: 2 },
@@ -313,6 +323,7 @@ export function mount(wrapper, mod, rawConfig, source, lang) {
 	let shown = -1; // last rendered step, to animate swaps only when stepping forward
 	let timer = null;
 	let speed = 3;
+	let lastAt = 0; // when the last step was drawn, for motionFor()
 	const groupLabel = pick(mod.meta.groupLabel, lang) || ui.group;
 	const legend = typeof mod.legend === "function" ? mod.legend(config) : mod.legend;
 	const codeSrc = typeof mod.code === "function" ? mod.code(config) : mod.code;
@@ -411,8 +422,14 @@ export function mount(wrapper, mod, rawConfig, source, lang) {
 		// A single-frame demo has nothing to step through: hide the toolbar.
 		wrapper.classList.toggle("is-static", frames.length < 2);
 		const prev = idx > 0 ? frames[idx - 1] : null;
+		const now = performance.now();
+		const motion = motionFor(timer ? SPEED_MS[speed - 1] : lastAt ? now - lastAt : Infinity);
+		lastAt = now;
+		stage.dataset.vzMotion = String(motion);
+		wrapper.style.setProperty("--vz-t", motion + "ms");
 		mod.render(stage, frame, config);
-		if (idx === shown + 1) animateSwap(stage, frame.swap);
+		if (idx === shown + 1) animateSwap(stage, frame.swap, motion);
+		else animateSwap(stage, null, 0);
 		shown = idx;
 		msgEl.innerHTML = formatMessage(frame.msg || "");
 		stepEl.textContent = ui.step(idx + 1, frames.length);

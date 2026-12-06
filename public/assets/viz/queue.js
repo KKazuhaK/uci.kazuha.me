@@ -203,7 +203,7 @@ const STYLE = `
 .vz-q-row { display: flex; align-items: flex-start; gap: 0.15rem; }
 .vz-q-node { display: flex; flex-direction: column; align-items: center; }
 .vz-q-box { padding: 0.45rem 0.65rem; border: 1.5px solid var(--vz-border); border-radius: 0.55rem; background: var(--vz-surface); font-weight: 600; white-space: nowrap;
-	transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+	transition: background-color var(--vz-t, 0.25s), border-color var(--vz-t, 0.25s), color var(--vz-t, 0.25s); }
 .vz-q-box.is-sorted { background: var(--vz-sorted-bg); color: var(--vz-sorted-fg); border-color: var(--vz-sorted-bd); }
 .vz-q-box.is-min { background: var(--vz-min-bg); color: var(--vz-min-fg); border-color: var(--vz-min-bd); }
 .vz-q-box.is-swap { background: var(--vz-swap-bg); color: var(--vz-swap-fg); border-color: var(--vz-swap-bd); border-style: dashed; }

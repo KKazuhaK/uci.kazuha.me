@@ -283,7 +283,7 @@ const STYLE = `
 .vz-gs .gs-edge.is-tree { stroke: var(--vz-muted); stroke-width: 3; }
 .vz-gs .gs-edge.is-chk { stroke: var(--vz-min-bd); stroke-width: 4; }
 .vz-gs .gs-edge.is-path { stroke: var(--vz-sorted-fg); stroke-width: 4.5; }
-.vz-gs .gs-node circle { fill: var(--vz-surface); stroke: var(--vz-ink); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.vz-gs .gs-node circle { fill: var(--vz-surface); stroke: var(--vz-ink); stroke-width: 1.5; transition: fill var(--vz-t, .3s), stroke var(--vz-t, .3s); }
 .vz-gs .gs-node.is-swap circle { fill: var(--vz-swap-bg); stroke: var(--vz-swap-bd); stroke-width: 2.5; }
 .vz-gs .gs-node.is-sorted circle { fill: var(--vz-sorted-bg); stroke: var(--vz-sorted-bd); stroke-width: 2; }
 .vz-gs .gs-node.is-min circle { fill: var(--vz-min-bg); stroke: var(--vz-min-bd); stroke-width: 3; }
