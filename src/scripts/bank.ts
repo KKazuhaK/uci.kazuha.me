@@ -15,7 +15,7 @@ type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; se
 type Pick = number | number[] | (number | null)[] | string | null;
 
 /** What an AI grader endpoint receives (POST, JSON) and must answer. See docs/question-banks.md. */
-export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string; aiModel?: string /* Workers AI model id; the bank's grader.ai.model or the question's answer.aiModel */; token?: string /* Ask AI sign-in, only sent to ASK_AI_WORKER_ORIGIN */ }
+export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string; aiModel?: string /* Workers AI model id; the bank's grader.ai.model or the question's answer.aiModel */; token?: string /* Ask AI sign-in, only sent to ASK_AI_WORKER_ORIGIN */; pass?: string /* Turnstile pass from the page's chat widget, only sent to ASK_AI_WORKER_ORIGIN */ }
 
 // The Ask AI worker. The site owner's Ask AI sign-in (SSO token from /tools/ask-ai/)
 // goes with grade requests to it, never to another grader endpoint.
@@ -27,6 +27,22 @@ function readAskAiToken(endpoint: string): string | undefined {
     if (!tok) return undefined;
     const p = JSON.parse(atob(tok.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/"))) as { exp?: number };
     return p.exp && p.exp > Date.now() / 1000 ? tok : undefined;
+  } catch { return undefined; }
+}
+// The Turnstile pass the Ask AI worker wants (chat-widget.js gets and caches it); undefined
+// when the widget isn't on the page or the check fails, so the worker's error shows.
+declare global { interface Window { kzhAskAiPass?: { get(force?: boolean): Promise<string> } } }
+async function askAiPass(endpoint: string, force = false): Promise<string | undefined> {
+  try {
+    if (new URL(endpoint).origin !== ASK_AI_WORKER_ORIGIN || !window.kzhAskAiPass) return undefined;
+    return (await window.kzhAskAiPass.get(force)) || undefined;
+  } catch { return undefined; }
+}
+// The widget's cached pass (sessionStorage), without fetching one.
+function cachedAskAiPass(): string | undefined {
+  try {
+    const p = JSON.parse(sessionStorage.getItem("kzh-ask-ai-pass") ?? "null") as { pass?: string; exp?: number } | null;
+    return p && typeof p.pass === "string" && p.pass && (p.exp ?? 0) > Date.now() / 1000 + 60 ? p.pass : undefined;
   } catch { return undefined; }
 }
 export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number; feedback?: string }
@@ -492,7 +508,15 @@ export function startBank(): void {
     if (askAiToken) req.token = askAiToken;
     let note = "";
     try {
-      const r = await fetch(B.grader.ai, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(req) });
+      // retry = the worker asked for a pass. With a sign-in (the owner needs none) no pass is
+      // fetched until then; a pass that was sent and refused is replaced by a fresh one.
+      const send = async (retry: boolean) => {
+        const pass = askAiToken && !retry ? cachedAskAiPass() : await askAiPass(B.grader.ai!, retry && !!req.pass);
+        if (pass) req.pass = pass; else delete req.pass;
+        return fetch(B.grader.ai!, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(req) });
+      };
+      let r = await send(false);
+      if (r.status === 401 && ((await r.clone().json().catch(() => null)) as { needPass?: boolean } | null)?.needPass) r = await send(true);
       const data = (await r.json().catch(() => null)) as (GradeResponse & { error?: unknown }) | null;
       if (!r.ok || !data || !Object.hasOwn(t().verdict, data.verdict)) {
         // The endpoint's own message (rate limit, daily quota) when it sent one.

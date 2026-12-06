@@ -10,6 +10,8 @@
 //   JWT_SECRET         - random string for signing JWTs (encrypt it)
 //   OPENCODE_API_KEY   - OpenCode Go key (encrypt it); optional, see "OpenCode Go" below
 //   OPENCODE_GO_OWNER_IDS - comma-separated SSO `sub` ids whose requests use OpenCode Go
+//   TURNSTILE_SECRET   - secret key of the invisible Turnstile widget (encrypt it); optional.
+//                        When set, the page widget and /grade need a pass from POST /pass.
 //
 // Bindings (Dashboard → Worker → Settings → Bindings):
 //   AI                 - Workers AI binding (Add binding → Workers AI, name "AI")
@@ -48,6 +50,30 @@ const OPENCODE_GO_USER_AGENT = "kzh-site/1.0"; // Go asks clients for their own 
 // or to the whole reply (grade) before the request falls back to Workers AI.
 const OPENCODE_GO_TIMEOUT_MS = 90_000;
 
+// --- Site models (global allowlist) ---
+// Every model the site offers, and who may use it. Chat page, page widget and the
+// owner's grades only ever run models from this list; an unknown or forbidden `model`
+// in a request is refused. Roles: "visitor" (page widget, question banks, no sign-in),
+// "member" (Ask AI page: access code or an invited SSO account), "owner" (SSO `sub` in
+// OPENCODE_GO_OWNER_IDS, with a Go key set). Go models are owner-only (Go's terms).
+// The first model a role may use is its default. Images always go to AI_VISION_MODEL.
+const SITE_MODELS = [
+  { id: "deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", provider: "go", model: "deepseek-v4.1-flash", roles: ["owner"] },
+  { id: "glm-5.3",             label: "GLM 5.3",             provider: "go", model: "glm-5.3",             roles: ["owner"] },
+  { id: "kimi-k3",             label: "Kimi K3",             provider: "go", model: "kimi-k3",             roles: ["owner"] },
+  { id: "gemma-4",             label: "Gemma 4 26B",         provider: "cf", model: AI_MODEL,              roles: ["visitor", "member", "owner"] },
+];
+function siteModelsFor(role) {
+  return SITE_MODELS.filter(m => m.roles.includes(role));
+}
+// The model a request gets: its `model` when that role may use it, the role's
+// default when it names none, else null (refused).
+function pickSiteModel(role, id) {
+  const allowed = siteModelsFor(role);
+  if (id === undefined || id === null || id === "") return allowed[0] || null;
+  return allowed.find(m => m.id === id) || null;
+}
+
 // The verified JWT payload when its `sub` is in OPENCODE_GO_OWNER_IDS and a Go key
 // is set; otherwise null (bad or expired tokens included). Matched on `sub`, not
 // email: Entra's email / preferred_username claims are mutable and can be
@@ -84,6 +110,7 @@ async function requestOpenCodeGo(env, sessionId, body, signal) {
         "User-Agent": OPENCODE_GO_USER_AGENT,
         "x-opencode-session": sessionId,
       },
+      // body.model (a SITE_MODELS Go model) overrides the default.
       body: JSON.stringify({ model: OPENCODE_GO_MODEL, ...body }),
       signal,
     });
@@ -157,12 +184,12 @@ async function openCodeGoChatStream(env, sessionId, body) {
 }
 
 // One grade from Go, or null (the caller grades on Workers AI instead).
-async function openCodeGoGrade(env, sessionId, messages) {
+async function openCodeGoGrade(env, sessionId, messages, model) {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), OPENCODE_GO_TIMEOUT_MS);
   try {
     // Room for reasoning before the JSON.
-    const res = await requestOpenCodeGo(env, sessionId, { messages, max_tokens: 4096, temperature: 0.2 }, abort.signal);
+    const res = await requestOpenCodeGo(env, sessionId, { model, messages, max_tokens: 4096, temperature: 0.2 }, abort.signal);
     return res ? parseGrade(aiText(await res.json())) : null;
   } catch (err) {
     console.log("OpenCode Go", String(err && err.message || err));
@@ -350,25 +377,109 @@ const GRADE_LIMITS = { question: 3000, model: 3000, answer: 3000, keyword: 60, g
 // Grading only on the Custom Domains: the Cache API (the rate limit's storage)
 // is only documented to work there, not on *.workers.dev. The kazuha.org one is
 // the old address, kept while cached pages still call it.
-const GRADE_HOSTS = ["ask-ai.uci.kazuha.me", "ics-uci-edu-ask-ai.cf-worker.kazuha.org"];
+// The same goes for chat and /pass (API_HOSTS), so the per-IP limits can't be
+// skipped through *.workers.dev.
+const API_HOSTS = ["ask-ai.uci.kazuha.me", "ics-uci-edu-ask-ai.cf-worker.kazuha.org"];
 
-function gradeKey(ip) {
-  return new Request(`https://r-l.invalid/grade/${encodeURIComponent(ip)}`);
+// Per-IP limits for the public, unauthenticated paths (the owner is exempt):
+// [max requests, window in seconds]. They protect the free Workers AI quota and the
+// Worker's daily request allowance from scripts; a person never gets near them.
+const IP_LIMITS = {
+  grade: [GRADE_MAX_PER_WINDOW, GRADE_WINDOW],
+  page:  [30, 10 * 60],   // page-widget questions
+  chat:  [60, 10 * 60],   // Ask AI page (signed-in members)
+  pass:  [20, 10 * 60],   // Turnstile passes
+  owner: [300, 10 * 60],  // the owner's sign-in (a leaked token can't drain the quota)
+};
+
+// IPv6 clients usually hold a whole /64, so they are counted per /64.
+function ipLimitSubject(ip) {
+  if (!ip.includes(":")) return ip;
+  const [head, tail = ""] = ip.split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const full = ip.includes("::") ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return full.slice(0, 4).map(x => (x || "0").toLowerCase().replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+
+function ipLimitKey(kind, ip) {
+  return new Request(`https://r-l.invalid/${kind}/${encodeURIComponent(ipLimitSubject(ip))}`);
 }
 
 // Counts this request; returns seconds to wait when over the limit, else 0.
-async function gradeLimit(ip) {
+async function ipLimit(kind, ip) {
+  const [max, windowSec] = IP_LIMITS[kind];
   const now = Math.floor(Date.now() / 1000);
   let r = null;
-  const c = await caches.default.match(gradeKey(ip));
+  const c = await caches.default.match(ipLimitKey(kind, ip));
   if (c) { try { r = await c.json(); } catch {} }
-  if (!r || !(r.reset > now)) r = { count: 0, reset: now + GRADE_WINDOW };
-  if (r.count >= GRADE_MAX_PER_WINDOW) return r.reset - now;
+  if (!r || !(r.reset > now)) r = { count: 0, reset: now + windowSec };
+  if (r.count >= max) return r.reset - now;
   r.count++;
-  await caches.default.put(gradeKey(ip), new Response(JSON.stringify(r), {
+  await caches.default.put(ipLimitKey(kind, ip), new Response(JSON.stringify(r), {
     headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${Math.max(1, r.reset - now)}` },
   }));
   return 0;
+}
+
+function tooManyResponse(wait, zh, origin) {
+  const min = Math.ceil(wait / 60);
+  return new Response(JSON.stringify({
+    error: zh ? `请求太频繁了，请 ${min} 分钟后再试。` : `Too many requests. Try again in ${min} min.`,
+    retryAfter: wait,
+  }), { status: 429, headers: { "Content-Type": "application/json", "Retry-After": String(wait), ...corsHeaders(origin) } });
+}
+
+// --- Turnstile passes ---
+// The page widget and question banks run an invisible Turnstile check once and trade
+// its token at POST /pass for a pass: a JWT signed with a key derived from JWT_SECRET
+// (so a pass is never accepted as a sign-in, and a sign-in never as a pass), bound to
+// the client IP, valid PASS_TTL. Enforced only when TURNSTILE_SECRET is set.
+const PASS_TTL = 60 * 60;
+const TURNSTILE_HOSTNAMES = ["ics.uci.edu", "uci.kazuha.me", "localhost"];
+function passSecret(env) {
+  return env.JWT_SECRET + ":turnstile-pass";
+}
+async function passOk(env, pass, ip) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (typeof pass !== "string" || !pass || !env.JWT_SECRET) return false;
+  let p = null;
+  try { p = await verifyJWT(pass, passSecret(env)); } catch { return false; }
+  return !!p && p.kind === "pass" && p.ip === ip;
+}
+function needPassResponse(zh, origin) {
+  return new Response(JSON.stringify({
+    error: zh ? "需要先完成人机验证，请刷新页面再试。" : "Verification needed. Please reload the page and try again.",
+    needPass: true,
+  }), { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders(origin) } });
+}
+
+async function handlePass(request, env, origin, ip) {
+  if (!env.TURNSTILE_SECRET) return Response.json({ pass: "", exp: 0, enforced: false }, { headers: corsHeaders(origin) });
+  let body;
+  try { body = await request.json(); } catch { body = null; }
+  const token = body && typeof body.turnstile === "string" ? body.turnstile : "";
+  // A probe (no token) only learns that passes are enforced; it isn't counted.
+  if (!token) return Response.json({ pass: "", exp: 0, enforced: true }, { headers: corsHeaders(origin) });
+  const wait = await ipLimit("pass", ip);
+  if (wait) return tooManyResponse(wait, false, origin);
+  if (token.length > 4096) return errorResponse("Verification failed", 403, origin);
+  let out = null;
+  try {
+    const form = new FormData();
+    form.append("secret", env.TURNSTILE_SECRET);
+    form.append("response", token);
+    form.append("remoteip", ip);
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+    out = await res.json();
+  } catch {}
+  if (!out || !out.success || !TURNSTILE_HOSTNAMES.includes(out.hostname) || out.action !== "ask-ai") {
+    console.log("Turnstile", JSON.stringify(out && { codes: out["error-codes"], hostname: out.hostname }));
+    return errorResponse("Verification failed", 403, origin);
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const pass = await signJWT({ kind: "pass", ip, iat: now, exp: now + PASS_TTL }, passSecret(env));
+  return Response.json({ pass, exp: now + PASS_TTL, enforced: true }, { headers: corsHeaders(origin) });
 }
 
 function parseGradeRequest(b) {
@@ -485,7 +596,7 @@ async function handleGrade(request, env, origin, url) {
   let body;
   try { body = await request.json(); } catch { body = null; }
   const zh = !!body && body.lang === "zh-CN";
-  if (!allowedOrigin(origin) || !GRADE_HOSTS.includes(url.hostname)) {
+  if (!allowedOrigin(origin) || !API_HOSTS.includes(url.hostname)) {
     return errorResponse(zh ? "这个页面不能使用 AI 批改。" : "AI grading isn't available from this page.", 403, origin);
   }
   const g = parseGradeRequest(body);
@@ -498,24 +609,26 @@ async function handleGrade(request, env, origin, url) {
       { headers: corsHeaders(origin) });
   }
 
-  // The site owner's grades go to OpenCode Go (whatever model the bank picks) and
-  // skip the per-IP limit, which only protects the Workers AI quota.
+  // The site owner's grades go to OpenCode Go (their default site model, whatever
+  // model the bank picks) and skip the pass and the per-IP limit, which only protect
+  // the Workers AI quota.
   const owner = await verifyOpenCodeGoOwner(body.token, env);
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   if (owner) {
+    const ownerWait = await ipLimit("owner", ip);
+    if (ownerWait) return tooManyResponse(ownerWait, zh, origin);
+  }
+  if (owner) {
+    const goModel = siteModelsFor("owner").find(m => m.provider === "go");
     const sessionId = await openCodeGoSessionId("grade", owner.sub, String(body.bank), String(body.id));
-    const grade = await openCodeGoGrade(env, sessionId, gradePrompt(g));
+    const grade = goModel ? await openCodeGoGrade(env, sessionId, gradePrompt(g), goModel.model) : null;
     if (grade) return Response.json(grade, { headers: corsHeaders(origin) });
     // No usable grade from Go: grade on Workers AI below.
   }
 
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const wait = owner ? 0 : await gradeLimit(ip);
-  if (wait) {
-    return new Response(JSON.stringify({
-      error: zh ? `批改太频繁了，请 ${Math.ceil(wait / 60)} 分钟后再试。` : `Too many checks. Try again in ${Math.ceil(wait / 60)} min.`,
-      retryAfter: wait,
-    }), { status: 429, headers: { "Content-Type": "application/json", "Retry-After": String(wait), ...corsHeaders(origin) } });
-  }
+  if (!owner && !(await passOk(env, body.pass, ip))) return needPassResponse(zh, origin);
+  const wait = owner ? 0 : await ipLimit("grade", ip);
+  if (wait) return tooManyResponse(wait, zh, origin);
 
   let out;
   try {
@@ -812,18 +925,63 @@ export default {
       return handleGrade(request, env, origin, url);
     }
 
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+
+    // POST /pass → trade an invisible Turnstile token for a pass (page widget, banks)
+    if (url.pathname === "/pass" && request.method === "POST") {
+      if (!allowedOrigin(origin) || !API_HOSTS.includes(url.hostname)) return errorResponse("Not available", 403, origin);
+      return handlePass(request, env, origin, ip);
+    }
+
+    // POST /models → the site models this sign-in may pick, default first
+    if (url.pathname === "/models" && request.method === "POST") {
+      if (!allowedOrigin(origin) || !API_HOSTS.includes(url.hostname)) return errorResponse("Not available", 403, origin);
+      let body;
+      try { body = await request.json(); } catch { body = null; }
+      const role = (await verifyOpenCodeGoOwner(body && body.token, env)) ? "owner" : "member";
+      return Response.json({
+        role,
+        models: siteModelsFor(role).map(m => ({ id: m.id, label: m.label })),
+      }, { headers: { "Cache-Control": "no-store", ...corsHeaders(origin) } });
+    }
+
     // --- Chat API (POST) ---
     if (request.method !== "POST") {
       return errorResponse("Method not allowed", 405, origin);
     }
 
+    if (url.pathname !== "/") return errorResponse("Not found", 404, origin);
+    // Chat only on the Custom Domains, where the per-IP limits work.
+    if (!API_HOSTS.includes(url.hostname)) return errorResponse("Not available", 403, origin);
+
     let body;
     try { body = await request.json(); } catch { return errorResponse("Invalid JSON", 400, origin); }
+    if (!body || typeof body !== "object") return errorResponse("Invalid JSON", 400, origin);
 
-    const { messages, context, password, token, mode } = body;
+    const { messages, context, password, mode, pass } = body;
+    const token = typeof body.token === "string" ? body.token : "";
+    const requestedModel = typeof body.model === "string" ? body.model : body.model == null ? "" : null;
+    const zh = typeof body.lang === "string" && body.lang.startsWith("zh");
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return errorResponse("Messages required", 400, origin);
+    }
+
+    // Who is asking decides which site models they may use (SITE_MODELS), and the
+    // pass and per-IP limit come before any AI call (PDF conversion included).
+    const owner = await verifyOpenCodeGoOwner(token, env);
+    const role = owner ? "owner" : mode === "chat" ? "member" : "visitor";
+    const siteModel = requestedModel === null ? null : pickSiteModel(role, requestedModel);
+    if (!siteModel) {
+      return errorResponse(zh ? `这个模型不可用：${String(requestedModel || "").slice(0, 60)}` : `This model isn't available: ${String(requestedModel || "").slice(0, 60)}`, 400, origin);
+    }
+    if (owner) {
+      const wait = await ipLimit("owner", ip);
+      if (wait) return tooManyResponse(wait, zh, origin);
+    } else {
+      if (mode !== "chat" && !(await passOk(env, pass, ip))) return needPassResponse(zh, origin);
+      const wait = await ipLimit(mode === "chat" ? "chat" : "page", ip);
+      if (wait) return tooManyResponse(wait, zh, origin);
     }
 
     // --- Authentication & mode logic ---
@@ -835,11 +993,12 @@ export default {
     if (mode === "chat") {
       // Authenticate via JWT (Entra ID) or password
       let authenticated = false;
-      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
 
       if (token) {
-        const payload = await verifyJWT(token, env.JWT_SECRET);
-        if (payload) { authenticated = true; userName = payload.name || payload.email; }
+        let payload = null;
+        try { payload = await verifyJWT(token, env.JWT_SECRET); } catch {}
+        // Only SSO sign-ins carry `sub`.
+        if (payload && typeof payload.sub === "string" && payload.sub) { authenticated = true; userName = payload.name || payload.email; }
       }
 
       // Password path goes through the same rate limiter as /auth/verify
@@ -860,6 +1019,7 @@ export default {
       }
     } else {
       // Page widget mode
+      if (!allowedOrigin(origin)) return errorResponse("Not available", 403, origin);
       const sitemap = await getSitemap();
       const pageContext = (context || "").trim();
       const isTruncated = pageContext.length > 32000;
@@ -881,6 +1041,7 @@ ${sitemap}
 ${truncatedContext}
 --- END PAGE CONTENT ---${isTruncated ? "\n\nNote: The page content was too long and has been truncated. If the user asks about content you cannot see, let them know that the article may be too long for you to read in full." : ""}`;
     }
+
 
     // --- Build Workers AI request ---
     // Only user/assistant turns from the client; a client-sent "system" turn
@@ -920,15 +1081,14 @@ ${truncatedContext}
     const hasImage = cleaned.some(m => Array.isArray(m.content) && m.content.some(p => p.type === "image_url"));
     const fullMessages = systemPrompt ? [{ role: "system", content: systemPrompt }, ...cleaned] : cleaned;
 
-    // The site owner (SSO) gets OpenCode Go for text; on any Go failure, Workers AI below.
-    const owner = hasImage ? null : await verifyOpenCodeGoOwner(token, env);
-    if (owner) {
+    // Go models (owner only) for text; on any Go failure, Workers AI below.
+    if (owner && siteModel.provider === "go" && !hasImage) {
       // One conversation = same owner, mode, page and first question.
       const firstUser = messages.find(m => m && m.role === "user");
       const sessionId = await openCodeGoSessionId("chat", owner.sub, mode === "chat" ? "chat" : "page",
         mode === "chat" ? "" : String(context || "").slice(0, 2000),
         firstUser ? messageText(firstUser.content).slice(0, 2000) : "");
-      const stream = await openCodeGoChatStream(env, sessionId, { messages: fullMessages, max_tokens: 6144 });
+      const stream = await openCodeGoChatStream(env, sessionId, { model: siteModel.model, messages: fullMessages, max_tokens: 6144 });
       if (stream) {
         return new Response(stream, {
           status: 200,

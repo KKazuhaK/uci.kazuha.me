@@ -25,6 +25,105 @@
     } catch (e) { return null; }
   }
 
+  // --- Turnstile pass (bot check, invisible) ---
+  // The worker wants a pass for page questions and question-bank grading once its
+  // TURNSTILE_SECRET is set: an invisible Turnstile check, traded at POST /pass for a
+  // pass that lasts an hour (kept in sessionStorage). Nothing is shown to people;
+  // Cloudflare's script loads only when a pass is needed. Shared with the question
+  // banks through window.kzhAskAiPass.
+  var TURNSTILE_SITE_KEY = "0x4AAAAAAGiulvJaBOerZLbA";
+  var PASS_KEY = "kzh-ask-ai-pass";
+  var turnstileReady = null;
+  var passPending = null;
+
+  function cachedPass() {
+    try {
+      var p = JSON.parse(sessionStorage.getItem(PASS_KEY) || "null");
+      return p && typeof p.pass === "string" && p.exp > Date.now() / 1000 + 60 ? p : null;
+    } catch (e) { return null; }
+  }
+
+  function loadTurnstile() {
+    if (!turnstileReady) {
+      turnstileReady = new Promise(function (resolve, reject) {
+        if (window.turnstile) return resolve(window.turnstile);
+        var s = document.createElement("script");
+        s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        s.async = true;
+        s.onload = function () { window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile")); };
+        s.onerror = function () { turnstileReady = null; reject(new Error("The bot check couldn't load.")); };
+        document.head.appendChild(s);
+      });
+    }
+    return turnstileReady;
+  }
+
+  function turnstileToken() {
+    return loadTurnstile().then(function (ts) {
+      return new Promise(function (resolve, reject) {
+        var box = document.createElement("div");
+        box.style.cssText = "position:fixed;left:0;bottom:0;width:0;height:0;overflow:hidden;";
+        document.body.appendChild(box);
+        var id = null;
+        var done = function (fn, v) {
+          clearTimeout(timer);
+          try { if (id !== null) ts.remove(id); } catch (e) {}
+          box.remove();
+          fn(v);
+        };
+        var timer = setTimeout(function () { done(reject, new Error("The bot check timed out. Please try again.")); }, 20000);
+        try {
+          id = ts.render(box, {
+            sitekey: TURNSTILE_SITE_KEY,
+            action: "ask-ai",
+            callback: function (tok) { done(resolve, tok); },
+            "error-callback": function () { done(reject, new Error("The bot check failed. Please reload the page.")); return true; },
+          });
+        } catch (e) {
+          done(reject, new Error("The bot check failed. Please reload the page."));
+        }
+      });
+    });
+  }
+
+  // A pass ("" when the worker doesn't ask for one); force = ignore the cached one.
+  function getPass(force) {
+    var c = !force && cachedPass();
+    if (c) return Promise.resolve(c.pass);
+    if (!passPending) {
+      passPending = fetch(WORKER_URL + "/pass", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ probe: true }),
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { return r.ok && j && j.enforced === true; });
+      })
+        .then(function (enforced) {
+          // Not enforced (or a worker without /pass): send no pass.
+          if (!enforced) return { pass: "", exp: Date.now() / 1000 + 3600 };
+          return turnstileToken().then(function (tok) {
+            return fetch(WORKER_URL + "/pass", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ turnstile: tok }),
+            }).then(function (r) {
+              return r.json().catch(function () { return {}; }).then(function (j2) {
+                if (!r.ok || !j2.pass) throw new Error(j2.error || "The bot check failed.");
+                return { pass: j2.pass, exp: j2.exp };
+              });
+            });
+          });
+        })
+        .then(function (p) {
+          try { sessionStorage.setItem(PASS_KEY, JSON.stringify(p)); } catch (e) {}
+          return p.pass;
+        })
+        .finally(function () { passPending = null; });
+    }
+    return passPending;
+  }
+  window.kzhAskAiPass = { get: getPass };
+
   function getPageContext() {
     var el =
       document.querySelector(".markdown-body") ||
@@ -566,7 +665,8 @@
   /* ---------- hint ---------- */
   function getHintHtml() {
     getPageContext(); // ensure pageContextTruncated is set
-    var msg = "AI can make mistakes. Please double-check responses.";
+    var msg = "AI can make mistakes. Please double-check responses." +
+      '<br><span class="cw-privacy">Protected from bots by Cloudflare Turnstile, which runs invisibly (<a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">Turnstile Privacy Addendum</a>).</span>';
     if (pageContextTruncated) msg += "<br>This article is too long for AI to read in full. Answers about later sections may be incomplete.";
     return '<div class="cw-msg system-hint">' + msg + '</div>';
   }
@@ -603,6 +703,8 @@
     window.visualViewport.addEventListener("scroll", fitSheet);
   }
   function setOpen(open) {
+    // Get the pass while the reader types (no-op when one is cached).
+    if (open && !readAskAiToken()) getPass(false).catch(function () {});
     panel.classList.toggle("open", open);
     bubble.classList.toggle("open", open);
     document.documentElement.classList.toggle("cw-sheet-open", open);
@@ -717,6 +819,9 @@
 
   /* ---------- markdown renderer (marked.js) ---------- */
   var cwMarkedReady = false;
+  function escHtml(v) {
+  	return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
   (function() {
     var s = document.createElement("script");
     s.src = "https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js";
@@ -724,12 +829,21 @@
       marked.setOptions({ breaks: true, gfm: true });
       var renderer = new marked.Renderer();
       renderer.code = function(token) {
-        var lang = (token.lang || "").trim();
+        var lang = escHtml((token.lang || "").trim());
         var escaped = token.text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
         return '<pre class="cw-code"' + (lang ? ' data-lang="' + lang + '"' : '') + '><code>' + escaped + '</code></pre>';
       };
       renderer.codespan = function(token) {
         return '<code class="cw-inline-code">' + token.text + '</code>';
+      };
+      // Model output is untrusted: raw HTML is shown as text, and links only go to
+      // http(s), mailto or relative URLs (no javascript:).
+      renderer.html = function(token) { return escHtml(token.text); };
+      renderer.link = function(token) {
+        var text = this.parser.parseInline(token.tokens);
+        var href = String(token.href || "");
+        if (/^\s*[a-z][a-z0-9+.-]*:/i.test(href) && !/^\s*(https?|mailto):/i.test(href)) return text;
+        return '<a href="' + escHtml(href) + '" target="_blank" rel="noopener noreferrer">' + text + '</a>';
       };
       marked.use({ renderer: renderer });
       cwMarkedReady = true;
@@ -742,7 +856,7 @@
     function stashMath(match, latex, display) {
       var r = tryRenderMath(latex, display);
       if (r) { mathSlots.push(r); return "\x00MATH" + (mathSlots.length - 1) + "\x00"; }
-      mathSlots.push(match);
+      mathSlots.push(escHtml(match));
       return "\x00MATH" + (mathSlots.length - 1) + "\x00";
     }
     text = text.replace(/\$\$([\s\S]+?)\$\$/g, function(m, l) { return stashMath(m, l, true); });
@@ -864,15 +978,31 @@
 
     try {
       var askAiToken = readAskAiToken();
-      var res = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.assign({
-          mode: "page",
-          context: getPageContext(),
-          messages: chatHistory,
-        }, askAiToken ? { token: askAiToken } : {})),
-      });
+      var sentPass = "";
+      // retry: false = first try, true = the worker asked for a pass.
+      var ask = async function (retry) {
+        // A cached pass always goes along. With a sign-in (the owner needs none) a new
+        // one is fetched only when the worker asks; a refused pass is replaced.
+        var cached = cachedPass();
+        var pass = retry || !askAiToken ? await getPass(retry && !!sentPass) : (cached ? cached.pass : "");
+        sentPass = pass;
+        return fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({
+            mode: "page",
+            lang: document.documentElement.lang || "",
+            context: getPageContext(),
+            messages: chatHistory,
+          }, askAiToken ? { token: askAiToken } : {}, pass ? { pass: pass } : {})),
+        });
+      };
+      var res = await ask(false);
+      // Pass expired, the IP changed, or a sign-in that isn't the owner's: once more with a fresh pass.
+      if (res.status === 401) {
+        var j401 = await res.clone().json().catch(function () { return {}; });
+        if (j401.needPass) res = await ask(true);
+      }
 
       if (!res.ok) {
         var err = await res.json().catch(function () {

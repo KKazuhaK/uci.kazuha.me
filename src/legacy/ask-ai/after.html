@@ -1,3 +1,68 @@
+<style>
+	#model-select {
+		display: none; box-sizing: border-box; min-width: 0; max-width: 16rem; margin: 0;
+		padding: 7px 12px; border: none; border-radius: 999px; height: auto;
+		font-family: inherit; font-size: 14px; font-weight: 600; line-height: inherit;
+		text-overflow: ellipsis; cursor: pointer;
+		background-color: var(--chat-blue-bg); box-shadow: inset 0 0 0 1.5px var(--chat-blue-border);
+		color: var(--chat-blue);
+	}
+	#model-select.active { display: inline-block; }
+	#model-select:hover { background-color: var(--chat-blue-bg-strong); }
+	#model-select option, #model-select optgroup, #kp-provider option { background: var(--chat-card-bg); color: var(--chat-ink); font-weight: 400; }
+	#byok-btn {
+		all: unset; box-sizing: border-box;
+		cursor: pointer; color: var(--chat-muted); font-size: 12.5px;
+		border-bottom: 1px dashed var(--chat-border);
+		transition: color .15s;
+	}
+	#byok-btn:hover { color: var(--chat-blue); }
+	#key-panel {
+		display: none; flex: none; box-sizing: border-box; max-height: 60vh; overflow: auto;
+		padding: 14px 18px; border-bottom: 1px solid var(--chat-border);
+		background: var(--chat-card-bg-soft); color: var(--chat-ink); font-size: 14px;
+	}
+	#key-panel.active { display: block; }
+	#key-panel .kp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+	#kp-close { all: unset; cursor: pointer; font-size: 20px; line-height: 1; padding: 0 4px; color: var(--chat-muted); }
+	#kp-close:hover { color: var(--chat-blue); }
+	#kp-list { margin-bottom: 8px; }
+	#kp-list .kp-item {
+		display: flex; align-items: center; gap: 8px; padding: 5px 0;
+		border-bottom: 1px solid var(--chat-border-soft); font-size: 13px;
+	}
+	#kp-list .kp-item span.kp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	#kp-list .kp-item span.kp-tag { color: var(--chat-muted); font-size: 11.5px; }
+	#kp-list .kp-del { all: unset; cursor: pointer; color: var(--chat-red); font-size: 12.5px; font-weight: 600; }
+	#kp-list .kp-del:hover { text-decoration: underline; }
+	#key-panel .kp-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+	#key-panel .kp-row label { flex: 0 0 72px; color: var(--chat-muted); font-size: 13px; font-weight: 600; margin: 0; }
+	#key-panel input[type="text"], #key-panel input[type="password"], #kp-provider {
+		all: unset; box-sizing: border-box; flex: 1; min-width: 0;
+		background: var(--chat-input-bg); border: 1.5px solid var(--chat-input-border); color: var(--chat-ink);
+		padding: 7px 12px; border-radius: 10px; font-size: 14px; transition: border-color .15s;
+	}
+	#kp-provider { cursor: pointer; }
+	#key-panel input:focus, #kp-provider:focus { border-color: var(--chat-blue); }
+	#key-panel .kp-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--chat-ink); margin: 0 0 6px; cursor: pointer; }
+	#key-panel .kp-check input { margin: 0; }
+	#kp-error { color: var(--chat-red); font-size: 12.5px; min-height: 1.1em; }
+	#key-panel .kp-actions { display: flex; gap: 8px; margin: 4px 0 8px; }
+	#key-panel .kp-btn {
+		all: unset; box-sizing: border-box; cursor: pointer; padding: 7px 16px; border-radius: 999px;
+		font-size: 13.5px; font-weight: 600; background: var(--chat-blue-bg);
+		box-shadow: inset 0 0 0 1.5px var(--chat-blue-border); color: var(--chat-blue); transition: background .2s;
+	}
+	#key-panel .kp-btn:hover { background: var(--chat-blue-bg-strong); }
+	#key-panel .kp-btn.kp-primary { background: var(--chat-blue); color: var(--chat-msg-user-text); box-shadow: none; }
+	#key-panel .kp-btn.kp-primary:hover { background: var(--chat-blue-hover); }
+	#key-panel .kp-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--chat-muted); }
+	@media screen and (max-width: 736px) {
+		#model-select { max-width: 9.5rem; }
+		#key-panel .kp-row { flex-wrap: wrap; gap: 4px; }
+		#key-panel .kp-row label { flex-basis: 100%; }
+	}
+</style>
 <script>
 		(function() {
 			// Ask AI Worker (Custom Domain; *.workers.dev is DNS-poisoned in mainland China).
@@ -126,6 +191,9 @@
 			var codePending = {}; // keys being processed by Shiki
 
 			var markedReady = false;
+			function escHtml(v) {
+				return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+			}
 			(function() {
 				var s = document.createElement("script");
 				s.src = "https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js";
@@ -133,7 +201,7 @@
 					marked.setOptions({ breaks: true, gfm: true });
 							var renderer = new marked.Renderer();
 					renderer.code = function(token) {
-						var lang = (token.lang || "").trim();
+						var lang = escHtml((token.lang || "").trim());
 						var nLang = normLang(lang);
 						var key = nLang + "\n" + token.text;
 						// Use cached highlighted version if available
@@ -153,6 +221,15 @@
 					renderer.codespan = function(token) {
 						return '<code class="md-inline-code">' + token.text + '</code>';
 					};
+					// Model output is untrusted: raw HTML is shown as text, and links only go to
+					// http(s), mailto or relative URLs (no javascript:).
+					renderer.html = function(token) { return escHtml(token.text); };
+					renderer.link = function(token) {
+						var text = this.parser.parseInline(token.tokens);
+						var href = String(token.href || "");
+						if (/^\s*[a-z][a-z0-9+.-]*:/i.test(href) && !/^\s*(https?|mailto):/i.test(href)) return text;
+						return '<a href="' + escHtml(href) + '" target="_blank" rel="noopener noreferrer">' + text + '</a>';
+					};
 					marked.use({ renderer: renderer });
 					markedReady = true;
 				};
@@ -165,7 +242,7 @@
 				function stashMath(match, latex, display) {
 					var r = tryRenderMath(latex, display);
 					if (r) { mathSlots.push(r); return "\x00MATH" + (mathSlots.length - 1) + "\x00"; }
-					mathSlots.push(match);
+					mathSlots.push(escHtml(match));
 					return "\x00MATH" + (mathSlots.length - 1) + "\x00";
 				}
 				text = text.replace(/\$\$([\s\S]+?)\$\$/g, function(m, l) { return stashMath(m, l, true); });
@@ -277,14 +354,245 @@
 				}
 			});
 
+			// --- Model picker + bring-your-own-key ---
+			var MODEL_KEY = "kzh-ask-ai-model";
+			var KEYS_KEY = "kzh-ask-ai-keys"; // sessionStorage by default, localStorage when remembered
+			var PROVIDERS = {
+				openai: { name: "OpenAI", base: "https://api.openai.com/v1", ph: "gpt-4o-mini" },
+				deepseek: { name: "DeepSeek", base: "https://api.deepseek.com/v1", ph: "deepseek-chat" },
+				openrouter: { name: "OpenRouter", base: "https://openrouter.ai/api/v1", ph: "openrouter/auto" },
+				custom: { name: "Custom", base: "", ph: "model name" }
+			};
+			var PDF_NOTE = "(PDF attachments only work with site models)";
+
+			var modelSelect = document.getElementById("model-select");
+			var byokBtn = document.getElementById("byok-btn");
+			var keyPanel = document.getElementById("key-panel");
+			var kpList = document.getElementById("kp-list");
+			var kpForm = document.getElementById("kp-form");
+			var kpProvider = document.getElementById("kp-provider");
+			var kpBaseRow = document.getElementById("kp-base-row");
+			var kpBase = document.getElementById("kp-base");
+			var kpKey = document.getElementById("kp-key");
+			var kpModel = document.getElementById("kp-model");
+			var kpRemember = document.getElementById("kp-remember");
+			var kpError = document.getElementById("kp-error");
+
+			var unlocked = false;
+			var siteModels = [];      // [{id, label}] from the Worker's /models
+			var modelsPromise = null; // pending /models request
+			var selectedModel = "";
+			try { selectedModel = localStorage.getItem(MODEL_KEY) || ""; } catch (e) {}
+
+			// Base URL must be https, or http on localhost; returns "" when invalid.
+			function normalizeBase(u) {
+				u = (u || "").trim();
+				var url;
+				try { url = new URL(u); } catch (e) { return ""; }
+				var local = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
+				if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) return "";
+				if (url.username || url.password || url.search || url.hash) return "";
+				return u.replace(/\/+$/, "");
+			}
+
+			function loadKeys() {
+				var out = [];
+				[[sessionStorage, false], [localStorage, true]].forEach(function(pair) {
+					var arr = [];
+					try { arr = JSON.parse(pair[0].getItem(KEYS_KEY) || "[]"); } catch (e) {}
+					if (!Array.isArray(arr)) return;
+					arr.forEach(function(e) {
+						if (!e || typeof e.id !== "string" || typeof e.key !== "string" || typeof e.model !== "string" || !PROVIDERS[e.provider]) return;
+						var base = normalizeBase(e.baseUrl);
+						if (!base) return;
+						out.push({ id: e.id, provider: e.provider, baseUrl: base, key: e.key, model: e.model, remember: pair[1] });
+					});
+				});
+				return out;
+			}
+			var keys = loadKeys();
+
+			function saveKeys() {
+				var sess = [], loc = [];
+				keys.forEach(function(e) { (e.remember ? loc : sess).push(e); });
+				try { if (sess.length) sessionStorage.setItem(KEYS_KEY, JSON.stringify(sess)); else sessionStorage.removeItem(KEYS_KEY); } catch (e) {}
+				try { if (loc.length) localStorage.setItem(KEYS_KEY, JSON.stringify(loc)); else localStorage.removeItem(KEYS_KEY); } catch (e) {}
+			}
+
+			function findKey(id) {
+				for (var i = 0; i < keys.length; i++) if (keys[i].id === id) return keys[i];
+				return null;
+			}
+			function siteAuthed() { return !!(authToken || authPassword); }
+			function keyLabel(e) {
+				var host = e.provider === "custom" ? (function() { try { return new URL(e.baseUrl).host; } catch (x) { return "custom"; } })() : PROVIDERS[e.provider].name;
+				return e.model + " \u00b7 " + host;
+			}
+
+			// The model the next message goes to: {kind:"site", id} | {kind:"byok", entry} | null
+			function currentSelection() {
+				var v = selectedModel;
+				if (v.indexOf("byok:") === 0) {
+					var e = findKey(v.slice(5));
+					if (e) return { kind: "byok", entry: e };
+				} else if (v.indexOf("site:") === 0 && siteAuthed()) {
+					var id = v.slice(5);
+					for (var i = 0; i < siteModels.length; i++) if (siteModels[i].id === id) return { kind: "site", id: id };
+				}
+				if (siteAuthed()) return { kind: "site", id: siteModels.length ? siteModels[0].id : "" };
+				if (keys.length) return { kind: "byok", entry: keys[0] };
+				return null;
+			}
+
+			function renderModelSelect() {
+				var sel = currentSelection();
+				modelSelect.innerHTML = "";
+				function opt(parent, value, text) {
+					var o = document.createElement("option");
+					o.value = value; o.textContent = text;
+					parent.appendChild(o);
+				}
+				if (siteAuthed() && siteModels.length) {
+					var g1 = document.createElement("optgroup");
+					g1.label = "Site models";
+					siteModels.forEach(function(m) { opt(g1, "site:" + m.id, m.label || m.id); });
+					modelSelect.appendChild(g1);
+				}
+				if (keys.length) {
+					var g2 = document.createElement("optgroup");
+					g2.label = "My API keys";
+					keys.forEach(function(e) { opt(g2, "byok:" + e.id, keyLabel(e)); });
+					modelSelect.appendChild(g2);
+				}
+				opt(modelSelect, "__add", "Add API key\u2026");
+				if (sel) modelSelect.value = sel.kind === "site" ? "site:" + sel.id : "byok:" + sel.entry.id;
+				else modelSelect.selectedIndex = -1;
+			}
+
+			function loadSiteModels() {
+				modelsPromise = fetch(WORKER_URL + "/models", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(getAuthBody())
+				}).then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+					siteModels = [];
+					if (d && Array.isArray(d.models)) d.models.forEach(function(m) { if (m && typeof m.id === "string") siteModels.push({ id: m.id, label: m.label }); });
+					renderModelSelect();
+				}).catch(function() {}).then(function() { modelsPromise = null; });
+			}
+
+			modelSelect.addEventListener("change", function() {
+				if (modelSelect.value === "__add") { renderModelSelect(); openKeyPanel(); return; }
+				selectedModel = modelSelect.value;
+				try { localStorage.setItem(MODEL_KEY, selectedModel); } catch (e) {}
+				renderModelSelect();
+			});
+
+			function renderKeyList() {
+				kpList.innerHTML = "";
+				keys.forEach(function(e) {
+					var row = document.createElement("div");
+					row.className = "kp-item";
+					var name = document.createElement("span");
+					name.className = "kp-name";
+					name.textContent = keyLabel(e);
+					var tag = document.createElement("span");
+					tag.className = "kp-tag";
+					tag.textContent = e.remember ? "remembered" : "this tab";
+					var del = document.createElement("button");
+					del.type = "button"; del.className = "kp-del"; del.textContent = "Delete";
+					del.addEventListener("click", function() { deleteKey(e.id); });
+					row.appendChild(name); row.appendChild(tag); row.appendChild(del);
+					kpList.appendChild(row);
+				});
+			}
+
+			function deleteKey(id) {
+				keys = keys.filter(function(e) { return e.id !== id; });
+				saveKeys();
+				if (!keys.length && !siteAuthed()) { window.location.reload(); return; } // back to the gate
+				renderKeyList();
+				renderModelSelect();
+			}
+
+			function updateProviderFields() {
+				var p = PROVIDERS[kpProvider.value];
+				kpModel.placeholder = p.ph;
+				kpBaseRow.style.display = kpProvider.value === "custom" ? "flex" : "none";
+			}
+			kpProvider.addEventListener("change", updateProviderFields);
+
+			function openKeyPanel() {
+				kpError.textContent = "";
+				updateProviderFields();
+				renderKeyList();
+				keyPanel.classList.add("active");
+				kpKey.focus();
+			}
+			function closeKeyPanel() {
+				keyPanel.classList.remove("active");
+				kpKey.value = "";
+				chatInput.focus();
+			}
+			document.getElementById("kp-close").addEventListener("click", closeKeyPanel);
+			document.getElementById("kp-cancel").addEventListener("click", closeKeyPanel);
+
+			kpForm.addEventListener("submit", function(ev) {
+				ev.preventDefault();
+				var provider = kpProvider.value;
+				var base = provider === "custom" ? normalizeBase(kpBase.value) : PROVIDERS[provider].base;
+				var key = kpKey.value.trim();
+				var model = kpModel.value.trim();
+				if (!base) { kpError.textContent = "Base URL must start with https:// (or http://localhost)."; return; }
+				if (!key) { kpError.textContent = "Enter an API key."; return; }
+				if (!model) { kpError.textContent = "Enter a model name."; return; }
+				var entry = {
+					id: "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+					provider: provider, baseUrl: base, key: key, model: model, remember: kpRemember.checked
+				};
+				keys.push(entry);
+				saveKeys();
+				selectedModel = "byok:" + entry.id;
+				try { localStorage.setItem(MODEL_KEY, selectedModel); } catch (e) {}
+				kpKey.value = ""; kpModel.value = "";
+				renderModelSelect();
+				closeKeyPanel();
+			});
+
+			// Chat history for a provider: PDF parts are Worker-only, replace them with a note.
+			function byokMessages() {
+				return chatHistory.map(function(m) {
+					if (!Array.isArray(m.content)) return m;
+					return { role: m.role, content: m.content.map(function(part) {
+						return part && part.type === "document_url" ? { type: "text", text: PDF_NOTE } : part;
+					}) };
+				});
+			}
+
+			async function providerError(res) {
+				var t = "";
+				try { t = await res.text(); } catch (e) {}
+				var msg = "";
+				try {
+					var j = JSON.parse(t);
+					msg = (j.error && (j.error.message || (typeof j.error === "string" && j.error))) || j.message || "";
+				} catch (e) {}
+				if (!msg) msg = t.slice(0, 300) || res.statusText;
+				return "Provider error " + res.status + ": " + msg;
+			}
+
 			// --- Auth ---
 			function unlock() {
 				gate.style.display = "none";
 				document.querySelector(".chat-card").classList.remove("login-mode");
 				chatArea.classList.add("active");
-				logoutBtn.classList.add("active");
+				unlocked = true;
+				logoutBtn.classList.toggle("active", siteAuthed());
 				newChatBtn.classList.add("active");
-				chatInput.focus();
+				modelSelect.classList.add("active");
+				if (siteAuthed()) loadSiteModels();
+				renderModelSelect();
+				if (!siteAuthed() && !keys.length) openKeyPanel(); else chatInput.focus();
 			}
 
 			function getAuthBody() {
@@ -333,6 +641,10 @@
 				var storedPw = localStorage.getItem(PW_STORAGE_KEY);
 				if (storedPw) { authPassword = storedPw; unlock(); }
 			})();
+			// No site sign-in but a saved key: straight into the chat with own keys only.
+			if (!unlocked && keys.length) unlock();
+
+			byokBtn.addEventListener("click", unlock);
 
 			// Hits a dedicated /auth/verify endpoint that just checks the password
 			// (no AI round-trip) and returns one of:
@@ -545,21 +857,45 @@
 				var fullText = "";
 				var katexLoading = false;
 
-				try {
-					var res = await fetch(WORKER_URL, {
-						method: "POST",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify(Object.assign({ mode: "chat", messages: chatHistory }, getAuthBody()))
-					});
+					try {
+					if (modelsPromise) await modelsPromise;
+					var sel = currentSelection();
+					if (!sel) throw new Error("No model available. Sign in or add an API key.");
+					var res;
+					if (sel.kind === "byok") {
+						var headers = { "Authorization": "Bearer " + sel.entry.key, "Content-Type": "application/json" };
+						if (sel.entry.provider === "openrouter") {
+							headers["HTTP-Referer"] = location.origin;
+							headers["X-Title"] = "Kazuha Ask AI";
+						}
+						try {
+							res = await fetch(sel.entry.baseUrl + "/chat/completions", {
+								method: "POST",
+								headers: headers,
+								body: JSON.stringify({ model: sel.entry.model, messages: byokMessages(), stream: true })
+							});
+						} catch (netErr) {
+							throw new Error("Could not reach " + keyLabel(sel.entry).split(" \u00b7 ")[1] + " (network or CORS error).");
+						}
+						if (!res.ok) throw new Error(await providerError(res));
+					} else {
+						var reqBody = Object.assign({ mode: "chat", messages: chatHistory }, getAuthBody());
+						if (sel.id) reqBody.model = sel.id;
+						res = await fetch(WORKER_URL, {
+							method: "POST",
+							headers: { "Content-Type": "application/json" },
+							body: JSON.stringify(reqBody)
+						});
 
-					if (res.status === 401) {
-						localStorage.removeItem(TOKEN_STORAGE_KEY);
-						localStorage.removeItem(PW_STORAGE_KEY);
-						throw new Error("Session expired. Please refresh and sign in again.");
-					}
-					if (!res.ok) {
-						var err = await res.json().catch(function() { return { error: res.statusText }; });
-						throw new Error(err.error || "Request failed");
+						if (res.status === 401) {
+							localStorage.removeItem(TOKEN_STORAGE_KEY);
+							localStorage.removeItem(PW_STORAGE_KEY);
+							throw new Error("Session expired. Please refresh and sign in again.");
+						}
+						if (!res.ok) {
+							var err = await res.json().catch(function() { return { error: res.statusText }; });
+							throw new Error(err.error || "Request failed");
+						}
 					}
 
 					// Keep the typing indicator until the first token arrives.

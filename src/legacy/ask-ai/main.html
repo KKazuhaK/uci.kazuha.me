@@ -12,7 +12,8 @@
 								<span class="crumb crumb-current">Ask AI</span>
 								<span class="eyebrow-pill gold chat-beta">Beta</span>
 							</nav>
-							<div style="display:flex; gap:0.5rem; align-items:center;">
+							<div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; min-width:0;">
+								<select id="model-select" aria-label="Model" title="Model"></select>
 								<button id="new-chat-btn"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:0.3em;"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>New Chat</button>
 								<button id="logout-btn"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:0.3em;"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>Log out</button>
 							</div>
@@ -39,10 +40,45 @@
 									<div id="password-error"></div>
 									<button class="pw-btn" id="password-btn">Enter</button>
 								</div>
+								<button id="byok-btn">Use my own API key</button>
 							</div>
 
 							<!-- Chat Area (hidden until authenticated) -->
 							<div id="chat-area">
+								<div id="key-panel">
+									<div class="kp-head"><strong>My API keys</strong><button type="button" id="kp-close" title="Close">&times;</button></div>
+									<div id="kp-list"></div>
+									<form id="kp-form" autocomplete="off">
+										<div class="kp-row">
+											<label for="kp-provider">Provider</label>
+											<select id="kp-provider">
+												<option value="openai">OpenAI</option>
+												<option value="deepseek">DeepSeek</option>
+												<option value="openrouter">OpenRouter</option>
+												<option value="custom">Custom</option>
+											</select>
+										</div>
+										<div class="kp-row" id="kp-base-row" style="display:none;">
+											<label for="kp-base">Base URL</label>
+											<input type="text" id="kp-base" placeholder="https://example.com/v1" spellcheck="false" autocomplete="off" />
+										</div>
+										<div class="kp-row">
+											<label for="kp-key">API key</label>
+											<input type="password" id="kp-key" placeholder="sk-..." spellcheck="false" autocomplete="new-password" />
+										</div>
+										<div class="kp-row">
+											<label for="kp-model">Model</label>
+											<input type="text" id="kp-model" placeholder="gpt-4o-mini" spellcheck="false" autocomplete="off" />
+										</div>
+										<label class="kp-check"><input type="checkbox" id="kp-remember" /> Remember on this device</label>
+										<div id="kp-error"></div>
+										<div class="kp-actions">
+											<button type="submit" class="kp-btn kp-primary">Save key</button>
+											<button type="button" class="kp-btn" id="kp-cancel">Close</button>
+										</div>
+									</form>
+									<p class="kp-note">Your key stays in this browser and goes straight to the provider, never to this site's server. On ics.uci.edu the page storage is shared with every other UCI user's pages, which can read it (even without &ldquo;Remember&rdquo;, while this tab stays open), so use a key you can revoke with a spending limit, or use this page on <a href="https://uci.kazuha.me/tools/ask-ai/">uci.kazuha.me</a>, which isn't shared. Without &ldquo;Remember&rdquo; the key is gone when you close this tab; Log out doesn't remove remembered keys (delete them here).</p>
+								</div>
 								<div id="messages">
 																	</div>
 								<div id="file-preview-bar">
