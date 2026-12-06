@@ -91,7 +91,7 @@ const bankAnswer = z.union([
   z.array(z.tuple([bankText, z.number().int().min(0)])).min(1),
   // `rubric`: grading notes for the AI grader on this question only (what earns partial credit, common mistakes).
   // `code`: the answer is code in that language (a code editor box; the AI grader judges it as code).
-  z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional(), rubric: z.string().min(1).max(1000).optional() }).strict(),
+  z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional(), starter: z.string().optional(), rubric: z.string().min(1).max(1000).optional() }).strict(),
 ]);
 // What one answerable question (or one part of a multi-part question) has.
 const bankAsk = {

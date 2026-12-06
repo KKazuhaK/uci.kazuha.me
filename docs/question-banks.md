@@ -74,7 +74,7 @@ Every question must stand on its own: questions are shuffled, filtered and shown
 | `q` | The question (Markdown) |
 | `code`, `codeLang` | A code block shown under the question (Shiki; `codeLang` default `text`) |
 | `options` | `single` / `multi`: the choices. `match`: the right-hand choices every row picks from |
-| `answer` | `single`: an option index. `multi`: option indexes. `match`: `[row text, option index]` pairs. `short`: `{ "model": "…", "keywords": [["never end", "infinite"], ["mark", "complete"]] }`; add `"rubric": "…"` (≤ 1000 chars, grading notes for the AI on this question: what earns partial credit, common mistakes) and/or `"code": "cpp"` (any language name) when the answer is code: a monospace box (Tab indents, Esc leaves it) and the AI grader judges correctness, edge cases and complexity rather than wording |
+| `answer` | `single`: an option index. `multi`: option indexes. `match`: `[row text, option index]` pairs. `short`: `{ "model": "…", "keywords": [["never end", "infinite"], ["mark", "complete"]] }`; add `"rubric": "…"` (≤ 1000 chars, grading notes for the AI on this question: what earns partial credit, common mistakes) and/or `"code": "cpp"` (any language name) when the answer is code: a VS Code–style box (Dark+ colours for C-family languages, line numbers, Tab / Shift+Tab, auto-indent, no spell or grammar checking, Esc leaves it), optionally with `"starter"`: the code it opens with (a signature, a skeleton with blanks), which its **Reset** button brings back and the AI grader judges correctness, edge cases and complexity rather than wording |
 | `why` | The explanation shown after answering (Markdown, optional) |
 | `ref` | Overrides the topic's notes link for this question (optional) |
 

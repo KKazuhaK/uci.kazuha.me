@@ -5,6 +5,7 @@ import type { ClientBank, ClientQuestion, Html } from "../lib/banks";
 import { bindCodeUi } from "./reader/code-ui";
 import { applyMermaidRendering } from "./reader/mermaid";
 import { applyVizRendering } from "./reader/viz";
+import { editorHtml, editorKey, refresh } from "./code-editor";
 
 type Lang = "en-US" | "zh-CN";
 type Rec = { n: number; c: number; ok: boolean; at: number };
@@ -20,7 +21,7 @@ const T = {
   "en-US": {
     total: "questions", done: "answered", acc: "correct", stars: "starred",
     submit: "Submit", next: "Next →", prev: "← Previous", skip: "Skip", star: "Star (S)", reveal: "Show the choices",
-    recallPh: "Write your answer and the reason first, then show the choices…", mine: "Your answer", shortPh: "Type your answer…", codePh: (l: string) => `Write your ${langName(l)} code… (Tab indents, Esc leaves the box)`,
+    recallPh: "Write your answer and the reason first, then show the choices…", mine: "Your answer", shortPh: "Type your answer…", codePh: (l: string) => `Write your ${langName(l)} code… (Tab indents, Esc leaves the box)`, codeReset: "Reset",
     right: "✓ Right", wrong: "✗ Not quite", answer: "Answer", model: "Model answer", why: "Why", review: "Review in the notes ↗",
     multi: "Select every correct choice.", choose: "— choose —", last: (ok: boolean, n: number) => `last time ${ok ? "✓" : "✗"} (${n}×)`,
     kw: (h: number, n: number) => `Key points covered: ${h} / ${n}`, selfMark: "How did you do?", iWasRight: "I got it", iWasWrong: "I missed it",
@@ -35,7 +36,7 @@ const T = {
   "zh-CN": {
     total: "题", done: "已做", acc: "正确率", stars: "星标",
     submit: "提交", next: "下一题 →", prev: "← 上一题", skip: "跳过", star: "星标（S）", reveal: "显示选项",
-    recallPh: "先写下自己的答案和理由，再显示选项…", mine: "你写的答案", shortPh: "写下你的答案…", codePh: (l: string) => `写下你的 ${langName(l)} 代码…（Tab 缩进，Esc 离开输入框）`,
+    recallPh: "先写下自己的答案和理由，再显示选项…", mine: "你写的答案", shortPh: "写下你的答案…", codePh: (l: string) => `写下你的 ${langName(l)} 代码…（Tab 缩进，Esc 离开输入框）`, codeReset: "重置",
     right: "✓ 答对了", wrong: "✗ 不对", answer: "正确答案", model: "参考答案", why: "解析", review: "回笔记复习 ↗",
     multi: "多选题：选出全部正确项。", choose: "— 选择 —", last: (ok: boolean, n: number) => `上次${ok ? "✓" : "✗"}（${n} 次）`,
     kw: (h: number, n: number) => `覆盖要点：${h} / ${n}`, selfMark: "你答得怎么样？", iWasRight: "我答对了", iWasWrong: "没答对",
@@ -266,9 +267,11 @@ export function startBank(): void {
         return `<div class="bk-mrow${st}"><div>${h(row)}</div><select class="bk-select" data-row="${i}"${submitted ? " disabled" : ""}><option value="">${esc(L.choose)}</option>${x.options.map((o, j) => `<option value="${j}"${p[i] === j ? " selected" : ""}>${esc(o[ui()].replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"))}</option>`).join("")}</select></div>`;
       }).join("");
     } else if (x.type === "short") {
+      // A code answer starts from the question's starter code (Reset brings it back).
+      if (x.answerCode && x.starter && pick == null) pick = x.starter;
       const text = typeof pick === "string" ? pick : "";
       body = x.answerCode
-        ? `<textarea data-short class="bk-code" maxlength="3000" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="${esc(L.codePh(x.answerCode))}"${submitted ? " readonly" : ""}>${esc(text)}</textarea>`
+        ? editorHtml({ text, lang: x.answerCode, readOnly: submitted, placeholder: L.codePh(x.answerCode), resetLabel: L.codeReset, hasStarter: !!x.starter })
         : `<textarea data-short maxlength="3000" placeholder="${esc(L.shortPh)}"${submitted ? " readonly" : ""}>${esc(text)}</textarea>`;
     } else {
       const multi = x.type === "multi";
@@ -435,7 +438,10 @@ export function startBank(): void {
   });
   card.addEventListener("input", (e) => {
     const el = e.target as HTMLElement;
-    if (el.hasAttribute("data-short")) pick = (el as HTMLTextAreaElement).value;
+    if (el.hasAttribute("data-short")) {
+      pick = (el as HTMLTextAreaElement).value;
+      if (el.classList.contains("bk-code")) refresh(el as HTMLTextAreaElement);
+    }
     else if (el.hasAttribute("data-recall")) recallText = (el as HTMLTextAreaElement).value;
   });
   document.addEventListener("click", (e) => {
@@ -456,6 +462,10 @@ export function startBank(): void {
     else if ((act === "mark-ok" || act === "mark-no") && x && !marked) { marked = true; record(x, act === "mark-ok"); render(); }
     else if (act === "ai") void aiGrade(true);
     else if (act === "show-model") { showModel = true; render(); }
+    else if (act === "code-reset" && x) {
+      const ta = card!.querySelector<HTMLTextAreaElement>("textarea.bk-code");
+      if (ta && !ta.readOnly) { ta.value = x.starter ?? ""; pick = ta.value; refresh(ta); ta.focus(); }
+    }
     else if (act === "export") doExport();
     else if (act === "import") dialog(t().importT, t().importP, "", false, (v) => { try { merge(JSON.parse(v)); save(); rerender(); } catch { dialog(t().importT, t().importBad, null, true, null); } });
     else if (act === "reset") dialog(t().resetT, t().resetP, null, true, () => { S.ans = {}; S.star = {}; save(); rerender(); });
@@ -465,12 +475,13 @@ export function startBank(): void {
   card!.addEventListener("keydown", (e) => {
     const ta = e.target as HTMLTextAreaElement;
     if (!ta.classList?.contains("bk-code") || ta.readOnly) return;
-    if (e.key === "Escape") { ta.blur(); return; }
-    if (e.key !== "Tab" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
-    e.preventDefault();
-    ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end");
-    ta.dispatchEvent(new Event("input", { bubbles: true }));
+    editorKey(e, ta);
   });
+  // The highlighted copy under a code box follows its horizontal scroll.
+  card!.addEventListener("scroll", (e) => {
+    const ta = e.target as HTMLElement;
+    if (ta.classList?.contains("bk-code")) ta.parentElement!.querySelector<HTMLElement>(".bk-ed-hl")!.scrollLeft = ta.scrollLeft;
+  }, true);
   document.addEventListener("keydown", (e) => {
     // Leave focused controls and links their own keys (Enter on a link or button, arrows in a field).
     if ((e.target as HTMLElement).closest?.("a, button, summary, input, textarea, select, [contenteditable]") || dlg?.open || e.metaKey || e.ctrlKey || e.altKey) return;

@@ -63,6 +63,10 @@ const S = {
           </span>
         </div>
         <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].saved} {S[l].keys}</span>)}</p>
+        <section class="bk-topics">
+          <h2>{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].progress}</span>)} <span class="bk-muted bk-small">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].progLegend}</span>)}</span></h2>
+          <div class="bk-tgrid" data-topics></div>
+        </section>
       </div>
       <LangSwitch />
     </div>
@@ -109,11 +113,6 @@ const S = {
           <div class="bk-grid" data-grid></div>
           <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].legend}</span>)}</p>
         </div>
-        <div class="card bk-panel">
-          <h2>{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].progress}</span>)}</h2>
-          <div data-topics></div>
-          <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].progLegend}</span>)}</p>
-        </div>
       </aside>
     </div>
 
@@ -153,6 +152,11 @@ const S = {
   .bk-check input { width: 17px; height: 17px; accent-color: var(--uci-blue); }
   .bk-headtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 14px; }
   .bk-headtools + .bk-legend { margin-top: 6px; }
+  .bank-head > div:first-child { flex: 1 1 520px; min-width: 0; }
+  .bk-topics { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hairline); }
+  .bk-topics h2 { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
+  .bk-small { font-size: 12px; font-weight: 500; margin-left: 6px; }
+  .bk-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 22px; }
   .bk-btn.bk-sm { min-height: 32px; padding: 5px 13px; font-size: 13px; }
   .bk-side .bk-search { display: block; width: 100%; margin: 0 0 12px; flex: none; min-width: 0; }
   .bk-search {
@@ -166,6 +170,7 @@ const S = {
   .bk-side { display: flex; flex-direction: column; gap: 14px; }
   /* The answer sheet stays in view while scrolling through a long question or the review list. */
   @media (min-width: 901px) {
+    .bk-side > * { flex: none; }
     .bk-side { position: sticky; top: var(--bk-top, 90px); max-height: calc(100vh - var(--bk-top, 90px) - 12px); overflow-y: auto; scrollbar-width: thin; }
   }
   /* A multi-part question on a wide screen: the shared stem (figure, code) on the left, kept in view; the part and its answer on the right. */
@@ -181,17 +186,17 @@ const S = {
   .bk-legend { margin: 10px 0 0; font-size: 12px; color: var(--subtle); line-height: 1.5; }
   .bk-empty { color: var(--subtle); text-align: center; padding: 50px 10px; margin: 0; }
 
-  .bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 5px; max-height: 340px; overflow-y: auto; padding: 4px; margin: -2px; }
+  .bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 5px; max-height: min(520px, calc(100vh - var(--bk-top, 90px) - 170px)); overflow-y: auto; padding: 4px; margin: -2px; }
   .bk-grid .bk-cell { height: 30px; border-radius: 7px; border: 1px solid var(--hairline); background: transparent; font: inherit; font-size: 11px; color: var(--subtle); padding: 0; cursor: pointer; }
   .bk-grid .bk-cell.ok { background: var(--bk-ok); border-color: var(--bk-ok); color: #fff; }
   .bk-grid .bk-cell.no { background: var(--bk-no); border-color: var(--bk-no); color: #fff; }
   .bk-grid .bk-cell.cur { outline: 2px solid var(--uci-gold, #ffd200); outline-offset: 1px; }
   .bk-grid .bk-cell.st { box-shadow: inset 0 -3px 0 var(--uci-gold, #ffd200); }
 
-  .bk-side .bk-trow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; width: 100%; padding: 6px 0; background: none; border: 0; font: inherit; font-size: 13px; color: var(--ink); text-align: left; cursor: pointer; }
-  .bk-side .bk-trow.on { font-weight: 700; color: var(--uci-blue); }
-  .bk-side .bk-track { grid-column: 1 / -1; height: 6px; border-radius: 6px; background: var(--card-2); overflow: hidden; display: flex; }
-  .bk-side .bk-track i { display: block; height: 100%; }
+  .bk-topics .bk-trow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; width: 100%; padding: 6px 0; background: none; border: 0; font: inherit; font-size: 13px; color: var(--ink); text-align: left; cursor: pointer; }
+  .bk-topics .bk-trow.on { font-weight: 700; color: var(--uci-blue); }
+  .bk-topics .bk-track { grid-column: 1 / -1; height: 6px; border-radius: 6px; background: var(--card-2); overflow: hidden; display: flex; }
+  .bk-topics .bk-track i { display: block; height: 100%; }
   .bk-tools, .bk-acts { display: flex; flex-wrap: wrap; gap: 8px; }
   .bk-acts { margin-top: 18px; }
   .bk-btn {
@@ -284,7 +289,27 @@ const S = {
   /* Exam-style line labels (#1, #2, …) on question code; see stripLineLabels() in lib/banks.ts */
   .bk-card pre.bk-ln code { counter-reset: bk-ln; }
   .bk-card pre.bk-ln .line::before { counter-increment: bk-ln; content: "#" counter(bk-ln); display: inline-block; width: 3.2em; color: #858585; user-select: none; }
-  .bk-card textarea.bk-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; tab-size: 4; white-space: pre; overflow-x: auto; }
+  /* Code answers: a VS Code (Dark+) style box — a transparent textarea over the highlighted text. */
+  .bk-card .bk-editor { margin: 10px 0 0; border-radius: 12px; overflow: hidden; background: #1e1e1e; border: 1px solid #333; color: #d4d4d4; }
+  .bk-card .bk-editor:focus-within { border-color: #007acc; }
+  .bk-card .bk-ed-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 8px 5px 14px; background: #252526; color: #9d9d9d; font: 600 12px system-ui, sans-serif; letter-spacing: .02em; }
+  .bk-card .bk-ed-reset { border: 1px solid #3c3c3c; background: #2d2d2d; color: #cccccc; border-radius: 6px; padding: 3px 10px; font: 600 12px system-ui, sans-serif; cursor: pointer; }
+  .bk-card .bk-ed-reset:hover { background: #3a3a3a; color: #fff; }
+  .bk-card .bk-ed-body { display: flex; }
+  .bk-card .bk-ed-gutter, .bk-card .bk-ed-hl, .bk-card textarea.bk-code {
+    font-family: Consolas, "SF Mono", Menlo, ui-monospace, monospace; font-size: 13.5px; line-height: 1.55; tab-size: 4; letter-spacing: 0; font-variant-ligatures: none;
+  }
+  .bk-card .bk-ed-gutter { flex: none; padding: 10px 10px 10px 12px; min-width: 44px; text-align: right; color: #858585; white-space: pre; user-select: none; border-right: 1px solid #2b2b2b; }
+  .bk-card .bk-ed-area { position: relative; flex: 1; min-width: 0; }
+  .bk-card .bk-ed-hl { position: absolute; inset: 0; margin: 0; padding: 10px 14px; white-space: pre; overflow: hidden; pointer-events: none; color: #d4d4d4; background: none; border: 0; }
+  .bk-card textarea.bk-code {
+    position: relative; display: block; width: 100%; min-height: 0; margin: 0; padding: 10px 14px; border: 0; border-radius: 0; box-shadow: none; outline: none; resize: none;
+    background: transparent; color: transparent; caret-color: #aeafad; white-space: pre; overflow-x: auto; overflow-y: hidden;
+  }
+  .bk-card textarea.bk-code::placeholder { color: #6a6a6a; }
+  .bk-card textarea.bk-code::selection { background: rgba(38, 79, 120, .85); color: transparent; }
+  .bk-card .tk-c { color: #6a9955; } .bk-card .tk-s { color: #ce9178; } .bk-card .tk-p { color: #c586c0; } .bk-card .tk-n { color: #b5cea8; }
+  .bk-card .tk-k { color: #569cd6; } .bk-card .tk-k2 { color: #c586c0; } .bk-card .tk-t { color: #4ec9b0; } .bk-card .tk-f { color: #dcdcaa; } .bk-card .tk-v { color: #9cdcfe; }
   .bk-dialog textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; min-height: 140px; }
   @media (max-width: 900px) { .bk-main { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 736px) {

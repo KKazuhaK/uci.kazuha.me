@@ -418,9 +418,7 @@
     {
      "id": "a",
      "type": "short",
-     "q": "Finish implementing `findBST`, which returns the node holding `item` in the BST (or `nullptr`).",
-     "code": "BinaryTree::Node* BinaryTree::findBST(Node* x, int item) const {\n    if (!x) ______;\n    if (item == x->item) ______;\n    if (item < x->item) ______;\n    ______;\n}",
-     "codeLang": "cpp",
+     "q": "Finish implementing `findBST`, which returns the node holding `item` in the BST (or `nullptr`): fill in the blanks.",
      "answer": {
       "model": "```cpp\nBinaryTree::Node* BinaryTree::findBST(Node* x, int item) const {\n    if (!x) return nullptr;\n    if (item == x->item) return x;\n    if (item < x->item) return findBST(x->left, item);\n    return findBST(x->right, item);\n}\n```",
       "keywords": [
@@ -440,6 +438,7 @@
         "right"
        ]
       ],
+      "starter": "BinaryTree::Node* BinaryTree::findBST(Node* x, int item) const {\n    if (!x) ______;\n    if (item == x->item) ______;\n    if (item < x->item) ______;\n    ______;\n}",
       "rubric": "All four blanks: return nullptr; return x; return findBST(x->left, item); return findBST(x->right, item). Missing 'return' before the recursive calls is a real bug (partial).",
       "code": "cpp"
      }
@@ -2097,6 +2096,7 @@
       "high"
      ]
     ],
+    "starter": "static int countSumInRange(Node* root, int low, int high) {\n    \n}",
     "rubric": "Correct base case and sum. 'Efficient' = prune: below low go right only, above high go left only. A correct full traversal without pruning is partial.",
     "code": "cpp"
    }
@@ -2887,6 +2887,7 @@
         "return 1"
        ]
       ],
+      "starter": "int countLeaves(Node* t) {\n    \n}",
       "code": "cpp"
      }
     },
@@ -2907,6 +2908,7 @@
         "left"
        ]
       ],
+      "starter": "int rangeMin(Node* t, int low) {\n    \n}",
       "rubric": "Must use BST order to go down one path (O(h)); a full traversal is partial.",
       "code": "cpp"
      }

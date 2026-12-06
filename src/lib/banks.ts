@@ -76,6 +76,8 @@ export interface ClientQuestion {
   keywords: string[][];
   /** short: the language when the answer is code ("cpp", "python"), else null. */
   answerCode: string | null;
+  /** Code the editor starts with (and Reset brings back). */
+  starter: string | null;
   /** short: grading notes for the AI grader, else null. */
   rubric: string | null;
   why: Html | null;
@@ -175,7 +177,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
   async function ask(q: Single | Part, head: { id: string; topic: string; kind: "real" | "pred"; src: string[]; ref: Text | undefined; stemPlain: string; group: ClientQuestion["group"] }): Promise<ClientQuestion> {
     const a = q.answer;
     const isShort = q.type === "short" && typeof a === "object" && !Array.isArray(a);
-    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string; rubric?: string }) : null;
+    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string; starter?: string; rubric?: string }) : null;
     const pairs = q.type === "match" ? (a as [Text, number][]) : [];
     return {
       id: head.id,
@@ -194,6 +196,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       modelPlain: short ? plainOf(short.model) : "",
       keywords: short ? short.keywords : [],
       answerCode: short?.code ?? null,
+      starter: short?.code ? (short.starter ?? null) : null,
       rubric: short?.rubric ?? null,
       why: q.why ? await md(q.why) : null,
       ref: ref(q.ref ?? head.ref),
