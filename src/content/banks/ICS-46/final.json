@@ -1,0 +1,3267 @@
+{
+ "title": {
+  "en-US": "Final Exam Question Bank",
+  "zh-CN": "期末题库"
+ },
+ "summary": {
+  "en-US": "Quizzes 4–5, the sample final, HW 6–8 and the Lecture 17–18 activities, plus predicted questions: the mock final, code identification and common variants. Traces checked by running the algorithms.",
+  "zh-CN": "Quiz 4–5、期末样卷、HW 6–8 与第 17–18 讲课堂活动，另有预测题：模拟期末、代码识别与常见变体。所有追踪题都用实际运行的算法核对过。"
+ },
+ "order": 0,
+ "grader": {
+  "ai": {
+   "endpoint": "https://ics-uci-edu-ask-ai.cf-worker.kazuha.org/grade",
+   "instructions": "ICS 46 Data Structure Implementation and Analysis (UCI, Prof. Tom Yeh), C++. Traces follow the lecture code and the course's conventions: adjacency lists in increasing order unless stated; edgeTo may be written as the parent vertex (4) or as an edge (4→1); ∞, INF and – all mean unreached; crossing out old values is optional unless asked. A table answer needs every entry right; one wrong entry caused by an earlier slip is partial. Big-O: accept equivalent forms (O(E log V) = O((E + V) log V) for connected graphs). Code: judge correctness, base cases and efficiency, not style; small C++ syntax slips are fine. A yes/no answer without the reason asked for is partial."
+  }
+ },
+ "topics": [
+  {
+   "id": "heap",
+   "label": {
+    "en-US": "Trees, heaps & heap sort",
+    "zh-CN": "树、堆与堆排序"
+   },
+   "ref": {
+    "en-US": "final-review.en-US.md#2-trees-heaps-and-heap-sort",
+    "zh-CN": "final-review.zh-CN.md#2-树堆与堆排序"
+   }
+  },
+  {
+   "id": "bst",
+   "label": {
+    "en-US": "Binary search trees",
+    "zh-CN": "二叉搜索树"
+   },
+   "ref": {
+    "en-US": "final-review.en-US.md#3-binary-search-trees",
+    "zh-CN": "final-review.zh-CN.md#3-二叉搜索树"
+   }
+  },
+  {
+   "id": "llrb",
+   "label": {
+    "en-US": "2-3 trees & LLRBs",
+    "zh-CN": "2-3 树与 LLRB"
+   },
+   "ref": {
+    "en-US": "final-review.en-US.md#4-balanced-search-trees-2-3-trees-and-llrbs",
+    "zh-CN": "final-review.zh-CN.md#4-平衡查找树2-3-树与-llrb"
+   }
+  },
+  {
+   "id": "hash",
+   "label": {
+    "en-US": "Hash tables",
+    "zh-CN": "哈希表"
+   },
+   "ref": {
+    "en-US": "final-review.en-US.md#5-hash-tables",
+    "zh-CN": "final-review.zh-CN.md#5-哈希表"
+   }
+  },
+  {
+   "id": "graph",
+   "label": {
+    "en-US": "Graphs: DFS & BFS",
+    "zh-CN": "图：DFS 与 BFS"
+   },
+   "ref": {
+    "en-US": "final-review.en-US.md#6-graphs-representation-dfs-and-bfs",
+    "zh-CN": "final-review.zh-CN.md#6-图表示dfs-与-bfs"
+   }
+  },
+  {
+   "id": "sp",
+   "label": {
+    "en-US": "Shortest paths",
+    "zh-CN": "最短路径"
+   },
+   "ref": {
+    "en-US": "final-review.en-US.md#7-shortest-paths-dijkstra-and-bellman-ford-lecture-18",
+    "zh-CN": "final-review.zh-CN.md#7-最短路径dijkstra-与-bellman-ford第-18-讲"
+   }
+  },
+  {
+   "id": "ds",
+   "label": {
+    "en-US": "Choosing a structure",
+    "zh-CN": "选择数据结构"
+   },
+   "ref": {
+    "en-US": "final-review.en-US.md#9-quick-reference",
+    "zh-CN": "final-review.zh-CN.md#9-速查表"
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "q5-1",
+   "topic": "llrb",
+   "kind": "real",
+   "src": [
+    "Quiz 5 '26 (Ver B)"
+   ],
+   "type": "group",
+   "q": "Consider this unlabeled binary tree:\n\n```mermaid\ngraph TD\n  r((\" \")) --> a((\" \"))\n  r --> b((\" \"))\n  a --> c((\" \"))\n  a --> d((\" \"))\n  d --> e((\" \"))\n  d ~~~ x1[\" \"]\n  b --> f((\" \"))\n  b ~~~ x2[\" \"]\n  classDef nil fill:none,stroke:none\n  class x1,x2 nil\n```\n\n(The root's left child has a leaf on the left and, on the right, a node with only a left child; the root's right child has only a left child.)",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Label the nodes with the numbers {2, 23, 8, 33, 21, 19, 41} so that the tree is a legal binary search tree.",
+     "topic": "bst",
+     "answer": {
+      "model": "Give the keys 2, 8, 19, 21, 23, 33, 41 in in-order: root **23**; its left child **8** has children **2** (left) and **21** (right), and **19** is 21's left child; the root's right child **41** has left child **33**.",
+      "keywords": [
+       [
+        "23"
+       ],
+       [
+        "19"
+       ],
+       [
+        "33"
+       ],
+       [
+        "in-order",
+        "inorder",
+        "sorted"
+       ]
+      ],
+      "rubric": "Every node must get the right key. Accept a drawing described in words or as parent(left, right) lists."
+     },
+     "why": {
+      "en-US": "An in-order walk of a BST visits keys in sorted order, so number the nodes in in-order: 2, 8, 19, 21, 23, 33, 41.",
+      "zh-CN": "BST 的中序遍历会按排序顺序访问各个键，因此按中序为结点排序：2, 8, 19, 21, 23, 33, 41。"
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Now label each edge R or B (red or black) to make the tree from part (a) — root 23; 8 (children 2, 21), 19 under 21 on the left; 41 with left child 33 — a legal left-leaning red-black tree.",
+     "answer": {
+      "model": "23–8 **R**, 23–41 B, 8–2 B, 8–21 B, 21–19 **R**, 41–33 **R**. Right links must be black, and every root-to-null path then has exactly one black link.",
+      "keywords": [
+       [
+        "23-8 r",
+        "23–8 r",
+        "8 red",
+        "8 is red"
+       ],
+       [
+        "19 r",
+        "19 red",
+        "21-19 r",
+        "21–19 r"
+       ],
+       [
+        "33 r",
+        "33 red",
+        "41-33 r",
+        "41–33 r"
+       ]
+      ],
+      "rubric": "All six edges must be right. Red edges: 23–8, 21–19, 41–33; the other three black."
+     },
+     "why": {
+      "en-US": "For the colors, start from what is forced: **right links are black** (23–41, 8–21). Then use **perfect black balance**. 41's empty right side has one black link (23–41), so 41–33 must be red. 21's empty right side sees 23–8 and 8–21 (black), so 23–8 must be red; then 8–2 must be black (to have one black link) and 21–19 red. No node touches two red links: legal.",
+      "zh-CN": "颜色要从被强制的部分入手：**右链接是黑色的**（23–41、8–21）。然后利用**完美黑色平衡**。41 的空右子树上只有一条黑链接（23–41），所以 41–33 必须是红色。21 的空右子树看到 23–8 和 8–21（黑色），所以 23–8 必须是红色；然后 8–2 必须是黑色（以保证只有一条黑链接），21–19 为红色。没有任何结点同时连接两条红链接：合法。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "q5-2",
+   "topic": "llrb",
+   "kind": "real",
+   "src": [
+    "Quiz 5 '26 (Ver B)"
+   ],
+   "type": "group",
+   "q": "A legal left-leaning red-black BST on letter keys:\n\n```mermaid\ngraph TD\n  O ==> F\n  O --> X[\"?\"]\n  F --> B\n  F --> L\n  B --> A\n  B --> D\n  D ==> C\n  D ~~~ e1[\" \"]\n  L ==> J\n  L --> M\n  J --> I\n  J --> K\n  I ==> H\n  I ~~~ e2[\" \"]\n  X -.-> S\n  X --> Z\n  S -.-> Q\n  S -.-> T\n  Q ==> P\n  Q ~~~ e3[\" \"]\n  Z ==> Y\n  Z ~~~ e4[\" \"]\n  classDef nil fill:none,stroke:none\n  class e1,e2,e3,e4 nil\n```\n\nThick = red link, dotted = color not shown. As text (node: left, right): O: F, ?; F: B, L; B: A, D; D: C, –; L: J, M; J: I, K; I: H, –; ?: S, Z; S: Q, T; Q: P, –; Z: Y, –.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "multi",
+     "q": "Which keys could be in the node labeled **?** (the right child of O)? Choose all that apply.",
+     "options": [
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "U",
+      "V",
+      "W",
+      "X",
+      "Y",
+      "Z"
+     ],
+     "answer": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "why": {
+      "en-US": "? is in O's right subtree, so ? > O. Its left subtree holds P, Q, S, T, so ? > T; its right subtree holds Y, Z, so ? < Y. That leaves **U, V, W, X** (R is less than S, and the keys already in the tree can't repeat).",
+      "zh-CN": "? 在 O 的右子树中，所以 ? > O。它的左子树包含 P, Q, S, T，所以 ? > T；它的右子树包含 Y, Z，所以 ? < Y。由此剩下 **U, V, W, X**（R 小于 S，且树中已有的键不能重复）。"
+     }
+    },
+    {
+     "id": "b",
+     "type": "multi",
+     "q": "Which of these keys **must** be red (the link between it and its parent is red)?",
+     "options": [
+      "P",
+      "Q",
+      "S",
+      "Z",
+      "T",
+      "Y"
+     ],
+     "answer": [
+      0,
+      2,
+      5
+     ],
+     "why": {
+      "en-US": "Count black links on each path to null: every path on O's left side has 2 (O–F is red). On the right, O–? is a right link, so black; ?–Z is a right link, black — that is 2 already, so Z–Y is red. S–T is a right link, black, so T's empty child sees O–?, ?–S, S–T: for 2 in total ?–S must be **red**. Then Q's empty right side sees O–?, S–Q: S–Q must be black, and Q–P red. Red: **P, S, Y**; black: Q, T, Z.",
+      "zh-CN": "统计从每个路径到 null 的黑链接数：O 左侧的每条路径都有 2 条（O–F 是红色）。右侧，O–? 是右链接，因此为黑色；?–Z 是右链接，也是黑色——这已经有 2 条，所以 Z–Y 是红色。S–T 是右链接，为黑色，因此 T 的空子结点所见的 O–?、?–S、S–T 中，为了总数为 2，?–S 必须是**红色**。然后 Q 的空右子树所见的 O–?、S–Q：S–Q 必须是黑色，且 Q–P 为红色。红色：**P, S, Y**；黑色：Q, T, Z。"
+     }
+    },
+    {
+     "id": "c",
+     "type": "match",
+     "q": "Starting each time from the **original** tree above (with ? = U), how many times is each operation used to insert E, to insert N, and to insert G?",
+     "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "answer": [
+      [
+       "E: flipColors()",
+       1
+      ],
+      [
+       "E: rotateLeft()",
+       1
+      ],
+      [
+       "E: rotateRight()",
+       0
+      ],
+      [
+       "N: flipColors()",
+       0
+      ],
+      [
+       "N: rotateLeft()",
+       1
+      ],
+      [
+       "N: rotateRight()",
+       0
+      ],
+      [
+       "G: flipColors()",
+       3
+      ],
+      [
+       "G: rotateLeft()",
+       1
+      ],
+      [
+       "G: rotateRight()",
+       3
+      ]
+     ],
+     "why": {
+      "en-US": "- **E** goes right of D, red. D has two red children → **flip**; D's link is now red on B's right → **rotateLeft(B)** (D moves up and takes B's black link). Done: 1 / 1 / 0.\n- **N** goes right of M → **rotateLeft(M)**. Done: 0 / 1 / 0.\n- **G** goes left of H: I has two left reds in a row (H, G) → **rotateRight(I)**, **flip(H)**; now J has red H below a red link from L → **rotateRight(L)**, **flip(J)**; J's link is red on F's right → **rotateLeft(F)**; O has two left reds (J, F) → **rotateRight(O)**, **flip(J)**, root colored black. 3 / 1 / 3.",
+      "zh-CN": "- **E** 作为 D 的右孩子，为红色。D 有两个红色孩子 → **颜色翻转**；D 的链接现在在 B 的右侧为红色 → **rotateLeft(B)**（D 上移并接管 B 的黑链接）。完成：1 / 1 / 0。\n- **N** 作为 M 的右孩子 → **rotateLeft(M)**。完成：0 / 1 / 0。\n- **G** 作为 H 的左孩子：I 连续有两条左侧红链接（H, G）→ **rotateRight(I)**，**颜色翻转(H)**；现在 J 下面是红色的 H，而它位于 L 的红链接之下 → **rotateRight(L)**，**颜色翻转(J)**；J 的链接在 F 的右侧为红色 → **rotateLeft(F)**；O 有两条左侧红链接（J, F）→ **rotateRight(O)**，**颜色翻转(J)**，根结点染为黑色。3 / 1 / 3。"
+     }
+    },
+    {
+     "id": "d",
+     "type": "short",
+     "q": "What is the equivalent 2-3 tree operation when we initially insert a value into an LLRB?",
+     "answer": {
+      "model": "Adding the key to an **existing leaf node** of the 2-3 tree: the new node is red, so it is glued into its parent's node — a 2-node becomes a 3-node, or a 3-node becomes a temporary 4-node.",
+      "keywords": [
+       [
+        "existing node",
+        "existing leaf",
+        "leaf node",
+        "join",
+        "merge",
+        "glue",
+        "into the node"
+       ],
+       [
+        "3-node",
+        "4-node",
+        "three-node",
+        "four-node"
+       ]
+      ],
+      "rubric": "Key idea: the red new node joins an existing (leaf) 2-3 node rather than creating a new node. 'Insert a red node' alone without the 2-3 meaning is partial."
+     }
+    },
+    {
+     "id": "e",
+     "type": "short",
+     "q": "What is the equivalent 2-3 tree operation when we do a color flip in an LLRB?",
+     "answer": {
+      "model": "**Splitting a temporary 4-node**: the left and right keys become separate 2-nodes (their links turn black) and the middle key moves up into the parent node (its link turns red).",
+      "keywords": [
+       [
+        "split"
+       ],
+       [
+        "4-node",
+        "four-node",
+        "4 node"
+       ],
+       [
+        "middle",
+        "up",
+        "parent"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "q5-3",
+   "topic": "bst",
+   "kind": "real",
+   "src": [
+    "Quiz 5 '26 (Ver B)"
+   ],
+   "type": "group",
+   "q": "`BinaryTree` stores `int` items in `Node`s with `left` and `right` pointers (Lab 5).",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Finish implementing `findBST`, which returns the node holding `item` in the BST (or `nullptr`).",
+     "code": "BinaryTree::Node* BinaryTree::findBST(Node* x, int item) const {\n    if (!x) ______;\n    if (item == x->item) ______;\n    if (item < x->item) ______;\n    ______;\n}",
+     "codeLang": "cpp",
+     "answer": {
+      "model": "```cpp\nBinaryTree::Node* BinaryTree::findBST(Node* x, int item) const {\n    if (!x) return nullptr;\n    if (item == x->item) return x;\n    if (item < x->item) return findBST(x->left, item);\n    return findBST(x->right, item);\n}\n```",
+      "keywords": [
+       [
+        "nullptr",
+        "null"
+       ],
+       [
+        "return x"
+       ],
+       [
+        "x->left",
+        "left"
+       ],
+       [
+        "x->right",
+        "right"
+       ]
+      ],
+      "rubric": "All four blanks: return nullptr; return x; return findBST(x->left, item); return findBST(x->right, item). Missing 'return' before the recursive calls is a real bug (partial).",
+      "code": "cpp"
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Can a BST with 9 nodes satisfy **max-heap order**? If so, under what condition? If not, why?",
+     "answer": {
+      "model": "**Yes, but only if no node has a right child.** A right child would have to be larger than its parent (BST) and smaller (heap order) — impossible. So the tree must be a path going down to the left with decreasing keys, e.g. 9, 8, …, 1 (height 8, O(n) search). (If 'heap' also requires the complete-tree shape, then no: a complete tree with 9 nodes has right children.)",
+      "keywords": [
+       [
+        "yes"
+       ],
+       [
+        "right child",
+        "no right"
+       ],
+       [
+        "left",
+        "chain",
+        "path",
+        "degenerate",
+        "linked list"
+       ]
+      ],
+      "rubric": "Must say yes with the condition (only left children / a left chain) and the reason (a right child contradicts heap order). A plain 'no' is incorrect unless it explicitly assumes the heap must be complete."
+     }
+    }
+   ]
+  },
+  {
+   "id": "q4-2",
+   "topic": "heap",
+   "kind": "real",
+   "src": [
+    "Quiz 4 (W26 Ver A)"
+   ],
+   "type": "group",
+   "q": "Heap sort on a **1-indexed** array heap of n elements.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Write the index formulas for the parent, left child and right child of node i.",
+     "answer": {
+      "model": "parent = i / 2 (integer division), left = 2i, right = 2i + 1.",
+      "keywords": [
+       [
+        "i/2",
+        "i / 2"
+       ],
+       [
+        "2i",
+        "2*i",
+        "2 * i"
+       ],
+       [
+        "2i+1",
+        "2i + 1",
+        "2*i+1",
+        "2 * i + 1"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "q": "At what index does the optimized (bottom-up) heap construction start sinking?",
+     "options": [
+      "1",
+      "n / 2",
+      "n − 1",
+      "n"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "n / 2 is the last node with a child; everything after it is a leaf, already a heap of size 1. Sink k = n/2 down to 1.",
+      "zh-CN": "n / 2 是最后一个有孩子的结点；之后的所有结点都是叶子，本身已经是大小为 1 的堆。对 k = n/2 直到 1 依次执行下沉（sink）。"
+     }
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "q": "What is the worst-case time of the optimized heap construction?",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": 2,
+     "why": {
+      "en-US": "Most nodes are near the bottom and sink only a little: about n/4 nodes sink ≤ 1 level, n/8 ≤ 2, … — the total is less than n swaps. **O(n)**, not O(n log n).",
+      "zh-CN": "大多数结点靠近底部，只会下沉很少的层级：约 n/4 个结点下沉 ≤ 1 层，n/8 个下沉 ≤ 2 层，……总交换次数小于 n。**O(n)**，而不是 O(n log n)。"
+     }
+    },
+    {
+     "id": "d",
+     "type": "single",
+     "q": "If you use a **min**-heap for heap sort, in what order does the array end up, left to right?",
+     "options": [
+      "Smallest to largest",
+      "Largest to smallest",
+      "Unchanged",
+      "It depends on the input"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "Sortdown swaps the root to the end of the shrinking heap. With a min-heap the root is the minimum, so the smallest keys collect at the right end: **largest to smallest**.",
+      "zh-CN": "Sortdown 会把根结点交换到逐渐缩小的堆的末尾。使用最小堆时，根结点是最小值，因此最小的键会聚集到右端：**从大到小**。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "q4-3",
+   "topic": "heap",
+   "kind": "real",
+   "src": [
+    "Quiz 4 (W26 Ver A)"
+   ],
+   "type": "short",
+   "q": "Pre-order: 50, 36, 17, 2, 0, 3, 28, 30, 1. In-order: 2, 17, 0, 36, 3, 50, 30, 28, 1. Reconstruct the binary tree (give each node's left and right child). What is the order of a pre-order and of an in-order traversal?",
+   "answer": {
+    "model": "Pre-order = root, left, right; in-order = left, root, right.\n\nTree: **50** (left **36**, right **28**); 36 (left **17**, right **3**); 17 (left **2**, right **0**); 28 (left **30**, right **1**).",
+    "keywords": [
+     [
+      "root, left, right",
+      "root left right",
+      "nlr"
+     ],
+     [
+      "left, root, right",
+      "left root right",
+      "lnr"
+     ],
+     [
+      "36"
+     ],
+     [
+      "28"
+     ],
+     [
+      "17"
+     ]
+    ],
+    "rubric": "Both traversal orders and the full tree. The tree: 50(36(17(2,0),3),28(30,1))."
+   },
+   "why": {
+    "en-US": "The first pre-order key is the root (50). In the in-order list, 50 splits the keys into the left subtree 2, 17, 0, 36, 3 and the right subtree 30, 28, 1. Repeat on each part with its pre-order: 36 is the left root (17's subtree 2, 17, 0 on its left, 3 on its right); 28 is the right root (30 left, 1 right). The tree isn't a BST, which the method doesn't need.",
+    "zh-CN": "前序遍历的第一个键是根结点（50）。在中序列表中，50 把键分成左子树 2, 17, 0, 36, 3 和右子树 30, 28, 1。对每一部分，用其前序序列重复此过程：36 是左子树的根（17 的子树 2, 17, 0 位于其左侧，3 位于其右侧）；28 是右子树的根（30 在左，1 在右）。这棵树不是 BST，而该方法并不需要它是 BST。"
+   }
+  },
+  {
+   "id": "q4-4",
+   "topic": "heap",
+   "kind": "real",
+   "src": [
+    "Quiz 4 (W26 Ver A)"
+   ],
+   "type": "group",
+   "q": "The array (positions 1–9): 50, 36, 17, 2, 0, 3, 28, 30, 1.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Show the max-heap built with the optimized (bottom-up) construction, as an array.",
+     "answer": {
+      "model": "**50 36 28 30 0 3 17 2 1** (k = 4: 2 ↔ 30; k = 3: 17 ↔ 28; k = 2, 1: no change).",
+      "keywords": [
+       [
+        "50 36 28 30 0 3 17 2 1",
+        "50, 36, 28, 30, 0, 3, 17, 2, 1"
+       ]
+      ]
+     },
+     "why": {
+      "en-US": "Bottom-up: sink k = n/2 = 4, 3, 2, 1. 2 sinks below 30, 17 below 28; 36 and 50 are already larger than their children.",
+      "zh-CN": "自底向上：依次对 k = n/2 = 4, 3, 2, 1 执行下沉。2 下沉到 30 之下，17 下沉到 28 之下；36 和 50 已经大于其孩子。"
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "The max-heap is 50 36 28 30 0 3 17 2 1. Call delete max: give the array after the initial exchange, then the final heap.",
+     "answer": {
+      "model": "Exchange a[1] ↔ a[9]: 1 36 28 30 0 3 17 2 | 50. Sink 1 (swap with 36, 30, 2): **36 30 28 2 0 3 17 1**.",
+      "keywords": [
+       [
+        "1 36 28 30 0 3 17 2",
+        "1, 36, 28, 30, 0, 3, 17, 2"
+       ],
+       [
+        "36 30 28 2 0 3 17 1",
+        "36, 30, 28, 2, 0, 3, 17, 1"
+       ]
+      ]
+     },
+     "why": {
+      "en-US": "delMax: swap the root with the last element, shrink n to 8, sink the new root: 1 → swaps with the larger child 36, then 30, then 2. (The official solution accepts drawing the removed 50 at index 9 or not.)",
+      "zh-CN": "delMax：将根与最后一个元素交换，把 n 缩减为 8，然后对新的根执行下沉：1 先与较大的孩子 36 交换，然后与 30 交换，再与 2 交换。（官方解答接受画出被移除的 50 位于索引 9，或不画。）"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hw6-1",
+   "topic": "heap",
+   "kind": "real",
+   "src": [
+    "HW 6"
+   ],
+   "type": "group",
+   "q": "A structure is made of `Node`s, each with an `item` and `left` / `right` child pointers.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Given a pointer to the root, how do we determine whether it is a binary tree?",
+     "answer": {
+      "model": "Traverse it (pre-order or level order) keeping a set of visited node addresses; if a node is reached twice there is a cycle or a shared child, so it isn't a tree. Two child pointers per node already make it binary. O(n) time and space.",
+      "keywords": [
+       [
+        "visited",
+        "seen",
+        "set"
+       ],
+       [
+        "twice",
+        "cycle",
+        "shared"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "How do we determine whether a binary tree is **full**?",
+     "answer": {
+      "model": "Every node must have 0 or 2 children: recursively reject any node with exactly one child. O(n).",
+      "keywords": [
+       [
+        "0 or 2",
+        "zero or two",
+        "two children"
+       ],
+       [
+        "one child",
+        "exactly one"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "How do you verify **max-heap ordering**? Is it sufficient for a max-heap?",
+     "answer": {
+      "model": "Check that every node is ≥ its children (recursively), O(n). **Not sufficient**: a heap must also be a **complete** binary tree (levels full except the last, filled left to right), so it can be stored in an array with children at 2i and 2i + 1.",
+      "keywords": [
+       [
+        "children",
+        "child"
+       ],
+       [
+        "not sufficient",
+        "no",
+        "not enough"
+       ],
+       [
+        "complete"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hw6-2",
+   "topic": "heap",
+   "kind": "real",
+   "src": [
+    "HW 6"
+   ],
+   "type": "group",
+   "q": "Heaps and heap sort.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Does the choice of heap construction (top-down or bottom-up) affect heap sort's worst-case time?",
+     "answer": {
+      "model": "No. Bottom-up is O(n), top-down O(n log n), but sortdown's n delMax operations cost O(n log n) either way, so the worst case is **O(n log n)**; bottom-up only saves a constant factor.",
+      "keywords": [
+       [
+        "no"
+       ],
+       [
+        "n log n"
+       ],
+       [
+        "sortdown",
+        "delmax",
+        "delete max"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Design a data structure with insert O(log n), find the median O(1) and remove the median O(log n).",
+     "answer": {
+      "model": "**Two heaps**: a max-heap `lo` with the smaller half and a min-heap `hi` with the larger half, every key in lo ≤ every key in hi, |lo| = |hi| or |hi| + 1. insert: push into lo if x ≤ lo.top() else hi, then move a top across if the sizes drift (O(log n)). median: lo.top() (odd n) or the average of both tops (even n), O(1). removeMedian: pop lo (state the even-n convention), rebalance, O(log n).",
+      "keywords": [
+       [
+        "max-heap",
+        "max heap"
+       ],
+       [
+        "min-heap",
+        "min heap"
+       ],
+       [
+        "half",
+        "halves"
+       ],
+       [
+        "top",
+        "root"
+       ],
+       [
+        "rebalance",
+        "balance",
+        "move"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "Heap sort with **delete-2max** (remove the two largest keys at once): where are the two largest values, where do they go, and how do you restore the heap?",
+     "answer": {
+      "model": "(i) The **root** a[1] and the **larger of its two children** (a[2] or a[3]). (ii) Swap them with the last two heap elements a[n], a[n − 1] and shrink n by 2. (iii) **Sink the child position first, then the root** (sink assumes the subtrees below are heaps). Each sink O(log n).",
+      "keywords": [
+       [
+        "root"
+       ],
+       [
+        "larger child",
+        "larger of",
+        "child"
+       ],
+       [
+        "last two",
+        "end"
+       ],
+       [
+        "sink"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hw7",
+   "topic": "llrb",
+   "kind": "real",
+   "src": [
+    "HW 7"
+   ],
+   "type": "group",
+   "q": "Left-leaning red-black BSTs.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Insert keys in ascending order vs in descending order into an LLRB: what's different about the height, and why?",
+     "answer": {
+      "model": "Ascending keys keep it **perfectly balanced** (height ⌊lg n⌋): each key goes to the far right, is rotated left at once, and flips push middle keys up evenly. Descending keys give a **taller** tree (e.g. 1–14: height 3 vs 5): each new key lands at the bottom of the left spine, where left-leaning red links pile up on one path. Black height is the same; both stay ≤ 2 lg n.",
+      "keywords": [
+       [
+        "balanced",
+        "lg n",
+        "log n"
+       ],
+       [
+        "taller",
+        "higher"
+       ],
+       [
+        "left",
+        "red"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "What does a color flip do logically in the 2-3 tree?",
+     "answer": {
+      "model": "It **splits a temporary 4-node**: the two red links become black (left and right keys become separate 2-nodes) and the link to the middle key becomes red (the middle key moves up into its parent's node).",
+      "keywords": [
+       [
+        "split"
+       ],
+       [
+        "4-node",
+        "4 node",
+        "four-node"
+       ],
+       [
+        "middle",
+        "up",
+        "parent"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "How do rotations keep symmetric order?",
+     "answer": {
+      "model": "A rotation only re-hangs one subtree between two nodes it already respects: in rotateLeft(h) with x = h→right, x's left subtree (keys between h and x) becomes h's right subtree — still right of h and left of x — so the in-order sequence doesn't change.",
+      "keywords": [
+       [
+        "subtree"
+       ],
+       [
+        "between"
+       ],
+       [
+        "in-order",
+        "inorder",
+        "order"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "d",
+     "type": "short",
+     "q": "Could a red-black tree lean right instead of left?",
+     "answer": {
+      "model": "**Yes** — the mirror image (right-leaning) also encodes 2-3 trees one-to-one; the same three operations are used, mirrored (rotateRight when the left link is red and the right isn't, rotateLeft for two right reds in a row, flipColors unchanged). Same O(log n) bounds.",
+      "keywords": [
+       [
+        "yes"
+       ],
+       [
+        "mirror",
+        "symmetric"
+       ],
+       [
+        "rotate"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hw8-1",
+   "topic": "hash",
+   "kind": "real",
+   "src": [
+    "HW 8"
+   ],
+   "type": "group",
+   "q": "Linear probing, separate chaining and cuckoo hash tables.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Can a linear probing hash table always find a place for insertion without resizing? A separate chaining hash table? A cuckoo hash table? Why or why not?",
+     "answer": {
+      "model": "**Linear probing**: only while an empty slot exists (the probe sequence visits every slot; a full table has none). **Separate chaining**: yes, a chain can always grow. **Cuckoo**: no — each key has only two nests, so evictions can cycle even with free slots elsewhere, forcing a rehash.",
+      "keywords": [
+       [
+        "empty slot",
+        "free slot",
+        "not full",
+        "full"
+       ],
+       [
+        "chain",
+        "grow",
+        "yes"
+       ],
+       [
+        "cycle",
+        "two nest",
+        "two places",
+        "loop"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Describe the load factors of separate chaining, linear probing and cuckoo hashing in terms of > or < 1.",
+     "answer": {
+      "model": "Chaining: α may be **> 1** (several keys per chain). Linear probing: **α < 1** (one key per slot; kept ≤ ½). Cuckoo: **α < 1** (one key per slot, kept around ½ so inserts rarely cycle).",
+      "keywords": [
+       [
+        "chaining"
+       ],
+       [
+        "> 1",
+        "greater than 1",
+        "above 1",
+        "more than 1"
+       ],
+       [
+        "< 1",
+        "less than 1",
+        "below 1"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "Under what conditions are tables using separate chaining, linear probing and cuckoo hashing rehashed? Why?",
+     "answer": {
+      "model": "Chaining: when α passes a threshold (chains get long, search slows). Linear probing: when α reaches about ½ (probe counts explode near full; also clears tombstones). Cuckoo: when an eviction cycle / too long an eviction chain is detected (or α too high).",
+      "keywords": [
+       [
+        "threshold",
+        "load factor",
+        "α"
+       ],
+       [
+        "1/2",
+        "½",
+        "half",
+        "0.5"
+       ],
+       [
+        "cycle",
+        "eviction",
+        "kick"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "d",
+     "type": "short",
+     "q": "Can a rehashed entry go to the same location as its original location? Why or why not?",
+     "answer": {
+      "model": "It **can, by coincidence**, but it isn't guaranteed: the index depends on the table size (or new hash functions). 3 % 7 = 3 and 3 % 14 = 3, but 10 % 7 = 3 while 10 % 14 = 10 — so every key's index must be recomputed.",
+      "keywords": [
+       [
+        "can",
+        "yes",
+        "possible",
+        "coincidence"
+       ],
+       [
+        "table size",
+        "size",
+        "m"
+       ],
+       [
+        "recompute",
+        "rehash",
+        "not guaranteed"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hw8-2",
+   "topic": "hash",
+   "kind": "real",
+   "src": [
+    "HW 8"
+   ],
+   "type": "group",
+   "q": "Keys and their hash values:\n\n| key | A | D | L | M | N | S | X |\n|---|---|---|---|---|---|---|---|\n| hash | 1 | 5 | 6 | 0 | 1 | 6 | 4 |\n\nInsert them in the order A, D, L, M, N, S, X.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Insert the keys into a **linear probing** table of size 7 and a **quadratic probing** table of size 7 (h(x, i) = h(x) + i²). Give both tables (slots 0–6).",
+     "answer": {
+      "model": "Both end as | 0 M | 1 A | 2 N | 3 S | 4 X | 5 D | 6 L |. Linear: N 1 → 2; S 6, 0, 1, 2 → 3. Quadratic: N 1 → 2; S 6, (6+1)%7 = 0, (6+4)%7 = 3.",
+      "keywords": [
+       [
+        "M A N S X D L",
+        "m, a, n, s, x, d, l"
+       ],
+       [
+        "3"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Insert the keys into a **cuckoo** table with 2 tables of size 4, h₁(x) = hash % 4, h₂(x) = hash² % 4. What happens?",
+     "answer": {
+      "model": "Nests (h₁/h₂): A 1/1, D 1/1, L 2/0, M 0/0, N 1/1, S 2/0, X 0/0. A → T₁[1]; D kicks A to T₂[1]; L → T₁[2]; M → T₁[0]; **N fails**: A, D, N all have only T₁[1] and T₂[1] — three keys, two slots — so evictions cycle and the table must **rehash** (S, X would fail too).",
+      "keywords": [
+       [
+        "cycle",
+        "loop"
+       ],
+       [
+        "rehash",
+        "resize"
+       ],
+       [
+        "n"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hw8-3",
+   "topic": "graph",
+   "kind": "real",
+   "src": [
+    "HW 8"
+   ],
+   "type": "group",
+   "q": "Edge counts (no self-loops).",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "q": "Maximum number of edges in an undirected graph with V vertices and no parallel edges?",
+     "options": [
+      "V − 1",
+      "V(V − 1)/2",
+      "V(V − 1)",
+      "V²"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "q": "Minimum number of edges in an undirected graph with V vertices, none of which is isolated?",
+     "options": [
+      "⌈V/2⌉",
+      "V − 1",
+      "V",
+      "V/3"
+     ],
+     "answer": 0,
+     "why": {
+      "en-US": "Each edge saves at most two vertices from being isolated, so pair them up: ⌈V/2⌉ (V odd: one vertex shares an edge).",
+      "zh-CN": "每条边最多使两个顶点免于孤立，因此将它们两两配对：⌈V/2⌉（V 为奇数时，有一个顶点与另一个顶点共享一条边）。"
+     }
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "q": "Maximum number of edges in a digraph with V vertices and no parallel edges?",
+     "options": [
+      "V(V − 1)/2",
+      "V(V − 1)",
+      "V²",
+      "2V"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "d",
+     "type": "single",
+     "q": "Minimum number of edges in a digraph with V vertices, none of which is isolated?",
+     "options": [
+      "⌈V/2⌉",
+      "V − 1",
+      "V",
+      "2V"
+     ],
+     "answer": 0,
+     "why": {
+      "en-US": "A vertex is not isolated if it has any incoming or outgoing edge, so the same pairing works with one arrow per pair.",
+      "zh-CN": "只要顶点有任何入边或出边，它就不是孤立的，因此同样的配对方式也适用，每对使用一条箭头。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hw8-4",
+   "topic": "graph",
+   "kind": "real",
+   "src": [
+    "HW 8"
+   ],
+   "type": "short",
+   "q": "An undirected graph with 12 vertices (0–11) has the edges 8-4, 2-3, 1-11, 0-6, 3-6, 10-3, 7-11, 7-8, 11-8, 2-0, 6-2, 5-2, 5-10, 5-0, 8-1, 4-1. Run DFS and BFS from vertex 0, iterating through neighbors in increasing order. Give each visit order and edgeTo.",
+   "answer": {
+    "model": "Lists from 0's component: 0: 2 5 6 · 2: 0 3 5 6 · 3: 2 6 10 · 5: 0 2 10 · 6: 0 2 3 · 10: 3 5. Only {0, 2, 3, 5, 6, 10} is reachable.\n\n**DFS**: 0, 2, 3, 6, 10, 5; edgeTo 2 ← 0, 3 ← 2, 6 ← 3, 10 ← 3, 5 ← 10.\n\n**BFS**: 0, 2, 5, 6, 3, 10; edgeTo 2, 5, 6 ← 0; 3 ← 2; 10 ← 5; distTo 2, 5, 6 = 1; 3, 10 = 2.",
+    "keywords": [
+     [
+      "0, 2, 3, 6, 10, 5",
+      "0 2 3 6 10 5"
+     ],
+     [
+      "0, 2, 5, 6, 3, 10",
+      "0 2 5 6 3 10"
+     ],
+     [
+      "component",
+      "reach",
+      "1, 4"
+     ]
+    ],
+    "rubric": "Both orders and edgeTo. Vertices 1, 4, 7, 8, 9, 11 are not reachable from 0 and must not appear."
+   }
+  },
+  {
+   "id": "hw8-5",
+   "topic": "graph",
+   "kind": "real",
+   "src": [
+    "HW 8"
+   ],
+   "type": "short",
+   "q": "Run DFS and BFS from vertex 0 on the digraph with edges 0→1, 1→3, 2→1, 3→2, 3→4, 4→5, 5→7, 7→6, 6→4 (neighbors in increasing order). Give the visit orders, and BFS's distTo.",
+   "answer": {
+    "model": "**DFS**: 0, 1, 3, 2, 4, 5, 7, 6 (edgeTo 1←0, 3←1, 2←3, 4←3, 5←4, 7←5, 6←7). **BFS**: 0, 1, 3, 2, 4, 5, 7, 6; distTo for 0–7: 0, 1, 3, 2, 3, 4, 6, 5.",
+    "keywords": [
+     [
+      "0, 1, 3, 2, 4, 5, 7, 6",
+      "0 1 3 2 4 5 7 6"
+     ],
+     [
+      "6"
+     ]
+    ]
+   },
+   "why": {
+    "en-US": "Only vertex 3 has two outgoing edges (3→2, 3→4), so DFS and BFS visit in the same order here. 2→1 and 6→4 point back to marked vertices. All 8 vertices are reachable from 0, but nothing points back to 0, so the digraph is not strongly connected.",
+    "zh-CN": "只有顶点 3 有两条出边（3→2、3→4），因此这里 DFS 和 BFS 的访问顺序相同。2→1 和 6→4 指回已标记的顶点。从 0 出发可以到达全部 8 个顶点，但没有任何边指回 0，因此该有向图不是强连通的。"
+   }
+  },
+  {
+   "id": "hw8-6",
+   "topic": "sp",
+   "kind": "real",
+   "src": [
+    "HW 8"
+   ],
+   "type": "short",
+   "q": "Run Dijkstra's algorithm on this weighted digraph starting at vertex A. Give distTo[] and edgeTo[] (cross out values that are replaced).\n\n```mermaid\ngraph LR\n  A -->|2| B\n  A -->|7| C\n  A -->|12| E\n  B -->|2| D\n  C -->|3| B\n  C -->|1| D\n  C -->|2| E\n  D -->|2| F\n  E -->|4| A\n  E -->|7| G\n  F -->|2| G\n  G -->|1| D\n```\n\nEdges: A→B 2, A→C 7, A→E 12, B→D 2, C→B 3, C→D 1, C→E 2, D→F 2, E→A 4, E→G 7, F→G 2, G→D 1.",
+   "answer": {
+    "model": "Delete order: A 0, B 2, D 4, F 6, C 7, G 8, E 9.\n\n| v | distTo | edgeTo |\n|---|---|---|\n| A | 0 | – |\n| B | 2 | A→B |\n| C | 7 | A→C |\n| D | 4 | B→D |\n| E | ~~12~~ 9 | ~~A→E~~ C→E |\n| F | 6 | D→F |\n| G | 8 | F→G |",
+    "keywords": [
+     [
+      "e 9",
+      "e = 9",
+      "9"
+     ],
+     [
+      "c→e",
+      "c->e",
+      "ce"
+     ],
+     [
+      "g 8",
+      "8"
+     ]
+    ],
+    "rubric": "All seven rows must match. Crossing out E's old value 12 / A→E is expected but optional."
+   },
+   "why": {
+    "en-US": "Only E is ever improved: A→E sets 12, then C (deleted at 7) relaxes C→E to 9. C→B (10) and C→D (8) don't beat 2 and 4; G→D (9) doesn't beat 4; E's edges come too late to matter.",
+    "zh-CN": "只有 E 被改进过：A→E 将其设为 12，然后 C（在 7 时被删除）将 C→E 松弛为 9。C→B（10）和 C→D（8）都不比 2 和 4 更优；G→D（9）不比 4 更优；E 的出边出现得太晚，不起作用。"
+   }
+  },
+  {
+   "id": "sf-1",
+   "topic": "hash",
+   "kind": "real",
+   "src": [
+    "Sample final '26"
+   ],
+   "type": "group",
+   "q": "Keys 11, 13, 3, 4, 9, 16, 12, 15 (in this order). Open addressing uses a table of size m = 13 with h(k) = k mod m and linear probing h(k, i) = (h(k) + i) mod m; separate chaining uses m = 5.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Insert the keys into the linear probing table (m = 13). Give the table, slots 0–12.",
+     "answer": {
+      "model": "| slot | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| key | 13 | | 15 | 3 | 4 | 16 | | | | 9 | | 11 | 12 |\n\nOnly 16 collides: 3, 4 taken → slot 5.",
+      "keywords": [
+       [
+        "16"
+       ],
+       [
+        "5"
+       ],
+       [
+        "15"
+       ]
+      ],
+      "rubric": "13 at 0, 15 at 2, 3 at 3, 4 at 4, 16 at 5, 9 at 9, 11 at 11, 12 at 12; the rest empty."
+     }
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "q": "Load factor of the linear probing table after the insertions?",
+     "options": [
+      "8/13 ≈ 0.62",
+      "13/8 ≈ 1.6",
+      "8/5 = 1.6",
+      "1/2"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "What does the load factor tell us about a hash table with linear probing?",
+     "answer": {
+      "model": "The fraction of slots in use; it predicts the cost: a search miss/insert costs about ½(1 + 1/(1 − α)²) probes, so as α → 1 clusters merge and the cost explodes. It must stay below 1 (one key per slot).",
+      "keywords": [
+       [
+        "fraction",
+        "full",
+        "in use"
+       ],
+       [
+        "probe",
+        "cost",
+        "cluster"
+       ],
+       [
+        "below 1",
+        "< 1",
+        "less than 1"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "d",
+     "type": "short",
+     "q": "Under what scenarios should we consider resizing this linear probing table?",
+     "answer": {
+      "model": "When α passes about ½ (double m — 8/13 is already past it), and when tombstones pile up (rehash to clear them); shrink when α drops to about ⅛.",
+      "keywords": [
+       [
+        "1/2",
+        "½",
+        "half",
+        "0.5"
+       ],
+       [
+        "double",
+        "grow",
+        "bigger"
+       ],
+       [
+        "tombstone",
+        "deleted"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "e",
+     "type": "short",
+     "q": "When we resize, can we create a new table and copy the existing data over, like ArrayList resizing? Why or why not?",
+     "answer": {
+      "model": "**No.** A key's slot depends on m, so with the new size most keys belong elsewhere (15 mod 13 = 2 but 15 mod 26 = 15); copied slot by slot, searches would miss them. Resizing **rehashes**: re-insert every key, O(n), amortized O(1) per insert.",
+      "keywords": [
+       [
+        "no"
+       ],
+       [
+        "depends on m",
+        "table size",
+        "mod"
+       ],
+       [
+        "rehash",
+        "re-insert",
+        "reinsert"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "f",
+     "type": "short",
+     "q": "After the insertions in (a), delete key 3, then search for 16. What is the problem?",
+     "answer": {
+      "model": "Deleting 3 empties slot 3. The search for 16 starts at h(16) = 3, sees an **empty** slot and stops — 'not found', although 16 is in slot 5. Emptying a slot breaks the probe sequences that passed through it.",
+      "keywords": [
+       [
+        "empty"
+       ],
+       [
+        "stop",
+        "not found",
+        "miss"
+       ],
+       [
+        "slot 5",
+        "5"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "g",
+     "type": "short",
+     "q": "What is an efficient solution to the problem in (f)?",
+     "answer": {
+      "model": "**Lazy deletion with a tombstone**: mark slot 3 'deleted' instead of empty; searches keep probing past it, inserts may reuse it. (Alternative: re-insert every key in the rest of the cluster after emptying the slot.)",
+      "keywords": [
+       [
+        "tombstone",
+        "lazy",
+        "deleted marker",
+        "mark"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "h",
+     "type": "short",
+     "q": "What performance issue does quadratic probing address?",
+     "answer": {
+      "model": "**Primary clustering**: in linear probing colliding keys pile onto one contiguous run, and big clusters grow fastest. Quadratic probing jumps 1, 4, 9, … away, so collisions don't extend one run.",
+      "keywords": [
+       [
+        "primary clustering",
+        "clustering",
+        "cluster"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "i",
+     "type": "short",
+     "q": "Insert the same keys into a separate chaining table of size 5, h(k) = k mod 5. Give each chain.",
+     "answer": {
+      "model": "0: 15 · 1: 11 → 16 · 2: 12 · 3: 13 → 3 · 4: 4 → 9 (appended at the tail, the TA convention; with `add` at the head each chain is reversed: 16 → 11, 3 → 13, 9 → 4).",
+      "keywords": [
+       [
+        "15"
+       ],
+       [
+        "11"
+       ],
+       [
+        "16"
+       ],
+       [
+        "13"
+       ],
+       [
+        "9"
+       ]
+      ],
+      "rubric": "Either chain order is fine if consistent."
+     }
+    },
+    {
+     "id": "j",
+     "type": "short",
+     "q": "What is the load factor of the chaining table, and what does it tell us?",
+     "answer": {
+      "model": "α = 8/5 = **1.6**: on average 1.6 keys per chain, so an unsuccessful search looks at about 1.6 nodes. Above 1 is fine for chaining; it tells us when to grow the array.",
+      "keywords": [
+       [
+        "1.6",
+        "8/5"
+       ],
+       [
+        "chain",
+        "per list",
+        "average"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "k",
+     "type": "short",
+     "q": "In the chaining table from (i), delete 3, then search for 16. Is there a problem? How would you resolve it?",
+     "answer": {
+      "model": "No problem: 3 is unlinked from chain 3, and 16 is still found in chain 1. Chaining needs no tombstones — deleting from a list doesn't break any other search.",
+      "keywords": [
+       [
+        "no problem",
+        "no issue",
+        "fine"
+       ],
+       [
+        "unlink",
+        "remove from",
+        "list"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "l",
+     "type": "short",
+     "q": "If the hash function distributes keys uniformly, what are the Big-O of search and insert for linear probing and for separate chaining?",
+     "answer": {
+      "model": "**O(1) average** for both, in both tables (with α kept bounded); worst case O(n).",
+      "keywords": [
+       [
+        "o(1)",
+        "constant"
+       ],
+       [
+        "o(n)",
+        "worst"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "m",
+     "type": "short",
+     "q": "What issue hurts linear probing's performance? Give one way to address it.",
+     "answer": {
+      "model": "Primary clustering (worse at high load). Fixes: resize to keep α ≤ ½; quadratic probing or double hashing; a better hash function.",
+      "keywords": [
+       [
+        "cluster"
+       ],
+       [
+        "resize",
+        "1/2",
+        "½",
+        "quadratic",
+        "double hashing"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sf-1s",
+   "topic": "hash",
+   "kind": "real",
+   "src": [
+    "Sample final '26 (TA scratch-page hints)"
+   ],
+   "type": "group",
+   "q": "Keys 11, 13, 3, 4, 9, 16, 12, 15, table size m = 13, h(k) = k mod 13.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Insert the keys with **quadratic probing**, h(k, i) = (h(k) + i²) mod 13. Give the table.",
+     "answer": {
+      "model": "Same as linear probing except 16: 3 taken, 3 + 1 = 4 taken, 3 + 4 = **7**. Table: 0: 13, 2: 15, 3: 3, 4: 4, 7: 16, 9: 9, 11: 11, 12: 12.",
+      "keywords": [
+       [
+        "7"
+       ],
+       [
+        "16"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "In the **linear probing** table (16 at slot 5, 15 at slot 2), delete 15, insert 5, then search for 5. What happens?",
+     "answer": {
+      "model": "Slot 2 becomes a tombstone. 5 hashes to 5, which holds 16 → it goes to slot 6. Search 5: slots 5, 6 → found.",
+      "keywords": [
+       [
+        "tombstone"
+       ],
+       [
+        "6"
+       ],
+       [
+        "found"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "In the separate chaining table with m = 5 (chain 0 holds 15), delete 15, insert 5, then search for 5.",
+     "answer": {
+      "model": "15 is unlinked; chain 0 is empty; 5 mod 5 = 0 → chain 0 = [5]; the search walks chain 0 and finds it. Nothing is left behind (no tombstone).",
+      "keywords": [
+       [
+        "chain 0",
+        "0"
+       ],
+       [
+        "found"
+       ],
+       [
+        "no tombstone",
+        "nothing left"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sf-2",
+   "topic": "graph",
+   "kind": "real",
+   "src": [
+    "Sample final '26"
+   ],
+   "type": "group",
+   "q": "An undirected graph, graph.txt (V = 6, one edge per line): 3 1 · 4 2 · 1 4 · 0 5 · 3 4 · 4 5 · 1 0. Adjacency lists are in increasing order unless a part says otherwise.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Give the adjacency-list representation.",
+     "answer": {
+      "model": "0: 1, 5 · 1: 0, 3, 4 · 2: 4 · 3: 1, 4 · 4: 1, 2, 3, 5 · 5: 0, 4 (each edge appears twice). With `addEdge` at the head, the lists follow the file in reverse: 1: 0, 4, 3; 3: 4, 1; 4: 5, 3, 1, 2; 5: 4, 0.",
+      "keywords": [
+       [
+        "1, 5",
+        "1 5"
+       ],
+       [
+        "0, 3, 4",
+        "0 3 4"
+       ],
+       [
+        "1, 2, 3, 5",
+        "1 2 3 5"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "What are dense and sparse graphs, and which representation suits each?",
+     "answer": {
+      "model": "Dense: E close to the maximum, order V² — use an **adjacency matrix** (V² space used anyway, O(1) edge test). Sparse: E close to V — use **adjacency lists** (V + E space, iterate only real neighbors).",
+      "keywords": [
+       [
+        "v²",
+        "v^2",
+        "maximum"
+       ],
+       [
+        "matrix"
+       ],
+       [
+        "list"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "q": "Which type is more common in the real world?",
+     "options": [
+      "Dense",
+      "Sparse"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "Road maps, the web, social networks: each vertex has few neighbors compared with V.",
+      "zh-CN": "道路地图、网络、社交网络：与 V 相比，每个顶点的邻居都很少。"
+     }
+    },
+    {
+     "id": "d",
+     "type": "short",
+     "q": "Run BFS from 0: give edgeTo and distTo for every vertex.",
+     "answer": {
+      "model": "| v | edgeTo | distTo |\n|---|---|---|\n| 0 | – | 0 |\n| 1 | 0→1 | 1 |\n| 2 | 4→2 | 3 |\n| 3 | 1→3 | 2 |\n| 4 | 1→4 | 2 |\n| 5 | 0→5 | 1 |",
+      "keywords": [
+       [
+        "4→2",
+        "4->2",
+        "4"
+       ],
+       [
+        "3"
+       ]
+      ],
+      "rubric": "edgeTo may be written as the parent vertex. In the TA table each distTo starts at INF and is crossed out once."
+     }
+    },
+    {
+     "id": "e",
+     "type": "short",
+     "q": "Run DFS from 0: give marked and edgeTo for every vertex, and the visit order.",
+     "answer": {
+      "model": "Visit order 0, 1, 3, 4, 2, 5. edgeTo: 1 ← 0, 3 ← 1, 4 ← 3, 2 ← 4, 5 ← 4; all marked.",
+      "keywords": [
+       [
+        "0, 1, 3, 4, 2, 5",
+        "0 1 3 4 2 5"
+       ],
+       [
+        "3→4",
+        "3->4",
+        "4 ← 3"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "f",
+     "type": "single",
+     "q": "What does BFS use?",
+     "options": [
+      "Queue",
+      "Stack"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "g",
+     "type": "single",
+     "q": "What does DFS use?",
+     "options": [
+      "Queue",
+      "Stack"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "The recursion's call stack (or an explicit stack).",
+      "zh-CN": "递归的调用栈（或显式栈）。"
+     }
+    },
+    {
+     "id": "h",
+     "type": "short",
+     "q": "If an algorithm needs a queue to store vertices, can we implement the queue using stacks?",
+     "answer": {
+      "model": "**Yes, with two stacks** (push onto `in`; to dequeue, if `out` is empty move everything from `in` to `out`, then pop `out`) — amortized O(1) per operation, so BFS stays O(V + E). With **one** stack, no: it would take the newest vertex, not the oldest, and BFS would behave like DFS.",
+      "keywords": [
+       [
+        "two stacks",
+        "2 stacks"
+       ],
+       [
+        "amortized",
+        "o(1)"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sf-3",
+   "topic": "sp",
+   "kind": "real",
+   "src": [
+    "Sample final '26"
+   ],
+   "type": "group",
+   "q": "An edge-weighted digraph with adjacency lists 0: 0→1 (1), 0→2 (7) · 1: 1→5 (15), 1→3 (9), 1→4 (3) · 2: 2→4 (4) · 3: 3→5 (5), 3→4 (10) · 4: 4→5 (3).\n\n```mermaid\ngraph LR\n  0 -->|1| 1\n  0 -->|7| 2\n  1 -->|15| 5\n  1 -->|9| 3\n  1 -->|3| 4\n  3 -->|5| 5\n  3 -->|10| 4\n  4 -->|3| 5\n  2 -->|4| 4\n```",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Write a graph.txt that could have been used to generate this adjacency list efficiently.",
+     "answer": {
+      "model": "```text\n6\n9\n0 1 1.0\n0 2 7.0\n1 3 9.0\n1 4 3.0\n1 5 15.0\n2 4 4.0\n3 4 10.0\n3 5 5.0\n4 5 3.0\n```\nV, then E, then one `from to weight` line per edge, grouped by source vertex.",
+      "keywords": [
+       [
+        "6"
+       ],
+       [
+        "9"
+       ],
+       [
+        "grouped",
+        "by source",
+        "order"
+       ]
+      ],
+      "rubric": "V and E first, then 9 edge lines. Order within a source may follow the list or be reversed for head insertion."
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Run Dijkstra from 0: give distTo[] and edgeTo[] with every update (cross out old values).",
+     "answer": {
+      "model": "| v | distTo | edgeTo |\n|---|---|---|\n| 0 | 0 | – |\n| 1 | 1 | 0→1 |\n| 2 | 7 | 0→2 |\n| 3 | 10 | 1→3 |\n| 4 | 4 | 1→4 |\n| 5 | ~~16~~ 7 | ~~1→5~~ 4→5 |\n\nDelete order 0, 1, 4, 2/5 (tie at 7), 3.",
+      "keywords": [
+       [
+        "16"
+       ],
+       [
+        "4→5",
+        "4->5"
+       ],
+       [
+        "10"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "What is the shortest path from 0 to 5, and its distance?",
+     "answer": {
+      "model": "0 → 1 → 4 → 5, distance **7**.",
+      "keywords": [
+       [
+        "0 → 1 → 4 → 5",
+        "0->1->4->5",
+        "0 1 4 5"
+       ],
+       [
+        "7"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "d",
+     "type": "short",
+     "q": "Is this graph strongly connected? Why?",
+     "answer": {
+      "model": "**No.** No edge enters 0, so nothing can reach 0 (and 5 has no outgoing edges, so 5 reaches nothing).",
+      "keywords": [
+       [
+        "no"
+       ],
+       [
+        "0",
+        "5"
+       ],
+       [
+        "reach",
+        "incoming",
+        "outgoing"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "e",
+     "type": "short",
+     "q": "The adjacency list resembles a separate-chaining hash table. Can we use a hash table to hold the adjacency list? How, or why not?",
+     "answer": {
+      "model": "Yes: key = vertex, value = that vertex's list of edges (e.g. `unordered_map<int, list<DirectedEdge>>`); useful when vertices aren't 0 … V − 1 (names, sparse ids). Each key must map to its own list — a chaining table holding edges directly would mix neighbors of colliding vertices. With ids 0 … V − 1, an array is simpler.",
+      "keywords": [
+       [
+        "yes"
+       ],
+       [
+        "key",
+        "vertex"
+       ],
+       [
+        "value",
+        "list"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "f",
+     "type": "short",
+     "q": "On a map, road segments are edges and intersections are vertices. What data structure associates names like \"College and 8th St\" with integer vertex ids while providing efficient search?",
+     "answer": {
+      "model": "A **hash table** (symbol table) from name to id, O(1) average, plus an array from id back to name (a 'symbol graph'). A balanced BST also works, O(log V).",
+      "keywords": [
+       [
+        "hash"
+       ],
+       [
+        "array",
+        "id to name",
+        "symbol"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "g",
+     "type": "short",
+     "q": "Change the weight of 1→3 to −3 and make every edge undirected. Run Bellman-Ford from 0 on that graph. What happens?",
+     "answer": {
+      "model": "The undirected edge 1-3 with weight −3 **is a negative cycle**: 1 → 3 → 1 costs −6. Every pass keeps lowering distances (pass 1 already sets distTo[1] = −5 via 1→3→1), the V-th (6th) pass still changes values, so Bellman-Ford reports a negative cycle: **no shortest paths exist**.",
+      "keywords": [
+       [
+        "negative cycle"
+       ],
+       [
+        "-6",
+        "−6",
+        "1 → 3 → 1",
+        "1-3-1"
+       ],
+       [
+        "no shortest",
+        "undefined",
+        "never"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sf-4",
+   "topic": "sp",
+   "kind": "real",
+   "src": [
+    "Sample final '26"
+   ],
+   "type": "group",
+   "q": "True or false (positive weights where stated).",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "q": "In Bellman-Ford, after relaxing an edge v→w, distTo[w] can remain unchanged, decrease, or increase (positive weights).",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "Relaxation only assigns when the new distance is smaller: distTo never increases.",
+      "zh-CN": "松弛操作仅在新距离更小时才赋值：distTo 永远不会增大。"
+     }
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "q": "Running different shortest-path algorithms from the same start on the same digraph (positive weights), distTo[] is guaranteed to be the same.",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 0,
+     "why": {
+      "en-US": "The shortest distance is unique, whichever algorithm finds it.",
+      "zh-CN": "无论由哪种算法求得，最短距离都是唯一的。"
+     }
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "q": "… edgeTo[] is guaranteed to be the same (positive weights).",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "Two different paths can tie; the algorithms may record different ones.",
+      "zh-CN": "两条不同的路径可能并列；算法可能记录不同的路径。"
+     }
+    },
+    {
+     "id": "d",
+     "type": "single",
+     "q": "… on a digraph with distinct edge weights, edgeTo[] is guaranteed to be the same.",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "Distinct edges can still give equal path sums (1 + 4 = 2 + 3).",
+      "zh-CN": "不同的边仍可能给出相等的路径和（1 + 4 = 2 + 3）。"
+     }
+    },
+    {
+     "id": "e",
+     "type": "single",
+     "q": "Dijkstra's algorithm cannot handle graphs with negative weights.",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 0,
+     "why": {
+      "en-US": "It finalizes a vertex when it leaves the PQ; a negative edge found later could still shorten that vertex's path.",
+      "zh-CN": "它在顶点离开 PQ 时将其定为最终结果；之后才发现的负权边仍可能缩短该顶点的路径。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sf-5",
+   "topic": "graph",
+   "kind": "real",
+   "src": [
+    "Sample final '26"
+   ],
+   "type": "group",
+   "q": "Short answers; give Big-O in terms of V and E.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "How many iterations over all edges does Bellman-Ford take? What is its worst-case run time?",
+     "topic": "sp",
+     "answer": {
+      "model": "**V − 1** passes (V with the negative-cycle check); **O(E·V)**.",
+      "keywords": [
+       [
+        "v − 1",
+        "v-1",
+        "v - 1"
+       ],
+       [
+        "ev",
+        "e·v",
+        "e*v",
+        "ve",
+        "v·e"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "After running DFS from a start vertex, what information do you have? Worst-case run time?",
+     "answer": {
+      "model": "Which vertices are **reachable** from s (marked) and **a path** to each (edgeTo) — in an undirected graph, s's connected component. **O(V + E)**.",
+      "keywords": [
+       [
+        "reachable",
+        "connected"
+       ],
+       [
+        "path",
+        "edgeto"
+       ],
+       [
+        "v + e",
+        "v+e",
+        "e + v"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "An undirected graph where one vertex A is connected to every other vertex and there are no other edges. What is its space as an adjacency matrix? As adjacency lists?",
+     "answer": {
+      "model": "Matrix **O(V²)**; lists **O(V)** (V − 1 edges, 2(V − 1) list entries plus V heads).",
+      "keywords": [
+       [
+        "v²",
+        "v^2",
+        "v2"
+       ],
+       [
+        "o(v)",
+        "linear"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "d",
+     "type": "short",
+     "q": "Worst case to answer 'is u→v an edge?' with an adjacency matrix vs adjacency lists?",
+     "answer": {
+      "model": "Matrix **O(1)**; lists **O(deg(u))**, up to O(V). The matrix is faster.",
+      "keywords": [
+       [
+        "o(1)",
+        "constant"
+       ],
+       [
+        "deg",
+        "degree",
+        "o(v)"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "e",
+     "type": "short",
+     "q": "Worst case to answer 'does u have any outgoing edge?' with an adjacency matrix vs adjacency lists?",
+     "answer": {
+      "model": "Matrix **O(V)** (scan row u); lists **O(1)** (is adj[u] empty?). Here the lists are faster.",
+      "keywords": [
+       [
+        "o(v)",
+        "row"
+       ],
+       [
+        "o(1)",
+        "empty"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sf-8",
+   "topic": "bst",
+   "kind": "real",
+   "src": [
+    "Sample final '26"
+   ],
+   "type": "short",
+   "q": "Write a recursive static method `countSumInRange(Node* root, int low, int high)` that returns the sum of the items in the BST that lie in [low, high]. `Node` has `int item` and `left`, `right` pointers. Full points for efficient solutions.\n\nExample: for the tree 39 (21 (14 (–, 18)), 77 (60, 84)) with low = 14, high = 30, it returns 53 (14 + 18 + 21).",
+   "answer": {
+    "model": "```cpp\nstatic int countSumInRange(Node* root, int low, int high) {\n    if (root == nullptr) return 0;\n    if (root->item < low)\n        return countSumInRange(root->right, low, high);\n    if (root->item > high)\n        return countSumInRange(root->left, low, high);\n    return root->item\n         + countSumInRange(root->left, low, high)\n         + countSumInRange(root->right, low, high);\n}\n```\nPruning with the BST order makes it O(h + k) instead of O(n).",
+    "keywords": [
+     [
+      "nullptr",
+      "null"
+     ],
+     [
+      "low"
+     ],
+     [
+      "high"
+     ]
+    ],
+    "rubric": "Correct base case and sum. 'Efficient' = prune: below low go right only, above high go left only. A correct full traversal without pruning is partial.",
+    "code": "cpp"
+   }
+  },
+  {
+   "id": "sf-9",
+   "topic": "ds",
+   "kind": "real",
+   "src": [
+    "Sample final '26"
+   ],
+   "type": "group",
+   "q": "A phone book has lots of searches plus additions and deletions. Compare a **sorted ArrayList**, a **BST** and an **LLRB** of `ComparableAssociation<String, Integer>`. Worst-case Big-O in n:",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "q": "find in the sorted ArrayList",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "Binary search.",
+      "zh-CN": "二分查找。"
+     }
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "q": "find in the BST",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": 2,
+     "why": {
+      "en-US": "A degenerate BST is a path of height n − 1.",
+      "zh-CN": "退化的 BST 是一条高度为 n − 1 的路径。"
+     }
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "q": "find in the LLRB",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "Height ≤ 2 lg n.",
+      "zh-CN": "高度 ≤ 2 lg n。"
+     }
+    },
+    {
+     "id": "d",
+     "type": "single",
+     "q": "add to the sorted ArrayList (keeping it sorted)",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": 2,
+     "why": {
+      "en-US": "Finding the spot is O(log n), but shifting the elements after it is O(n).",
+      "zh-CN": "找到位置需要 O(log n)，但移动其后的元素需要 O(n)。"
+     }
+    },
+    {
+     "id": "e",
+     "type": "single",
+     "q": "add to the BST",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": 2,
+     "why": {
+      "en-US": "Walk a path of up to n nodes, then O(1) to attach.",
+      "zh-CN": "沿一条最多 n 个结点的路径行走，然后用 O(1) 挂接。"
+     }
+    },
+    {
+     "id": "f",
+     "type": "single",
+     "q": "add to the LLRB",
+     "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "Descent plus O(1) fix-ups per level.",
+      "zh-CN": "下降，加上每层 O(1) 的修复。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sf-10",
+   "topic": "ds",
+   "kind": "real",
+   "src": [
+    "Sample final '26"
+   ],
+   "type": "match",
+   "q": "Choose the best data structure for each situation.",
+   "options": [
+    "Stack",
+    "Queue",
+    "Binary tree",
+    "BST",
+    "Binary heap",
+    "Hash table"
+   ],
+   "answer": [
+    [
+     "A school directory: print all students sorted by name and search for a specific student",
+     3
+    ],
+    [
+     "Look up whether a user is free or paid by user name",
+     5
+    ],
+    [
+     "A printer that prints the document with the fewest pages first",
+     4
+    ],
+    [
+     "An AI for a 2-player game where each player has 1 of 2 moves: track the moves possible in each position",
+     2
+    ],
+    [
+     "A text editor that can undo an arbitrary number of commands",
+     0
+    ]
+   ],
+   "why": {
+    "en-US": "- Directory: **BST** — in-order traversal prints sorted in O(n), search O(log n) when balanced; a hash table can't print in order.\n- Free/paid by name: **hash table** — exact-match lookup, O(1) average, no ordering needed.\n- Fewest pages first: **binary heap** — a min-priority queue on page count.\n- Game: **binary tree** — a game tree, two children per position.\n- Undo: **stack** — the last command is undone first.",
+    "zh-CN": "- 目录：**BST**——中序遍历以 O(n) 输出有序结果，平衡时搜索为 O(log n)；哈希表无法按序输出。\n- 按名称区分免费/付费：**哈希表**——精确匹配查找，平均 O(1)，无需排序。\n- 页数最少者优先：**二叉堆**——以页数为依据的最小优先队列。\n- 游戏：**二叉树**——博弈树，每个局面有两个孩子。\n- 撤销：**栈**——最后一个命令最先被撤销。"
+   }
+  },
+  {
+   "id": "l17-1",
+   "topic": "graph",
+   "kind": "real",
+   "src": [
+    "Lecture 17 activity"
+   ],
+   "type": "group",
+   "q": "Run a search starting at vertex 0 on this undirected graph:\n\n```mermaid\ngraph LR\n  0 --- 4\n  0 --- 2\n  0 --- 5\n  4 --- 2\n  4 --- 1\n  4 --- 5\n  1 --- 5\n  2 --- 3\n```\n\nUndirected edges: 0-2, 0-4, 0-5, 1-4, 1-5, 2-3, 2-4, 4-5. `adj` returns neighbors in increasing order.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Run **DFS** from 0. Which vertices are connected to 0? Give edgeTo[] and the path from 0 to 1 found by DFS.",
+     "answer": {
+      "model": "All vertices are connected to 0. edgeTo: 1 ← 4, 2 ← 0, 3 ← 2, 4 ← 2, 5 ← 1. Path **0 → 2 → 4 → 1**.",
+      "keywords": [
+       [
+        "0 → 2 → 4 → 1",
+        "0->2->4->1",
+        "0 2 4 1"
+       ],
+       [
+        "all"
+       ]
+      ]
+     },
+     "why": {
+      "en-US": "DFS: 0 → 2 (first neighbor) → 3 (dead end), back to 2 → 4 → 1 → 5. DFS paths aren't shortest: 0-4-1 has 2 edges. BFS dequeues 0 (marks 2, 4, 5), then 2 (marks 3), then 4 (marks 1): BFS edgeTo gives fewest-hop paths.",
+      "zh-CN": "DFS：0 → 2（第一个邻居）→ 3（死胡同），回到 2 → 4 → 1 → 5。DFS 路径并非最短：0-4-1 只有 2 条边。BFS 出队 0（标记 2、4、5），然后出队 2（标记 3），再出队 4（标记 1）：BFS 的 edgeTo 给出跳数最少的路径。"
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Run **BFS** from 0. In what order are vertices marked? Give edgeTo[], distTo[] and the shortest path (hop distance) from 0 to 1.",
+     "answer": {
+      "model": "Marked 0, 2, 4, 5, 3, 1. edgeTo: 1 ← 4, 2 ← 0, 3 ← 2, 4 ← 0, 5 ← 0; distTo: 1 = 2, 2 = 1, 3 = 2, 4 = 1, 5 = 1. Shortest path **0 → 4 → 1**, 2 hops.",
+      "keywords": [
+       [
+        "0, 2, 4, 5, 3, 1",
+        "0 2 4 5 3 1"
+       ],
+       [
+        "0 → 4 → 1",
+        "0->4->1",
+        "0 4 1"
+       ]
+      ]
+     },
+     "why": {
+      "en-US": "DFS: 0 → 2 (first neighbor) → 3 (dead end), back to 2 → 4 → 1 → 5. DFS paths aren't shortest: 0-4-1 has 2 edges. BFS dequeues 0 (marks 2, 4, 5), then 2 (marks 3), then 4 (marks 1): BFS edgeTo gives fewest-hop paths.",
+      "zh-CN": "DFS：0 → 2（第一个邻居）→ 3（死胡同），回到 2 → 4 → 1 → 5。DFS 路径并非最短：0-4-1 只有 2 条边。BFS 出队 0（标记 2、4、5），然后出队 2（标记 3），再出队 4（标记 1）：BFS 的 edgeTo 给出跳数最少的路径。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "l17-2",
+   "topic": "graph",
+   "kind": "real",
+   "src": [
+    "Lecture 17 activity"
+   ],
+   "type": "short",
+   "q": "Given the adjacency lists of a digraph — 0: 3 · 1: 6 · 2: 4 · 3: 1 → 5 · 4: 2 → 7 · 5: 6 → 7 · 6: 2 → 7 · 7: (empty) — run DFS from vertex 0 and give edgeTo[].",
+   "answer": {
+    "model": "Visit order 0, 3, 1, 6, 2, 4, 7, 5. edgeTo: 1 ← 3, 2 ← 6, 3 ← 0, 4 ← 2, 5 ← 3, 6 ← 1, 7 ← 4.",
+    "keywords": [
+     [
+      "0, 3, 1, 6, 2, 4, 7, 5",
+      "0 3 1 6 2 4 7 5"
+     ],
+     [
+      "7 ← 4",
+      "4->7",
+      "4→7"
+     ],
+     [
+      "5 ← 3",
+      "3->5",
+      "3→5"
+     ]
+    ]
+   },
+   "why": {
+    "en-US": "Follow each list in order: 0 → 3 → 1 → 6 → 2 → 4 (2 already marked) → 7 (no edges); back up to 6 (7 marked), to 3 → 5 (6, 7 marked).",
+    "zh-CN": "按照每个链表的顺序遍历：0 → 3 → 1 → 6 → 2 → 4（2 已标记）→ 7（无边）；回溯到 6（7 已标记），再回到 3 → 5（6、7 已标记）。"
+   }
+  },
+  {
+   "id": "l17-4",
+   "topic": "graph",
+   "kind": "real",
+   "src": [
+    "Lecture 17 activity"
+   ],
+   "type": "short",
+   "q": "Given the adjacency lists of a digraph — 0: 2 → 4 · 1: 2 → 5 → 6 · 2: 5 · 3: 5 · 4: 7 · 5: (empty) · 6: (empty) · 7: 6 — run BFS from vertex 0. In what order did you visit the vertices? Give distTo[].",
+   "answer": {
+    "model": "**0, 2, 4, 5, 7, 6.** 1 and 3 are never visited (no edge points into them). distTo: 2 = 1, 4 = 1, 5 = 2, 7 = 2, 6 = 3.",
+    "keywords": [
+     [
+      "0, 2, 4, 5, 7, 6",
+      "0 2 4 5 7 6"
+     ],
+     [
+      "1 and 3",
+      "never",
+      "unreachable",
+      "not visited"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "l17-5",
+   "topic": "graph",
+   "kind": "real",
+   "src": [
+    "Lecture 17 activity"
+   ],
+   "type": "short",
+   "q": "A strongly connected digraph is one in which any vertex can be reached from any other vertex. Using what you know, how can we determine whether a digraph is strongly connected? Explain how the method works and give its time complexity.",
+   "answer": {
+    "model": "Pick any vertex s. Run DFS/BFS from s: if it doesn't reach every vertex, return false (s must reach everyone). **Reverse the edges** and search from s again: if it doesn't reach every vertex, return false (everyone must reach s); else true — any u reaches v via s. **O(V + E)**.",
+    "keywords": [
+     [
+      "reverse",
+      "transpose"
+     ],
+     [
+      "every vertex",
+      "all vertices",
+      "reach"
+     ],
+     [
+      "v + e",
+      "v+e"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "l18-1",
+   "topic": "sp",
+   "kind": "real",
+   "src": [
+    "Lecture 18 activity"
+   ],
+   "type": "short",
+   "q": "Run Dijkstra's algorithm on this graph with 0 as the starting vertex. Fill in distTo[] and edgeTo[].\n\n```mermaid\ngraph LR\n  0 -->|8| 1\n  0 -->|5| 3\n  0 -->|2| 2\n  1 -->|13| 5\n  3 -->|2| 1\n  3 -->|6| 5\n  2 -->|2| 3\n  2 -->|5| 4\n  3 -->|1| 4\n  3 -->|3| 6\n  4 -->|1| 6\n  5 -->|3| 7\n  5 -->|2| 6\n  6 -->|6| 7\n```\n\nEdges: 0→1 8, 0→2 2, 0→3 5, 1→5 13, 2→3 2, 2→4 5, 3→1 2, 3→4 1, 3→5 6, 3→6 3, 4→6 1, 5→6 2, 5→7 3, 6→7 6.",
+   "answer": {
+    "model": "| v | distTo | edgeTo |\n|---|---|---|\n| 0 | 0 | – |\n| 1 | ~~8~~ 6 | 3→1 |\n| 2 | 2 | 0→2 |\n| 3 | ~~5~~ 4 | 2→3 |\n| 4 | ~~7~~ 5 | 3→4 |\n| 5 | 10 | 3→5 |\n| 6 | ~~7~~ 6 | 4→6 |\n| 7 | 12 | 6→7 |",
+    "keywords": [
+     [
+      "3→1",
+      "3->1"
+     ],
+     [
+      "2→3",
+      "2->3"
+     ],
+     [
+      "4→6",
+      "4->6"
+     ],
+     [
+      "12"
+     ]
+    ],
+    "rubric": "Final values must match: 1=6 (3→1), 2=2, 3=4 (2→3), 4=5 (3→4), 5=10 (3→5), 6=6 (4→6), 7=12 (6→7). Crossed-out history optional."
+   },
+   "why": {
+    "en-US": "Delete order: 0, 2 (2), 3 (4), 4 (5), 1 and 6 (6, a tie), 5 (10), 7 (12). The shortcut 0 → 2 → 3 (4) beats 0 → 3 (5), and 3 then improves 1, 4 and 6; 4→6 improves 6 once more.",
+    "zh-CN": "删除顺序：0、2（2）、3（4）、4（5）、1 和 6（6，并列）、5（10）、7（12）。捷径 0 → 2 → 3（4）优于 0 → 3（5），然后 3 又改进了 1、4 和 6；4→6 再次改进了 6。"
+   }
+  },
+  {
+   "id": "l18-2",
+   "topic": "sp",
+   "kind": "real",
+   "src": [
+    "Lecture 18 activity"
+   ],
+   "type": "group",
+   "q": "Dijkstra's algorithm with a binary-heap indexed priority queue.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "q": "What is its worst-case time complexity?",
+     "options": [
+      "O(V + E)",
+      "O(E log V)",
+      "O(E · V)",
+      "O(V² log V)"
+     ],
+     "answer": 1,
+     "why": {
+      "en-US": "V delMins and up to E decrease-keys, each O(log V): O((E + V) log V), written O(E log V).",
+      "zh-CN": "进行 V 次 delMin，以及最多 E 次 decrease-key，每次 O(log V)：O((E + V) log V)，记作 O(E log V)。"
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Why can't Dijkstra's algorithm handle negative edges?",
+     "answer": {
+      "model": "It **finalizes** a vertex when it leaves the PQ (assuming no later path can be shorter). A negative edge found later could still lower that vertex's distance, but the vertex is never processed again, so the improvement never reaches its neighbors.",
+      "keywords": [
+       [
+        "final",
+        "finalize",
+        "settled",
+        "done"
+       ],
+       [
+        "later",
+        "after"
+       ],
+       [
+        "shorter",
+        "lower",
+        "decrease"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "l18-3",
+   "topic": "sp",
+   "kind": "real",
+   "src": [
+    "Lecture 18 activity"
+   ],
+   "type": "short",
+   "q": "Run Bellman-Ford with **1** as the starting vertex, relaxing the edges in the order listed in every pass. Give distTo[] after each pass until it stops, and the final edgeTo[].\n\nEdges in the order given (`from to weight`): 1 2 10 · 3 2 1 · 3 4 1 · 4 5 3 · 5 6 −1 · 7 6 −1 · 8 7 1 · 1 8 8 · 7 2 −4 · 2 6 2 · 6 3 −2 · 9 5 −10 · 9 4 7.\n\n```mermaid\ngraph LR\n  1 -->|10| 2\n  3 -->|1| 2\n  3 -->|1| 4\n  4 -->|3| 5\n  5 -->|-1| 6\n  7 -->|-1| 6\n  8 -->|1| 7\n  1 -->|8| 8\n  7 -->|-4| 2\n  2 -->|2| 6\n  6 -->|-2| 3\n  9 -->|-10| 5\n  9 -->|7| 4\n```",
+   "answer": {
+    "model": "| v | pass 1 | pass 2 | pass 3 | pass 4 |\n|---|---|---|---|---|\n| 1 | 0 | 0 | 0 | 0 |\n| 2 | 10 | 5 | 5 | 5 |\n| 3 | 10 | 5 | 5 | 5 |\n| 4 | ∞ | 11 | 6 | 6 |\n| 5 | ∞ | 14 | 9 | 9 |\n| 6 | 12 | 7 | 7 | 7 |\n| 7 | ∞ | 9 | 9 | 9 |\n| 8 | 8 | 8 | 8 | 8 |\n| 9 | ∞ | ∞ | ∞ | ∞ |\n\nPass 4 changes nothing → stop. edgeTo: 2: 7→2, 3: 6→3, 4: 3→4, 5: 4→5, 6: 2→6, 7: 8→7, 8: 1→8.",
+    "keywords": [
+     [
+      "7→2",
+      "7->2"
+     ],
+     [
+      "6→3",
+      "6->3"
+     ],
+     [
+      "9 ∞",
+      "∞",
+      "inf",
+      "unreachable"
+     ],
+     [
+      "stop",
+      "no change",
+      "pass 4"
+     ]
+    ],
+    "rubric": "Final distances 2=5, 3=5, 4=6, 5=9, 6=7, 7=9, 8=8, 9=∞ are essential. Intermediate passes must follow the listed edge order (pass 1: 2=10, 3=10, 6=12, 8=8; 7 still ∞)."
+   },
+   "why": {
+    "en-US": "The order matters inside a pass: in pass 1, 8→7 comes *before* 1→8, so 7 is still ∞ and is set only in pass 2, while 1→2, 2→6, 6→3 come in that order, so 2, 6 and 3 are all set in pass 1. No negative cycle exists (2 → 6 → 3 → 2 costs +1), and 9 has no incoming edge, so its −10 never matters.",
+    "zh-CN": "在一轮之内，处理顺序很重要：第 1 轮中，8→7 *先于* 1→8 被处理，因此 7 仍为 ∞，只在第 2 轮才被设置；而 1→2、2→6、6→3 按此顺序处理，因此 2、6 和 3 都在第 1 轮中被设置。不存在负环（2 → 6 → 3 → 2 的代价为 +1），并且 9 没有入边，因此它的 −10 永远不会起作用。"
+   }
+  },
+  {
+   "id": "l18-4",
+   "topic": "sp",
+   "kind": "real",
+   "src": [
+    "Lecture 18"
+   ],
+   "type": "short",
+   "q": "Bellman-Ford usually runs one more pass than it needs (V passes in total). What does running that 1 more iteration tell us?",
+   "answer": {
+    "model": "Whether a **negative cycle** is reachable from s. After V − 1 passes every simple shortest path is settled; if pass V still lowers some distTo, a shorter path with ≥ V edges exists, which only a negative cycle allows — shortest paths are undefined.",
+    "keywords": [
+     [
+      "negative cycle"
+     ],
+     [
+      "v − 1",
+      "v-1",
+      "simple"
+     ],
+     [
+      "change",
+      "lower",
+      "decrease",
+      "update"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "m1",
+   "topic": "hash",
+   "kind": "pred",
+   "src": [
+    "Predicted"
+   ],
+   "type": "group",
+   "q": "Keys 22, 9, 35, 14, 48, 3, 61, 27 (in this order), table size m = 13, h(k) = k mod 13.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Insert them with **linear probing**. Give the table.",
+     "answer": {
+      "model": "Home slots: 22, 9, 35, 48, 61 → 9; 14, 27 → 1; 3 → 3. Table: 0: 61 · 1: 14 · 2: 27 · 3: 3 · 9: 22 · 10: 9 · 11: 35 · 12: 48 (61 wraps around to 0).",
+      "keywords": [
+       [
+        "61"
+       ],
+       [
+        "0"
+       ],
+       [
+        "48"
+       ],
+       [
+        "12"
+       ]
+      ]
+     },
+     "why": {
+      "en-US": "Five keys share home slot 9, so linear probing builds one cluster of 8 slots (9 … 3 wrapping) — primary clustering. Quadratic probing spreads them out, but keys with the same home slot still follow the same sequence (secondary clustering).",
+      "zh-CN": "五个键共享同一个初始槽 9，因此线性探测会形成一个由 8 个槽组成的聚集（9 … 3，回绕）——一次聚集。二次探测能分散这些键，但初始槽相同的键仍遵循同样的探测序列（二次聚集）。"
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Insert them with **quadratic probing**, (h(k) + i²) mod 13. Give the table.",
+     "answer": {
+      "model": "35 → 9, 10, **0**; 48 → 9, 10, 0, **5**; 61 → 9, 10, 0, 5, **12**. Table: 0: 35 · 1: 14 · 2: 27 · 3: 3 · 5: 48 · 9: 22 · 10: 9 · 12: 61.",
+      "keywords": [
+       [
+        "35"
+       ],
+       [
+        "48"
+       ],
+       [
+        "5"
+       ],
+       [
+        "12"
+       ]
+      ]
+     },
+     "why": {
+      "en-US": "Five keys share home slot 9, so linear probing builds one cluster of 8 slots (9 … 3 wrapping) — primary clustering. Quadratic probing spreads them out, but keys with the same home slot still follow the same sequence (secondary clustering).",
+      "zh-CN": "五个键共享同一个初始槽 9，因此线性探测会形成一个由 8 个槽组成的聚集（9 … 3，回绕）——一次聚集。二次探测能分散这些键，但初始槽相同的键仍遵循同样的探测序列（二次聚集）。"
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "In the linear probing table (0: 61, 1: 14, 2: 27, 3: 3, 9: 22, 10: 9, 11: 35, 12: 48), delete 35, insert 74, then search for 61. Which slots are probed?",
+     "answer": {
+      "model": "Slot 11 becomes a tombstone. 74 mod 13 = 9: probes 9, 10, 11 (tombstone) → **reuses slot 11**. Search 61: 9, 10, 11 (74), 12, **0 → found** (5 probes).",
+      "keywords": [
+       [
+        "tombstone"
+       ],
+       [
+        "11"
+       ],
+       [
+        "9, 10, 11, 12, 0",
+        "9 10 11 12 0"
+       ]
+      ]
+     },
+     "why": {
+      "en-US": "Five keys share home slot 9, so linear probing builds one cluster of 8 slots (9 … 3 wrapping) — primary clustering. Quadratic probing spreads them out, but keys with the same home slot still follow the same sequence (secondary clustering).",
+      "zh-CN": "五个键共享同一个初始槽 9，因此线性探测会形成一个由 8 个槽组成的聚集（9 … 3，回绕）——一次聚集。二次探测能分散这些键，但初始槽相同的键仍遵循同样的探测序列（二次聚集）。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "topic": "graph",
+   "kind": "pred",
+   "src": [
+    "Predicted"
+   ],
+   "type": "group",
+   "q": "A digraph, graph.txt (V = 6, one directed edge per line): 0 1 · 0 2 · 1 3 · 2 3 · 3 4 · 4 1 · 4 5 · 5 2. `addEdge` inserts at the **head** of each list.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Give the adjacency lists.",
+     "answer": {
+      "model": "0: 2, 1 · 1: 3 · 2: 3 · 3: 4 · 4: 5, 1 · 5: 2",
+      "keywords": [
+       [
+        "2, 1",
+        "2 1"
+       ],
+       [
+        "5, 1",
+        "5 1"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Run DFS from 0 (lists as built at the head: 0: 2, 1 · 1: 3 · 2: 3 · 3: 4 · 4: 5, 1 · 5: 2). Give edgeTo.",
+     "answer": {
+      "model": "0 → 2 → 3 → 4 → 5 (2 marked), back to 4 → 1 (3 marked). edgeTo: 1 ← 4, 2 ← 0, 3 ← 2, 4 ← 3, 5 ← 4.",
+      "keywords": [
+       [
+        "1 ← 4",
+        "4→1",
+        "4->1"
+       ],
+       [
+        "5 ← 4",
+        "4→5",
+        "4->5"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "Run BFS from 0 (same lists). Give edgeTo and distTo.",
+     "answer": {
+      "model": "edgeTo: 1 ← 0, 2 ← 0, 3 ← 2, 4 ← 3, 5 ← 4; distTo: 0, 1, 1, 2, 3, 4 for vertices 0–5.",
+      "keywords": [
+       [
+        "1 ← 0",
+        "0→1",
+        "0->1"
+       ],
+       [
+        "3 ← 2",
+        "2→3",
+        "2->3"
+       ],
+       [
+        "4"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "d",
+     "type": "short",
+     "q": "Is the digraph strongly connected? What are its strong components?",
+     "answer": {
+      "model": "**No** — no edge points into 0. Strong components: **{0}** and **{1, 2, 3, 4, 5}** (1 → 3 → 4 → 1 and 4 → 5 → 2 → 3 → 4).",
+      "keywords": [
+       [
+        "no"
+       ],
+       [
+        "{0}",
+        "0 alone",
+        "0 by itself"
+       ],
+       [
+        "1, 2, 3, 4, 5",
+        "1 2 3 4 5"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "topic": "sp",
+   "kind": "pred",
+   "src": [
+    "Predicted"
+   ],
+   "type": "group",
+   "q": "A digraph with edges 0→1 (2), 0→2 (5), 2→1 (−4), 1→3 (3).",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Run Dijkstra from 0 as in the slides (a deleted vertex is never re-inserted). What does it report for vertex 3?",
+     "answer": {
+      "model": "Delete 0 → 1 = 2, 2 = 5. Delete 1 → 3 = 5. Delete 2 → 1 lowered to 1, but 1 is already done. Delete 3. Report **distTo[3] = 5 — wrong** (the true distance is 4).",
+      "keywords": [
+       [
+        "5"
+       ],
+       [
+        "wrong",
+        "incorrect"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Run Bellman-Ford from 0, relaxing the edges in the order listed. Give the final distTo.",
+     "answer": {
+      "model": "Pass 1: 1 = 2, 2 = 5, then 2→1 gives 1 = 1, then 1→3 gives 3 = 4. Pass 2: no change → stop. distTo = 0, 1, 5, **4**; path 0 → 2 → 1 → 3.",
+      "keywords": [
+       [
+        "4"
+       ],
+       [
+        "0 → 2 → 1 → 3",
+        "0->2->1->3",
+        "0 2 1 3"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "Explain the difference.",
+     "answer": {
+      "model": "Dijkstra assumes a deleted vertex is final; the negative edge lowered 1 after it was deleted, and the change never reached 3. Bellman-Ford relaxes every edge every pass, so the improvement propagates.",
+      "keywords": [
+       [
+        "final",
+        "deleted",
+        "finalized"
+       ],
+       [
+        "every edge",
+        "all edges",
+        "every pass"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "topic": "llrb",
+   "kind": "pred",
+   "src": [
+    "Predicted"
+   ],
+   "type": "group",
+   "q": "Insert 10, 20, 30, 40, 50, 25 into an empty LLRB.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "After each insert, name every rotation and color flip, and give the final tree (mark red links).",
+     "answer": {
+      "model": "put 10. put 20: rotateLeft(10). put 30: flipColors(20). put 40: rotateLeft(30). put 50: flipColors(40), rotateLeft(20). put 25: none.\n\nFinal: root **40** with a **red** left child **20** (children 10, 30) and right child 50; **25** is 30's **red** left child. Height 3, black height 2.",
+      "keywords": [
+       [
+        "rotateleft",
+        "rotate left"
+       ],
+       [
+        "flipcolors",
+        "flip"
+       ],
+       [
+        "40"
+       ],
+       [
+        "25"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Draw the equivalent 2-3 tree of the final LLRB (root 40 with red left child 20; 20 has children 10 and 30; 30 has red left child 25; 40's right child 50).",
+     "answer": {
+      "model": "Root **[20 40]** with children **[10]**, **[25 30]**, **[50]**.",
+      "keywords": [
+       [
+        "20 40",
+        "20, 40"
+       ],
+       [
+        "25 30",
+        "25, 30"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "m5",
+   "topic": "bst",
+   "kind": "pred",
+   "src": [
+    "Predicted"
+   ],
+   "type": "group",
+   "q": "`Node` has `int item` and `left` / `right` pointers.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Write a recursive `int countLeaves(Node* t)`.",
+     "answer": {
+      "model": "```cpp\nint countLeaves(Node* t) {\n    if (t == nullptr) return 0;\n    if (t->left == nullptr && t->right == nullptr) return 1;\n    return countLeaves(t->left) + countLeaves(t->right);\n}\n```",
+      "keywords": [
+       [
+        "nullptr",
+        "null"
+       ],
+       [
+        "return 1"
+       ]
+      ],
+      "code": "cpp"
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Write `int rangeMin(Node* t, int low)` for a BST: the smallest key ≥ low, or `INT_MAX` if none, in O(h).",
+     "answer": {
+      "model": "```cpp\nint rangeMin(Node* t, int low) {\n    if (t == nullptr) return INT_MAX;\n    if (t->item == low) return low;\n    if (t->item < low) return rangeMin(t->right, low);\n    int left = rangeMin(t->left, low);\n    return left < t->item ? left : t->item;\n}\n```",
+      "keywords": [
+       [
+        "int_max"
+       ],
+       [
+        "right"
+       ],
+       [
+        "left"
+       ]
+      ],
+      "rubric": "Must use BST order to go down one path (O(h)); a full traversal is partial.",
+      "code": "cpp"
+     }
+    }
+   ]
+  },
+  {
+   "id": "m6",
+   "topic": "heap",
+   "kind": "pred",
+   "src": [
+    "Predicted"
+   ],
+   "type": "group",
+   "q": "Max-heaps in an array, positions 1 … n.",
+   "parts": [
+    {
+     "id": "a",
+     "type": "short",
+     "q": "Build a max-heap bottom-up from 3, 9, 2, 7, 5, 8.",
+     "answer": {
+      "model": "Sink k = 3: 2 ↔ 8. k = 2: 9 stays. k = 1: 3 ↔ 9, then 3 ↔ 7. Heap **9 7 8 3 5 2**.",
+      "keywords": [
+       [
+        "9 7 8 3 5 2",
+        "9, 7, 8, 3, 5, 2"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "type": "short",
+     "q": "Apply delete-2max to the heap 9 7 8 3 5 2.",
+     "answer": {
+      "model": "Largest 9 (root) and 8 (larger child, position 3). Swap a[1] ↔ a[6], a[3] ↔ a[5]: 2 7 5 3 | 8 9, n = 4. Sink position 3 (no children), then the root: 2 ↔ 7, 2 ↔ 3 → **7 3 5 2**.",
+      "keywords": [
+       [
+        "7 3 5 2",
+        "7, 3, 5, 2"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "c",
+     "type": "short",
+     "q": "Why is bottom-up heap construction O(n)?",
+     "answer": {
+      "model": "Most nodes are near the bottom and sink only a short way: about n/4 sink ≤ 1 level, n/8 ≤ 2, … — the sum n·Σ k/2^(k+1) is less than n. A sink costs the height **below** the node, not above.",
+      "keywords": [
+       [
+        "bottom",
+        "leaves",
+        "near"
+       ],
+       [
+        "below",
+        "height"
+       ],
+       [
+        "sum",
+        "series"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cid-1",
+   "topic": "heap",
+   "kind": "pred",
+   "src": [
+    "Code identification"
+   ],
+   "type": "single",
+   "q": "What does this code do?",
+   "code": "while (k > 1 && pq[k/2] < pq[k]) {\n    std::swap(pq[k/2], pq[k]);\n    k = k/2;\n}",
+   "codeLang": "cpp",
+   "options": [
+    "swim",
+    "sink",
+    "rotateLeft",
+    "linear-probing find",
+    "edge relaxation",
+    "BFS",
+    "cuckoo insert",
+    "flipColors"
+   ],
+   "answer": 0,
+   "why": {
+    "en-US": "**swim**: worst O(log n) (a new maximum rises to the root), best O(1). Insert = append at n + 1, then swim; in a min-heap the comparison flips.",
+    "zh-CN": "**swim**：最坏 O(log n)（新的最大值上升到根），最好 O(1)。插入 = 在位置 n + 1 处追加，然后 swim；在最小堆中，比较方向相反。"
+   }
+  },
+  {
+   "id": "cid-2",
+   "topic": "heap",
+   "kind": "pred",
+   "src": [
+    "Code identification"
+   ],
+   "type": "single",
+   "q": "What does this code do?",
+   "code": "while (2*k <= n) {\n    int j = 2*k;\n    if (j < n && pq[j] < pq[j+1]) j++;\n    if (!(pq[k] < pq[j])) break;\n    std::swap(pq[k], pq[j]);\n    k = j;\n}",
+   "codeLang": "cpp",
+   "options": [
+    "swim",
+    "sink",
+    "rotateLeft",
+    "linear-probing find",
+    "edge relaxation",
+    "BFS",
+    "cuckoo insert",
+    "flipColors"
+   ],
+   "answer": 1,
+   "why": {
+    "en-US": "**sink** (delMax, heapify, heap sort): worst O(log n), best O(1). Dropping `j < n &&` reads past the heap; picking the smaller child breaks heap order.",
+    "zh-CN": "**sink**（delMax、heapify、堆排序）：最坏 O(log n)，最好 O(1)。去掉 `j < n &&` 会读到堆之外；选择较小的孩子则会破坏堆序。"
+   }
+  },
+  {
+   "id": "cid-3",
+   "topic": "llrb",
+   "kind": "pred",
+   "src": [
+    "Code identification"
+   ],
+   "type": "single",
+   "q": "What does this code do?",
+   "code": "Node* x = h->right;\nh->right = x->left;\nx->left = h;\nx->red = h->red;\nh->red = true;\nreturn x;",
+   "codeLang": "cpp",
+   "options": [
+    "swim",
+    "sink",
+    "rotateLeft",
+    "linear-probing find",
+    "edge relaxation",
+    "BFS",
+    "cuckoo insert",
+    "flipColors"
+   ],
+   "answer": 2,
+   "why": {
+    "en-US": "**rotateLeft**: O(1). Used when a red link leans right; keeps symmetric order and black balance; `x->red = h->red` keeps the color of the link from h's parent.",
+    "zh-CN": "**rotateLeft**：O(1)。当红链接向右倾斜时使用；保持对称顺序和黑色平衡；`x->red = h->red` 保留了 h 的父结点所指链接的颜色。"
+   }
+  },
+  {
+   "id": "cid-4",
+   "topic": "hash",
+   "kind": "pred",
+   "src": [
+    "Code identification"
+   ],
+   "type": "single",
+   "q": "What does this code do?",
+   "code": "size_t i = hash(key);\nfor (size_t k = 0; k < m; k++) {\n    if (table[i].state == EMPTY) return nullptr;\n    if (table[i].state == FULL && table[i].key == key)\n        return &table[i].value;\n    i = (i + 1) % m;\n}\nreturn nullptr;",
+   "codeLang": "cpp",
+   "options": [
+    "swim",
+    "sink",
+    "rotateLeft",
+    "linear-probing find",
+    "edge relaxation",
+    "BFS",
+    "cuckoo insert",
+    "flipColors"
+   ],
+   "answer": 3,
+   "why": {
+    "en-US": "**find** in a linear-probing table with tombstones (Lab 7): average O(1) at α ≤ ½, worst O(n). It stops only at EMPTY and steps over DELETED slots.",
+    "zh-CN": "线性探测表（带墓碑，Lab 7）中的 **find**：在 α ≤ ½ 时平均 O(1)，最坏 O(n)。只在遇到 EMPTY 时停止，并跳过 DELETED 槽。"
+   }
+  },
+  {
+   "id": "cid-5",
+   "topic": "sp",
+   "kind": "pred",
+   "src": [
+    "Code identification"
+   ],
+   "type": "single",
+   "q": "What does this code do?",
+   "code": "double nd = distTo[v] + e.weight();\nif (distTo[w] > nd) {\n    distTo[w] = nd;\n    edgeTo[w] = e;\n}",
+   "codeLang": "cpp",
+   "options": [
+    "swim",
+    "sink",
+    "rotateLeft",
+    "linear-probing find",
+    "edge relaxation",
+    "BFS",
+    "cuckoo insert",
+    "flipColors"
+   ],
+   "answer": 4,
+   "why": {
+    "en-US": "**edge relaxation** (Dijkstra and Bellman-Ford): O(1) by itself (plus O(log V) for Dijkstra's decrease-key). distTo only decreases.",
+    "zh-CN": "**边松弛**（Dijkstra 与 Bellman-Ford）：本身为 O(1)（Dijkstra 另加 O(log V) 的 decrease-key）。distTo 只会减小。"
+   }
+  },
+  {
+   "id": "cid-6",
+   "topic": "graph",
+   "kind": "pred",
+   "src": [
+    "Code identification"
+   ],
+   "type": "single",
+   "q": "What does this code do?",
+   "code": "q.push(s); marked[s] = true;\nwhile (!q.empty()) {\n    int v = q.front(); q.pop();\n    for (int w : G.adj(v))\n        if (!marked[w]) {\n            marked[w] = true; edgeTo[w] = v;\n            distTo[w] = distTo[v] + 1; q.push(w);\n        }\n}",
+   "codeLang": "cpp",
+   "options": [
+    "swim",
+    "sink",
+    "rotateLeft",
+    "linear-probing find",
+    "edge relaxation",
+    "BFS",
+    "cuckoo insert",
+    "flipColors"
+   ],
+   "answer": 5,
+   "why": {
+    "en-US": "**BFS**: O(V + E) with adjacency lists, O(V²) with a matrix. A stack instead of the queue loses the shortest-path property.",
+    "zh-CN": "**BFS**：使用邻接表时 O(V + E)，使用邻接矩阵时 O(V²)。若用栈代替队列，则会失去最短路径的性质。"
+   }
+  },
+  {
+   "id": "cid-7",
+   "topic": "hash",
+   "kind": "pred",
+   "src": [
+    "Code identification"
+   ],
+   "type": "single",
+   "q": "What does this code do?",
+   "code": "for (size_t kick = 0; kick < maxKick; ++kick) {\n    Slot& slot = table.get(index);\n    if (!slot.occupied) { /* place, ++count, return */ }\n    std::swap(curKey, *slot.key);\n    std::swap(curVal, *slot.value);\n    index = (index == hash1(curKey)) ? hash2(curKey)\n                                     : hash1(curKey);\n}\nrehash();\ninsert(curKey, curVal);",
+   "codeLang": "cpp",
+   "options": [
+    "swim",
+    "sink",
+    "rotateLeft",
+    "linear-probing find",
+    "edge relaxation",
+    "BFS",
+    "cuckoo insert",
+    "flipColors"
+   ],
+   "answer": 6,
+   "why": {
+    "en-US": "**cuckoo insert** (Lab 7): amortized O(1) at low load, worst O(n) with a rehash after `maxKick` evictions. The evicted key moves to its other nest; search and delete check only two slots.",
+    "zh-CN": "**布谷鸟插入**（Lab 7）：低负载时均摊 O(1)，若经过 `maxKick` 次驱逐后需要 rehash，则最坏 O(n)。被驱逐的键移至其另一个巢位；搜索和删除只检查两个槽。"
+   }
+  },
+  {
+   "id": "v-qp",
+   "topic": "hash",
+   "kind": "pred",
+   "src": [
+    "Variant"
+   ],
+   "type": "single",
+   "q": "With m = 13 and quadratic probing (h(k) + i²) mod 13, how many different slots can one key's probe sequence reach?",
+   "options": [
+    "13",
+    "7",
+    "6",
+    "4"
+   ],
+   "answer": 1,
+   "why": {
+    "en-US": "i² mod 13 takes only the values 0, 1, 4, 9, 3, 12, 10 — 7 offsets. So an insert can fail even with free slots left; keeping α ≤ ½ with a prime m avoids it.",
+    "zh-CN": "i² mod 13 只取值 0, 1, 4, 9, 3, 12, 10——共 7 种偏移。因此即使仍有空槽，插入也可能失败；使用素数 m 并保持 α ≤ ½ 可以避免这种情况。"
+   }
+  },
+  {
+   "id": "v-alpha",
+   "topic": "hash",
+   "kind": "pred",
+   "src": [
+    "Variant"
+   ],
+   "type": "multi",
+   "q": "Which tables can have a load factor α > 1?",
+   "options": [
+    "Linear probing",
+    "Quadratic probing",
+    "Separate chaining",
+    "Cuckoo hashing"
+   ],
+   "answer": [
+    2
+   ],
+   "why": {
+    "en-US": "Only chaining stores several keys per array entry. Probing and cuckoo tables hold one key per slot, so α < 1.",
+    "zh-CN": "只有拉链法会在数组的每个条目中存放多个键。探测法和布谷鸟表每个槽只存一个键，因此 α < 1。"
+   }
+  },
+  {
+   "id": "v-isbst",
+   "topic": "bst",
+   "kind": "pred",
+   "src": [
+    "Variant"
+   ],
+   "type": "single",
+   "q": "Is this a correct test for \"the tree is a BST\"?",
+   "code": "bool isBST(Node* t) {\n    if (t == nullptr) return true;\n    if (t->left && t->left->item >= t->item) return false;\n    if (t->right && t->right->item <= t->item) return false;\n    return isBST(t->left) && isBST(t->right);\n}",
+   "codeLang": "cpp",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": 1,
+   "why": {
+    "en-US": "It only compares each node with its children. In 39 (21 (–, 45), …) the 45 is fine next to 21 but sits in 39's left subtree. Pass the allowed interval (lo, hi) down instead.",
+    "zh-CN": "它只比较每个结点与其孩子。在 39 (21 (–, 45), …) 中，45 相对于 21 是合法的，但它却位于 39 的左子树中。应改为向下传递允许的区间 (lo, hi)。"
+   }
+  },
+  {
+   "id": "v-undneg",
+   "topic": "sp",
+   "kind": "pred",
+   "src": [
+    "Variant"
+   ],
+   "type": "single",
+   "q": "A connected **undirected** graph has positive weights except one edge u-v of weight −2. What does Bellman-Ford from any source report?",
+   "options": [
+    "Correct shortest paths",
+    "A negative cycle: no shortest paths",
+    "Correct paths except to u and v",
+    "It can't run on undirected graphs"
+   ],
+   "answer": 1,
+   "why": {
+    "en-US": "An undirected edge is two directed edges, so u → v → u costs −4: a negative cycle reachable from every vertex. Pass V still changes distTo.",
+    "zh-CN": "无向边等同于两条有向边，因此 u → v → u 的代价为 −4：从每个顶点都可以到达一个负环。第 V 次迭代仍会改变 distTo。"
+   }
+  },
+  {
+   "id": "v-dense",
+   "topic": "sp",
+   "kind": "pred",
+   "src": [
+    "Variant"
+   ],
+   "type": "single",
+   "q": "Running Dijkstra with an **unsorted array** as the priority queue (delMin scans all V entries, decrease-key is O(1)) costs:",
+   "options": [
+    "O(E log V)",
+    "O(V²)",
+    "O(E · V)",
+    "O(V + E)"
+   ],
+   "answer": 1,
+   "why": {
+    "en-US": "V delMins at O(V) each plus E O(1) updates: O(V² + E) = O(V²) — better than O(E log V) when the graph is dense (E ≈ V²).",
+    "zh-CN": "V 次 delMin，每次 O(V)，加上 E 次 O(1) 的更新：O(V² + E) = O(V²)——当图是稠密图（E ≈ V²）时，优于 O(E log V)。"
+   }
+  },
+  {
+   "id": "v-bfsstack",
+   "topic": "graph",
+   "kind": "pred",
+   "src": [
+    "Variant"
+   ],
+   "type": "single",
+   "q": "Replace BFS's queue with a stack (everything else unchanged). What is lost?",
+   "options": [
+    "Nothing",
+    "Reachability: some reachable vertices are missed",
+    "The shortest-path (fewest hops) property of edgeTo / distTo",
+    "The O(V + E) running time"
+   ],
+   "answer": 2,
+   "why": {
+    "en-US": "Every reachable vertex is still marked in O(V + E), but vertices are no longer taken in distance order, so distTo / edgeTo are not fewest-hop paths.",
+    "zh-CN": "所有可达顶点仍会在 O(V + E) 内被标记，但顶点不再按距离顺序被取出，因此 distTo / edgeTo 不再是跳数最少的路径。"
+   }
+  },
+  {
+   "id": "v-llrbh",
+   "topic": "llrb",
+   "kind": "pred",
+   "src": [
+    "Variant"
+   ],
+   "type": "single",
+   "q": "What is the worst-case height of an LLRB with n keys?",
+   "options": [
+    "lg n",
+    "≤ 2 lg n",
+    "n / 2",
+    "n − 1"
+   ],
+   "answer": 1,
+   "why": {
+    "en-US": "Black height ≤ lg n (it is a 2-3 tree's height) and at most every other link on a path is red, so height ≤ 2 lg n: search and insert O(log n) worst case.",
+    "zh-CN": "黑高 ≤ lg n（即 2-3 树的高度），并且路径上至多每隔一条链接为红色，因此高度 ≤ 2 lg n：搜索和插入的最坏情况为 O(log n)。"
+   }
+  },
+  {
+   "id": "v-2nd",
+   "topic": "heap",
+   "kind": "pred",
+   "src": [
+    "Variant"
+   ],
+   "type": "single",
+   "q": "In a max-heap with at least 3 keys (array positions 1 … n), where is the second-largest key?",
+   "options": [
+    "Always at position 2",
+    "At position 2 or 3",
+    "Anywhere on the bottom level",
+    "At position n"
+   ],
+   "answer": 1,
+   "why": {
+    "en-US": "Every key except the root has its parent above it, which is at least as large; only the root's children have no other larger ancestor — so the second largest is a[2] or a[3].",
+    "zh-CN": "除根结点外，每个键的父结点都在其上方且不小于它；只有根结点的孩子没有其他更大的祖先——因此次大值是 a[2] 或 a[3]。"
+   }
+  }
+ ]
+}

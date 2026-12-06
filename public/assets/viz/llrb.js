@@ -6,7 +6,7 @@
 import { checkParams, tr } from "./_core.js";
 import { treeView } from "./_tree.js";
 
-const MAXN = 15;
+const MAXN = 20;
 const MAXOPS = 12;
 
 export const meta = {
@@ -18,7 +18,7 @@ export const meta = {
 		{ value: "23", label: { en: "2-3 view (red links flat)", zh: "2-3 视图（红链接放平）" } }
 	] },
 	params: {
-		keys: { type: "string", default: "", desc: "Starting tree: keys put in this order (with the LLRB put), comma-separated, 1–3 characters, distinct, at most 15." },
+		keys: { type: "string", default: "", desc: "Starting tree: keys put in this order (with the LLRB put), comma-separated, 1–3 characters, distinct, at most 20." },
 		tree: { type: "string", default: "", desc: "Starting tree given by heap positions instead (\"C, *A, Y, -, -, H\"): \"-\" = empty, a \"*\" before a key = the link from its parent is red. Not with keys." },
 		ops: { type: "string", default: "", desc: "Operations separated by ';': put(k), get(k), check(). At most 12. Empty = just show the tree." },
 		view: { type: "enum", values: ["llrb", "23"], default: "llrb", desc: "llrb = ordinary BST drawing; 23 = red children drawn on their parent's level." },
@@ -46,7 +46,7 @@ function parseKeys(text) {
 
 function parseTree(text) {
 	const parts = splitItems(text);
-	if (parts.length > 31) return { error: "\"tree\": at most 31 positions (5 levels)" };
+	if (parts.length > 63) return { error: "\"tree\": at most 63 positions (6 levels)" };
 	const slots = [null];
 	const seen = {};
 	let n = 0;

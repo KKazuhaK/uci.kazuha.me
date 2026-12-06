@@ -1,6 +1,6 @@
 ---
 title: "Final Review"
-summary: "Final review for the post-midterm half of the course: how the real midterm differed from its sample and what that predicts, the sample final solved (hashing, BFS/DFS, shortest paths, true/false, BST code, search costs, choosing a structure), Lecture 18's Dijkstra and Bellman-Ford taught from scratch, LLRBs, heaps, HW 6–8, Labs 5–7, a code-identification drill and a predicted mock final with solutions."
+summary: "Final review for the post-midterm half of the course: how the real midterm differed from its sample and what that predicts, the sample final solved (hashing, BFS/DFS, shortest paths, true/false, BST code, search costs, choosing a structure), Lecture 18's Dijkstra and Bellman-Ford taught from scratch, LLRBs, heaps, HW 6–8, Quizzes 4–5, the Lecture 17–18 activities, Labs 5–7, a code-identification drill and a predicted mock final with solutions."
 kind: "review"
 ---
 
@@ -19,7 +19,7 @@ kind: "review"
 - [9. Quick Reference](#9-quick-reference)
 - [10. What the Midterm Taught Us: Sample vs Real](#10-what-the-midterm-taught-us-sample-vs-real)
 - [11. The Sample Final, Solved](#11-the-sample-final-solved)
-- [12. Homework and Lecture Problems](#12-homework-and-lecture-problems)
+- [12. Homework, Quizzes and Lecture Activities](#12-homework-quizzes-and-lecture-activities)
 - [13. Variants to Drill](#13-variants-to-drill)
 - [14. Code Identification Drill](#14-code-identification-drill)
 - [15. Predicted Final: a Mock Exam](#15-predicted-final-a-mock-exam)
@@ -28,7 +28,8 @@ kind: "review"
 > UCI ICS 46: Data Structure Implementation and Analysis — Prof. Tom Yeh, Fall 2026. Final: **Tuesday 12/8, 4:00–6:00 pm, BS3 1200**.
 > Built from the sample final ("ics46_final_practice_problems"), the TAs' final review deck (12/4), the sample and real midterms, Lectures 10–18, HW 6–8 and Labs 5–7. Each topic links to its topic note for the full explanation; this page is the exam layer on top. Shortest paths (Lecture 18) have no lecture note yet, so [§7](#7-shortest-paths-dijkstra-and-bellman-ford-lecture-18) teaches them in full.
 > Every complete program here was compiled with `g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined` and run; printed results are real output.
-> **How this page is organized**: Part I (§2–9) reviews each topic in lecture order; Part II (§10–16) works the problems — the sample final, homework, variants and a mock final.
+> **How this page is organized**: Part I (§2–9) reviews each topic in lecture order; Part II (§10–16) works the problems — the sample final, homework, quizzes, lecture activities, variants and a mock final.
+> The same problems, one at a time with a progress record, are in the [ICS 46 final question bank](../../question-bank/final/).
 
 ---
 
@@ -49,7 +50,7 @@ The "Final Info" slide (Lecture 17) says the final **focuses on the material aft
 - **Trees, heaps and BSTs are in.** They were taught before the midterm but the midterm never asked about them, so for grading purposes they are "after the midterm". The sample final has a BST coding question (Q8) and two questions that need heaps and LLRBs (Q9, Q10).
 - **Sorting: heap sort only.** Asked on Ed whether sorting is on the final (it was on the practice exam but not on the topics slide), Yeh answered that the only sorting covered is **heap sort**, because heaps came after the sorting unit. Selection, insertion, Shell, merge and quick sort are out; heap sort is reviewed in [§2.3](#23-heap-sort). So the final effectively starts at **Lecture 10 (trees)**.
 - **"Focus" is not "only".** Sample Q9 and Q10 compare sorted ArrayLists, stacks and queues with the new structures. Keep the Big-O of the first-half structures at hand ([§9](#9-quick-reference)); the [Midterm Review](midterm-review.en-US.md) has them.
-- **Prep material** in the Final Prep folder: the sample final, quiz solutions (Quiz 4) and homework solutions (HW 5). HW 8 and Lab 7 were called "good preparation for the final". The TAs' review (Friday 12/4 discussion) worked through sample final Q1–Q5 and Q8–Q10; their answers are folded into the sections below, and where their conventions differ from the slides' code the TA version is given first ([§1.1](#11-conventions-from-the-ta-review)).
+- **Prep material** in the Final Prep folder: the sample final, quiz solutions (Quiz 4) and homework solutions (HW 5). HW 8 and Lab 7 were called "good preparation for the final". The Lecture 17 and 18 slides with solutions were posted later (their activities are in [§12.6](#126-lecture-17-activities)–[§12.7](#127-lecture-18-activities-and-hw-8-problem-6)), and Quiz 5 is solved in [§12.5](#125-quiz-5-ver-b-112026-bst-and-llrb). The TAs' review (Friday 12/4 discussion) worked through sample final Q1–Q5 and Q8–Q10; their answers are folded into the sections below, and where their conventions differ from the slides' code the TA version is given first ([§1.1](#11-conventions-from-the-ta-review)).
 - **Logistics** (TA review): Tuesday 12/8, 4–6 pm, **BS3 1200**; closed book, closed notes, no electronic devices; **bring an ID** (UCI student ID, driver's license, state ID, or an electronic ID) — it is checked when you turn the exam in. The TAs list the topics as weeks 6–10 of lecture (trees, binary trees, traversals, heaps, priority queues, BST, red-black, hash tables, graphs) **plus labs and homeworks**.
 - **Format** (same as the midterm): free response on paper, C++ written by hand, extra-credit parts, **only what is inside an answer box is graded**. The final is 2 hours (the midterm was 80 minutes), so expect roughly half again as much: the sample final has eight questions (numbered 1–5 and 8–10).
 
@@ -66,6 +67,7 @@ The TAs' worked answers to the sample final fix a few choices the questions leav
 | graph.txt "efficiently" | V, then E, then edges **grouped by source vertex** (all of 0's, then 1's, …) | — |
 | Tombstone | drawn as **X** | DELETED marker |
 | Dijkstra's cost | O((E + V) log V), shorthand O(E log V) | same |
+| Bellman-Ford edge order in a pass | the Lecture 18 posted solution: the **edge list in the order given**, every pass | the code: vertex by vertex, each vertex's list in order |
 
 ---
 
@@ -198,7 +200,7 @@ BinaryTree::Node* BSTTree::findBST(Node* x, int item) const {
 
 ## 4. Balanced Search Trees: 2-3 Trees and LLRBs
 
-Full material: [Search Trees §6–8](topic-search-trees.en-US.md). The sample final has **no** LLRB trace — the real final probably does (the sample predates the current lectures, and Quiz 5 and Lab 6 were on it). The facts:
+Full material: [Search Trees §6–8](topic-search-trees.en-US.md). The sample final has **no** LLRB trace — the real final probably does (the sample predates the current lectures, and Quiz 5 and Lab 6 were on it; Quiz 5 is solved in [§12.5](#125-quiz-5-ver-b-112026-bst-and-llrb)). The facts:
 
 - **2-3 tree**: 2-nodes (1 key, 2 children) and 3-nodes (2 keys, 3 children); insertion makes a temporary 4-node and **splits** it, pushing the middle key up; only a root split grows the height, so **every leaf is at the same depth**: height between log₃ n and lg n.
 - **LLRB** = a 2-3 tree drawn as a BST: a **red link** glues two 2-nodes into a 3-node. Rules: **no node has two red links; red links lean left; every root-to-null path has the same number of black links** (perfect black balance).
@@ -422,7 +424,7 @@ Run Dijkstra on the sample final's graph ([§11.4](#114-q3-shortest-paths)); the
 ### 7.4 Bellman-Ford
 
 1. distTo[s] = 0, all others ∞.
-2. **Repeat V − 1 times: relax every edge** (in any order within a pass — the slide's note).
+2. **Repeat V − 1 times: relax every edge** (in any order within a pass — the slide's note; the posted solution of Activity 3 uses the edge list in the order given, [§12.7](#127-lecture-18-activities-and-hw-8-problem-6)). The order changes the intermediate tables, not the final distances.
 3. Usually run **one more pass** (V in total): if any distTo still drops, there is a **negative cycle** reachable from s, and shortest paths are undefined (you can go round the cycle forever).
 
 Why V − 1 passes are enough (slide "Bellman-Ford Summary"): a shortest path is simple, so it has at most V − 1 edges, and **each pass settles at least one more hop along every shortest path from s** (after pass k, every vertex whose shortest path has ≤ k edges has its final distTo). You can **stop early** when a pass changes nothing.
@@ -969,7 +971,7 @@ More of the same, likely as replacements: "process requests in arrival order" �
 
 ---
 
-## 12. Homework and Lecture Problems
+## 12. Homework, Quizzes and Lecture Activities
 
 ### 12.1 HW 6 problem 1
 
@@ -1054,9 +1056,257 @@ Output:
 
 **3. Can a red-black tree lean right instead?** Yes — the mirror image (a right-leaning RB tree) is equally valid: it's still a one-to-one encoding of 2-3 trees. The same three operations are needed, mirrored: rotateRight when the left link is red and the right isn't, rotateLeft when right and right-right are red, flipColors unchanged. The definition changes "red links lean left" to "red links lean right"; get, the black-balance rule and the O(log n) bounds are the same.
 
-### 12.4 Lecture 18 activities and HW 8 problem 6
+### 12.4 Quiz 4: traversals, heaps, heap sort
 
-The two trace activities (Dijkstra on an 8-vertex graph from 0; Bellman-Ford from 1) are drawn as pictures that aren't in the available copy of the deck; practice the same tables on the sample final's graph ([§11.4](#114-q3-shortest-paths)) and HW 8 problem 6 below.
+Quiz 4 Ver A (Winter 2026), from the Final Prep folder with its official solution. Its first question, on quicksort, is no longer on the final ([§1](#1-scope-and-format)); the other three are.
+
+**Q2. Heap sort. (a)** For a 1-indexed array heap, write the index formulas for the parent, left child and right child of node i. **(b)** At what index does the optimized (bottom-up) heap construction start sinking, for n elements? **(c)** Its worst-case time? **(d)** If you use a **min**-heap for heap sort, in what order does the array end up, left to right?
+
+<details>
+<summary>Solution</summary>
+
+**(a)** parent = i / 2 (integer division), left = 2i, right = 2i + 1. **(b)** n / 2, the last node that has a child. **(c)** O(n). **(d)** **Largest to smallest**: sortdown swaps the root, now the minimum, to the end of the shrinking heap, so the smallest keys collect at the right.
+
+</details>
+
+**Q3. Trees.** Pre-order: 50, 36, 17, 2, 0, 3, 28, 30, 1. In-order: 2, 17, 0, 36, 3, 50, 30, 28, 1. Reconstruct and draw the binary tree. What is the order of a pre-order and of an in-order traversal?
+
+<details>
+<summary>Solution</summary>
+
+Pre-order is **root, left, right**: its first key is the root. In-order is **left, root, right**: the root splits it into the left and right subtrees.
+
+- Root **50**. In-order left of 50: 2, 17, 0, 36, 3; right: 30, 28, 1.
+- Left part, pre-order 36, 17, 2, 0, 3: root **36**; in-order 2, 17, 0 | 36 | 3 → left subtree rooted at **17** (children **2**, **0**), right child **3**.
+- Right part, pre-order 28, 30, 1: root **28**; in-order 30 | 28 | 1 → children **30**, **1**.
+
+```text
+          50
+        /    \
+      36      28
+     /  \    /  \
+   17    3  30   1
+  /  \
+ 2    0
+```
+
+(It is not a BST — 0 is right of 17 — so the in-order sequence isn't sorted; the method doesn't need it to be.)
+
+</details>
+
+**Q4. Heap.** From the array 50, 36, 17, 2, 0, 3, 28, 30, 1, show the max-heap built with the optimized construction. Then call delete max: draw the initial exchange, then the final heap.
+
+<details>
+<summary>Solution</summary>
+
+n = 9, sink k = 4, 3, 2, 1. k = 4: 2 vs children 30, 1 → swap with 30. k = 3: 17 vs 3, 28 → swap with 28. k = 2: 36 ≥ 30, 0 → stays. k = 1: 50 ≥ 36, 28 → stays.
+
+Heap: **50 36 28 30 0 3 17 2 1**.
+
+delMax: exchange a[1] ↔ a[9] → 1 36 28 30 0 3 17 2 | 50 (the official solution accepts the 50 at index 9 drawn or not). n = 8, sink the 1: swap with 36, then with 30, then with 2 → **36 30 28 2 0 3 17 1**.
+
+```viz binary-heap
+{"title": "Quiz 4 Q4: bottom-up construction, then delMax", "heap": "50, 36, 17, 2, 0, 3, 28, 30, 1", "ops": "heapify(); delMax()"}
+```
+
+</details>
+
+### 12.5 Quiz 5 (Ver B, 11/20/26): BST and LLRB
+
+Quiz 5 (mean 78%) is the only quiz on the post-midterm search trees, so its question types are the likeliest LLRB questions on the final. No official solution was posted; every answer below was checked by running the LLRB code.
+
+**Q1. (a)** Label the nodes of this binary tree with the numbers {2, 23, 8, 33, 21, 19, 41} so that it is a legal BST. **(b)** Then label each edge R or B (red or black) to make it a legal left-leaning red-black tree.
+
+```mermaid
+graph TD
+  r((" ")) --> a((" "))
+  r --> b((" "))
+  a --> c((" "))
+  a --> d((" "))
+  d --> e((" "))
+  d ~~~ x1[" "]
+  b --> f((" "))
+  b ~~~ x2[" "]
+  classDef nil fill:none,stroke:none
+  class x1,x2 nil
+```
+
+(The root's left child has a leaf on the left and, on the right, a node with only a left child; the root's right child has only a left child.)
+
+<details>
+<summary>Solution</summary>
+
+**(a)** An in-order walk visits the nodes in sorted order, so give them 2, 8, 19, 21, 23, 33, 41 in in-order: root **23**; left child **8** with children **2** and **21**, and **19** as 21's left child; right child **41** with left child **33**.
+
+**(b)** Right links must be black: 23–41 and 8–21. Then every root-to-null path needs the same number of black links. 41's empty right side has 1 (23–41), so 41–33 must be **R**; 21's empty right side has 23–8 plus 8–21, so 23–8 must be **R**; then 8–2 must be **B** and 21–19 **R**.
+
+| edge | 23–8 | 23–41 | 8–2 | 8–21 | 21–19 | 41–33 |
+|---|---|---|---|---|---|---|
+| color | **R** | B | B | B | **R** | **R** |
+
+No node touches two red links, and every path to null has one black link.
+
+```viz llrb
+{"title": "Quiz 5 Q1: the answer, checked", "tree": "23, *8, 41, 2, 21, *33, -, -, -, *19", "ops": "check()"}
+```
+
+</details>
+
+**Q2.** A left-leaning red-black BST on the keys A–Z (thick = red link, dotted = color not shown):
+
+```mermaid
+graph TD
+  O ==> F
+  O --> X["?"]
+  F --> B
+  F --> L
+  B --> A
+  B --> D
+  D ==> C
+  D ~~~ e1[" "]
+  L ==> J
+  L --> M
+  J --> I
+  J --> K
+  I ==> H
+  I ~~~ e2[" "]
+  X -.-> S
+  X --> Z
+  S -.-> Q
+  S -.-> T
+  Q ==> P
+  Q ~~~ e3[" "]
+  Z ==> Y
+  Z ~~~ e4[" "]
+  classDef nil fill:none,stroke:none
+  class e1,e2,e3,e4 nil
+```
+
+(As text, node: left, right — O: F, ?; F: B, L; B: A, D; D: C, –; L: J, M; J: I, K; I: H, –; ?: S, Z; S: Q, T; Q: P, –; Z: Y, –.)
+
+**(a)** Circle all keys (one or more) that could be in the node labeled "?" (the right child of O). **(b)** Which of P, Q, S, Z, T, Y **must** be red (the link between it and its parent is red)? **(c)** How many rotateLeft, rotateRight and flipColors operations does inserting each of **E**, **N**, **G** into the original tree use (always starting from the original LLRB)? **(d)** What is the equivalent 2-3 tree operation when we initially insert a value into an LLRB? **(e)** What is the equivalent 2-3 operation of a color flip?
+
+<details>
+<summary>Solution</summary>
+
+**(a)** **U, V, W, X.** The "?" is in O's right subtree, so it is > O; its left subtree holds P, Q, S, T, so it is > T; its right subtree holds Y and Z, so it is < Y.
+
+**(b)** **P, S, Y.** Count black links on every path to null. O's left side has 2 everywhere (O–F is red). On the right, O–? is a right link, so black (1). ?–Z is right, black (2), so Z–Y must be red (Z's empty right side already has 2). S–T is a right link, black; T's null needs 2 in total, so ?–S must be **red**; then S–Q must be black (Q's empty right side: O–?, S–Q = 2), and Q–P red. Q, Z and T are black.
+
+**(c)** With ? = U (any of U–X gives the same counts):
+
+| | E | N | G |
+|---|---|---|---|
+| flipColors() | 1 | 0 | 3 |
+| rotateLeft() | 1 | 1 | 1 |
+| rotateRight() | 0 | 0 | 3 |
+
+- **E** goes right of D, red. D now has two red children → **flip** (D's link turns red). At B the red link now leans right → **rotateLeft(B)**: D moves up and takes B's black link. Done.
+- **N** goes right of M, red → **rotateLeft(M)**. Done.
+- **G** goes left of H, so I has two left reds in a row (H, G) → **rotateRight(I)**, **flip(H)**. Now H's link is red under J, and J's link is red under L → **rotateRight(L)**, **flip(J)**. J's link is now red on F's right → **rotateLeft(F)**. Then O has two left reds in a row (J, F) → **rotateRight(O)**, **flip(J)**, and the root is colored black: the tree grows one level (black height 2 → 3).
+
+**(d)** Adding the key to an **existing leaf node** of the 2-3 tree: the new node is red, so it is glued into its parent's node, turning a 2-node into a 3-node or a 3-node into a temporary 4-node. (A new 2-3 node is never created at the bottom.)
+
+**(e)** **Splitting a temporary 4-node**: the left and right keys become separate 2-nodes (their links turn black) and the middle key moves up into the parent node (its link turns red).
+
+```viz llrb
+{"title": "Quiz 5 Q2 (c): insert G into the original tree (? = U)", "tree": "O, *F, U, B, L, *S, Z, A, D, *J, M, Q, T, *Y, -, -, -, *C, -, I, K, -, -, *P, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, *H", "ops": "check(); put(G)"}
+```
+
+Change `put(G)` to `put(E)` or `put(N)` (the ✎ button) for the other two.
+
+</details>
+
+**Q3. (a)** Finish `findBST`, which finds the node holding `item` in the BST:
+
+```cpp
+BinaryTree::Node* BinaryTree::findBST(Node* x, int item) const {
+    if (!x) ______;
+    if (item == x->item) ______;
+    if (item < x->item) ______;
+    ______;
+}
+```
+
+**(b)** Can a BST with 9 nodes satisfy max-heap order? If so, under what condition? If not, why?
+
+<details>
+<summary>Solution</summary>
+
+**(a)** Lab 5's `findBST`:
+
+```cpp
+BinaryTree::Node* BinaryTree::findBST(Node* x, int item) const {
+    if (!x) return nullptr;
+    if (item == x->item) return x;
+    if (item < x->item) return findBST(x->left, item);
+    return findBST(x->right, item);
+}
+```
+
+**(b)** **Yes, only if no node has a right child.** A right child must be larger than its parent (BST order) and smaller (heap order), which is impossible, so every node may have only a left child: the tree is a path going down to the left, with keys decreasing — for example 9, 8, 7, …, 1. Height 8, so search is O(n). (If "heap" also means a heap's shape, a complete tree, then no: a complete tree with 9 nodes has right children.)
+
+</details>
+
+### 12.6 Lecture 17 activities
+
+The posted solution slides agree with every answer in [Lecture 17 §14](lec-17.en-US.md#14-in-class-activities-with-solutions) (all with adjacency lists in increasing order). The results to remember:
+
+| Activity | Official answer |
+|---|---|
+| 1. DFS from 0, undirected (edges 0-2, 0-4, 0-5, 1-4, 1-5, 2-3, 2-4, 4-5) | every vertex is connected to 0; edgeTo: 1 ← 4, 2 ← 0, 3 ← 2, 4 ← 2, 5 ← 1; path 0 → 2 → 4 → 1 |
+| 2. DFS from 0 on the digraph 0: 3 · 1: 6 · 2: 4 · 3: 1 5 · 4: 2 7 · 5: 6 7 · 6: 2 7 | edgeTo: 1 ← 3, 2 ← 6, 3 ← 0, 4 ← 2, 5 ← 3, 6 ← 1, 7 ← 4 |
+| 3. BFS from 0 on Activity 1's graph | marked in order 0, 2, 4, 5, 3, 1; edgeTo: 1 ← 4, 2 ← 0, 3 ← 2, 4 ← 0, 5 ← 0; distTo 1 = 2, 2 = 1, 3 = 2, 4 = 1, 5 = 1; shortest path 0 → 4 → 1 |
+| 4. BFS from 0 on the digraph 0: 2 4 · 1: 2 5 6 · 2: 5 · 3: 5 · 4: 7 · 7: 6 | visit order 0, 2, 4, 5, 7, 6; 1 and 3 stay unmarked; distTo 2 = 1, 4 = 1, 5 = 2, 7 = 2, 6 = 3 |
+| 5. Is a digraph strongly connected? | DFS/BFS from any s must reach every vertex (s reaches all); reverse the edges and search from s again, which must also reach all (all reach s); O(V + E) |
+
+The slides' tables write edgeTo as the parent vertex (1 ← 4 is "4"); the TA review writes the edge (4→1). Both carry the same information.
+
+### 12.7 Lecture 18 activities and HW 8 problem 6
+
+**Activity 1: Run Dijkstra's algorithm from vertex 0** and fill in distTo[] and edgeTo[]. Edges: 0→1 8, 0→2 2, 0→3 5, 1→5 13, 2→3 2, 2→4 5, 3→1 2, 3→4 1, 3→5 6, 3→6 3, 4→6 1, 5→6 2, 5→7 3, 6→7 6.
+
+```mermaid
+graph LR
+  0 -->|8| 1
+  0 -->|5| 3
+  0 -->|2| 2
+  1 -->|13| 5
+  3 -->|2| 1
+  3 -->|6| 5
+  2 -->|2| 3
+  2 -->|5| 4
+  3 -->|1| 4
+  3 -->|3| 6
+  4 -->|1| 6
+  5 -->|3| 7
+  5 -->|2| 6
+  6 -->|6| 7
+```
+
+<details>
+<summary>Solution</summary>
+
+Delete order (distance): 0 (0), 2 (2), 3 (4), 4 (5), 1 (6), 6 (6), 5 (10), 7 (12). The official table, with the values the run overwrote crossed out:
+
+| v | distTo[] | edgeTo[] |
+|---|---|---|
+| 0 | 0 | – |
+| 1 | ~~8~~ 6 | ~~0→1~~ 3→1 |
+| 2 | 2 | 0→2 |
+| 3 | ~~5~~ 4 | ~~0→3~~ 2→3 |
+| 4 | ~~7~~ 5 | ~~2→4~~ 3→4 |
+| 5 | 10 | 3→5 |
+| 6 | ~~7~~ 6 | ~~3→6~~ 4→6 |
+| 7 | 12 | 6→7 |
+
+The shortcuts come through 2 and 3: 0 → 2 → 3 (4) beats 0 → 3 (5), and 3 then improves 1, 4 and 6. 1 and 6 tie at 6 (either may be deleted first). 1→5 (19), 5→7 (13) and 5→6 (12) improve nothing.
+
+```viz shortest-path
+{"title": "Lecture 18 Activity 1: Dijkstra from 0", "edges": "0->1:8, 0->3:5, 0->2:2, 1->5:13, 3->1:2, 3->5:6, 2->3:2, 2->4:5, 3->4:1, 3->6:3, 4->6:1, 5->7:3, 5->6:2, 6->7:6", "algo": "dijkstra", "path": 7, "layout": "0:0,1.2 1:1.5,0 3:2.5,1.2 2:1.5,2.4 5:3.6,0 4:3.6,2.4 7:5,0.6 6:5,1.8"}
+```
+
+</details>
 
 **Activity 2: What is the time complexity of Dijkstra's? Why can't Dijkstra's handle negative edges?**
 
@@ -1064,6 +1314,58 @@ The two trace activities (Dijkstra on an 8-vertex graph from 0; Bellman-Ford fro
 <summary>Solution</summary>
 
 O(E log V) with a binary-heap PQ (O(E log V + V log V) in general; V delMins and up to E decrease-keys, each O(log V)); O(V) extra space. It can't handle negative edges because it finalizes a vertex when it leaves the PQ; a negative edge found later could still shorten that vertex's path (example in [§7.3](#73-dijkstras-algorithm)).
+
+</details>
+
+**Activity 3: Run Bellman-Ford from vertex 1.** Edges, in the order given (`from to weight`): 1 2 10 · 3 2 1 · 3 4 1 · 4 5 3 · 5 6 −1 · 7 6 −1 · 8 7 1 · 1 8 8 · 7 2 −4 · 2 6 2 · 6 3 −2 · 9 5 −10 · 9 4 7.
+
+```mermaid
+graph LR
+  1 -->|10| 2
+  3 -->|1| 2
+  3 -->|1| 4
+  4 -->|3| 5
+  5 -->|-1| 6
+  7 -->|-1| 6
+  8 -->|1| 7
+  1 -->|8| 8
+  7 -->|-4| 2
+  2 -->|2| 6
+  6 -->|-2| 3
+  9 -->|-10| 5
+  9 -->|7| 4
+```
+
+<details>
+<summary>Solution</summary>
+
+The official solution relaxes the edges **in the order they are listed**, every pass. Its table after each pass (value set in that pass, with the edge that set it):
+
+| v | pass 1 | pass 2 | pass 3 | pass 4 |
+|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 |
+| 2 | 10 (1→2) | **5** (7→2) | 5 | 5 |
+| 3 | 10 (6→3) | **5** (6→3) | 5 | 5 |
+| 4 | ∞ | 11 (3→4) | **6** | 6 |
+| 5 | ∞ | 14 (4→5) | **9** | 9 |
+| 6 | 12 (2→6) | **7** (2→6) | 7 | 7 |
+| 7 | ∞ | 9 (8→7) | 9 | 9 |
+| 8 | 8 (1→8) | 8 | 8 | 8 |
+| 9 | ∞ | ∞ | ∞ | ∞ |
+
+Pass 4 changes nothing, so it **stops early** (V = 9 would allow 8 passes, plus the 9th check).
+
+- The order matters inside a pass. In pass 1, 8→7 comes *before* 1→8, so 7 is still ∞ when 8→7 is relaxed and is set only in pass 2. But 2→6 and then 6→3 come after 1→2, so 6 and 3 are set in the same pass 1.
+- Negative edges are fine here: there is no negative cycle. The cycle 2 → 6 → 3 → 2 costs 2 − 2 + 1 = 1.
+- 9 has no incoming edge, so it stays ∞ and its −10 never matters.
+
+Final shortest paths from 1: 2 = 5 (1 → 8 → 7 → 2), 3 = 5, 4 = 6, 5 = 9, 6 = 7, 7 = 9, 8 = 8.
+
+The demo uses the same edge order (`order: "input"`), one step per pass:
+
+```viz shortest-path
+{"title": "Lecture 18 Activity 3: Bellman-Ford from 1", "edges": "0->1:10, 2->1:1, 2->3:1, 3->4:3, 4->5:-1, 6->5:-1, 7->6:1, 0->7:8, 6->1:-4, 1->5:2, 5->2:-2, 8->4:-10, 8->3:7", "names": "1 2 3 4 5 6 7 8 9", "algo": "bellman-ford", "order": "input", "detail": "pass", "layout": "0:1,0 1:2.6,0 2:3.6,1 3:3.6,2.2 4:2.6,3.2 5:1,3.2 6:0,2.2 7:0,1 8:4.6,3.4"}
+```
 
 </details>
 

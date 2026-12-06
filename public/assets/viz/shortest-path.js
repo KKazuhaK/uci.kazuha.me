@@ -26,6 +26,7 @@ export const meta = {
 		names: { type: "string", default: "", desc: "Vertex labels in id order, \"A B C D\" (default: the ids)." },
 		path: { type: "int", default: -1, min: -1, max: MAXV - 1, desc: "After the run, show pathTo(path) by following edgeTo[] back (-1 = none)." },
 		detail: { type: "enum", values: ["edge", "pass"], default: "edge", desc: "Bellman-Ford: one step per edge relaxation, or one step per pass." },
+		order: { type: "enum", values: ["vertex", "input"], default: "vertex", desc: "Bellman-Ford's edge order in each pass: vertex (for v = 0 … V−1, v's edges in input order) or input (the edge list as written, like relaxing a graph.txt line by line — the Lecture 18 activity's order)." },
 		layout: { type: "string", default: "", desc: "Vertex positions \"0:2,0 1:0,2 …\" (column,row; decimals allowed). Default: a circle." },
 		code: { type: "enum", values: ["cpp", "none"], default: "cpp", desc: "Code panel." }
 	},
@@ -58,9 +59,11 @@ function parseGraph(config) {
 	const adj = [];
 	for (let v = 0; v < n; v++) adj.push([]);
 	arcs.forEach(function(e, k) { adj[e[0]].push(k); });
-	// Bellman-Ford's pass order: vertex by vertex, each vertex's edges in input order (for v = 0 … V−1, for e in adj(v)).
+	// Bellman-Ford's pass order: vertex by vertex, each vertex's edges in input order (for v = 0 … V−1, for e in adj(v)),
+	// or the edge list exactly as written (order: "input").
 	const order = [];
-	for (let v = 0; v < n; v++) adj[v].forEach(function(k) { order.push(k); });
+	if (config.order === "input") arcs.forEach(function(e, k) { order.push(k); });
+	else for (let v = 0; v < n; v++) adj[v].forEach(function(k) { order.push(k); });
 	return { n: n, arcs: arcs, shown: shown, adj: adj, order: order, undirected: !!undirected };
 }
 

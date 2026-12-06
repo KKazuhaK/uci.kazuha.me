@@ -322,7 +322,9 @@ edges thick, the edge being relaxed; distTo[] / edgeTo[] table that keeps
 every overwritten value struck through (the exams' "cross out old values");
 PQ contents or pass number. Params: `edges` (`"0->1:5, 1->2:-3"` or
 undirected `"0-1:5"`, integer weights), `algo` (`dijkstra` | `bellman-ford`),
-`source`, `n`, `names` (`"A B C …"` labels in id order), `path` (target, -1 =
+`source`, `n`, `names` (`"A B C …"` labels in id order), `order`
+(Bellman-Ford edge order per pass: `vertex`, default, or `input` = the edge
+list as written, the order of the Lecture 18 activity), `path` (target, -1 =
 none), `detail` (`edge` default | `pass`: Bellman-Ford one step per pass),
 `layout`, `code`. ≤ 12 vertices, ≤ 30 directed edges.
 
