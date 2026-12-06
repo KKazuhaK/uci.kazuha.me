@@ -674,6 +674,10 @@ Try each one before reading the solution.
 
 **Part 3:** **O(n)** — most nodes sit near the bottom and sink only a short distance; the series n · Σ h/2^(h+1) ≤ n. See [§1](#1-heap-construction-naive-vs-bottom-up) and [§2](#2-why-bottom-up-construction-is-on).
 
+```viz binary-heap
+{"title": "Part 1: bottom-up construction on 2 9 7 6 5 8", "heap": "2, 9, 7, 6, 5, 8", "ops": "heapify()"}
+```
+
 </details>
 
 ### 13.2 Activity 1: Sortdown (slide 11)
@@ -773,6 +777,10 @@ How do we remove a key-value pair while keeping symmetric ordering? Remove each 
 | 8 | two children; successor 10 = min of the right subtree (10 has no left child), so 10's right subtree stays put | 10(3(1 6(4 7)) 14(13 -)) |
 
 The trap is **remove 3**: its successor is not its right child 6 but the left-most node under 6, which is 4.
+
+```viz bst
+{"title": "Each removal, starting from the original tree every time", "keys": "8, 3, 10, 1, 6, 14, 4, 7, 13", "ops": "remove(1); reset(); remove(14); reset(); remove(6); reset(); remove(3); reset(); remove(8)"}
+```
 
 </details>
 

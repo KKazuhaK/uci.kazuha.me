@@ -491,7 +491,11 @@ Perform the following operations in a PQ based on a heap (note: draw the content
 | 11 | insert E | | E P L Q P X M |
 | 12 | delete min | E | L P M Q P X |
 
-Key steps: in step 6, A swims from index 4 past Q and P to the root; in step 10, L swims past X and M to the root; in step 12, the last key M moves to the root and sinks to index 3. The demo in [§6](#6-min-heaps-and-delmin) steps through all twelve operations.
+Key steps: in step 6, A swims from index 4 past Q and P to the root; in step 10, L swims past X and M to the root; in step 12, the last key M moves to the root and sinks to index 3. The demo below steps through all twelve operations.
+
+```viz binary-heap
+{"title": "All twelve operations on the min-heap", "order": "min", "ops": "insert(P); insert(Q); insert(E); delMin(); insert(X); insert(A); insert(M); delMin(); insert(P); insert(L); insert(E); delMin()"}
+```
 
 </details>
 

@@ -14,7 +14,7 @@ export const meta = {
 	groupLabel: { en: "operation", zh: "操作" },
 	params: {
 		keys: { type: "string", default: "", desc: "Starting tree: keys put in this order, comma-separated (ints or 1–3 char words, distinct, at most 15). \"k:v\" gives a value." },
-		ops: { type: "string", default: "", desc: "Operations separated by ';': get(k), put(k) or put(k, v), remove(k) (delete(k) also accepted). At most 10. Empty = just show the starting tree (e.g. a question figure with figure: true)." },
+		ops: { type: "string", default: "", desc: "Operations separated by ';': get(k), put(k) or put(k, v), remove(k) (delete(k) also accepted), reset() (back to the starting tree, e.g. to remove several keys each from the original). At most 10. Empty = just show the starting tree (e.g. a question figure with figure: true)." },
 		code: { type: "enum", values: ["cpp", "none"], default: "cpp", desc: "Code shown beside the demo, with the running line highlighted." }
 	},
 	example: { keys: "8, 3, 10, 1, 6, 14, 4, 7, 13", ops: "get(4); get(9)" }
@@ -52,7 +52,8 @@ function parseOps(text) {
 		if ((m = new RegExp("^get\\(\\s*\"?(" + KEY + ")\"?\\s*\\)$").exec(p))) ops.push({ op: "get", key: m[1] });
 		else if ((m = new RegExp("^put\\(\\s*\"?(" + KEY + ")\"?\\s*(?:,\\s*\"?(" + KEY + ")\"?\\s*)?\\)$").exec(p))) ops.push({ op: "put", key: m[1], val: m[2] === undefined ? null : m[2] });
 		else if ((m = new RegExp("^(?:remove|delete)\\(\\s*\"?(" + KEY + ")\"?\\s*\\)$").exec(p))) ops.push({ op: "remove", key: m[1] });
-		else return { error: "\"ops\": can't read \"" + p + "\" (use get(k), put(k, v), remove(k))" };
+		else if (/^reset\(\s*\)$/.test(p)) ops.push({ op: "reset" });
+		else return { error: "\"ops\": can't read \"" + p + "\" (use get(k), put(k, v), remove(k), reset())" };
 	}
 	return { ops: ops };
 }
@@ -66,8 +67,8 @@ export function validate(config) {
 	if (k.error) return [k.error];
 	const o = parseOps(config.ops || "");
 	if (o.error) return [o.error];
-	if (!k.items.length && !o.ops.length) return ["\"ops\" is empty and there is no starting tree (\"keys\")"];
-	const all = k.items.map(function(x) { return x.key; }).concat(o.ops.map(function(x) { return x.key; }));
+	if (!k.items.length && !o.ops.some(function(x) { return x.op !== "reset"; })) return ["\"ops\" is empty and there is no starting tree (\"keys\")"];
+	const all = k.items.map(function(x) { return x.key; }).concat(o.ops.filter(function(x) { return x.key !== undefined; }).map(function(x) { return x.key; }));
 	if (all.some(isNum) && !all.every(isNum)) return ["\"keys\"/\"ops\": mix of numbers and words; use one kind so keys compare sensibly"];
 	const set = {};
 	k.items.forEach(function(x) { set[x.key] = true; });
@@ -75,6 +76,11 @@ export function validate(config) {
 	for (const x of o.ops) {
 		if (x.op === "put" && !set[x.key]) { set[x.key] = true; n++; if (n > MAXN) return ["\"ops\": put(" + x.key + ") would make the tree bigger than " + MAXN + " nodes"]; }
 		if (x.op === "remove" && set[x.key]) { delete set[x.key]; n--; }
+		if (x.op === "reset") {
+			for (const key in set) delete set[key];
+			k.items.forEach(function(y) { set[y.key] = true; });
+			n = k.items.length;
+		}
 	}
 	return [];
 }
@@ -183,7 +189,7 @@ export function steps(config) {
 	const T = tr(config);
 	const start = parseKeys(config.keys || "").items;
 	const ops = parseOps(config.ops || "").ops;
-	const allKeys = start.map(function(x) { return x.key; }).concat(ops.map(function(x) { return x.key; }));
+	const allKeys = start.map(function(x) { return x.key; }).concat(ops.filter(function(x) { return x.key !== undefined; }).map(function(x) { return x.key; }));
 	const num = allKeys.every(isNum);
 	const cmp = function(a, b) {
 		if (num) return Number(a) - Number(b);
@@ -273,6 +279,17 @@ export function steps(config) {
 
 	ops.forEach(function(o, idx) {
 		const g = idx + 1;
+		if (o.op === "reset") {
+			// the same ids as the first build, so every node glides back to its starting place
+			nextId = 1;
+			root = null;
+			start.forEach(function(s) { root = silentPut(root, s.key, s.val); });
+			result = "—";
+			compares = 0;
+			push({ lines: [], group: g, msg: T("reset(): back to the starting tree, so the next operation runs on the original.",
+				"reset()：回到原始树，下一个操作在原树上进行。") });
+			return;
+		}
 		if (o.op === "get") {
 			const before = compares;
 			const r = descend(o.key, g, { nil: 2, lt: 3 }, ["search", "继续查找"]);

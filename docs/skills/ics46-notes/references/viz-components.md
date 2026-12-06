@@ -234,7 +234,9 @@ Example: `{"heap": "100, 19, 36, 17, 3, 25, 1, 2, 7", "ops": "insert(47)"}`.
 
 ### `bst` (Lec 12)
 
-`get(k)` hit / miss, `put(k)` / `put(k, v)`, `remove(k)` by Hibbard deletion.
+`get(k)` hit / miss, `put(k)` / `put(k, v)`, `remove(k)` by Hibbard deletion,
+`reset()` (back to the starting tree: several independent runs, e.g. "remove
+each node separately", in one demo).
 Params: `keys` (starting tree, put in this order, `k:v` gives a value),
 `ops` (≤ 10; empty = just show the tree), `code`.
 

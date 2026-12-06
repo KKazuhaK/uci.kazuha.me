@@ -491,7 +491,11 @@ heap construction:
 | 11 | 插入 E | | E P L Q P X M |
 | 12 | 删除最小值 | E | L P M Q P X |
 
-关键步骤：第 6 步中，A 从下标 4 出发，越过 Q 和 P，上浮到根；第 10 步中，L 越过 X 和 M，上浮到根；第 12 步中，最后一个键 M 移到根并下沉到下标 3。[§6](#6-最小堆与-delmin) 中的演示会逐步展示全部十二个操作。
+关键步骤：第 6 步中，A 从下标 4 出发，越过 Q 和 P，上浮到根；第 10 步中，L 越过 X 和 M，上浮到根；第 12 步中，最后一个键 M 移到根并下沉到下标 3。下面的演示会逐步展示全部十二个操作。
+
+```viz binary-heap
+{"title": "最小堆上的全部 12 个操作", "order": "min", "ops": "insert(P); insert(Q); insert(E); delMin(); insert(X); insert(A); insert(M); delMin(); insert(P); insert(L); insert(E); delMin()"}
+```
 
 </details>
 

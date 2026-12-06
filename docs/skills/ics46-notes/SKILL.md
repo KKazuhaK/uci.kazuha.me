@@ -367,6 +367,16 @@ Per concept section:
   only in the answer. The animated solution demo goes inside the fold as
   usual. `check_md.py` flags child tables and textual tree/edge
   descriptions in a question.
+- **Answers that trace an algorithm on a structure are animated (Kazuha,
+  Dec 2026).** When a solution runs operations on a tree, heap or graph
+  (search / insert / remove, heap ops, heap construction, sortdown,
+  rotations, DFS / BFS, shortest paths), the fold ends with a viz demo of
+  exactly that run, not only a table or `key(left right)` text. Keep the
+  short table as the summary next to it. Several independent runs on one
+  starting structure go in one demo: `bst` takes `reset()` between them
+  ("remove each node separately"); DFS and BFS of one graph are one
+  `graph-search` demo (its switch flips the search); otherwise one demo per
+  run.
 - **In-class Activities** go in their own section near the end
   ("In-class Activities (with Solutions)", after Complete Implementation,
   before Quick Reference), in slide order, so he can use it as quiz

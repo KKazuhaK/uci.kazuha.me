@@ -557,6 +557,10 @@ Every vertex has at most two outgoing edges and only 3 has two (3→2, 3→4), s
 
 All 8 vertices are reachable from 0, but the digraph is not strongly connected: nothing points back to 0.
 
+```viz graph-search
+{"edges": "0->1, 1->3, 2->1, 3->2, 3->4, 4->5, 5->7, 7->6, 6->4", "directed": true, "layout": "0:0,1 1:1,1 2:1.5,0 3:2,1 4:3,1 5:4,0 7:5,1 6:4,2", "title": "From 0 (switch DFS / BFS)", "algo": "dfs"}
+```
+
 </details>
 
 ## 7. Strong Connectivity

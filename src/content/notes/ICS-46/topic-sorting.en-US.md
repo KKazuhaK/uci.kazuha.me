@@ -1083,6 +1083,10 @@ VisuAlgo animates a full heap sort at https://visualgo.net/en/heap?slide=1.
 
 **Part 3:** **O(n)**: most nodes sit near the bottom and sink only a short distance; the series n · Σ h/2^(h+1) ≤ n. See [section 7.3](#73-method-b-bottom-up-construction) and [section 7.5](#75-why-bottom-up-construction-is-on).
 
+```viz binary-heap
+{"title": "Part 1: bottom-up construction on 2 9 7 6 5 8", "heap": "2, 9, 7, 6, 5, 8", "ops": "heapify()"}
+```
+
 </details>
 
 #### Sortdown by hand

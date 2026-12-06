@@ -1305,6 +1305,10 @@ while (n > 1) {
 - On all-equal keys no `sink` ever moves, so heap sort makes only O(n) compares (beyond the slides).
 - Quiz 4: heap sort with a **min-heap** moves the minimum to the end each time, so the array ends **largest to smallest** (descending).
 
+```viz binary-heap
+{"title": "Sortdown on 9 6 8 2 5 7", "heap": "9, 6, 8, 2, 5, 7", "ops": "sortdown()"}
+```
+
 </details>
 
 ---

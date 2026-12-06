@@ -394,7 +394,11 @@ Heap array in level order after each step:
 | 11 | insert E | | E P L Q P X M |
 | 12 | delete min | E | L P M Q P X |
 
-Key steps: in step 6, A swims from index 4 past Q and P to the root; in step 10, L swims past X and M to the root; in step 12, the last key M moves to the root and sinks to index 3. The demo in [section 6.1](#61-flipping-the-order) steps through all twelve operations.
+Key steps: in step 6, A swims from index 4 past Q and P to the root; in step 10, L swims past X and M to the root; in step 12, the last key M moves to the root and sinks to index 3. The demo below steps through all twelve operations.
+
+```viz binary-heap
+{"title": "All twelve operations on the min-heap", "order": "min", "ops": "insert(P); insert(Q); insert(E); delMin(); insert(X); insert(A); insert(M); delMin(); insert(P); insert(L); insert(E); delMin()"}
+```
 
 </details>
 
@@ -546,6 +550,10 @@ Heap sort is phase 1 (bottom-up construction, method B) followed by phase 2 (**s
 **Part 2:** **O(n log n)**: n insertions, each O(log n).
 
 **Part 3:** **O(n)**: most nodes sit near the bottom and sink only a short distance; the series n · Σ h/2^(h+1) ≤ n. See [section 7.2](#72-method-b-optimal-bottom-up-sink-from-n2-down-to-1) and [section 7.4](#74-why-bottom-up-construction-is-on).
+
+```viz binary-heap
+{"title": "Part 1: bottom-up construction on 2 9 7 6 5 8", "heap": "2, 9, 7, 6, 5, 8", "ops": "heapify()"}
+```
 
 </details>
 

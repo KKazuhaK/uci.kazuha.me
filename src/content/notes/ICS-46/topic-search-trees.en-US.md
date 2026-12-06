@@ -147,6 +147,10 @@ Search for the keys 4 and 9 in this BST (the same tree is used by the insertion 
 
 **4:** 4 < 8 → left; 4 > 3 → right; 4 < 6 → left; 4 == 4 → **hit**, 4 compares (depth 3 + 1). **9:** 9 > 8 → right; 9 < 10 → left; 10's left link is null → **miss** (`nullptr` / `Value()`), 2 compares.
 
+```viz bst
+{"title": "get(4) and get(9)", "keys": "8, 3, 10, 1, 6, 14, 4, 7, 13", "ops": "get(4); get(9)"}
+```
+
 </details>
 
 ## 3. BST Insert
@@ -326,6 +330,10 @@ How do we remove a key-value pair while keeping symmetric ordering? Remove each 
 | 8 | two children; successor 10 = min of the right subtree (10 has no left child), so 10's right subtree stays put | 10(3(1 6(4 7)) 14(13 -)) |
 
 The trap is **remove 3**: its successor is not its right child 6 but the left-most node under 6, which is 4. The compiled program in [section 9.1](#91-bst) prints these five trees.
+
+```viz bst
+{"title": "Each removal, starting from the original tree every time", "keys": "8, 3, 10, 1, 6, 14, 4, 7, 13", "ops": "remove(1); reset(); remove(14); reset(); remove(6); reset(); remove(3); reset(); remove(8)"}
+```
 
 </details>
 
