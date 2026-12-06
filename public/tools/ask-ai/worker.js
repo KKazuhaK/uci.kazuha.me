@@ -9,10 +9,11 @@
 //   AZURE_TENANT_ID    - Entra ID tenant ID
 //   JWT_SECRET         - random string for signing JWTs (encrypt it)
 //   OPENCODE_API_KEY   - OpenCode Go key (encrypt it); optional, see "OpenCode Go" below
-//   OPENCODE_GO_OWNER_IDS - comma-separated SSO `sub` ids whose requests use OpenCode Go
-//   DEEPSEEK_API_KEY   - DeepSeek platform key (encrypt it); optional. When set, signed-in
-//                        members get DeepSeek V4.1 Flash through DeepSeek's own pay-as-you-go
-//                        API; without it they get Gemma 4 on Workers AI. Never used for visitors.
+//   OPENCODE_GO_OWNER_IDS - comma-separated SSO `sub` ids of the site owner (uncapped,
+//                        and the only ones who get owner-only models)
+//   DEEPSEEK_API_KEY   - DeepSeek platform key (encrypt it); optional, only used when
+//                        OPENCODE_API_KEY isn't set: signed-in members then get DeepSeek
+//                        V4.1 Flash through DeepSeek's pay-as-you-go API. Never for visitors.
 //   DEEPSEEK_MODEL     - optional; DeepSeek API model id, default DEEPSEEK_API_MODEL below
 //   TURNSTILE_SECRET   - secret key of the invisible Turnstile widget (encrypt it); optional.
 //                        When set, the page widget and /grade need a pass from POST /pass.
@@ -38,12 +39,13 @@ const AI_VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 // faster answers with no thinking phase.
 const AI_THINKING = true;
 
-// --- OpenCode Go (site owner only) ---
-// Requests signed in through SSO as one of OPENCODE_GO_OWNER_IDS (chat page, page
-// widget and /grade) use DeepSeek V4.1 Flash on the owner's OpenCode Go subscription instead
-// of Workers AI. Go's terms allow only the subscriber's own use, so access-code
-// users and visitors never get it. Any Go failure (limit reached, outage) falls
-// back to Workers AI. Images stay on AI_VISION_MODEL.
+// --- OpenCode Go (signed-in readers) ---
+// Signed-in requests (chat page, page widget and /grade; SSO or access code) run their
+// site models on the owner's OpenCode Go subscription instead of Workers AI. The
+// owner chose this knowing Go's terms speak of the subscriber's own use; members share
+// the owner's Go allowance, so each member sign-in is capped per day (DEEPSEEK_DAILY_LIMIT)
+// and their input is trimmed. Visitors never get it. Any Go failure (limit reached,
+// outage) falls back to Workers AI. Images stay on AI_VISION_MODEL.
 // In the OpenCode workspace's privacy settings, Regions must include "Global"
 // (DeepSeek's requirement), or every request fails over to Workers AI.
 const OPENCODE_GO_ENDPOINT   = "https://opencode.ai/inference/go/openai/v1/chat/completions";
@@ -72,9 +74,8 @@ const OPENCODE_GO_TIMEOUT_MS = 90_000;
 // Kept to DeepSeek V4.1 Flash's value tier (on Go, each model has its own monthly dollar
 // allowance; GLM 5.3 and Kimi K3 get about a fifth of DeepSeek's, so they're left out).
 // Each model lists where it can run, tried in order for the role:
-//   go       - the owner's OpenCode Go plan (owner only: Go's terms allow only the
-//              subscriber's own use)
-//   deepseek - DeepSeek's own API (members, when DEEPSEEK_API_KEY is set)
+//   go       - the owner's OpenCode Go plan (owner and members, when OPENCODE_API_KEY is set)
+//   deepseek - DeepSeek's own API (members, when DEEPSEEK_API_KEY is set and Go isn't)
 //   cf       - Workers AI (anyone)
 // Images always go to AI_VISION_MODEL.
 // The global defaults, for every place that names no model (widget, Ask AI page, grades):
@@ -83,13 +84,13 @@ const DEFAULT_MODELS = { signedOut: "gemma-4", signedIn: "deepseek-v4.1-flash" }
 const signState = (role) => (role === "visitor" ? "signedOut" : "signedIn");
 const SITE_MODELS = [
   { id: "deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", run: { go: "deepseek-v4.1-flash", deepseek: true }, roles: ["member", "owner"] },
-  { id: "glm-5.3-flash",       label: "GLM 5.3 Flash",       run: { go: "glm-5.3-flash" },                      roles: ["owner"] },
+  { id: "glm-5.3-flash",       label: "GLM 5.3 Flash",       run: { go: "glm-5.3-flash" },                      roles: ["owner"], ownerOnly: true },
   { id: "gemma-4",             label: "Gemma 4 26B",         run: { cf: AI_MODEL },                             roles: ["visitor", "member", "owner"] },
 ];
 // Where a site model runs for this role ({ provider, model }), or null when it can't.
 function siteModelRoute(m, role, env) {
   if (!m.roles.includes(role)) return null;
-  if (m.run.go && role === "owner" && env.OPENCODE_API_KEY) return { provider: "go", model: m.run.go };
+  if (m.run.go && role !== "visitor" && (role === "owner" || !m.ownerOnly) && env.OPENCODE_API_KEY) return { provider: "go", model: m.run.go };
   if (m.run.deepseek && role !== "visitor" && env.DEEPSEEK_API_KEY) return { provider: "deepseek", model: String(env.DEEPSEEK_MODEL || DEEPSEEK_API_MODEL) };
   if (m.run.cf) return { provider: "cf", model: m.run.cf };
   return null;
@@ -169,10 +170,11 @@ async function whoIs(token, env) {
   const owner = ownerOf(payload, env);
   return { role: owner ? "owner" : payload ? "member" : "visitor", owner, payload };
 }
-// Daily DeepSeek requests per sign-in (SSO account, or access code: everyone using one
-// code shares it), so a token lifted from the shared ics.uci.edu origin, or a leaked
-// code, can't drain the balance from many IPs. Over it, the request runs on Workers AI.
-// Only answered requests count. Env DEEPSEEK_DAILY_LIMIT overrides it. Cache API: per
+// Daily Go / DeepSeek requests per member sign-in (SSO account, or access code: everyone
+// using one code shares it), so members can't use up the owner's Go allowance, and a
+// token lifted from the shared ics.uci.edu origin or a leaked code can't drain it from
+// many IPs. Over it, the request runs on Workers AI. The owner isn't capped. Only
+// answered requests count. Env DEEPSEEK_DAILY_LIMIT overrides it. Cache API: per
 // data center (so the real cap is this many per data center the sign-in is used from),
 // a rolling 24 h from the first request, not atomic, and evictable.
 const DEEPSEEK_DAILY_LIMIT = 300;
@@ -207,7 +209,7 @@ async function deepseekDaily(subject, env) {
 
 // The payload when this sign-in is the site owner's (SSO only, never an access code).
 function ownerOf(payload, env) {
-  if (!payload || payload.via || !env.OPENCODE_API_KEY) return null;
+  if (!payload || payload.via) return null;
   const ownerIds = String(env.OPENCODE_GO_OWNER_IDS || "").split(",").map(s => s.trim()).filter(Boolean);
   return ownerIds.includes(payload.sub) ? payload : null;
 }
@@ -759,7 +761,7 @@ async function handleGrade(request, env, origin, url) {
   // Which model grades: the page sends the question's answer.aiModel, else the bank's
   // grader.ai.model, each either one id or one per sign-in state; with none, the
   // global default for the state (DEFAULT_MODELS). A site model id runs on its route
-  // for this role (Go for the owner, DeepSeek's API for members when its key is set,
+  // for this role (Go when signed in, else DeepSeek's API when only its key is set,
   // else Workers AI); one the role can't use (a paid model, for a visitor) gets the
   // role's default instead. A Workers AI id (GRADE_MODELS) runs on Workers AI.
   const role = who.role;
@@ -770,10 +772,10 @@ async function handleGrade(request, env, origin, url) {
     const pick = pickSiteModel(role, aiModel, env) || pickSiteModel(role, "", env);
     let target = pick && upstreamTarget(pick.route, env);
     let countDeepseek = null;
-    if (target && pick.route.provider === "deepseek" && !(countDeepseek = await deepseekDaily(await memberSubject(who, "", env), env))) target = null;
+    if (target && role === "member" && !(countDeepseek = await deepseekDaily(await memberSubject(who, "", env), env))) target = null;
     if (pick && pick.route.provider === "cf") cfModel = pick.route.model;
     if (target) {
-      const sessionId = await openCodeGoSessionId("grade", owner ? owner.sub : role, String(body.bank), String(body.id));
+      const sessionId = await openCodeGoSessionId("grade", owner ? owner.sub : (await memberSubject(who, "", env)) || role, String(body.bank), String(body.id));
       const grade = await upstreamGrade(target, sessionId, gradePrompt(g));
       if (grade) {
         if (countDeepseek) await countDeepseek();
@@ -1236,12 +1238,13 @@ ${truncatedContext}
     // Go / DeepSeek models for text; on any failure, Workers AI below.
     let target = hasImage ? null : upstreamTarget(siteModel.route, env);
     let countDeepseek = null;
-    if (target && siteModel.route.provider === "deepseek" && !(countDeepseek = await deepseekDaily(await memberSubject(who, password, env), env))) target = null;
+    if (target && role === "member" && !(countDeepseek = await deepseekDaily(await memberSubject(who, password, env), env))) target = null;
     if (target) {
-      // DeepSeek's API is paid per token: cap what one request can send (the page
+      // A member's request spends the owner's Go allowance (or DeepSeek balance): cap what
+      // one request can send (the page
       // context plus the newest turns that fit; older turns are dropped).
       let upstreamMessages = fullMessages;
-      if (siteModel.route.provider === "deepseek") {
+      if (role === "member") {
         let budget = UPSTREAM_MAX_INPUT_CHARS;
         const sys = systemPrompt ? [{ role: "system", content: systemPrompt.slice(0, budget) }] : [];
         budget -= sys.length ? sys[0].content.length : 0;
@@ -1256,7 +1259,7 @@ ${truncatedContext}
       }
       // One conversation = same person, mode, page and first question.
       const firstUser = messages.find(m => m && m.role === "user");
-      const sessionId = await openCodeGoSessionId("chat", owner ? owner.sub : role, mode === "chat" ? "chat" : "page",
+      const sessionId = await openCodeGoSessionId("chat", owner ? owner.sub : (await memberSubject(who, password, env)) || role, mode === "chat" ? "chat" : "page",
         mode === "chat" ? "" : String(context || "").slice(0, 2000),
         firstUser ? messageText(firstUser.content).slice(0, 2000) : "");
       const stream = await upstreamChatStream(target, sessionId, { messages: upstreamMessages, max_tokens: 6144 });
