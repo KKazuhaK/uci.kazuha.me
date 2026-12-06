@@ -12,5 +12,5 @@ export const PAGE_DESCRIPTIONS = {
   about: "Personal biography, background, and contact information for Kazuha Mo.",
   notes: "Hub for all academic notes, including course notes and LA/TA demo notes.",
   demos: "Interactive demonstrations created for LA/TA sessions, with step-by-step code walkthroughs.",
-  tools: "Hub for web-based utilities including Markdown Viewer, Markdown Editor, Code Runner, Speed Test, and AI Chat.",
+  tools: "Hub for web-based utilities including Markdown Viewer, Markdown Editor, Code Runner, and AI Chat.",
 };

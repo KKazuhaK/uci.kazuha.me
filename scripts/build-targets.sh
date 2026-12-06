@@ -3,7 +3,7 @@
 #   scripts/build-targets.sh list [KIND]      target names, optionally only one kind ("branch", "cloudflare")
 #   scripts/build-targets.sh build NAME OUT   astro build for that target's site/base, output moved to OUT/
 #   scripts/build-targets.sh wrap NAME DIR    (cloudflare only) move DIR's build into DIR/dist and add
-#                                             wrangler.jsonc (assets only), _headers, _redirects and .assetsignore
+#                                             wrangler.jsonc (assets only), _headers and .assetsignore
 #   scripts/build-targets.sh push NAME DIR    force-push DIR as the single commit of the target's branch
 #
 # A "cloudflare" target is a Worker with static assets: Cloudflare Workers Builds watches
@@ -64,16 +64,8 @@ case "$cmd" in
     tmp="$(mktemp -d)"
     mv "$dir" "$tmp/dist"; mkdir -p "$dir"; mv "$tmp/dist" "$dir/dist"; rmdir "$tmp"
     # Assets only, no Worker script, so no request counts against the Workers quota.
-    # .htaccess is Apache-only. The speedtest needs a server (its `downloading` file is
-    # over the 25 MiB asset limit, and the upload test POSTs), so the mirror sends it to
-    # the canonical (ICS) copy instead.
+    # .htaccess is Apache-only.
     printf '.htaccess\n' > "$dir/dist/.assetsignore"
-    rm -rf "$dir/dist/tools/speedtest"
-    canonical="$(field "$name" canonical)"
-    [ -n "$canonical" ] || { echo "target $name has no canonical" >&2; exit 1; }
-    speedtest="${canonical%/}/tools/speedtest/"
-    printf '/tools/speedtest %s 302\n/tools/speedtest/ %s 302\n/tools/speedtest/* %s:splat 302\n' \
-      "$speedtest" "$speedtest" "$speedtest" > "$dir/dist/_redirects"
     # Hashed build files can be cached; HTML keeps Cloudflare's default revalidation.
     # 7 days, not a year: the rule also matches 404s.
     printf '/_astro/*\n  Cache-Control: public, max-age=604800, immutable\n' > "$dir/dist/_headers"

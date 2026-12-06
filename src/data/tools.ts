@@ -44,12 +44,4 @@ export const TOOLS: Tool[] = [
     color: "#bc8cff",
     icon: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
   },
-  {
-    slug: "speedtest",
-    name: "Speed Test",
-    desc: "Self-hosted OpenSpeedTest — download, upload, ping, jitter from the browser.",
-    about: "HTML5-based internet speed test tool for testing download, upload, ping, and jitter.",
-    color: "#ff7b72",
-    icon: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
-  },
 ];
