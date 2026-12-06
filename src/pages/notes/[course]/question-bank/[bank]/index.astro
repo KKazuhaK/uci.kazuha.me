@@ -54,6 +54,15 @@ const S = {
         <h1 class="page-title">{LANGS.map((l) => <span data-pane={l} lang={l}>{b.title[l]}</span>)}</h1>
         {LANGS.map((l) => <p class="page-sub" data-pane={l} lang={l}>{b.summary[l]}</p>)}
         <div class="bk-stats" data-stats aria-live="polite"></div>
+        <div class="bk-headtools">
+          <label class="bk-check" data-recall-wrap><input type="checkbox" data-f="recall" />{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].recall}</span>)}</label>
+          <span class="bk-tools">
+            <button type="button" class="bk-btn bk-sm" data-act="export">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].export}</span>)}</button>
+            <button type="button" class="bk-btn bk-sm" data-act="import">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].import}</span>)}</button>
+            <button type="button" class="bk-btn bk-sm" data-act="reset">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].reset}</span>)}</button>
+          </span>
+        </div>
+        <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].saved} {S[l].keys}</span>)}</p>
       </div>
       <LangSwitch />
     </div>
@@ -86,9 +95,6 @@ const S = {
       <select class="bk-select" data-f="order" aria-label={S["en-US"].order}>
         {(["seq", "shuf"] as const).map((k) => <option value={k} data-en-US={S["en-US"][k]} data-zh-CN={S["zh-CN"][k]}>{S["en-US"][k]}</option>)}
       </select>
-      <label class="bk-check" data-recall-wrap><input type="checkbox" data-f="recall" />{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].recall}</span>)}</label>
-      <input type="search" class="bk-search" data-f="q" autocomplete="off" spellcheck="false"
-        data-ph-en-US={S["en-US"].search} data-ph-zh-CN={S["zh-CN"].search} placeholder={S["en-US"].search} aria-label={S["en-US"].search} />
     </div>
 
     <div class="bk-main">
@@ -97,6 +103,8 @@ const S = {
       </section>
       <aside class="bk-side">
         <div class="card bk-panel">
+          <input type="search" class="bk-search" data-f="q" autocomplete="off" spellcheck="false"
+            data-ph-en-US={S["en-US"].search} data-ph-zh-CN={S["zh-CN"].search} placeholder={S["en-US"].search} aria-label={S["en-US"].search} />
           <h2>{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].sheet}</span>)} <span class="bk-muted" data-sheet-count></span></h2>
           <div class="bk-grid" data-grid></div>
           <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].legend}</span>)}</p>
@@ -105,16 +113,6 @@ const S = {
           <h2>{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].progress}</span>)}</h2>
           <div data-topics></div>
           <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].progLegend}</span>)}</p>
-        </div>
-        <div class="card bk-panel">
-          <h2>{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].data}</span>)}</h2>
-          <div class="bk-tools">
-            <button type="button" class="bk-btn" data-act="export">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].export}</span>)}</button>
-            <button type="button" class="bk-btn" data-act="import">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].import}</span>)}</button>
-            <button type="button" class="bk-btn" data-act="reset">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].reset}</span>)}</button>
-          </div>
-          <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].saved}</span>)}</p>
-          <p class="bk-legend">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].keys}</span>)}</p>
         </div>
       </aside>
     </div>
@@ -144,7 +142,7 @@ const S = {
   .bk-stats { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 14px; font-size: 13px; color: var(--subtle); }
   .bk-stats b { display: block; font-size: 22px; line-height: 1.15; color: var(--ink); }
 
-  .bk-bar { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; position: sticky; top: 8px; z-index: 5; }
+  .bk-bar { padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; position: sticky; top: 8px; z-index: 5; }
   .bk-select {
     font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); background: var(--card-2);
     border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 8px 30px 8px 14px; cursor: pointer; min-height: 38px;
@@ -153,6 +151,10 @@ const S = {
   }
   .bk-check { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; min-height: 38px; }
   .bk-check input { width: 17px; height: 17px; accent-color: var(--uci-blue); }
+  .bk-headtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 14px; }
+  .bk-headtools + .bk-legend { margin-top: 6px; }
+  .bk-btn.bk-sm { min-height: 32px; padding: 5px 13px; font-size: 13px; }
+  .bk-side .bk-search { display: block; width: 100%; margin: 0 0 12px; flex: none; min-width: 0; }
   .bk-search {
     margin-left: auto; flex: 0 1 240px; min-width: 160px; font: inherit; font-size: 16px; color: var(--ink); background: var(--card-2);
     border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 7px 14px; outline: none;
@@ -224,7 +226,10 @@ const S = {
   .bk-card .bk-opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--hairline); border-radius: 14px; padding: 11px 14px; min-height: 46px; cursor: pointer; }
   .bk-card .bk-opt input { margin-top: 4px; width: 17px; height: 17px; flex: none; accent-color: var(--uci-blue); }
   .bk-card .bk-opt .bk-k { flex: none; width: 18px; font-size: 12px; color: var(--subtle); padding-top: 3px; font-variant-numeric: tabular-nums; }
-  .bk-card .bk-opts-compact { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+  .bk-card .bk-opts-compact { display: flex; flex-wrap: wrap; }
+  .bk-card .bk-opts-compact .bk-opt { flex: 0 0 auto; min-width: 104px; padding-right: 18px; align-items: center; }
+  .bk-card .bk-opts-compact .bk-opt input { margin-top: 0; }
+  .bk-card .bk-opts-compact .bk-opt .bk-k { padding-top: 0; }
   .bk-card .bk-opt.sel { border-color: var(--uci-blue); background: var(--uci-blue-soft); }
   .bk-card .bk-opt.right { border-color: var(--bk-ok); background: var(--bk-ok-bg); }
   .bk-card .bk-opt.miss { border-color: var(--bk-no); background: var(--bk-no-bg); }
@@ -237,7 +242,7 @@ const S = {
   .bk-card .bk-rv .bk-fb { margin-top: 10px; }
   .bk-card .bk-rv.cur { box-shadow: -14px 0 0 -11px var(--uci-gold, #ffd200); }
   .bk-card .bk-rvhead { margin: 0 0 6px; font-size: 13px; color: var(--subtle); }
-  html[data-bank-mode="review"] .bk-bar [data-recall-wrap] { display: none; }
+  html[data-bank-mode="review"] [data-recall-wrap] { display: none; }
   .bk-card .bk-mrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
   .bk-card .bk-mrow select { width: 100%; }
   .bk-card .bk-mrow.right select { border-color: var(--bk-ok); }
@@ -257,7 +262,18 @@ const S = {
   .bk-card .bk-fb a { font-weight: 600; }
   .bk-card .bk-ai { margin-top: 10px; font-size: 14px; white-space: pre-wrap; }
   .bk-card .bk-fb > .bk-ai:first-child { margin-top: 0; margin-bottom: 10px; }
-  .bk-card .bk-ai-wait { color: var(--subtle); }
+  .bk-card .bk-ai-wait {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; color: var(--ink-2);
+    background: linear-gradient(90deg, var(--card-2) 0%, var(--uci-blue-soft) 50%, var(--card-2) 100%); background-size: 200% 100%;
+    animation: bk-shimmer 1.6s ease-in-out infinite;
+  }
+  .bk-card .bk-ai-wait::before {
+    content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid var(--hairline); border-top-color: var(--uci-blue); animation: bk-spin .8s linear infinite;
+  }
+  @keyframes bk-spin { to { transform: rotate(360deg); } }
+  @keyframes bk-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+  @media (prefers-reduced-motion: reduce) { .bk-card .bk-ai-wait, .bk-card .bk-ai-wait::before { animation-duration: 3s; } }
   .bk-card .bk-fb > .bk-acts + p { margin-top: 14px; }
   .bk-card .bk-mine { margin: 0 0 12px; }
   .bk-card .bk-mine .bk-ai { margin: 4px 0 0; }
