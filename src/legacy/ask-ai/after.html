@@ -1,13 +1,11 @@
 <script>
 		(function() {
-			// Custom Domain of the ics-uci-edu-chat-ai Worker (*.workers.dev is DNS-poisoned in mainland China).
-			var WORKER_URL = "https://ics-uci-edu-ask-ai.cf-worker.kazuha.org";
-			// SSO stays on workers.dev until the Entra ID app lists
-			// https://ics-uci-edu-ask-ai.cf-worker.kazuha.org/auth/callback as a redirect URI; then set this to WORKER_URL.
-			// Same Worker and JWT_SECRET, so a token issued there works against WORKER_URL.
-			var LOGIN_URL = "https://ics-uci-edu-chat-ai.kazuhahub.workers.dev";
+			// Ask AI Worker (Custom Domain; *.workers.dev is DNS-poisoned in mainland China).
+			// SSO runs on it too and returns to this page's site (ICS or the uci.kazuha.me mirror).
+			var WORKER_URL = "https://ask-ai.uci.kazuha.me";
 			var PW_STORAGE_KEY = "kazuha_chat_pw";
 			var TOKEN_STORAGE_KEY = "kazuha_chat_token";
+			var SSO_PENDING_KEY = "kazuha_sso_pending"; // sessionStorage: this tab started an SSO sign-in
 			var KATEX_CSS = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css";
 			var KATEX_JS  = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js";
 			var KATEX_AR  = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js";
@@ -296,15 +294,23 @@
 				return {};
 			}
 
-			// 1. Check for JWT token in URL (from OAuth callback)
+			// 1. Check for JWT token in URL (from the OAuth callback: #token=…, or
+			// ?token=… from the Worker before ask-ai.uci.kazuha.me). Taken only when
+			// this tab started the sign-in, so a link can't sign someone in as another user.
 			(function() {
-				var params = new URLSearchParams(window.location.search);
-				var token = params.get("token");
-				if (token) {
+				var hash = new URLSearchParams(window.location.hash.slice(1));
+				var query = new URLSearchParams(window.location.search);
+				var token = hash.get("token") || query.get("token");
+				var started = false;
+				try { started = sessionStorage.getItem(SSO_PENDING_KEY) === "1"; sessionStorage.removeItem(SSO_PENDING_KEY); } catch (e) {}
+				if (hash.has("token") || query.has("token")) {
+					query.delete("token");
+					var rest = query.toString();
+					window.history.replaceState({}, "", window.location.pathname + (rest ? "?" + rest : ""));
+				}
+				if (token && started) {
 					authToken = token;
 					localStorage.setItem(TOKEN_STORAGE_KEY, token);
-					// Clean URL
-					window.history.replaceState({}, "", window.location.pathname);
 					unlock();
 					return;
 				}
@@ -384,7 +390,8 @@
 
 			// SSO login
 			ssoLoginBtn.addEventListener("click", function() {
-				window.location.href = LOGIN_URL + "/auth/login";
+				try { sessionStorage.setItem(SSO_PENDING_KEY, "1"); } catch (e) {}
+				window.location.href = WORKER_URL + "/auth/login?site=" + (location.hostname === "uci.kazuha.me" ? "mirror" : "ics");
 			});
 
 			// Toggle password section

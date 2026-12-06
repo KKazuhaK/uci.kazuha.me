@@ -10,7 +10,7 @@
  "order": 0,
  "grader": {
   "ai": {
-   "endpoint": "https://ics-uci-edu-ask-ai.cf-worker.kazuha.org/grade",
+   "endpoint": "https://ask-ai.uci.kazuha.me/grade",
    "instructions": "ICS 46 Data Structure Implementation and Analysis (UCI, Prof. Tom Yeh), C++. Traces follow the lecture code and the course's conventions: adjacency lists in increasing order unless stated; edgeTo may be written as the parent vertex (4) or as an edge (4→1); ∞, INF and – all mean unreached; crossing out old values is optional unless asked. A table answer needs every entry right; one wrong entry caused by an earlier slip is partial. Big-O: accept equivalent forms (O(E log V) = O((E + V) log V) for connected graphs). Code: judge correctness, base cases and efficiency, not style; small C++ syntax slips are fine. A yes/no answer without the reason asked for is partial."
   }
  },

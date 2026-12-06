@@ -19,7 +19,7 @@ export interface GradeRequest { bank: string; id: string; lang: Lang; question: 
 
 // The Ask AI worker. The site owner's Ask AI sign-in (SSO token from /tools/ask-ai/)
 // goes with grade requests to it, never to another grader endpoint.
-const ASK_AI_WORKER_ORIGIN = "https://ics-uci-edu-ask-ai.cf-worker.kazuha.org";
+const ASK_AI_WORKER_ORIGIN = "https://ask-ai.uci.kazuha.me";
 function readAskAiToken(endpoint: string): string | undefined {
   try {
     if (new URL(endpoint).origin !== ASK_AI_WORKER_ORIGIN) return undefined;

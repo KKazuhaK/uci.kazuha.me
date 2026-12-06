@@ -5,8 +5,8 @@
 (function () {
   "use strict";
 
-  // Custom Domain of the ics-uci-edu-chat-ai Worker (*.workers.dev is DNS-poisoned in mainland China).
-  var WORKER_URL = "https://ics-uci-edu-ask-ai.cf-worker.kazuha.org";
+  // Ask AI Worker (Custom Domain; *.workers.dev is DNS-poisoned in mainland China).
+  var WORKER_URL = "https://ask-ai.uci.kazuha.me";
 
   // Don't load on the standalone chat page
   if (location.pathname.replace(/\/$/, "").endsWith("/tools/ask-ai")) return;
