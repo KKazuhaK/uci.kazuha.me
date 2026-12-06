@@ -33,7 +33,7 @@ Adding a bank to a new course: write the JSON file (the course needs `src/conten
 - `kindLabels` (optional): names for the two kinds of question. Default: Past exams / 真题 and Predicted / 预测题. When a bank has both kinds, the page shows a three-way switch (first kind, both, second kind) that starts on `real`.
 - `sources` (optional): a **Source** filter, e.g. quizzes vs homework vs the sample exam: `[{ "id": "quiz", "label": {…}, "match": ["Quiz"] }]`. A question belongs to a source when one of its `src` entries starts with one of `match`. Choosing a source that has no question of the current kind switches the kind to both. Address bar: `?source=<id>`.
 - `topics`: the filter and progress groups, in order. `ref` (optional) is the "Review in the notes" link for the topic's questions (see Links).
-- `grader` (optional): see AI grading. `grader.ai.instructions` (≤ 2000 chars) are the course's own grading rules, added to the grader's prompt for every short answer in the bank. Leave it out and the page has no AI button.
+- `grader` (optional): see AI grading. `grader.ai.instructions` (≤ 2000 chars) are the course's own grading rules, added to the grader's prompt for every short answer in the bank. `grader.ai.model` (optional) picks the grading model for the whole bank (a Workers AI id such as `"@cf/qwen/qwen2.5-coder-32b-instruct"`); a question overrides it with `answer.aiModel`. The worker only runs models on its allowlist (`GRADE_MODELS` in the worker, extendable with the worker variable of the same name), so a new model needs that list too; without either, the worker's default model grades. Leave it out and the page has no AI button.
 
 ## Questions
 
@@ -74,7 +74,7 @@ Every question must stand on its own: questions are shuffled, filtered and shown
 | `q` | The question (Markdown) |
 | `code`, `codeLang` | A code block shown under the question (Shiki; `codeLang` default `text`) |
 | `options` | `single` / `multi`: the choices. `match`: the right-hand choices every row picks from |
-| `answer` | `single`: an option index. `multi`: option indexes. `match`: `[row text, option index]` pairs. `short`: `{ "model": "…", "keywords": [["never end", "infinite"], ["mark", "complete"]] }`; add `"rubric": "…"` (≤ 1000 chars, grading notes for the AI on this question: what earns partial credit, common mistakes) and/or `"code": "cpp"` (any language name) when the answer is code: a VS Code–style box (Dark+ colours for C-family languages, line numbers, Tab / Shift+Tab, auto-indent, no spell or grammar checking, Esc leaves it), optionally with `"starter"`: the code it opens with (a signature, a skeleton with blanks), which its **Reset** button brings back and the AI grader judges correctness, edge cases and complexity rather than wording |
+| `answer` | `single`: an option index. `multi`: option indexes. `match`: `[row text, option index]` pairs. `short`: `{ "model": "…", "keywords": [["never end", "infinite"], ["mark", "complete"]] }`; add `"rubric": "…"` (≤ 1000 chars, grading notes for the AI on this question: what earns partial credit, common mistakes) and/or `"code": "cpp"` (any language name) when the answer is code: a VS Code–style box (Dark+ colours for C-family languages, line numbers, Tab / Shift+Tab, auto-indent, no spell or grammar checking, Esc leaves it), for any language name (colours for C/C++, Java and similar, C#, JavaScript/TypeScript, Go, Rust, Python, shell and SQL; other languages get the box with strings and numbers coloured), optionally with `"starter"`: the code it opens with (a signature, a skeleton with blanks), which its **Reset** button brings back and the AI grader judges correctness, edge cases and complexity rather than wording |
 | `why` | The explanation shown after answering (Markdown, optional) |
 | `ref` | Overrides the topic's notes link for this question (optional) |
 
@@ -109,7 +109,7 @@ The reader types an answer and submits. The page then shows:
 When `grader.ai.endpoint` is set, a short answer is sent to the AI grader as soon as it is submitted (a seconds counter shows while it waits; **Check again** re-sends it), and the model answer and keywords stay folded behind **Show the answer** until the reader opens them or marks the attempt. It POSTs JSON, without credentials (the endpoint must allow CORS from `https://ics.uci.edu` and `https://uci.kazuha.me`):
 
 ```ts
-interface GradeRequest { bank: string; id: string; lang: "en-US" | "zh-CN"; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string /* the short answer's "code" language */; instructions?: string /* grader.ai.instructions */; rubric?: string /* the question's rubric */ }
+interface GradeRequest { bank: string; id: string; lang: "en-US" | "zh-CN"; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string /* the short answer's "code" language */; instructions?: string /* grader.ai.instructions */; rubric?: string /* the question's rubric */; aiModel?: string /* answer.aiModel ?? grader.ai.model; an id off the worker's allowlist is refused with an error */ }
 interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number /* 0–1 */; feedback?: string /* plain text */ }
 ```
 

@@ -175,6 +175,23 @@ async function exchangeCode(code, env, workerURL) {
 // few seconds (≈ 10 neurons each; code ≈ 30–60).
 const GRADE_MAX_PER_WINDOW = 40;       // grades per IP … (pages grade every submitted short answer)
 const GRADE_WINDOW         = 10 * 60;  // … per this many seconds
+// Models a bank (grader.ai.model) or a question (answer.aiModel) may ask for, as
+// Workers AI ids; the default is AI_MODEL. A fixed list keeps a public endpoint from
+// spending the daily quota on arbitrary models; add more without a code change in the
+// GRADE_MODELS variable (comma-separated ids). Only Gemma takes the thinking switch.
+const GRADE_MODELS = [
+  AI_MODEL,
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/mistralai/mistral-small-3.1-24b-instruct",
+  "@cf/qwen/qwen3-30b-a3b-fp8",
+  "@cf/qwen/qwq-32b",
+  "@cf/qwen/qwen2.5-coder-32b-instruct",
+];
+function gradeModelOk(id, env) {
+  const extra = String(env.GRADE_MODELS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return GRADE_MODELS.includes(id) || extra.includes(id);
+}
 const GRADE_LIMITS = { question: 3000, model: 3000, answer: 3000, keyword: 60, groups: 10, perGroup: 8, instructions: 2000, rubric: 1000 };
 // Grading only on the Custom Domain: the Cache API (the rate limit's storage)
 // is only documented to work there, not on *.workers.dev.
@@ -224,7 +241,9 @@ function parseGradeRequest(b) {
   const instructions = opt(b.instructions, GRADE_LIMITS.instructions);
   const rubric = opt(b.rubric, GRADE_LIMITS.rubric);
   if (instructions === null || rubric === null) return null;
-  return { lang: b.lang === "zh-CN" ? "zh-CN" : "en-US", question, model, keywords: groups, answer: clean, course, code, instructions, rubric };
+  const aiModel = b.aiModel === undefined || b.aiModel === null || b.aiModel === "" ? "" : str(b.aiModel, 100);
+  if (aiModel === null) return null;
+  return { lang: b.lang === "zh-CN" ? "zh-CN" : "en-US", question, model, keywords: groups, answer: clean, course, code, instructions, rubric, aiModel };
 }
 
 function gradePrompt(g) {
@@ -316,6 +335,9 @@ async function handleGrade(request, env, origin, url) {
   }
   const g = parseGradeRequest(body);
   if (!g) return errorResponse(zh ? "答案或题目太长，无法批改。" : "The answer or question is too long to check.", 400, origin);
+  if (g.aiModel && !gradeModelOk(g.aiModel, env)) {
+    return errorResponse(zh ? `这个批改模型没有开放：${g.aiModel}` : `This grading model isn't enabled: ${g.aiModel}`, 400, origin);
+  }
   if (!g.answer.trim()) {
     return Response.json({ verdict: "incorrect", score: 0, feedback: zh ? "没有作答。" : "No answer was given." },
       { headers: corsHeaders(origin) });
@@ -332,14 +354,15 @@ async function handleGrade(request, env, origin, url) {
 
   let out;
   try {
-    out = await env.AI.run(AI_MODEL, {
+    const modelId = g.aiModel || AI_MODEL;
+    out = await env.AI.run(modelId, {
       messages: gradePrompt(g),
       // Thinking only for code answers (tracing code needs it; it takes ~15–20 s).
       // Prose answers are compared against a model answer, which the model does well
       // without it in a few seconds. Reasoning tokens count against max_tokens.
       max_tokens: g.code ? 2048 : 600,
       temperature: 0.2,
-      chat_template_kwargs: { enable_thinking: !!g.code },
+      ...(modelId === AI_MODEL ? { chat_template_kwargs: { enable_thinking: !!g.code } } : {}),
     });
   } catch (err) {
     const msg = String(err && err.message || err);

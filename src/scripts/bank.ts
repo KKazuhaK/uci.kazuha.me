@@ -14,7 +14,7 @@ type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; se
 type Pick = number | number[] | (number | null)[] | string | null;
 
 /** What an AI grader endpoint receives (POST, JSON) and must answer. See docs/question-banks.md. */
-export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string }
+export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string; aiModel?: string /* Workers AI model id; the bank's grader.ai.model or the question's answer.aiModel */ }
 export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number; feedback?: string }
 
 const T = {
@@ -385,7 +385,8 @@ export function startBank(): void {
   async function aiGrade(again = false) {
     const x = view[cur];
     if (!x || !B.grader.ai || typeof pick !== "string" || aiBusy()) return;
-    const cacheKey = `${x.id}\u0000${ui()}\u0000${pick.trim()}`;
+    const aiModel = x.aiModel ?? B.grader.model;
+    const cacheKey = `${x.id}\u0000${ui()}\u0000${aiModel ?? ""}\u0000${pick.trim()}`;
     const cached = aiCache.get(cacheKey);
     if (cached && !again) { aiNote = cached; render(); return; }
     aiPending = attemptNo;
@@ -398,7 +399,7 @@ export function startBank(): void {
       const el = card!.querySelector<HTMLElement>(".bk-ai-wait");
       if (el) el.textContent = t().aiWait(Math.floor((Date.now() - aiStart) / 1000));
     }, 1000);
-    const req: GradeRequest = { bank: B.id, id: x.id, lang: ui(), question: x.plain, model: x.modelPlain, keywords: x.keywords, answer: pick, ...(x.answerCode ? { answerCode: x.answerCode } : {}), ...(B.grader.instructions ? { instructions: B.grader.instructions } : {}), ...(x.rubric ? { rubric: x.rubric } : {}) };
+    const req: GradeRequest = { bank: B.id, id: x.id, lang: ui(), question: x.plain, model: x.modelPlain, keywords: x.keywords, answer: pick, ...(x.answerCode ? { answerCode: x.answerCode } : {}), ...(B.grader.instructions ? { instructions: B.grader.instructions } : {}), ...(x.rubric ? { rubric: x.rubric } : {}), ...(aiModel ? { aiModel } : {}) };
     try {
       const r = await fetch(B.grader.ai, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(req) });
       const data = (await r.json().catch(() => null)) as (GradeResponse & { error?: unknown }) | null;

@@ -78,6 +78,8 @@ export interface ClientQuestion {
   answerCode: string | null;
   /** Code the editor starts with (and Reset brings back). */
   starter: string | null;
+  /** AI grader model for this question (overrides the bank's). */
+  aiModel: string | null;
   /** short: grading notes for the AI grader, else null. */
   rubric: string | null;
   why: Html | null;
@@ -92,7 +94,7 @@ export interface ClientBank {
   topics: { id: string; label: Record<Lang, string>; ref: Record<Lang, string> | null }[];
   kindLabels: { real: Record<Lang, string>; pred: Record<Lang, string> };
   sources: { id: string; label: Record<Lang, string>; match: string[] }[];
-  grader: { ai: string | null; instructions: string | null };
+  grader: { ai: string | null; instructions: string | null; model: string | null };
   questions: ClientQuestion[];
 }
 
@@ -177,7 +179,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
   async function ask(q: Single | Part, head: { id: string; topic: string; kind: "real" | "pred"; src: string[]; ref: Text | undefined; stemPlain: string; group: ClientQuestion["group"] }): Promise<ClientQuestion> {
     const a = q.answer;
     const isShort = q.type === "short" && typeof a === "object" && !Array.isArray(a);
-    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string; starter?: string; rubric?: string }) : null;
+    const short = isShort ? (a as { model: Text; keywords: string[][]; code?: string; starter?: string; aiModel?: string; rubric?: string }) : null;
     const pairs = q.type === "match" ? (a as [Text, number][]) : [];
     return {
       id: head.id,
@@ -197,6 +199,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       keywords: short ? short.keywords : [],
       answerCode: short?.code ?? null,
       starter: short?.code ? (short.starter ?? null) : null,
+      aiModel: short?.aiModel ?? null,
       rubric: short?.rubric ?? null,
       why: q.why ? await md(q.why) : null,
       ref: ref(q.ref ?? head.ref),
@@ -229,7 +232,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
     topics: bank.data.topics.map((t) => ({ id: t.id, label: t.label, ref: ref(t.ref) })),
     kindLabels: kl,
     sources: bank.data.sources ?? [],
-    grader: { ai: bank.data.grader?.ai?.endpoint ?? null, instructions: bank.data.grader?.ai?.instructions ?? null },
+    grader: { ai: bank.data.grader?.ai?.endpoint ?? null, instructions: bank.data.grader?.ai?.instructions ?? null, model: bank.data.grader?.ai?.model ?? null },
     questions,
   };
 }
