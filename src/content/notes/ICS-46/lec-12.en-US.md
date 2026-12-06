@@ -653,11 +653,7 @@ remove 21: 70(10 79(73(71 74) 95))
 
 ## 13. In-class Activities (with Solutions)
 
-Try each one before reading the solution. The activities use one BST several times:
-
-```viz binary-tree
-{"title": "The BST used in Activities 2–4", "tree": "8, 3, 10, 1, 6, -, 14, -, -, 4, 7, -, -, 13"}
-```
+Try each one before reading the solution.
 
 ### 13.1 Activity: Heap Construction (slide 5)
 
@@ -709,7 +705,11 @@ Back to [§3](#3-sortdown).
 
 ### 13.3 Activity 2: Search (slide 26)
 
-Search for the keys 4 and 9 in the BST above.
+Search for the keys 4 and 9 in this BST:
+
+```viz bst
+{"keys": "8, 3, 10, 1, 6, 14, 4, 7, 13", "figure": true}
+```
 
 > Hint: count the compares.
 
@@ -724,7 +724,11 @@ Back to [§7](#7-search).
 
 ### 13.4 Activity 3: Insert (slide 27)
 
-How do we add to BST while keeping symmetric ordering? Add the key-value pairs (4,3) and (9,2) in the BST above. (Nodes are shown with only keys.)
+How do we add to BST while keeping symmetric ordering? Add the key-value pairs (4,3) and (9,2) in this BST (nodes are shown with only keys):
+
+```viz bst
+{"keys": "8, 3, 10, 1, 6, 14, 4, 7, 13", "figure": true}
+```
 
 > Hint: one of these keys is already in the tree.
 
@@ -743,7 +747,11 @@ Back to [§8](#8-insert).
 
 ### 13.5 Activity 4: Remove (slide 33)
 
-How do we remove a key-value pair while keeping symmetric ordering? Remove each node from the original BST above (each one separately):
+How do we remove a key-value pair while keeping symmetric ordering? Remove each node from this BST (each one separately, always from the original tree):
+
+```viz bst
+{"keys": "8, 3, 10, 1, 6, 14, 4, 7, 13", "figure": true}
+```
 
 - remove 1
 - remove 14
@@ -772,7 +780,11 @@ Back to [§10](#10-hibbard-deletion).
 
 ### 13.6 Activity 5: Hibbard Deletion (slide 34)
 
-Delete the node 21 following Hibbard's deletion, in the tree 21 / 10, 79 / 73, 95 / 70, 74 (73's children) / 71 (70's right child).
+Delete the node 21 following Hibbard's deletion, in this tree:
+
+```viz bst
+{"keys": "21, 10, 79, 73, 95, 70, 74, 71", "figure": true}
+```
 
 <details>
 <summary>Solution</summary>

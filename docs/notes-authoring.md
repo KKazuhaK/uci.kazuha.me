@@ -82,6 +82,7 @@ Headings use Arabic numerals in both languages (`## 1.`, not `## 一、`), with 
 
 - Diagrams and step-by-step states are interactive ` ```viz <component> ` blocks (`public/assets/viz/`, catalog in its `README.md`). A broken config fails the build.
 - Mermaid is a fallback, only for a static picture that no viz component covers.
+- A problem (activity, practice, quiz or exam question) that gives a structure — a tree, heap, BST, LLRB, 2-3 tree or graph — draws it in the question with a one-frame viz figure, `"figure": true` (only the picture: no toolbar, step note, code, variables or legend, so nothing is given away). It replaces a left/right-child table, an edge list in prose or "X's left child is Y" sentences; repeat it in each problem that uses it. When drawing the structure is the task, the question keeps its input and the picture goes in the answer. Details: `public/assets/viz/README.md` (`figure`) and the ICS 46 kit's `references/viz-components.md` ("Question figures").
 - Slide tables become Markdown tables, and code screenshots become code blocks.
 - The only images allowed are slide figures on the assets CDN: `![alt](https://cdn.jsdelivr.net/gh/KKazuhaK/assets@main/ics.uci.edu/<course>/<slug>/<name>.png)`.
 

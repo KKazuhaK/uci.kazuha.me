@@ -509,12 +509,23 @@ root H, height 4
 
 ### 16.2 活动 1：合法的 LLRB（11/17 课件，幻灯片 8）
 
-下列哪些是合法的 LLRB 树？请把合法的 LLRB 转换为 2-3 树。（红链接标注为 "red"。）
+下列哪些是合法的 LLRB 树？请把合法的 LLRB 转换为 2-3 树。（红链接画成红色。）
 
-- **(i)** C；C 的左子节点为 A（红色），右子节点为 Y；Y 的左子节点为 H；H 的左子节点为 D（红色）。
-- **(ii)** E；E 的左子节点为 D（红色），右子节点为 H；D 的子节点为 C 与 F；C 的左子节点为 A（红色）；H 的子节点为 G 与 Z。
-- **(iii)** E；子节点为 B 与 Y；B 的子节点为 A 与 D；Y 的子节点为 H 与 Z（均为黑色）。
-- **(iv)** H；子节点为 C 与 Y；C 的左子节点为 A（红色）；Y 的左子节点为 T（红色）。
+```viz llrb
+{"title": "(i)", "tree": "C, *A, Y, -, -, H, -, -, -, -, -, *D", "figure": true}
+```
+
+```viz llrb
+{"title": "(ii)", "tree": "E, *D, H, C, F, G, Z, *A", "figure": true}
+```
+
+```viz llrb
+{"title": "(iii)", "tree": "E, B, Y, A, D, H, Z", "figure": true}
+```
+
+```viz llrb
+{"title": "(iv)", "tree": "H, C, Y, *A, -, *T", "figure": true}
+```
 
 <details>
 <summary>解答</summary>

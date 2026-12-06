@@ -1118,7 +1118,7 @@ Quiz 5 (mean 78%) is the only quiz on the post-midterm search trees, so its ques
 **Q1. (a)** Label the nodes of this binary tree with the numbers {2, 23, 8, 33, 21, 19, 41} so that it is a legal BST. **(b)** Then label each edge R or B (red or black) to make it a legal left-leaning red-black tree.
 
 ```viz binary-tree
-{"title": "The tree to label", "tree": "*, *, *, *, *, -, *, -, -, *"}
+{"title": "The tree to label", "tree": "*, *, *, *, *, -, *, -, -, *", "figure": true}
 ```
 
 <details>
@@ -1143,7 +1143,7 @@ No node touches two red links, and every path to null has one black link.
 **Q2.** A left-leaning red-black BST on the keys A–Z (red = red link, dashed = color not shown):
 
 ```viz llrb
-{"title": "Quiz 5 Q2: red links in red, dashed = color not shown", "tree": "O, *F, ?, B, L, ?S, Z, A, D, *J, M, ?Q, ?T, *Y, -, -, -, *C, -, I, K, -, -, *P, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, *H", "code": "none"}
+{"title": "Quiz 5 Q2: red links in red, dashed = color not shown", "tree": "O, *F, ?, B, L, ?S, Z, A, D, *J, M, ?Q, ?T, *Y, -, -, -, *C, -, I, K, -, -, *P, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, *H", "figure": true}
 ```
 
 **(a)** Circle all keys (one or more) that could be in the node labeled "?" (the right child of O). **(b)** Which of P, Q, S, Z, T, Y **must** be red (the link between it and its parent is red)? **(c)** How many rotateLeft, rotateRight and flipColors operations does inserting each of **E**, **N**, **G** into the original tree use (always starting from the original LLRB)? **(d)** What is the equivalent 2-3 tree operation when we initially insert a value into an LLRB? **(e)** What is the equivalent 2-3 operation of a color flip?
@@ -1226,24 +1226,10 @@ The slides' tables write edgeTo as the parent vertex (1 ← 4 is "4"); the TA re
 
 ### 12.7 Lecture 18 activities and HW 8 problem 6
 
-**Activity 1: Run Dijkstra's algorithm from vertex 0** and fill in distTo[] and edgeTo[]. Edges: 0→1 8, 0→2 2, 0→3 5, 1→5 13, 2→3 2, 2→4 5, 3→1 2, 3→4 1, 3→5 6, 3→6 3, 4→6 1, 5→6 2, 5→7 3, 6→7 6.
+**Activity 1: Run Dijkstra's algorithm from vertex 0** and fill in distTo[] and edgeTo[].
 
-```mermaid
-graph LR
-  0 -->|8| 1
-  0 -->|5| 3
-  0 -->|2| 2
-  1 -->|13| 5
-  3 -->|2| 1
-  3 -->|6| 5
-  2 -->|2| 3
-  2 -->|5| 4
-  3 -->|1| 4
-  3 -->|3| 6
-  4 -->|1| 6
-  5 -->|3| 7
-  5 -->|2| 6
-  6 -->|6| 7
+```viz shortest-path
+{"edges": "0->1:8, 0->3:5, 0->2:2, 1->5:13, 3->1:2, 3->5:6, 2->3:2, 2->4:5, 3->4:1, 3->6:3, 4->6:1, 5->7:3, 5->6:2, 6->7:6", "layout": "0:0,1.2 1:1.5,0 3:2.5,1.2 2:1.5,2.4 5:3.6,0 4:3.6,2.4 7:5,0.6 6:5,1.8", "figure": true}
 ```
 
 <details>
@@ -1281,21 +1267,8 @@ O(E log V) with a binary-heap PQ (O(E log V + V log V) in general; V delMins and
 
 **Activity 3: Run Bellman-Ford from vertex 1.** Edges, in the order given (`from to weight`): 1 2 10 · 3 2 1 · 3 4 1 · 4 5 3 · 5 6 −1 · 7 6 −1 · 8 7 1 · 1 8 8 · 7 2 −4 · 2 6 2 · 6 3 −2 · 9 5 −10 · 9 4 7.
 
-```mermaid
-graph LR
-  1 -->|10| 2
-  3 -->|1| 2
-  3 -->|1| 4
-  4 -->|3| 5
-  5 -->|-1| 6
-  7 -->|-1| 6
-  8 -->|1| 7
-  1 -->|8| 8
-  7 -->|-4| 2
-  2 -->|2| 6
-  6 -->|-2| 3
-  9 -->|-10| 5
-  9 -->|7| 4
+```viz shortest-path
+{"edges": "0->1:10, 2->1:1, 2->3:1, 3->4:3, 4->5:-1, 6->5:-1, 7->6:1, 0->7:8, 6->1:-4, 1->5:2, 5->2:-2, 8->4:-10, 8->3:7", "names": "1 2 3 4 5 6 7 8 9", "layout": "0:1,0 1:2.6,0 2:3.6,1 3:3.6,2.2 4:2.6,3.2 5:1,3.2 6:0,2.2 7:0,1 8:4.6,3.4", "figure": true}
 ```
 
 <details>
@@ -1340,7 +1313,11 @@ Whether there is a negative cycle reachable from s. After V − 1 passes every s
 
 </details>
 
-**HW 8 problem 6: Run Dijkstra's algorithm on this weighted directed graph, starting at vertex A.** Edges: A→B 2, A→C 7, A→E 12, B→D 2, C→B 3, C→D 1, C→E 2, D→F 2, E→A 4, E→G 7, F→G 2, G→D 1.
+**HW 8 problem 6: Run Dijkstra's algorithm on this weighted directed graph, starting at vertex A.**
+
+```viz shortest-path
+{"edges": "0->1:2, 0->2:7, 0->4:12, 1->3:2, 2->1:3, 2->3:1, 2->4:2, 3->5:2, 4->0:4, 4->6:7, 5->6:2, 6->3:1", "names": "A B C D E F G", "layout": "0:0,1 1:1,0 2:1.6,1.2 3:3,1.2 4:1.6,2.3 5:3,2.3 6:2.3,3.2", "figure": true}
+```
 
 <details>
 <summary>Solution</summary>
@@ -1694,6 +1671,10 @@ Home slots: 22 → 9, 9 → 9, 35 → 9, 14 → 1, 48 → 9, 3 → 3, 61 → 9, 
 
 graph.txt (V = 6, E = 8, one directed edge per line): 0 1, 0 2, 1 3, 2 3, 3 4, 4 1, 4 5, 5 2. **(a)** Adjacency lists built with `addEdge` at the head. **(b)** DFS from 0: marked and edgeTo. **(c)** BFS from 0: edgeTo and distTo. **(d)** Is the digraph strongly connected? Its strong components?
 
+```viz graph-search
+{"edges": "0->1, 0->2, 1->3, 2->3, 3->4, 4->1, 4->5, 5->2", "directed": true, "layout": "0:0,1 1:1,0 2:1,2 3:2,1 4:3,0 5:3,2", "figure": true}
+```
+
 <details>
 <summary>Solution</summary>
 
@@ -1723,7 +1704,11 @@ graph.txt (V = 6, E = 8, one directed edge per line): 0 1, 0 2, 1 3, 2 3, 3 4, 4
 
 ### 15.3 M3. Shortest paths with a negative edge
 
-Edges: 0→1 (2), 0→2 (5), 2→1 (−4), 1→3 (3). **(a)** Run Dijkstra from 0 as written in the slides (deleted vertices are never re-inserted). What does it report for vertex 3? **(b)** Run Bellman-Ford (relax edges in the order listed). **(c)** Explain the difference.
+```viz shortest-path
+{"edges": "0->1:2, 0->2:5, 2->1:-4, 1->3:3", "layout": "0:0,1 1:1.5,0 2:1.5,2 3:3,1", "figure": true}
+```
+
+Edge order (for Bellman-Ford): 0→1 (2), 0→2 (5), 2→1 (−4), 1→3 (3). **(a)** Run Dijkstra from 0 as written in the slides (deleted vertices are never re-inserted). What does it report for vertex 3? **(b)** Run Bellman-Ford (relax edges in the order listed). **(c)** Explain the difference.
 
 <details>
 <summary>Solution</summary>

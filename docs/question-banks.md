@@ -39,11 +39,11 @@ Adding a bank to a new course: write the JSON file (the course needs `src/conten
 
 Every question must stand on its own: questions are shuffled, filtered and shown one at a time, so never write "same as before", "same setup" or "the graph above". Repeat the data (sentences, numbers, HTML, the graph) in each question that needs it.
 
-**Multi-part questions** (a big question with sub-questions (a), (b), …, as on ICS 46 exams): `"type": "group"` with the shared **stem** in `q` (and `code` / `codeLang`, or a Mermaid figure in the text), an optional `ref`, and `parts`. Each part has its own `id` (`a`, `b`, … lowercase letters/digits), `type`, `q`, `options` / `answer` / `why` / `ref` / `code` exactly like a normal question, and may override `topic`. The question's `kind` and `src` apply to every part.
+**Multi-part questions** (a big question with sub-questions (a), (b), …, as on ICS 46 exams): `"type": "group"` with the shared **stem** in `q` (and `code` / `codeLang`, or a figure in the text: a ` ```viz ` block with `"figure": true`), an optional `ref`, and `parts`. Each part has its own `id` (`a`, `b`, … lowercase letters/digits), `type`, `q`, `options` / `answer` / `why` / `ref` / `code` exactly like a normal question, and may override `topic`. The question's `kind` and `src` apply to every part.
 
 ```json
 { "id": "mt-3", "topic": "bst", "kind": "real", "src": ["Midterm '26"], "type": "group",
-  "q": "Consider this BST:\n\n```mermaid\ngraph TD\n  8 --> 3\n  8 --> 10\n```",
+  "q": "Consider this BST:\n\n```viz bst\n{\"keys\": \"8, 3, 10\", \"figure\": true}\n```",
   "parts": [
     { "id": "a", "type": "single", "q": "What is its height?", "options": ["0", "1", "2"], "answer": 1 },
     { "id": "b", "type": "short", "q": "Insert 5 and give the in-order traversal.", "answer": { "model": "3 5 8 10", "keywords": [] } }
@@ -78,7 +78,7 @@ Every question must stand on its own: questions are shuffled, filtered and shown
 | `why` | The explanation shown after answering (Markdown, optional) |
 | `ref` | Overrides the topic's notes link for this question (optional) |
 
-Every text field (`q`, `options`, rows, `model`, `why`) is Markdown, rendered at build time with the note renderer (inline code, `$…$` math, links, tables, code fences, ` ```mermaid ` figures and ` ```viz ` demos — validated at build time like a note's, and played in the page's UI language; a demo that steps through the solution gives the answer away, so in a question use one that only draws the figure, e.g. `binary-tree` with `*` for unlabeled nodes or `llrb` with `tree` and no `ops`), either one string or `{ "en-US": …, "zh-CN": … }`. A one-paragraph option or row renders inline. Since it is Markdown: escape a literal `<`, `_`, `*` or a `#` at line start (`&lt;`, `\_`, `\*`, `\#`), and end a line with two spaces to keep a line break.
+Every text field (`q`, `options`, rows, `model`, `why`) is Markdown, rendered at build time with the note renderer (inline code, `$…$` math, links, tables, code fences, ` ```mermaid ` figures and ` ```viz ` demos — validated at build time like a note's, and played in the page's UI language; a demo that steps through the solution gives the answer away, so in a question draw only the figure: add `"figure": true` (first frame's picture only, e.g. `binary-tree` with `*` for unlabeled nodes, `llrb` with `tree`, `bst` with `keys`, `graph-search` / `shortest-path` with `edges`); never describe a given structure as a child table or an edge list in prose), either one string or `{ "en-US": …, "zh-CN": … }`. A one-paragraph option or row renders inline. Since it is Markdown: escape a literal `<`, `_`, `*` or a `#` at line start (`&lt;`, `\_`, `\*`, `\#`), and end a line with two spaces to keep a line break.
 
 The build fails on a broken bank: unknown topic, duplicate id, an answer index out of range, a `short` question with options, or a `ref` to a note that doesn't exist.
 

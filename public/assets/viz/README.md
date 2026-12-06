@@ -109,6 +109,7 @@ colour variables, so light and dark themes both work.
 | `title` | none | Caption above the demo |
 | `interactive` | `false` | Input bar (edit the data, Random) under the demo |
 | `start` | `1` | 1-based step to open on |
+| `figure` | `false` | Question figure: only the first frame's picture (the given structure), with no toolbar, step note, code, variables, legend, switch or input bar. `render(stage, frame, config)` gets the config, so a component whose stage also shows working state (tables, lists) leaves it out when `config.figure` is set (as `graph-search` and `shortest-path` do). Use it to draw what a problem gives; the solution goes in a normal demo inside the answer fold. |
 
 Unknown params, wrong types or out-of-range values show a red error box on the
 page (and fail the notes skill's `check_md.py`), never a half-working demo.

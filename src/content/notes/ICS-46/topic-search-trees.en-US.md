@@ -137,7 +137,7 @@ Example on the S-E-X-A-R-C-H-M tree: **search for R**: R < S, go left; R > E, go
 Search for the keys 4 and 9 in this BST (the same tree is used by the insertion and deletion practice below):
 
 ```viz binary-tree
-{"title": "The practice BST", "tree": "8, 3, 10, 1, 6, -, 14, -, -, 4, 7, -, -, 13"}
+{"title": "The practice BST", "tree": "8, 3, 10, 1, 6, -, 14, -, -, 4, 7, -, -, 13", "figure": true}
 ```
 
 > Hint: count the compares.
@@ -190,7 +190,11 @@ Example, **inserting L** into the S-E-X-A-R-C-H-M tree: L < S → left to E; L >
 
 #### Inserting into a BST
 
-How do we add to a BST while keeping symmetric ordering? Add the key-value pairs (4,3) and (9,2) to the practice BST from [section 2.2](#22-practice). (Nodes are shown with only keys.)
+How do we add to a BST while keeping symmetric ordering? Add the key-value pairs (4,3) and (9,2) to the practice BST (nodes are shown with only keys):
+
+```viz bst
+{"keys": "8, 3, 10, 1, 6, 14, 4, 7, 13", "figure": true}
+```
 
 > Hint: one of these keys is already in the tree.
 
@@ -296,7 +300,11 @@ The code follows the style of `put`:
 
 #### Removing from a BST
 
-How do we remove a key-value pair while keeping symmetric ordering? Remove each node from the original practice BST ([section 2.2](#22-practice)), each one separately:
+How do we remove a key-value pair while keeping symmetric ordering? Remove each node from the practice BST, each one separately (always from the original tree):
+
+```viz bst
+{"keys": "8, 3, 10, 1, 6, 14, 4, 7, 13", "figure": true}
+```
 
 - remove 1
 - remove 14
@@ -323,7 +331,11 @@ The trap is **remove 3**: its successor is not its right child 6 but the left-mo
 
 #### Hibbard deletion of the root
 
-Delete the node 21 following Hibbard's deletion, in the tree 21 / 10, 79 / 73, 95 / 70, 74 (73's children) / 71 (70's right child).
+Delete the node 21 following Hibbard's deletion, in this tree:
+
+```viz bst
+{"keys": "21, 10, 79, 73, 95, 70, 74, 71", "figure": true}
+```
 
 <details>
 <summary>Solution</summary>
@@ -722,12 +734,23 @@ Summary of dictionary operations:
 
 #### Which trees are legal LLRBs?
 
-Which of the following are legal LLRB trees? Convert the legal LLRBs to 2-3 trees. (Red links marked "red".)
+Which of the following are legal LLRB trees? Convert the legal LLRBs to 2-3 trees. (Red links are drawn red.)
 
-- **(i)** C; C's left A (red), C's right Y; Y's left H; H's left D (red).
-- **(ii)** E; E's left D (red), E's right H; D's children C and F; C's left A (red); H's children G and Z.
-- **(iii)** E; children B and Y; B's children A and D; Y's children H and Z (all black).
-- **(iv)** H; children C and Y; C's left A (red); Y's left T (red).
+```viz llrb
+{"title": "(i)", "tree": "C, *A, Y, -, -, H, -, -, -, -, -, *D", "figure": true}
+```
+
+```viz llrb
+{"title": "(ii)", "tree": "E, *D, H, C, F, G, Z, *A", "figure": true}
+```
+
+```viz llrb
+{"title": "(iii)", "tree": "E, B, Y, A, D, H, Z", "figure": true}
+```
+
+```viz llrb
+{"title": "(iv)", "tree": "H, C, Y, *A, -, *T", "figure": true}
+```
 
 <details>
 <summary>Solution</summary>

@@ -163,7 +163,11 @@ Another example, on the max-heap `– 100 19 36 17 3 25 1 2 7`: inserting 47 lan
 
 #### Heap insertion
 
-Insert 47 into the max-heap `– 100 19 36 17 3 25 1 2 7`.
+Insert 47 into this max-heap:
+
+```viz binary-heap
+{"heap": "100, 19, 36, 17, 3, 25, 1, 2, 7", "figure": true}
+```
 
 - **Task 1:** Show each step of the insert.
 - **Task 2:** Show the array representation of the resulting binary heap.
@@ -263,7 +267,11 @@ All of these start from the max-heap `– 100 19 36 17 3 25 1 2 7` ([section 3](
 
 #### Heap sink
 
-Sink 7 to its appropriate place in this array, in which only the key 7 at index 2 violates heap order: `– 19 7 36 17 3 25 1 2`.
+Sink 7 to its appropriate place; only the key 7 at index 2 violates heap order:
+
+```viz binary-heap
+{"heap": "19, 7, 36, 17, 3, 25, 1, 2", "figure": true}
+```
 
 - **Task 1:** Show each step of the sink.
 - **Task 2:** Show the array representation of the resulting binary heap.
@@ -286,7 +294,11 @@ Sink 7 to its appropriate place in this array, in which only the key 7 at index 
 
 #### Delete the maximum
 
-Starting from the max-heap above:
+Starting from this max-heap:
+
+```viz binary-heap
+{"heap": "100, 19, 36, 17, 3, 25, 1, 2, 7", "figure": true}
+```
 
 - **Part 1:** call delete max once and show the state of the heap.
 - **Part 2:** what is the worst-case time complexity of delete max?

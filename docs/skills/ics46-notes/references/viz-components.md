@@ -41,6 +41,7 @@ Common params on every component:
 | `title` | string | none | Caption above the demo, e.g. `"Slides 27–35"`. |
 | `interactive` | bool | `false` | Input bar (edit the ops/expression, Random) so readers try their own. |
 | `start` | int ≥ 1 | `1` | Step to open on — land on the moment the text discusses. |
+| `figure` | bool | `false` | Question figure: only the first frame's picture (the given structure), no toolbar, step note, code, variables, legend, switch or input bar. See "Question figures" below. |
 
 Unknown params are errors, not ignored — don't invent options. Most
 components also take `code`: `"cpp"` (default, shows the code panel) or
@@ -226,23 +227,24 @@ Params: `tree` (required, heap positions), `order` (`pre` | `in` | `post` |
 
 Array-backed heap shown as tree and array: `insert(x)`, `swim(k)`, `sink(k)`,
 `delMax()` / `delMin()`, `heapify()`, `sortdown()`, `heapsort()` (the last two
-must be the last op). Params: `heap` (level order, ≤ 15), `ops` (required,
-`;`-separated, ≤ 16), `order` (`max` | `min`), `code`.
+must be the last op). Params: `heap` (level order, ≤ 15), `ops`
+(`;`-separated, ≤ 16; empty = just show the heap), `order` (`max` | `min`),
+`code`.
 Example: `{"heap": "100, 19, 36, 17, 3, 25, 1, 2, 7", "ops": "insert(47)"}`.
 
 ### `bst` (Lec 12)
 
 `get(k)` hit / miss, `put(k)` / `put(k, v)`, `remove(k)` by Hibbard deletion.
 Params: `keys` (starting tree, put in this order, `k:v` gives a value),
-`ops` (required, ≤ 10), `code`.
+`ops` (≤ 10; empty = just show the tree), `code`.
 
 ### `two-three-tree` (Lec 14)
 
 2-3 search tree, one circle per key with a glue bar joining a node's keys:
 `get(k)` (left / middle / right interval) and `insert(k)` into a 2-node, into
 a 3-node (temporary 4-node, split, middle key up, repeat), root split. Params:
-`keys` (starting insertion order), `ops` (required: `insert(k)` / `put(k)`,
-`get(k)`, ≤ 16). No code panel. To reproduce a slide's tree, search for an
+`keys` (starting insertion order), `ops` (`insert(k)` / `put(k)`,
+`get(k)`, ≤ 16; empty = just show the tree). No code panel. To reproduce a slide's tree, search for an
 insertion order that builds it (the Lec 14 anatomy tree is
 `"R, C, X, E, S, P, M, L, A, H, J"`).
 
@@ -354,6 +356,40 @@ none), `detail` (`edge` default | `pass`: Bellman-Ford one step per pass),
 - Before putting a demo in, simulate it: run the component's `steps` under
   node (or `<kit>/scripts/viz_preview.py`) and check the final state matches the
   slide (sizes, return values, results).
+
+## Question figures
+
+A problem that gives a structure (on the slide it's a drawing) shows it with
+a one-frame figure in the question, outside the answer fold:
+
+````markdown
+```viz binary-tree
+{"tree": "8, 5, 4, 9, 7, -, 11, -, -, 1, 12, -, -, 3, -, -, -, -, -, -, -, 2", "figure": true}
+```
+````
+
+`"figure": true` draws only the first frame's picture: no toolbar, step
+note, code, variables, legend, switch or input bar, and for `graph-search` /
+`shortest-path` only the graph (no table, lists or marks). Which component:
+
+| Given | Component and params |
+| --- | --- |
+| binary tree (any shape) | `binary-tree` `tree` (heap positions); one figure per tree, labelled with `title` (`"(a)"`): a figure shows only the first frame, i.e. the first tree of a multi-tree list |
+| LLRB / red-black tree | `llrb` `tree` (`*key` = red link, `?key` = colour hidden) |
+| BST | `bst` `keys` (an insertion order that builds the slide's shape) or `binary-tree` `tree` |
+| heap (tree + array) | `binary-heap` `heap` (level order; `order: "min"` for a min-heap) |
+| 2-3 tree | `two-three-tree` `keys` (an insertion order that builds it) |
+| graph / digraph | `graph-search` `edges` (`directed` for a digraph) + `layout` copying the slide's positions |
+| weighted graph | `shortest-path` `edges` with weights, `names`, `layout` |
+
+Rules: the figure replaces any child table, edge list in prose or "X's left
+child is Y" description (the JSON keeps the data for md-editor / Ask AI),
+except an edge list whose order the task needs (Bellman-Ford relaxation
+order, graph.txt / addEdge insertion order), which stays next to the figure;
+repeat the figure in every problem that uses it instead of "the tree above";
+when drawing the structure *is* the task, keep the input as given and draw
+it only in the answer. Check the drawn shape against the slide before
+inserting (`scripts/viz_preview.py`).
 
 ## Adding a component
 

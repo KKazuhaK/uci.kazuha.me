@@ -509,12 +509,23 @@ Back to [§4](#4-2-3-tree-insertion).
 
 ### 16.2 Activity 1: Legal LLRBs (11/17 deck, slide 8)
 
-Which of the following are legal LLRB trees? Convert the legal LLRBs to 2-3 trees. (Red links marked "red".)
+Which of the following are legal LLRB trees? Convert the legal LLRBs to 2-3 trees. (Red links are drawn red.)
 
-- **(i)** C; C's left A (red), C's right Y; Y's left H; H's left D (red).
-- **(ii)** E; E's left D (red), E's right H; D's children C and F; C's left A (red); H's children G and Z.
-- **(iii)** E; children B and Y; B's children A and D; Y's children H and Z (all black).
-- **(iv)** H; children C and Y; C's left A (red); Y's left T (red).
+```viz llrb
+{"title": "(i)", "tree": "C, *A, Y, -, -, H, -, -, -, -, -, *D", "figure": true}
+```
+
+```viz llrb
+{"title": "(ii)", "tree": "E, *D, H, C, F, G, Z, *A", "figure": true}
+```
+
+```viz llrb
+{"title": "(iii)", "tree": "E, B, Y, A, D, H, Z", "figure": true}
+```
+
+```viz llrb
+{"title": "(iv)", "tree": "H, C, Y, *A, -, *T", "figure": true}
+```
 
 <details>
 <summary>Solution</summary>

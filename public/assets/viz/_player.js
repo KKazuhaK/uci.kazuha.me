@@ -318,18 +318,21 @@ export function mount(wrapper, mod, rawConfig, source, lang) {
 	const configOf = function(raw) { const c = withDefaults(mod.meta.params, raw); c._lang = lang; return c; };
 
 	let config = configOf(rawConfig);
+	// A question figure (figure: true) is the first frame's picture and nothing else.
+	const figure = config.figure === true;
 	let frames = mod.steps(config);
+	if (figure) frames = frames.slice(0, 1);
 	let idx = Math.min(config.start, frames.length) - 1;
 	let shown = -1; // last rendered step, to animate swaps only when stepping forward
 	let timer = null;
 	let speed = 3;
 	let lastAt = 0; // when the last step was drawn, for motionFor()
 	const groupLabel = pick(mod.meta.groupLabel, lang) || ui.group;
-	const legend = typeof mod.legend === "function" ? mod.legend(config) : mod.legend;
-	const codeSrc = typeof mod.code === "function" ? mod.code(config) : mod.code;
+	const legend = figure ? null : typeof mod.legend === "function" ? mod.legend(config) : mod.legend;
+	const codeSrc = figure ? null : typeof mod.code === "function" ? mod.code(config) : mod.code;
 	const codeLines = (config.code && config.code !== "none" && codeSrc && codeSrc[config.code]) || null;
 
-	wrapper.className = "viz-block";
+	wrapper.className = "viz-block" + (figure ? " is-figure" : "");
 	wrapper.tabIndex = 0;
 	wrapper.setAttribute("role", "group");
 	wrapper.setAttribute("aria-label", (config.title || mod.meta.name) + " — " + ui.demo);
@@ -337,10 +340,10 @@ export function mount(wrapper, mod, rawConfig, source, lang) {
 	// Components whose stage is tall (web-demo) keep the step note next to the controls.
 	const msgTop = mod.meta.msgPosition === "top";
 	const hasGroups = frames.some(function(f) { return f.group !== undefined; });
-	const hasVars = frames.some(function(f) { return f.vars && f.vars.length; });
+	const hasVars = !figure && frames.some(function(f) { return f.vars && f.vars.length; });
 	// Optional one-click switch between values of one param (e.g. traversal order):
 	// meta.switch = { key, label, options: [{ value, label }] }.
-	const sw = mod.meta.switch && mod.meta.switch.options && mod.meta.switch.options.length ? mod.meta.switch : null;
+	const sw = !figure && mod.meta.switch && mod.meta.switch.options && mod.meta.switch.options.length ? mod.meta.switch : null;
 	// The raw config as last run, so Run / Random / switch all build on each other.
 	let raw = Object.assign({}, rawConfig);
 
@@ -363,12 +366,12 @@ export function mount(wrapper, mod, rawConfig, source, lang) {
 				return '<button type="button" class="viz-seg-opt" data-act="switch" data-val="' + escapeHtml(o.value) + '" aria-pressed="false">' + escapeHtml(pick(o.label, lang)) + "</button>";
 			}).join("") + "</span></div>" : "") +
 		'<div class="viz-body' + (codeLines ? " has-code" : "") + '"><div class="viz-main">' +
-		(msgTop ? '<div class="viz-msg is-top" aria-live="polite"></div>' : "") +
+		(msgTop && !figure ? '<div class="viz-msg is-top" aria-live="polite"></div>' : "") +
 		'<div class="viz-stage"></div>' +
 		(legend && legend.length ? '<div class="viz-legend">' + legend.map(function(l) {
 			return '<span><i class="vz-swatch ' + l.cls + '"></i>' + escapeHtml(pick(l.label, lang)) + "</span>";
 		}).join("") + "</div>" : "") +
-		(msgTop ? "" : '<div class="viz-msg" aria-live="polite"></div>') +
+		(msgTop || figure ? "" : '<div class="viz-msg" aria-live="polite"></div>') +
 		"</div>" +
 		(codeLines || hasVars ? '<div class="viz-panels' + (codeLines && hasVars ? "" : " is-single") + '">' +
 			(codeLines ? '<div class="viz-code">' + codeLines.map(function(line, k) {
@@ -377,7 +380,7 @@ export function mount(wrapper, mod, rawConfig, source, lang) {
 			(hasVars ? '<div class="viz-vars"></div>' : "") +
 		"</div>" : "") +
 		"</div>" +
-		(config.interactive && mod.input ?
+		(config.interactive && !figure && mod.input ?
 			'<div class="viz-input">' +
 				"<label>" + escapeHtml(pick(mod.input.label, lang)) + "</label>" +
 				'<input type="text" spellcheck="false" autocomplete="off" aria-label="' + escapeHtml(pick(mod.input.label, lang)) + '">' +
@@ -431,7 +434,7 @@ export function mount(wrapper, mod, rawConfig, source, lang) {
 		if (idx === shown + 1) animateSwap(stage, frame.swap, motion);
 		else animateSwap(stage, null, 0);
 		shown = idx;
-		msgEl.innerHTML = formatMessage(frame.msg || "");
+		if (msgEl) msgEl.innerHTML = formatMessage(frame.msg || "");
 		stepEl.textContent = ui.step(idx + 1, frames.length);
 		let firstActive = null;
 		lineEls.forEach(function(el, k) {

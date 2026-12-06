@@ -13,7 +13,7 @@ export const meta = {
 	groupLabel: { en: "operation", zh: "操作" },
 	params: {
 		heap: { type: "string", default: "", desc: "Starting keys pq[1..n] in level order, comma-separated (ints or 1–3 char words; at most 15). Need not be heap-ordered when the first op is swim/sink." },
-		ops: { type: "string", required: true, desc: "Operations separated by ';': insert(x), swim(k), sink(k), delMax(). delMin() on a min-heap. heapify() = bottom-up construction (for k = n/2 down to 1: sink(k)). sortdown() (heap sort's second phase) keeps each removed max in the array, sorted. heapsort() = heapify + sortdown as one function. sortdown() and heapsort() must be the last op. At most 16." },
+		ops: { type: "string", default: "", desc: "Operations separated by ';': insert(x), swim(k), sink(k), delMax(). delMin() on a min-heap. heapify() = bottom-up construction (for k = n/2 down to 1: sink(k)). sortdown() (heap sort's second phase) keeps each removed max in the array, sorted. heapsort() = heapify + sortdown as one function. sortdown() and heapsort() must be the last op. At most 16. Empty = just show the starting heap (e.g. a question figure with figure: true)." },
 		order: { type: "enum", values: ["max", "min"], default: "max", desc: "Max-heap (parent ≥ children) or min-heap (parent ≤ children; less() is flipped, use delMin())." },
 		code: { type: "enum", values: ["cpp", "none"], default: "cpp", desc: "Code shown beside the demo, with the running line highlighted." }
 	},
@@ -35,7 +35,7 @@ function parseHeap(text) {
 
 function parseOps(text) {
 	const parts = String(text).split(";").map(function(s) { return s.trim(); }).filter(Boolean);
-	if (parts.length === 0) return { error: "\"ops\" is empty" };
+	if (parts.length === 0) return { ops: [] };
 	if (parts.length > 16) return { error: "\"ops\" has " + parts.length + " operations; at most 16" };
 	const ops = [];
 	for (const p of parts) {
@@ -58,8 +58,9 @@ export function validate(config) {
 	if (errors.length) return errors;
 	const h = parseHeap(config.heap || "");
 	if (h.error) return [h.error];
-	const o = parseOps(config.ops);
+	const o = parseOps(config.ops || "");
 	if (o.error) return [o.error];
+	if (!h.items.length && !o.ops.length) return ["\"ops\" is empty and there is no starting heap (\"heap\")"];
 	const all = h.items.concat(o.ops.filter(function(x) { return x.op === "insert"; }).map(function(x) { return x.x; }));
 	if (all.length && !numeric(all) && all.some(function(s) { return /^-?\d+$/.test(s); })) {
 		return ["\"heap\"/\"ops\": mix of numbers and words; use one kind so keys compare sensibly"];
@@ -202,7 +203,7 @@ export function steps(config) {
 	const T = tr(config);
 	const isMin = config.order === "min";
 	const raw = parseHeap(config.heap || "").items;
-	const ops = parseOps(config.ops).ops;
+	const ops = parseOps(config.ops || "").ops;
 	const allKeys = raw.concat(ops.filter(function(x) { return x.op === "insert"; }).map(function(x) { return x.x; }));
 	const num = numeric(allKeys);
 	const val = function(s) { return num ? Number(s) : s; };
@@ -402,14 +403,14 @@ export function steps(config) {
 
 	const map = lineMap(config);
 	frames.forEach(function(f) { f.lines = f.lines.map(function(l) { return map[l]; }).filter(Boolean); });
-	const lastOp = ops[ops.length - 1].op;
+	const lastOp = ops.length ? ops[ops.length - 1].op : null;
 	if (lastOp === "heapsort") {
 		push({ k: 1, settled: 1, group: ops.length, msg: T("Done. Sorted in place: " + pq.slice(1).join(" ") + ". " + compares + " compares, " + exchanges + " exchanges. Phase 1 is O(n), phase 2 is O(n log n), so heap sort is O(n log n), with no extra array.", "完成。原地排序的结果：" + pq.slice(1).join(" ") + "。共 " + compares + " 次比较、" + exchanges + " 次交换。第一阶段 O(n)，第二阶段 O(n log n)，所以堆排序是 O(n log n)，且不需要额外数组。") });
 	} else if (lastOp === "sortdown") {
 		push({ k: 1, settled: 1, group: ops.length, msg: T("Done. Sorted in place: " + pq.slice(1).join(" ") + ". n − 1 exchanges and sinks, each O(log n): O(n log n) overall.", "完成。原地排序的结果：" + pq.slice(1).join(" ") + "。n − 1 次交换和下沉，每次 O(log n)：总共 O(n log n)。") });
 	} else if (lastOp === "heapify" && ops.every(function(x) { return x.op === "heapify"; })) {
 		push({ group: ops.length, msg: T("Done. Heap: " + pq.slice(1, n + 1).join(" ") + ". " + compares + " compares, " + exchanges + " exchanges: bottom-up construction is O(n), because most nodes are near the bottom and sink only a little.", "完成。堆：" + pq.slice(1, n + 1).join(" ") + "。共 " + compares + " 次比较、" + exchanges + " 次交换：自底向上建堆是 O(n)，因为大多数节点靠近底部，只下沉一小段。") });
-	} else {
+	} else if (ops.length) {
 		push({ group: ops.length, msg: T("Done. Heap: " + (n ? pq.slice(1, n + 1).join(" ") : "(empty)") + ". Each swim/sink walks one root-to-leaf path: O(log n).", "完成。堆：" + (n ? pq.slice(1, n + 1).join(" ") : "（空）") + "。每次上浮 / 下沉只走一条从根到叶子的路径：O(log n)。") });
 	}
 	// One drawing size for the whole demo, so the page doesn't jump between steps.

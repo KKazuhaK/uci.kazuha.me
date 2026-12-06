@@ -174,7 +174,7 @@
     "Quiz 5 '26 (Ver B)"
    ],
    "type": "group",
-   "q": "Consider this unlabeled binary tree:\n\n```viz binary-tree\n{\"title\": \"The tree to label\", \"tree\": \"*, *, *, *, *, -, *, -, -, *\"}\n```",
+   "q": "Consider this unlabeled binary tree:\n\n```viz binary-tree\n{\"title\": \"The tree to label\", \"tree\": \"*, *, *, *, *, -, *, -, -, *\", \"figure\": true}\n```",
    "parts": [
     {
      "id": "a",
@@ -209,7 +209,7 @@
     {
      "id": "b",
      "type": "short",
-     "q": "Now label each edge R or B (red or black) to make the tree from part (a) — root 23; 8 (children 2, 21), 19 under 21 on the left; 41 with left child 33 — a legal left-leaning red-black tree.",
+     "q": "Now label each edge R or B (red or black) to make the BST from part (a) a legal left-leaning red-black tree:\n\n```viz bst\n{\"keys\": \"23, 8, 41, 2, 21, 33, 19\", \"figure\": true}\n```",
      "answer": {
       "model": "23–8 **R**, 23–41 B, 8–2 B, 8–21 B, 21–19 **R**, 41–33 **R**. Right links must be black, and every root-to-null path then has exactly one black link.",
       "keywords": [
@@ -1150,7 +1150,7 @@
     "HW 8"
    ],
    "type": "short",
-   "q": "An undirected graph with 12 vertices (0–11) has the edges 8-4, 2-3, 1-11, 0-6, 3-6, 10-3, 7-11, 7-8, 11-8, 2-0, 6-2, 5-2, 5-10, 5-0, 8-1, 4-1. Run DFS and BFS from vertex 0, iterating through neighbors in increasing order. Give each visit order and edgeTo.",
+   "q": "An undirected graph with 12 vertices (0–11):\n\n```viz graph-search\n{\"edges\": \"8-4, 2-3, 1-11, 0-6, 3-6, 10-3, 7-11, 7-8, 11-8, 2-0, 6-2, 5-2, 5-10, 5-0, 8-1, 4-1\", \"layout\": \"0:0,1 2:1,0 3:2,0 6:1,2 5:0,3 10:2,3 9:3,1.5 1:4,0 4:5,0 8:5,1.5 11:4,3 7:5,3\", \"figure\": true}\n```\n\nRun DFS and BFS from vertex 0, iterating through neighbors in increasing order. Give each visit order and edgeTo.",
    "answer": {
     "model": "Lists from 0's component: 0: 2 5 6 · 2: 0 3 5 6 · 3: 2 6 10 · 5: 0 2 10 · 6: 0 2 3 · 10: 3 5. Only {0, 2, 3, 5, 6, 10} is reachable.\n\n**DFS**: 0, 2, 3, 6, 10, 5; edgeTo 2 ← 0, 3 ← 2, 6 ← 3, 10 ← 3, 5 ← 10.\n\n**BFS**: 0, 2, 5, 6, 3, 10; edgeTo 2, 5, 6 ← 0; 3 ← 2; 10 ← 5; distTo 2, 5, 6 = 1; 3, 10 = 2.",
     "keywords": [
@@ -1179,7 +1179,7 @@
     "HW 8"
    ],
    "type": "short",
-   "q": "Run DFS and BFS from vertex 0 on the digraph with edges 0→1, 1→3, 2→1, 3→2, 3→4, 4→5, 5→7, 7→6, 6→4 (neighbors in increasing order). Give the visit orders, and BFS's distTo.",
+   "q": "Run DFS and BFS from vertex 0 on this digraph (neighbors in increasing order). Give the visit orders, and BFS's distTo.\n\n```viz graph-search\n{\"edges\": \"0->1, 1->3, 2->1, 3->2, 3->4, 4->5, 5->7, 7->6, 6->4\", \"directed\": true, \"layout\": \"0:0,1 1:1,1 2:1.5,0 3:2,1 4:3,1 5:4,0 7:5,1 6:4,2\", \"figure\": true}\n```",
    "answer": {
     "model": "**DFS**: 0, 1, 3, 2, 4, 5, 7, 6 (edgeTo 1←0, 3←1, 2←3, 4←3, 5←4, 7←5, 6←7). **BFS**: 0, 1, 3, 2, 4, 5, 7, 6; distTo for 0–7: 0, 1, 3, 2, 3, 4, 6, 5.",
     "keywords": [
@@ -1205,7 +1205,7 @@
     "HW 8"
    ],
    "type": "short",
-   "q": "Run Dijkstra's algorithm on this weighted digraph starting at vertex A. Give distTo[] and edgeTo[] (cross out values that are replaced).\n\n```mermaid\ngraph LR\n  A -->|2| B\n  A -->|7| C\n  A -->|12| E\n  B -->|2| D\n  C -->|3| B\n  C -->|1| D\n  C -->|2| E\n  D -->|2| F\n  E -->|4| A\n  E -->|7| G\n  F -->|2| G\n  G -->|1| D\n```\n\nEdges: A→B 2, A→C 7, A→E 12, B→D 2, C→B 3, C→D 1, C→E 2, D→F 2, E→A 4, E→G 7, F→G 2, G→D 1.",
+   "q": "Run Dijkstra's algorithm on this weighted digraph starting at vertex A. Give distTo[] and edgeTo[] (cross out values that are replaced).\n\n```viz shortest-path\n{\"edges\": \"0->1:2, 0->2:7, 0->4:12, 1->3:2, 2->1:3, 2->3:1, 2->4:2, 3->5:2, 4->0:4, 4->6:7, 5->6:2, 6->3:1\", \"names\": \"A B C D E F G\", \"layout\": \"0:0,1 1:1,0 2:1.6,1.2 3:3,1.2 4:1.6,2.3 5:3,2.3 6:2.3,3.2\", \"figure\": true}\n```",
    "answer": {
     "model": "Delete order: A 0, B 2, D 4, F 6, C 7, G 8, E 9.\n\n| v | distTo | edgeTo |\n|---|---|---|\n| A | 0 | – |\n| B | 2 | A→B |\n| C | 7 | A→C |\n| D | 4 | B→D |\n| E | ~~12~~ 9 | ~~A→E~~ C→E |\n| F | 6 | D→F |\n| G | 8 | F→G |",
     "keywords": [
@@ -1729,7 +1729,7 @@
     "Sample final '26"
    ],
    "type": "group",
-   "q": "An edge-weighted digraph with adjacency lists 0: 0→1 (1), 0→2 (7) · 1: 1→5 (15), 1→3 (9), 1→4 (3) · 2: 2→4 (4) · 3: 3→5 (5), 3→4 (10) · 4: 4→5 (3).\n\n```mermaid\ngraph LR\n  0 -->|1| 1\n  0 -->|7| 2\n  1 -->|15| 5\n  1 -->|9| 3\n  1 -->|3| 4\n  3 -->|5| 5\n  3 -->|10| 4\n  4 -->|3| 5\n  2 -->|4| 4\n```",
+   "q": "An edge-weighted digraph with adjacency lists 0: 0→1 (1), 0→2 (7) · 1: 1→5 (15), 1→3 (9), 1→4 (3) · 2: 2→4 (4) · 3: 3→5 (5), 3→4 (10) · 4: 4→5 (3).\n\n```viz shortest-path\n{\"edges\": \"0->1:1, 0->2:7, 1->5:15, 1->3:9, 1->4:3, 2->4:4, 3->5:5, 3->4:10, 4->5:3\", \"layout\": \"0:1,1 1:2.5,0 5:5,0 3:3.5,1 2:0,2.5 4:3.5,2.5\", \"figure\": true}\n```",
    "parts": [
     {
      "id": "a",
@@ -2267,7 +2267,7 @@
     "Lecture 17 activity"
    ],
    "type": "group",
-   "q": "Run a search starting at vertex 0 on this undirected graph:\n\n```mermaid\ngraph LR\n  0 --- 4\n  0 --- 2\n  0 --- 5\n  4 --- 2\n  4 --- 1\n  4 --- 5\n  1 --- 5\n  2 --- 3\n```\n\nUndirected edges: 0-2, 0-4, 0-5, 1-4, 1-5, 2-3, 2-4, 4-5. `adj` returns neighbors in increasing order.",
+   "q": "Run a search starting at vertex 0 on this undirected graph (`adj` returns neighbors in increasing order):\n\n```viz graph-search\n{\"edges\": \"0-2, 0-4, 0-5, 1-4, 1-5, 2-3, 2-4, 4-5\", \"layout\": \"0:3,0 3:5,0.3 4:1.5,1 2:4,2.3 1:0,3.2 5:2.4,3.3\", \"figure\": true}\n```",
    "parts": [
     {
      "id": "a",
@@ -2410,7 +2410,7 @@
     "Lecture 18 activity"
    ],
    "type": "short",
-   "q": "Run Dijkstra's algorithm on this graph with 0 as the starting vertex. Fill in distTo[] and edgeTo[].\n\n```mermaid\ngraph LR\n  0 -->|8| 1\n  0 -->|5| 3\n  0 -->|2| 2\n  1 -->|13| 5\n  3 -->|2| 1\n  3 -->|6| 5\n  2 -->|2| 3\n  2 -->|5| 4\n  3 -->|1| 4\n  3 -->|3| 6\n  4 -->|1| 6\n  5 -->|3| 7\n  5 -->|2| 6\n  6 -->|6| 7\n```\n\nEdges: 0→1 8, 0→2 2, 0→3 5, 1→5 13, 2→3 2, 2→4 5, 3→1 2, 3→4 1, 3→5 6, 3→6 3, 4→6 1, 5→6 2, 5→7 3, 6→7 6.",
+   "q": "Run Dijkstra's algorithm on this graph with 0 as the starting vertex. Fill in distTo[] and edgeTo[].\n\n```viz shortest-path\n{\"edges\": \"0->1:8, 0->3:5, 0->2:2, 1->5:13, 3->1:2, 3->5:6, 2->3:2, 2->4:5, 3->4:1, 3->6:3, 4->6:1, 5->7:3, 5->6:2, 6->7:6\", \"layout\": \"0:0,1.2 1:1.5,0 3:2.5,1.2 2:1.5,2.4 5:3.6,0 4:3.6,2.4 7:5,0.6 6:5,1.8\", \"figure\": true}\n```",
    "answer": {
     "model": "| v | distTo | edgeTo |\n|---|---|---|\n| 0 | 0 | – |\n| 1 | ~~8~~ 6 | 3→1 |\n| 2 | 2 | 0→2 |\n| 3 | ~~5~~ 4 | 2→3 |\n| 4 | ~~7~~ 5 | 3→4 |\n| 5 | 10 | 3→5 |\n| 6 | ~~7~~ 6 | 4→6 |\n| 7 | 12 | 6→7 |",
     "keywords": [
@@ -2749,7 +2749,7 @@
     "Predicted"
    ],
    "type": "group",
-   "q": "A digraph with edges 0→1 (2), 0→2 (5), 2→1 (−4), 1→3 (3).",
+   "q": "A digraph (edge order for Bellman-Ford: 0→1 (2), 0→2 (5), 2→1 (−4), 1→3 (3)):\n\n```viz shortest-path\n{\"edges\": \"0->1:2, 0->2:5, 2->1:-4, 1->3:3\", \"layout\": \"0:0,1 1:1.5,0 2:1.5,2 3:3,1\", \"figure\": true}\n```",
    "parts": [
     {
      "id": "a",
@@ -2845,7 +2845,7 @@
     {
      "id": "b",
      "type": "short",
-     "q": "Draw the equivalent 2-3 tree of the final LLRB (root 40 with red left child 20; 20 has children 10 and 30; 30 has red left child 25; 40's right child 50).",
+     "q": "Draw the equivalent 2-3 tree of the final LLRB:\n\n```viz llrb\n{\"tree\": \"40, *20, 50, 10, 30, -, -, -, -, *25\", \"figure\": true}\n```",
      "answer": {
       "model": "Root **[20 40]** with children **[10]**, **[25 30]**, **[50]**.",
       "keywords": [

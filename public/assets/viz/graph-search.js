@@ -280,6 +280,7 @@ const STYLE = `
 .vz-gs { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; align-items: flex-start; justify-content: center; }
 .vz-gs svg { max-width: 100%; height: auto; }
 .vz-gs .gs-edge { stroke: var(--vz-border); stroke-width: 2; fill: none; }
+.vz-gs.is-fig .gs-edge { stroke: var(--vz-muted); }
 .vz-gs .gs-edge.is-tree { stroke: var(--vz-muted); stroke-width: 3; }
 .vz-gs .gs-edge.is-chk { stroke: var(--vz-min-bd); stroke-width: 4; }
 .vz-gs .gs-edge.is-path { stroke: var(--vz-sorted-fg); stroke-width: 4.5; }
@@ -318,8 +319,11 @@ function esc(x) {
 
 let uid = 0;
 
-export function render(stage, frame) {
+export function render(stage, frame, config) {
 	ensureStyle();
+	// Question figure: the bare graph, nothing marked, no table or lists.
+	const fig = !!(config && config.figure);
+	if (fig) frame = Object.assign({}, frame, { state: [], cur: -1, chk: -1, path: null, edgeTo: frame.edgeTo.map(function() { return -1; }) });
 	const U = 64, r = 15, pad = 24;
 	const xs = [], ys = [];
 	for (let v = 0; v < frame.n; v++) { xs.push(frame.pos[v][0]); ys.push(frame.pos[v][1]); }
@@ -349,7 +353,7 @@ export function render(stage, frame) {
 		const chk = (frame.cur === a && frame.chk === b) || (!frame.directed && frame.cur === b && frame.chk === a);
 		const path = onPath[a + ">" + b];
 		const cls = path ? "is-path" : chk ? "is-chk" : tree ? "is-tree" : "";
-		const mk = frame.directed ? ' marker-end="url(#' + mid + (path ? "-path" : chk ? "-chk" : tree ? "-tree" : "") + ')"' : "";
+		const mk = frame.directed ? ' marker-end="url(#' + mid + (path ? "-path" : chk ? "-chk" : tree || fig ? "-tree" : "") + ')"' : "";
 		svg += '<path class="gs-edge ' + cls + '"' + mk + ' d="M' + sx.toFixed(1) + " " + sy.toFixed(1) + " Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1) + '"/>';
 	});
 	for (let v = 0; v < frame.n; v++) {
@@ -379,5 +383,6 @@ export function render(stage, frame) {
 	}
 	lists += "</div>";
 	const list = '<div class="gs-list">' + esc(frame.ui.list) + ":<br>" + (frame.list.length ? frame.list.map(function(v) { return "<span>" + v + "</span>"; }).join("") : esc(frame.ui.empty)) + "</div>";
+	if (fig) { stage.innerHTML = '<div class="vz-gs is-fig">' + svg + "</div>"; return; }
 	stage.innerHTML = '<div class="vz-gs">' + svg + '<div class="gs-side">' + tab + list + "</div>" + lists + "</div>";
 }

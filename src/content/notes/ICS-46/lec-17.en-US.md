@@ -288,6 +288,10 @@ Assuming no self-loops (a simple graph):
 
 Assume you are given the following 16 edges of an undirected graph with 12 vertices; insert all edges into an adjacency list in this order: 8-4, 2-3, 1-11, 0-6, 3-6, 10-3, 7-11, 7-8, 11-8, 2-0, 6-2, 5-2, 5-10, 5-0, 8-1, 4-1. Once all edges are inserted, run DFS for the undirected graph, starting from vertex 0. Iterate through the neighbors of v in increasing order. Once all edges have been inserted, run BFS for the undirected graph, starting from vertex 0.
 
+```viz graph-search
+{"edges": "8-4, 2-3, 1-11, 0-6, 3-6, 10-3, 7-11, 7-8, 11-8, 2-0, 6-2, 5-2, 5-10, 5-0, 8-1, 4-1", "layout": "0:0,1 2:1,0 3:2,0 6:1,2 5:0,3 10:2,3 9:3,1.5 1:4,0 4:5,0 8:5,1.5 11:4,3 7:5,3", "figure": true}
+```
+
 <details>
 <summary>Solution</summary>
 
@@ -306,7 +310,11 @@ The graph has three components: {0, 2, 3, 5, 6, 10}, {1, 4, 7, 8, 11} and {9}. S
 
 #### Homework 8, problem 5
 
-Run DFS and BFS on this digraph starting at vertex 0. Edges: 0→1, 1→3, 2→1, 3→2, 3→4, 4→5, 5→7, 7→6, 6→4.
+Run DFS and BFS on this digraph starting at vertex 0:
+
+```viz graph-search
+{"edges": "0->1, 1->3, 2->1, 3->2, 3->4, 4->5, 5->7, 7->6, 6->4", "directed": true, "layout": "0:0,1 1:1,1 2:1.5,0 3:2,1 4:3,1 5:4,0 7:5,1 6:4,2", "figure": true}
+```
 
 <details>
 <summary>Solution</summary>
@@ -519,7 +527,11 @@ The trap: iterating a vertex's neighbors in a matrix costs V even when the verte
 
 ### 14.2 Activity 1: Undirected DFS on vertex 0 (slide 17)
 
-Run DFS on the following graph starting at vertex 0 (assume `adj` returns the adjacent vertices in increasing numerical order). Edges: 0-2, 0-4, 0-5, 1-4, 1-5, 2-3, 2-4, 4-5. The slide's table starts with marked[0] = T and everything else F, edgeTo all –.
+Run DFS on the following graph starting at vertex 0 (assume `adj` returns the adjacent vertices in increasing numerical order). The slide's table starts with marked[0] = T and everything else F, edgeTo all –.
+
+```viz graph-search
+{"edges": "0-2, 0-4, 0-5, 1-4, 1-5, 2-3, 2-4, 4-5", "layout": "0:3,0 3:5,0.3 4:1.5,1 2:4,2.3 1:0,3.2 5:2.4,3.3", "figure": true}
+```
 
 **(a)** Which vertices are connected to vertex 0?
 
@@ -575,6 +587,10 @@ DFS from 0, following each list in order: 0 → 3 → 1 → 6 → 2 → 4 (its f
 ### 14.4 Activity 3: BFS search on vertex 0 (slide 28)
 
 Run BFS on the Activity 1 graph starting at vertex 0 (assume the `adj` method returns the adjacent vertices in increasing numerical order). The slide's table has queue, edgeTo[], distTo[] (distTo[0] = 0) and marked.
+
+```viz graph-search
+{"edges": "0-2, 0-4, 0-5, 1-4, 1-5, 2-3, 2-4, 4-5", "layout": "0:3,0 3:5,0.3 4:1.5,1 2:4,2.3 1:0,3.2 5:2.4,3.3", "figure": true}
+```
 
 Identify the shortest path (hop distance) from vertex 0 to vertex 1 based on BFS.
 

@@ -309,6 +309,7 @@ const STYLE = `
 .vz-sp { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; align-items: flex-start; justify-content: center; }
 .vz-sp svg { max-width: 100%; height: auto; }
 .vz-sp .sp-edge { stroke: var(--vz-border); stroke-width: 2; fill: none; }
+.vz-sp.is-fig .sp-edge { stroke: var(--vz-muted); }
 .vz-sp .sp-edge.is-tree { stroke: var(--vz-muted); stroke-width: 3.5; }
 .vz-sp .sp-edge.is-chk { stroke: var(--vz-min-bd); stroke-width: 4; }
 .vz-sp .sp-edge.is-path { stroke: var(--vz-sorted-fg); stroke-width: 4.5; }
@@ -345,8 +346,11 @@ function esc(x) {
 
 let uid = 0;
 
-export function render(stage, frame) {
+export function render(stage, frame, config) {
 	ensureStyle();
+	// Question figure: the bare weighted graph, nothing marked, no table.
+	const fig = !!(config && config.figure);
+	if (fig) frame = Object.assign({}, frame, { state: [], cur: -1, changed: -1, arc: -1, path: null, edgeTo: frame.edgeTo.map(function() { return -1; }) });
 	const U = 70, r = 16, pad = 26;
 	const L = function(v) { return frame.names ? frame.names[v] : String(v); };
 	const xs = [], ys = [];
@@ -382,7 +386,7 @@ export function render(stage, frame) {
 		const isChk = chkArc && ((chkArc[0] === a && chkArc[1] === b) || (!dir && chkArc[0] === b && chkArc[1] === a));
 		const isPath = onPath[a + ">" + b];
 		const cls = isPath ? "is-path" : isChk ? "is-chk" : isTree ? "is-tree" : "";
-		const mk = dir ? ' marker-end="url(#' + mid + (isPath ? "-path" : isChk ? "-chk" : isTree ? "-tree" : "") + ')"' : "";
+		const mk = dir ? ' marker-end="url(#' + mid + (isPath ? "-path" : isChk ? "-chk" : isTree || fig ? "-tree" : "") + ')"' : "";
 		svg += '<path class="sp-edge ' + cls + '"' + mk + ' d="M' + sx.toFixed(1) + " " + sy.toFixed(1) + " Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1) + '"/>';
 		// weight label: at the curve's midpoint, nudged off the line
 		const lx = (sx + 2 * mx + ex) / 4 - uy * 9, ly = (sy + 2 * my + ey) / 4 + ux * 9;
@@ -411,5 +415,6 @@ export function render(stage, frame) {
 	const side = frame.bf
 		? '<div class="sp-list">' + esc(frame.ui.pass) + ": <b>" + (frame.pass || "—") + "</b></div>"
 		: '<div class="sp-list">' + esc(frame.ui.pq) + ":<br>" + (frame.list.length ? frame.list.map(function(x) { return "<span>" + esc(x) + "</span>"; }).join("") : esc(frame.ui.empty)) + "</div>";
+	if (fig) { stage.innerHTML = '<div class="vz-sp is-fig">' + svg + "</div>"; return; }
 	stage.innerHTML = '<div class="vz-sp">' + svg + '<div class="sp-side">' + tab + side + "</div></div>";
 }

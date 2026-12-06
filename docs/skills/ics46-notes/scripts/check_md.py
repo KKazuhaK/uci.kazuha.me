@@ -524,6 +524,59 @@ def lint(lines, off):
     return issues, links
 
 
+CHILD_TABLE = re.compile(r"^\|\s*\**\s*(left child|right child|左子节点|右子节点|左孩子|右孩子)\b", re.I)
+# (pattern, weight): a question whose weights add up to 2 describes its structure in words.
+GIVEN_PROSE = [
+    (re.compile(r"\b(?!it's\b)\w{1,3}'s (left|right|children|only child)\b", re.I), 1),
+    (re.compile(r"\b[Aa] root with (two|one|a single|no|only) (child|children)\b"), 1),
+    (re.compile(r"(的左孩子|的右孩子|的(左|右)?子节点[为是）)]|的孩子[为是]|根有(两|一)个(孩子|子节点)|根只有)"), 1),
+    (re.compile(r"(\b(with )?edges?\s*:?|边[为是:：])\s*[A-Za-z0-9]{1,2}\s*(-|→|->)\s*[A-Za-z0-9]", re.I), 2),
+]
+
+
+def check_given_figures(lines, off):
+    """A problem that gives a tree / heap / graph draws it with a one-frame viz figure
+    ("figure": true) in the question, never as a left/right-child table or a textual
+    description (Kazuha, Dec 2026). Child tables are flagged anywhere outside answer
+    folds; prose descriptions in a question (the text between a heading or </details>
+    and the next <details>)."""
+    issues = []
+    in_fence = in_fold = False
+    region = []  # line indices of the current question candidate
+    for i, raw in enumerate(lines):
+        s = raw.strip()
+        if re.match(r"^(?:>\s*)*(```|~~~)", s):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if s.startswith("<details"):
+            in_fold = True
+            # Two or more relations ("5's children …; 7's left …") make a description; one
+            # passing mention ("the right child of O") does not.
+            hits = [(j, w) for j in region for p, w in GIVEN_PROSE for _ in p.finditer(strip_code_spans(lines[j]))]
+            for j in (sorted({j for j, _ in hits}) if sum(w for _, w in hits) >= 2 else []):
+                issues.append(("ERROR", j + 1 + off, "problem describes its given structure in words — draw it in the question "
+                               "with a viz figure (\"figure\": true; see 'Question figures' in references/viz-components.md) "
+                               "and drop the description"))
+            region = []
+            continue
+        if s.startswith("</details>"):
+            in_fold = False
+            region = []
+            continue
+        if in_fold:
+            continue
+        if re.match(r"^#{1,6}\s", s):
+            region = []
+            continue
+        if CHILD_TABLE.match(s):
+            issues.append(("ERROR", i + 1 + off, "left/right-child table — draw the tree with a viz figure "
+                           "(binary-tree / llrb / bst with \"figure\": true) instead"))
+        region.append(i)
+    return issues
+
+
 def repo_published(repo):
     """Note URLs from a site repo clone's src/content/notes/<COURSE>/<slug>.<lang>.md files."""
     root = os.path.join(repo, "src", "content", "notes")
@@ -906,6 +959,7 @@ def main():
         lines = body.split("\n")
         lint_issues, links = lint(lines, off)
         issues += lint_issues
+        issues += check_given_figures(lines, off)
         if fields is not None and fields.get("kind") == "topic":
             want = (slug or "")[len("topic-"):] if (slug or "").startswith("topic-") else None
             t = fields.get("topics")

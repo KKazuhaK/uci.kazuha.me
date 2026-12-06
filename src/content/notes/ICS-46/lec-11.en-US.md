@@ -350,15 +350,13 @@ The slides' p17 loop uses `int k`; here `k` is `size_t` to match `n`. That is sa
 
 ## 10. In-class Activities (with Solutions)
 
-All three heap exercises start from this max-heap (index: key):
-
-| index | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-|---|---|---|---|---|---|---|---|---|---|
-| key | 100 | 19 | 36 | 17 | 3 | 25 | 1 | 2 | 7 |
-
 ### 10.1 Exercise: Heap Insertion (slide 5)
 
 Insert 47 in this binary heap.
+
+```viz binary-heap
+{"heap": "100, 19, 36, 17, 3, 25, 1, 2, 7", "figure": true}
+```
 
 - **Task 1:** Show each step of the insert
 - **Task 2:** Show the array representation of the resulting binary heap
@@ -385,7 +383,11 @@ Back to [§1 Recap](#1-recap-insert-and-sink).
 
 ### 10.2 Exercise: Heap Sink (slide 6)
 
-Sink 7 to its appropriate place in this binary heap: `– 19 7 36 17 3 25 1 2` (7 at index 2).
+Sink 7 (index 2) to its appropriate place in this binary heap:
+
+```viz binary-heap
+{"heap": "19, 7, 36, 17, 3, 25, 1, 2", "figure": true}
+```
 
 - **Task 1:** Show each step of the sink
 - **Task 2:** Show the array representation of the resulting binary heap
@@ -410,7 +412,11 @@ Back to [§1 Recap](#1-recap-insert-and-sink).
 
 ### 10.3 Activity 1: Delete the Maximum (slide 9)
 
-Initial max-heap: the table above.
+Initial max-heap:
+
+```viz binary-heap
+{"heap": "100, 19, 36, 17, 3, 25, 1, 2, 7", "figure": true}
+```
 
 **(01) Single Delete** — call delete max and show the state of the heap.
 

@@ -57,10 +57,9 @@ Example (slide 7's tree diagram): root A; A's children B and C; B has only a rig
 
 All examples use the slides' **example tree** (slides 8–9, 13–14, 18, 21–25):
 
-| Node | K | C | N | A | F | M | V | B | D | H | U |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Left child | C | A | M | — | D | — | U | — | — | — | — |
-| Right child | N | F | V | B | H | — | — | — | — | — | — |
+```viz binary-tree
+{"title": "The example tree", "tree": "K, C, N, A, F, M, V, -, B, D, H, -, -, U", "figure": true}
+```
 
 | Term | Meaning | Example |
 |---|---|---|
@@ -541,12 +540,9 @@ The heap here uses a growing `std::vector` instead of a fixed array, and `size_t
 
 List the nodes in pre-order, in-order, post-order, and level order:
 
-| Node | 8 | 5 | 4 | 9 | 7 | 11 | 1 | 12 | 3 | 2 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Left child | 5 | 9 | — | — | 1 | 3 | — | 2 | — | — |
-| Right child | 4 | 7 | 11 | — | 12 | — | — | — | — | — |
-
-(Root 8; 5 has children 9 and 7; 7 has children 1 and 12; 12 has a left child 2; 4 has only a right child 11; 11 has a left child 3.)
+```viz binary-tree
+{"tree": "8, 5, 4, 9, 7, -, 11, -, -, 1, 12, -, -, 3, -, -, -, -, -, -, -, 2", "figure": true}
+```
 
 > Hint: 4 has no left child and 11 has no right child — when the recursion reaches them, the missing side returns immediately.
 
@@ -572,9 +568,15 @@ Back to [§8 Depth-first traversals](#8-depth-first-pre--in--and-post-order).
 
 ### 15.2 Practice Time: Full or complete? (slides 16–17)
 
-**(a)** A root with two children; the left child has two children (leaves); the right child has one child, on its left. Is the tree A: Full, B: Complete, C: Full and Complete, D: Neither Full nor Complete?
+Is each tree A: Full, B: Complete, C: Full and Complete, or D: Neither Full nor Complete?
 
-**(b)** A root with a single child, on its **right**. Same choices.
+```viz binary-tree
+{"title": "(a)", "tree": "*, *, *, *, *, *", "figure": true}
+```
+
+```viz binary-tree
+{"title": "(b)", "tree": "*, -, *", "figure": true}
+```
 
 <details>
 <summary>Solution</summary>

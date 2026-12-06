@@ -562,7 +562,11 @@ Step through it in [§5](#5-cycles-and-rehashing).
 
 ### 17.2 Activity 2: Create adjacency-list and adjacency matrix (slide 35)
 
-Create the adjacency list and the adjacency matrix of this graph (as drawn on the slide): vertices 3 — 4 — 5 across the top, 1 and 2 under 3 and 4, 6 under 5, 0 at the bottom; edges 3-4, 4-5, 3-1, 4-2, 1-2, 5-6, 1-0, 2-0.
+Create the adjacency list and the adjacency matrix of this graph (as drawn on the slide):
+
+```viz graph-search
+{"edges": "3-4, 4-5, 3-1, 4-2, 1-2, 5-6, 1-0, 2-0", "layout": "3:0,0 4:1,0 5:2,0 1:0,1 2:1,1 6:2,1 0:0.5,2", "figure": true}
+```
 
 <details>
 <summary>Solution</summary>

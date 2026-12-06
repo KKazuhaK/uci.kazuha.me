@@ -330,7 +330,8 @@ Per concept section:
   in one sentence ("Step through it below (← / → keys work when the demo is
   focused):"). Keep the slide's trace table or a one-line text description
   next to it — the demo never carries content on its own (md-editor and the
-  Ask AI widget see only the JSON). At most one demo per concept section
+  Ask AI widget see only the JSON). A question figure (`"figure": true`, see
+  the next bullet but one) is the exception: it replaces the description. At most one demo per concept section
   (an Activity solution may add a fixed one to check the answer);
   `"interactive": true` on the main demo of each structure/algorithm. Before
   inserting a demo, check its simulated final state against the slide.
@@ -343,6 +344,29 @@ Per concept section:
     that's not reasonable (a one-off static picture), fall back to a small
     Mermaid diagram and name the missing component on the report's
     `wanted:` line.
+- **Problems show their givens as a picture (Kazuha, Dec 2026).** When an
+  activity, practice problem, quiz or exam question gives a structure — a
+  tree, heap, BST, LLRB, 2-3 tree or graph (on the slide it is a drawing) —
+  the question (outside the fold) draws it with a one-frame figure:
+  the matching component with `"figure": true` (only the picture: no
+  toolbar, step note, code, variables or legend, so nothing is given away),
+  e.g. `binary-tree` (`tree`; one figure per tree, labelled by `title`),
+  `llrb` (`tree` with `*` red links, `?` for "colour not shown"), `bst`
+  (`keys`), `binary-heap` (`heap`), `two-three-tree` (`keys`), `graph-search`
+  (`edges` / `lists` + `layout` matching the slide), `shortest-path`
+  (weighted `edges`, `names`). Never describe the structure as a
+  left/right-child table, an edge list in prose, or "X's left child is Y"
+  sentences instead; the JSON carries the data for md-editor and Ask AI, so
+  no table or text copy is kept beside the figure, except an edge list whose
+  order the task needs (Bellman-Ford relaxation order, graph.txt / addEdge
+  insertion order), which stays as the input next to the figure. Repeat the figure in each
+  problem that uses it ("the BST above" → draw it again) so a problem reads
+  on its own. Exception: when drawing the structure *is* the task ("draw the
+  digraph from these adjacency lists", "insert … and draw the tree"), the
+  question keeps the input as given (lists, key order) and the picture goes
+  only in the answer. The animated solution demo goes inside the fold as
+  usual. `check_md.py` flags child tables and textual tree/edge
+  descriptions in a question.
 - **In-class Activities** go in their own section near the end
   ("In-class Activities (with Solutions)", after Complete Implementation,
   before Quick Reference), in slide order, so he can use it as quiz

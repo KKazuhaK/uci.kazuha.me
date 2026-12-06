@@ -14,7 +14,7 @@ export const meta = {
 	groupLabel: { en: "operation", zh: "操作" },
 	params: {
 		keys: { type: "string", default: "", desc: "Starting tree: keys put in this order, comma-separated (ints or 1–3 char words, distinct, at most 15). \"k:v\" gives a value." },
-		ops: { type: "string", required: true, desc: "Operations separated by ';': get(k), put(k) or put(k, v), remove(k) (delete(k) also accepted). At most 10." },
+		ops: { type: "string", default: "", desc: "Operations separated by ';': get(k), put(k) or put(k, v), remove(k) (delete(k) also accepted). At most 10. Empty = just show the starting tree (e.g. a question figure with figure: true)." },
 		code: { type: "enum", values: ["cpp", "none"], default: "cpp", desc: "Code shown beside the demo, with the running line highlighted." }
 	},
 	example: { keys: "8, 3, 10, 1, 6, 14, 4, 7, 13", ops: "get(4); get(9)" }
@@ -44,7 +44,7 @@ function parseKeys(text) {
 
 function parseOps(text) {
 	const parts = String(text).split(";").map(function(s) { return s.trim(); }).filter(Boolean);
-	if (parts.length === 0) return { error: "\"ops\" is empty" };
+	if (parts.length === 0) return { ops: [] };
 	if (parts.length > MAXOPS) return { error: "\"ops\" has " + parts.length + " operations; at most " + MAXOPS };
 	const ops = [];
 	for (const p of parts) {
@@ -64,8 +64,9 @@ export function validate(config) {
 	if (errors.length) return errors;
 	const k = parseKeys(config.keys || "");
 	if (k.error) return [k.error];
-	const o = parseOps(config.ops);
+	const o = parseOps(config.ops || "");
 	if (o.error) return [o.error];
+	if (!k.items.length && !o.ops.length) return ["\"ops\" is empty and there is no starting tree (\"keys\")"];
 	const all = k.items.map(function(x) { return x.key; }).concat(o.ops.map(function(x) { return x.key; }));
 	if (all.some(isNum) && !all.every(isNum)) return ["\"keys\"/\"ops\": mix of numbers and words; use one kind so keys compare sensibly"];
 	const set = {};
@@ -181,7 +182,7 @@ export const input = {
 export function steps(config) {
 	const T = tr(config);
 	const start = parseKeys(config.keys || "").items;
-	const ops = parseOps(config.ops).ops;
+	const ops = parseOps(config.ops || "").ops;
 	const allKeys = start.map(function(x) { return x.key; }).concat(ops.map(function(x) { return x.key; }));
 	const num = allKeys.every(isNum);
 	const cmp = function(a, b) {
@@ -367,7 +368,7 @@ export function steps(config) {
 	const map = lineMap(config);
 	frames.forEach(function(f) { f.lines = f.lines.map(function(l) { return map[l]; }).filter(Boolean); });
 	const inorder = (function() { const a = []; (function w(x) { if (!x) return; w(x.left); a.push(x.key); w(x.right); })(root); return a; })();
-	push({ group: ops.length, msg: T("Done. In-order: " + (inorder.length ? inorder.join(" ") : "(empty)") +
+	if (ops.length) push({ group: ops.length, msg: T("Done. In-order: " + (inorder.length ? inorder.join(" ") : "(empty)") +
 		". Height " + height(root) + "; every operation walks one root-to-node path, so its cost is O(height).",
 		"完成。中序：" + (inorder.length ? inorder.join(" ") : "（空）") +
 		"。高度 " + height(root) + "；每次操作只走一条从根到节点的路径，代价为 O(height)。") });

@@ -15,7 +15,7 @@ export const meta = {
 	groupLabel: { en: "operation", zh: "操作" },
 	params: {
 		keys: { type: "string", default: "", desc: "Starting tree: keys inserted in this order, comma-separated, 1–3 characters, distinct." },
-		ops: { type: "string", required: true, desc: "Operations separated by ';': insert(k) (put(k) also accepted), get(k). At most 16." }
+		ops: { type: "string", default: "", desc: "Operations separated by ';': insert(k) (put(k) also accepted), get(k). At most 16. Empty = just show the starting tree (e.g. a question figure with figure: true)." }
 	},
 	example: { ops: "insert(E); insert(A); insert(S); insert(Y)" }
 };
@@ -36,7 +36,7 @@ function parseKeys(text) {
 }
 function parseOps(text) {
 	const parts = String(text).split(";").map(function(s) { return s.trim(); }).filter(Boolean);
-	if (parts.length === 0) return { error: "\"ops\" is empty" };
+	if (parts.length === 0) return { ops: [] };
 	if (parts.length > MAXOPS) return { error: "\"ops\" has " + parts.length + " operations; at most " + MAXOPS };
 	const ops = [];
 	for (const p of parts) {
@@ -54,8 +54,9 @@ export function validate(config) {
 	if (errors.length) return errors;
 	const k = parseKeys(config.keys || "");
 	if (k.error) return [k.error];
-	const o = parseOps(config.ops);
+	const o = parseOps(config.ops || "");
 	if (o.error) return [o.error];
+	if (!k.items.length && !o.ops.length) return ["\"ops\" is empty and there is no starting tree (\"keys\")"];
 	const all = k.items.concat(o.ops.map(function(x) { return x.key; }));
 	if (all.some(isNum) && !all.every(isNum)) return ["\"keys\"/\"ops\": mix of numbers and words; use one kind"];
 	const set = {};
@@ -89,7 +90,7 @@ export const input = {
 export function steps(config) {
 	const T = tr(config);
 	const start = parseKeys(config.keys || "").items;
-	const ops = parseOps(config.ops).ops;
+	const ops = parseOps(config.ops || "").ops;
 	const all = start.concat(ops.map(function(o) { return o.key; }));
 	const num = all.length > 0 && all.every(isNum);
 	const cmp = function(a, b) { if (num) return Number(a) - Number(b); return a < b ? -1 : a > b ? 1 : 0; };
@@ -236,7 +237,7 @@ export function steps(config) {
 
 	const inorder = [];
 	(function w(n) { if (!n) return; n.keys.forEach(function(kk, i) { w(n.kids[i]); inorder.push(kk); }); w(n.kids[n.keys.length]); })(root);
-	push({ group: ops.length, msg: T("Done. In-order: " + inorder.join(" ") + ". Height " + height(root) + " (levels); every path from the root to a null link has the same length.", "完成。中序：" + inorder.join(" ") + "。高度 " + height(root) + "（层）；从根到任一空链接的路径长度都相同。") });
+	if (ops.length) push({ group: ops.length, msg: T("Done. In-order: " + inorder.join(" ") + ". Height " + height(root) + " (levels); every path from the root to a null link has the same length.", "完成。中序：" + inorder.join(" ") + "。高度 " + height(root) + "（层）；从根到任一空链接的路径长度都相同。") });
 	const cols = frames.reduce(function(m, f) { return Math.max(m, f.nodes.length); }, 1);
 	const rows = frames.reduce(function(m, f) { return f.nodes.reduce(function(r, nd) { return Math.max(r, nd.depth + 1); }, m); }, 1);
 	frames.forEach(function(f) { f.cols = cols; f.rows = rows; f.empty = T("(empty tree)", "（空树）"); });

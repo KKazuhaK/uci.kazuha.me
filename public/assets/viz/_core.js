@@ -6,7 +6,8 @@
 export const COMMON_PARAMS = {
 	title: { type: "string", desc: "Optional caption shown above the demo." },
 	interactive: { type: "bool", default: false, desc: "Show an input bar so readers can try their own data." },
-	start: { type: "int", default: 1, min: 1, desc: "1-based step to open on (clamped to the last step)." }
+	start: { type: "int", default: 1, min: 1, desc: "1-based step to open on (clamped to the last step)." },
+	figure: { type: "bool", default: false, desc: "Question figure: draw only the first step's picture (the given structure) with no toolbar, step note, code, variables, legend, switch or input bar, so a problem can show what it gives without giving anything away." }
 };
 
 function describe(value) {
