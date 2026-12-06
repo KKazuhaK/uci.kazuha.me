@@ -14,6 +14,7 @@
 							</nav>
 							<div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; min-width:0;">
 								<select id="model-select" aria-label="Model" title="Model"></select>
+								<select id="reasoning-select" aria-label="Thinking and effort" title="Thinking and effort"></select>
 								<button id="new-chat-btn"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:0.3em;"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>New Chat</button>
 								<button id="logout-btn"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:0.3em;"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>Log out</button>
 							</div>
@@ -53,6 +54,7 @@
 											<label for="kp-provider">Provider</label>
 											<select id="kp-provider">
 												<option value="openai">OpenAI</option>
+												<option value="anthropic">Claude (Anthropic)</option>
 												<option value="deepseek">DeepSeek</option>
 												<option value="openrouter">OpenRouter</option>
 												<option value="custom">Custom</option>
@@ -68,7 +70,8 @@
 										</div>
 										<div class="kp-row">
 											<label for="kp-model">Model</label>
-											<input type="text" id="kp-model" placeholder="gpt-4o-mini" spellcheck="false" autocomplete="off" />
+											<input type="text" id="kp-model" list="kp-models" placeholder="gpt-4o-mini" spellcheck="false" autocomplete="off" />
+											<datalist id="kp-models"></datalist>
 										</div>
 										<label class="kp-check"><input type="checkbox" id="kp-remember" /> Remember on this device</label>
 										<div id="kp-error"></div>
@@ -94,7 +97,7 @@
 									<button id="send-btn"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
 									<input type="file" id="file-input" accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.py,.java,.c,.cpp,.h,.html,.css,.xml,.yaml,.yml,.log,.sh,.bat,.sql,.r,.go,.rs,.ts,.tsx,.jsx" style="display:none" />
 								</div>
-								<div id="chat-footer-hint">AI can make mistakes. Please double-check responses.</div>
+								<div id="chat-footer-hint"><div id="ctx-status" aria-live="polite"></div>AI can make mistakes. Please double-check responses.</div>
 							</div>
 						</div>
 					</div>

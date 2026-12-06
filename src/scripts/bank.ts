@@ -48,6 +48,47 @@ async function askAiPass(endpoint: string, force = false): Promise<string | unde
     return (await window.kzhAskAiPass.get(force)) || undefined;
   } catch { return undefined; }
 }
+// Own API keys (public/assets/js/byok.js, loaded by the page when the bank has an AI grader):
+// added on the Ask AI page and sent from this browser straight to the provider.
+type ByokEntry = { id: string; provider: string; baseUrl: string; key: string; model: string };
+declare global { interface Window { kzhByok?: {
+  loadKeys(): ByokEntry[]; label(e: ByokEntry): string;
+  complete(e: ByokEntry, o: { system?: string; messages: { role: "user"; content: string }[]; maxTokens?: number }): Promise<string>;
+} } }
+const GRADER_KEY = "kzh-bank-grader"; // "" = the site's AI, else an own key's id
+const ownKeys = (): ByokEntry[] => { try { return window.kzhByok?.loadKeys() ?? []; } catch { return []; } };
+function ownGrader(endpoint: string): ByokEntry | undefined {
+  try { if (new URL(endpoint).origin !== ASK_AI_WORKER_ORIGIN) return undefined; } catch { return undefined; }
+  let id = "";
+  try { id = localStorage.getItem(GRADER_KEY) || ""; } catch { /* storage blocked */ }
+  return id ? ownKeys().find((e) => e.id === id) : undefined;
+}
+// The worker's parseGrade: the last balanced {...} that is a valid grade, else null.
+function parseGrade(text: string): GradeResponse | null {
+  const s = text.replace(/<think>[\s\S]*?<\/think>/g, "");
+  let last: GradeResponse | null = null;
+  for (let i = s.indexOf("{"); i !== -1; i = s.indexOf("{", i + 1)) {
+    let depth = 0, inStr = false, esc = false;
+    for (let j = i; j < s.length; j++) {
+      const ch = s[j];
+      if (inStr) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') inStr = false; continue; }
+      if (ch === '"') inStr = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}" && --depth === 0) {
+        let o: { verdict?: unknown; score?: unknown; feedback?: unknown };
+        try { o = JSON.parse(s.slice(i, j + 1)); } catch { break; }
+        if (!o || (o.verdict !== "correct" && o.verdict !== "partial" && o.verdict !== "incorrect")) break;
+        const res: GradeResponse = { verdict: o.verdict };
+        const sc = Number(o.score);
+        if (o.score !== undefined && Number.isFinite(sc)) res.score = Math.min(1, Math.max(0, sc));
+        if (typeof o.feedback === "string" && o.feedback.trim()) res.feedback = o.feedback.trim().slice(0, 1200);
+        last = res;
+        break;
+      }
+    }
+  }
+  return last;
+}
 export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; score?: number; feedback?: string }
 
 const T = {
@@ -58,7 +99,7 @@ const T = {
     right: "✓ Right", wrong: "✗ Not quite", answer: "Answer", model: "Model answer", why: "Why", review: "Review in the notes ↗",
     multi: "Select every correct choice.", choose: "— choose —", last: (ok: boolean, n: number) => `last time ${ok ? "✓" : "✗"} (${n}×)`,
     kw: (h: number, n: number) => `Key points covered: ${h} / ${n}`, selfMark: "Grade yourself (tick the rubric items you earned, or enter the points):", saveScore: "Record score", full: "Full marks", zero: "0 points", partial: "◐ Partial credit", pts: (a: string, b: string) => `${a} / ${b} pts`, unitScore: (a: string, b: string) => `Score: ${a} / ${b}`, aiSuggest: (a: string) => `suggested ${a}`,
-    ai: "Check with AI", aiAgain: "Check again", aiBusy: "Checking…", aiWait: (s: number) => `AI is checking your answer… ${s}s`, aiFail: "The AI check is unavailable right now.", showModel: "Show the answer",
+    ai: "Check with AI", aiAgain: "Check again", aiBusy: "Checking…", aiWait: (s: number) => `AI is checking your answer… ${s}s`, aiFail: "The AI check is unavailable right now.", aiBadReply: "Your model's reply wasn't a grade. Try again, or pick another model.", siteAi: "Site AI", addKey: "Add API key…", showModel: "Show the answer",
     verdict: { correct: "AI: correct", partial: "AI: partly correct", incorrect: "AI: incorrect" },
     part: (label: string, i: number, n: number) => `(${label}) Part ${i} of ${n}`,
     none: "No question matches these filters.", cell: (i: number) => `Question ${i}`,
@@ -73,7 +114,7 @@ const T = {
     right: "✓ 答对了", wrong: "✗ 不对", answer: "正确答案", model: "参考答案", why: "解析", review: "回笔记复习 ↗",
     multi: "多选题：选出全部正确项。", choose: "— 选择 —", last: (ok: boolean, n: number) => `上次${ok ? "✓" : "✗"}（${n} 次）`,
     kw: (h: number, n: number) => `覆盖要点：${h} / ${n}`, selfMark: "给自己打分（勾选得到的评分项，或直接填分数）：", saveScore: "记录得分", full: "满分", zero: "0 分", partial: "◐ 部分得分", pts: (a: string, b: string) => `${a} / ${b} 分`, unitScore: (a: string, b: string) => `本题得分：${a} / ${b}`, aiSuggest: (a: string) => `建议 ${a}`,
-    ai: "AI 批改", aiAgain: "重新批改", aiBusy: "批改中…", aiWait: (s: number) => `AI 正在批改… ${s} 秒`, aiFail: "AI 批改暂时不可用。", showModel: "显示参考答案",
+    ai: "AI 批改", aiAgain: "重新批改", aiBusy: "批改中…", aiWait: (s: number) => `AI 正在批改… ${s} 秒`, aiFail: "AI 批改暂时不可用。", aiBadReply: "你的模型没有给出可用的评分。再试一次，或换一个模型。", siteAi: "站点 AI", addKey: "添加 API Key…", showModel: "显示参考答案",
     verdict: { correct: "AI：正确", partial: "AI：部分正确", incorrect: "AI：不正确" },
     part: (label: string, i: number, n: number) => `(${label}) 第 ${i} / ${n} 小题`,
     none: "没有符合筛选条件的题目。", cell: (i: number) => `第 ${i} 题`,
@@ -136,7 +177,35 @@ export function startBank(): void {
     signBox.querySelectorAll<HTMLAnchorElement>("[data-signin-link]").forEach((a) => { a.hidden = on; });
     signBox.querySelector<HTMLElement>("[data-signed]")!.hidden = !on;
   };
+  // Grader picker (one per language pane): the site's AI or an own API key.
+  const graderSels = [...document.querySelectorAll<HTMLSelectElement>("[data-grader]")];
+  const syncGrader = () => {
+    if (!B.grader.ai || !window.kzhByok) return;
+    try { if (new URL(B.grader.ai).origin !== ASK_AI_WORKER_ORIGIN) return; } catch { return; }
+    const keys = ownKeys(), chosen = ownGrader(B.grader.ai)?.id ?? "";
+    for (const sel of graderSels) {
+      const L = T[sel.lang === "zh-CN" ? "zh-CN" : "en-US"];
+      sel.replaceChildren(new Option(L.siteAi, ""), ...keys.map((k) => new Option(window.kzhByok!.label(k), k.id)), new Option(L.addKey, "__add"));
+      sel.value = chosen;
+      sel.hidden = false;
+    }
+  };
   syncSignIn();
+  syncGrader();
+  for (const sel of graderSels) sel.addEventListener("change", () => {
+    if (sel.value === "__add") {
+      // To the Ask AI page's key form; it comes back here once a key is saved.
+      const u = new URL(document.querySelector<HTMLAnchorElement>("[data-signin-link]")!.href, location.href);
+      u.search = "";
+      u.searchParams.set("addkey", "1");
+      u.searchParams.set("return", location.pathname + location.search + location.hash);
+      syncGrader();
+      location.href = u.toString();
+      return;
+    }
+    try { if (sel.value) localStorage.setItem(GRADER_KEY, sel.value); else localStorage.removeItem(GRADER_KEY); } catch { /* storage blocked */ }
+    syncGrader();
+  });
   // The address bar follows the current question, so the way back is read on click.
   for (const ev of ["pointerdown", "focusin", "contextmenu", "click"]) signBox?.addEventListener(ev, (e) => {
     const a = (e.target as Element).closest<HTMLAnchorElement>("[data-signin-link]");
@@ -146,7 +215,8 @@ export function startBank(): void {
     a.href = u.toString();
   });
   window.addEventListener("storage", (e) => { if (e.key === "kazuha_chat_token" || e.key === null) syncSignIn(); });
-  window.addEventListener("pageshow", syncSignIn);
+  window.addEventListener("pageshow", () => { syncSignIn(); syncGrader(); });
+  window.addEventListener("storage", (e) => { if (e.key === "kzh-ask-ai-keys" || e.key === GRADER_KEY || e.key === null) syncGrader(); });
   const merge = (r: unknown) => {
     const o = r as Partial<Store>;
     if (!o || typeof o !== "object" || typeof o.ans !== "object" || !o.ans) throw new Error("bad");
@@ -518,7 +588,8 @@ export function startBank(): void {
     if (!B.grader.ai || typeof st.pick !== "string" || st.aiBusy) return;
     const answer = st.pick;
     const aiModel = mergeGradeModel(B.grader.model, x.aiModel);
-    const cacheKey = `${x.id}\u0000${ui()}\u0000${JSON.stringify(aiModel ?? "")}\u0000${answer.trim()}`;
+    const own = answer.trim() ? ownGrader(B.grader.ai) : undefined; // a blank answer needs no AI
+    const cacheKey = `${x.id}\u0000${ui()}\u0000${own ? `own:${own.id}` : JSON.stringify(aiModel ?? "")}\u0000${answer.trim()}`;
     const cached = aiCache.get(cacheKey);
     if (cached && !again) { st.aiNote = cached; renderPart(x.id); return; }
     const mine = st.token;
@@ -533,7 +604,29 @@ export function startBank(): void {
     const askAiToken = readAskAiToken(B.grader.ai);
     if (askAiToken) req.token = askAiToken;
     let note = "";
-    try {
+    const show = (data: GradeResponse) => {
+      const sug = typeof data.score === "number" ? Math.round(Math.max(0, Math.min(1, data.score)) * x.points * 2) / 2 : null;
+      note = `${t().verdict[data.verdict]}${sug != null ? ` · ${t().aiSuggest(t().pts(fmt(sug), fmt(x.points)))}` : ""}${typeof data.feedback === "string" && data.feedback ? `\n${data.feedback}` : ""}`;
+      if (sug != null && st.score == null) st.score = sug;
+      aiCache.set(cacheKey, note);
+    };
+    if (own) {
+      // Own key: the worker writes the prompt (no AI call there), the provider grades.
+      try {
+        const { token: _t, pass: _p, ...plain } = req;
+        const r = await fetch(`${ASK_AI_WORKER_ORIGIN}/grade/prompt`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(plain) });
+        const pr = (await r.json().catch(() => null)) as { system?: unknown; user?: unknown; error?: unknown } | null;
+        if (!r.ok || typeof pr?.system !== "string" || typeof pr.user !== "string") throw new Error(typeof pr?.error === "string" ? pr.error : t().aiFail);
+        const text = await window.kzhByok!.complete(own, { system: pr.system, messages: [{ role: "user", content: pr.user }], maxTokens: 16000 }); // room for thinking (some models always think) before the JSON
+        const data = parseGrade(text);
+        if (data) show(data); else note = t().aiBadReply;
+      } catch (err) {
+        note = err instanceof Error && err.message ? err.message : t().aiFail;
+      } finally {
+        clearInterval(tick);
+        st.aiBusy = false;
+      }
+    } else try {
       // retry = the worker asked for a pass; a pass that was sent and refused is replaced by
       // a fresh one. Signed-in readers send one too (only the owner needs none).
       const send = async (retry: boolean) => {
@@ -547,12 +640,7 @@ export function startBank(): void {
       if (!r.ok || !data || !Object.hasOwn(t().verdict, data.verdict)) {
         // The endpoint's own message (rate limit, daily quota) when it sent one.
         note = r.ok || typeof data?.error !== "string" ? t().aiFail : data.error;
-      } else {
-        const sug = typeof data.score === "number" ? Math.round(Math.max(0, Math.min(1, data.score)) * x.points * 2) / 2 : null;
-        note = `${t().verdict[data.verdict]}${sug != null ? ` · ${t().aiSuggest(t().pts(fmt(sug), fmt(x.points)))}` : ""}${typeof data.feedback === "string" && data.feedback ? `\n${data.feedback}` : ""}`;
-        if (sug != null && st.score == null) st.score = sug;
-        aiCache.set(cacheKey, note);
-      }
+      } else show(data);
     } catch {
       note = t().aiFail;
     } finally {

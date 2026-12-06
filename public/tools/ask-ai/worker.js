@@ -229,7 +229,8 @@ function messageText(content) {
 
 // POST to an upstream (upstreamTarget); the Response when it is 2xx, else null (the
 // caller falls back). Go also gets the conversation's session id.
-async function requestUpstream(target, sessionId, body, signal) {
+// markRefused: a 400/422 comes back as { retryPlain: true } (the caller retries without optional fields).
+async function requestUpstream(target, sessionId, body, signal, markRefused = false) {
   try {
     const res = await fetch(target.endpoint, {
       method: "POST",
@@ -244,14 +245,16 @@ async function requestUpstream(target, sessionId, body, signal) {
     });
     if (res.ok) return res;
     console.log(target.name, res.status, (await res.text().catch(() => "")).slice(0, 300));
+    if (markRefused && (res.status === 400 || res.status === 422)) return { retryPlain: true };
   } catch (err) {
     console.log(target.name, String(err && err.message || err));
   }
   return null;
 }
 
-// Answer text deltas of an OpenAI-style SSE body. Accepts "data:" with or without
-// the space; throws on an in-stream error event; reasoning deltas are skipped.
+// Answer text deltas of an OpenAI-style SSE body, and { usage } once the provider
+// reports token counts. Accepts "data:" with or without the space; throws on an
+// in-stream error event; reasoning deltas are skipped.
 async function* openCodeGoDeltas(body) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -271,6 +274,8 @@ async function* openCodeGoDeltas(body) {
         if (event && event.error) throw new Error("stream error " + JSON.stringify(event.error).slice(0, 300));
         const delta = event && event.choices && event.choices[0] && event.choices[0].delta;
         if (delta && typeof delta.content === "string" && delta.content) yield delta.content;
+        const usage = tokenUsage(event && event.usage);
+        if (usage) yield { usage };
       }
       if (done) return;
     }
@@ -279,22 +284,41 @@ async function* openCodeGoDeltas(body) {
   }
 }
 
+// { prompt_tokens, completion_tokens } from a provider's usage object, else null.
+function tokenUsage(u) {
+  if (!u || typeof u !== "object") return null;
+  const n = (v) => (Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
+  const p = n(u.prompt_tokens), c = n(u.completion_tokens);
+  return p === null && c === null ? null : { prompt_tokens: p || 0, completion_tokens: c || 0 };
+}
+
 // Streams a chat reply from Go in the frontends' SSE shape (see toOpenAiSse), or
 // returns null when Go fails, times out or ends before the first answer token,
 // so the caller can still fall back. A failure after that ends the reply early.
 async function upstreamChatStream(target, sessionId, body) {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), OPENCODE_GO_TIMEOUT_MS);
-  const res = await requestUpstream(target, sessionId, { ...body, stream: true }, abort.signal);
+  // The last chunk carries the token counts (shown under the chat on the Ask AI page).
+  body = { ...body, stream_options: { include_usage: true } };
+  let res = await requestUpstream(target, sessionId, { ...body, stream: true }, abort.signal, true);
+  // A provider that rejects an optional field (thinking switch, usage report) still
+  // answers without them; only after a 400-type refusal, not a rate limit or outage.
+  if (res && res.retryPlain && !abort.signal.aborted) {
+    const { thinking, stream_options, ...rest } = body;
+    res = await requestUpstream(target, sessionId, { ...rest, stream: true }, abort.signal);
+  }
+  if (res && res.retryPlain) res = null;
   if (!res || !res.body) { clearTimeout(timer); return null; }
   const deltas = openCodeGoDeltas(res.body);
   let first;
-  try { first = await deltas.next(); } catch (err) { first = null; console.log("upstream", String(err && err.message || err)); }
+  try {
+    do first = await deltas.next(); while (!first.done && typeof first.value !== "string");
+  } catch (err) { first = null; console.log("upstream", String(err && err.message || err)); }
   clearTimeout(timer);
   if (!first || first.done) { await deltas.return().catch(() => {}); return null; }
 
   const enc = new TextEncoder();
-  const frame = text => enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`);
+  const frame = v => enc.encode(`data: ${JSON.stringify(typeof v === "string" ? { choices: [{ delta: { content: v } }] } : v)}\n\n`);
   const end = c => { c.enqueue(enc.encode("data: [DONE]\n\n")); c.close(); };
   return new ReadableStream({
     start(c) { c.enqueue(frame(first.value)); },
@@ -972,6 +996,8 @@ function toOpenAiSse(stream) {
       const d = (j.choices && j.choices[0] && j.choices[0].delta) || {};
       const text = j.response || d.content;
       if (text) ctl.enqueue(enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`));
+      const usage = tokenUsage(j.usage);
+      if (usage) ctl.enqueue(enc.encode(`data: ${JSON.stringify({ usage })}\n\n`));
     } catch {}
   };
   return stream.pipeThrough(new TransformStream({
@@ -1077,6 +1103,18 @@ export default {
       });
     }
 
+    // POST /grade/prompt → the grading prompt only, for a reader grading with their own
+    // API key in the browser (no AI call here, so no pass or limit).
+    if (url.pathname === "/grade/prompt" && request.method === "POST") {
+      let body;
+      try { body = await request.json(); } catch { body = null; }
+      if (!allowedOrigin(origin) || !API_HOSTS.includes(url.hostname)) return errorResponse("Not available", 403, origin);
+      const g = parseGradeRequest(body);
+      if (!g) return errorResponse(body && body.lang === "zh-CN" ? "答案或题目太长，无法批改。" : "The answer or question is too long to check.", 400, origin);
+      const [system, user] = gradePrompt(g);
+      return Response.json({ system: system.content, user: user.content }, { headers: corsHeaders(origin) });
+    }
+
     // POST /grade → question-bank short-answer grading
     if (url.pathname === "/grade" && request.method === "POST") {
       return handleGrade(request, env, origin, url);
@@ -1118,6 +1156,8 @@ export default {
     const { messages, context, password, mode, pass } = body;
     const token = typeof body.token === "string" ? body.token : "";
     const requestedModel = typeof body.model === "string" ? body.model : body.model == null ? "" : null;
+    // `thinking: false` (Ask AI page's Thinking switch) asks for an answer with no reasoning phase.
+    const thinkingOn = body.thinking !== false;
     const zh = typeof body.lang === "string" && body.lang.startsWith("zh");
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
@@ -1262,7 +1302,7 @@ ${truncatedContext}
       const sessionId = await openCodeGoSessionId("chat", owner ? owner.sub : (await memberSubject(who, password, env)) || role, mode === "chat" ? "chat" : "page",
         mode === "chat" ? "" : String(context || "").slice(0, 2000),
         firstUser ? messageText(firstUser.content).slice(0, 2000) : "");
-      const stream = await upstreamChatStream(target, sessionId, { messages: upstreamMessages, max_tokens: 6144 });
+      const stream = await upstreamChatStream(target, sessionId, { messages: upstreamMessages, max_tokens: 6144, ...(thinkingOn ? {} : { thinking: { type: "disabled" } }) });
       if (stream) {
         if (countDeepseek) await countDeepseek();
         return new Response(stream, {
@@ -1278,9 +1318,9 @@ ${truncatedContext}
         messages: fullMessages,
         stream: true,
         // Reasoning tokens count against max_tokens, so leave room for the answer.
-        max_tokens: AI_THINKING && !hasImage ? 6144 : 2048,
+        max_tokens: AI_THINKING && thinkingOn && !hasImage ? 6144 : 2048,
       };
-      if (!hasImage) input.chat_template_kwargs = { enable_thinking: AI_THINKING };
+      if (!hasImage) input.chat_template_kwargs = { enable_thinking: AI_THINKING && thinkingOn };
       aiStream = await env.AI.run(hasImage ? AI_VISION_MODEL : siteModel.route.provider === "cf" ? siteModel.route.model : AI_MODEL, input);
     } catch (err) {
       const msg = String(err && err.message || err);

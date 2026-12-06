@@ -1,15 +1,31 @@
 <style>
-	#model-select {
+	/* Model and thinking pickers: pills like New Chat, with a drawn chevron (the native
+	   one sits against the edge and differs per browser). */
+	#model-select, #reasoning-select {
 		display: none; box-sizing: border-box; min-width: 0; max-width: 16rem; margin: 0;
-		padding: 7px 12px; border: none; border-radius: 999px; height: auto;
+		padding: 7px 34px 7px 14px; border: none; border-radius: 999px; height: auto;
+		-webkit-appearance: none; -moz-appearance: none; appearance: none;
 		font-family: inherit; font-size: 14px; font-weight: 600; line-height: inherit;
-		text-overflow: ellipsis; cursor: pointer;
-		background-color: var(--chat-blue-bg); box-shadow: inset 0 0 0 1.5px var(--chat-blue-border);
+		white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+		background-color: var(--chat-blue-bg);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23244f8f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+		background-position: right 12px center;
+		background-size: 16px 16px;
+		background-repeat: no-repeat;
+		box-shadow: inset 0 0 0 1.5px var(--chat-blue-border);
 		color: var(--chat-blue);
+		transition: background-color .15s, transform .15s;
 	}
-	#model-select.active { display: inline-block; }
-	#model-select:hover { background-color: var(--chat-blue-bg-strong); }
-	#model-select option, #model-select optgroup, #kp-provider option { background: var(--chat-card-bg); color: var(--chat-ink); font-weight: 400; }
+	#reasoning-select { max-width: 12rem; font-weight: 500; }
+	#ctx-status { color: var(--chat-muted); font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+	#ctx-status:empty { display: none; }
+	[data-theme="dark"] #model-select, [data-theme="dark"] #reasoning-select {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236aa3f5' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	}
+	#model-select.active, #reasoning-select.active { display: inline-block; }
+	#model-select:hover, #reasoning-select:hover { background-color: var(--chat-blue-bg-strong); transform: translateY(-1px); }
+	#model-select:focus-visible, #reasoning-select:focus-visible { outline: 2px solid var(--chat-blue); outline-offset: 2px; }
+	#model-select option, #model-select optgroup, #reasoning-select option, #kp-provider option { background: var(--chat-card-bg); color: var(--chat-ink); font-weight: 400; }
 	#byok-btn {
 		all: unset; box-sizing: border-box;
 		cursor: pointer; color: var(--chat-muted); font-size: 12.5px;
@@ -59,10 +75,12 @@
 	#key-panel .kp-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--chat-muted); }
 	@media screen and (max-width: 736px) {
 		#model-select { max-width: 9.5rem; }
+		#reasoning-select { max-width: 8.5rem; }
 		#key-panel .kp-row { flex-wrap: wrap; gap: 4px; }
 		#key-panel .kp-row label { flex-basis: 100%; }
 	}
 </style>
+<script src="../../assets/js/byok.js"></script>
 <script>
 		(function() {
 			// Ask AI Worker (Custom Domain; *.workers.dev is DNS-poisoned in mainland China).
@@ -100,6 +118,32 @@
 			var authPassword = "";
 			var authToken = "";
 			var chatHistory = [];
+			// Context line under the chat: what the next message sends (the whole conversation,
+			// estimated) and what the last reply cost, as the provider reported it.
+			var lastUsage = null, totalUsage = { input: 0, output: 0 };
+			function estimateTokens(text) {
+				var cjk = (text.match(/[　-鿿가-힯＀-￯]/g) || []).length;
+				return Math.ceil(cjk + (text.length - cjk) / 4);
+			}
+			function fmtTokens(n) { return n >= 10000 ? (n / 1000).toFixed(0) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n); }
+			function updateContextStatus() {
+				var el = document.getElementById("ctx-status");
+				if (!el) return;
+				if (!chatHistory.length) { el.textContent = ""; el.title = ""; return; }
+				var tokens = 0, images = 0;
+				chatHistory.forEach(function(m) {
+					if (typeof m.content === "string") { tokens += estimateTokens(m.content); return; }
+					(m.content || []).forEach(function(p) {
+						if (p && p.type === "text") tokens += estimateTokens(p.text || "");
+						else if (p) images++;
+					});
+				});
+				var parts = ["Context: " + chatHistory.length + (chatHistory.length === 1 ? " message" : " messages") + " · ~" + fmtTokens(tokens) + " tokens" + (images ? " + " + images + (images === 1 ? " file" : " files") : "")];
+				if (lastUsage) parts.push("Last reply: " + fmtTokens(lastUsage.input) + " in / " + fmtTokens(lastUsage.output) + " out");
+				if (totalUsage.input || totalUsage.output) parts.push("This chat: " + fmtTokens(totalUsage.input + totalUsage.output) + " tokens");
+				el.textContent = parts.join("  ·  ");
+				el.title = "Every message sends the whole conversation, so input grows each turn. Context is an estimate; reply counts come from the model's provider (output includes thinking). Site models may leave out the oldest turns of a very long chat. New Chat starts empty.";
+			}
 			var isStreaming = false;
 			// pendingFile: { type:"image"|"pdf"|"text", dataUrl?:string, textContent?:string, name:string, ext:string }
 			var pendingFile = null;
@@ -356,16 +400,18 @@
 
 			// --- Model picker + bring-your-own-key ---
 			var MODEL_KEY = "kzh-ask-ai-model";
-			var KEYS_KEY = "kzh-ask-ai-keys"; // sessionStorage by default, localStorage when remembered
-			var PROVIDERS = {
-				openai: { name: "OpenAI", base: "https://api.openai.com/v1", ph: "gpt-4o-mini" },
-				deepseek: { name: "DeepSeek", base: "https://api.deepseek.com/v1", ph: "deepseek-flash" },
-				openrouter: { name: "OpenRouter", base: "https://openrouter.ai/api/v1", ph: "openrouter/auto" },
-				custom: { name: "Custom", base: "", ph: "model name" }
-			};
+			var BYOK = window.kzhByok;
+			var KEYS_KEY = BYOK.KEYS_KEY; // sessionStorage by default, localStorage when remembered
+			var PROVIDERS = BYOK.PROVIDERS;
+			var REASONING_KEY = "kzh-ask-ai-reasoning";
 			var PDF_NOTE = "(PDF attachments only work with site models)";
 
 			var modelSelect = document.getElementById("model-select");
+			var reasoningSelect = document.getElementById("reasoning-select");
+			// Per model choice ("site:<id>" / "byok:<id>"): a level one provider takes can break another.
+			var reasoningByModel = {};
+			try { var rbm = JSON.parse(localStorage.getItem(REASONING_KEY) || "{}"); if (rbm && typeof rbm === "object" && !Array.isArray(rbm)) reasoningByModel = rbm; } catch (e) {}
+			function selKey(sel) { return sel ? (sel.kind === "site" ? "site:" + sel.id : "byok:" + sel.entry.id) : ""; }
 			var byokBtn = document.getElementById("byok-btn");
 			var keyPanel = document.getElementById("key-panel");
 			var kpList = document.getElementById("kp-list");
@@ -384,32 +430,8 @@
 			var selectedModel = "";
 			try { selectedModel = localStorage.getItem(MODEL_KEY) || ""; } catch (e) {}
 
-			// Base URL must be https, or http on localhost; returns "" when invalid.
-			function normalizeBase(u) {
-				u = (u || "").trim();
-				var url;
-				try { url = new URL(u); } catch (e) { return ""; }
-				var local = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
-				if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) return "";
-				if (url.username || url.password || url.search || url.hash) return "";
-				return u.replace(/\/+$/, "");
-			}
-
-			function loadKeys() {
-				var out = [];
-				[[sessionStorage, false], [localStorage, true]].forEach(function(pair) {
-					var arr = [];
-					try { arr = JSON.parse(pair[0].getItem(KEYS_KEY) || "[]"); } catch (e) {}
-					if (!Array.isArray(arr)) return;
-					arr.forEach(function(e) {
-						if (!e || typeof e.id !== "string" || typeof e.key !== "string" || typeof e.model !== "string" || !PROVIDERS[e.provider]) return;
-						var base = normalizeBase(e.baseUrl);
-						if (!base) return;
-						out.push({ id: e.id, provider: e.provider, baseUrl: base, key: e.key, model: e.model, remember: pair[1] });
-					});
-				});
-				return out;
-			}
+			var normalizeBase = BYOK.normalizeBase;
+			var loadKeys = BYOK.loadKeys;
 			var keys = loadKeys();
 
 			function saveKeys() {
@@ -424,10 +446,7 @@
 				return null;
 			}
 			function siteAuthed() { return !!(authToken || authPassword); }
-			function keyLabel(e) {
-				var host = e.provider === "custom" ? (function() { try { return new URL(e.baseUrl).host; } catch (x) { return "custom"; } })() : PROVIDERS[e.provider].name;
-				return e.model + " \u00b7 " + host;
-			}
+			var keyLabel = BYOK.label;
 
 			// The model the next message goes to: {kind:"site", id} | {kind:"byok", entry} | null
 			function currentSelection() {
@@ -467,7 +486,38 @@
 				opt(modelSelect, "__add", "Add API key\u2026");
 				if (sel) modelSelect.value = sel.kind === "site" ? "site:" + sel.id : "byok:" + sel.entry.id;
 				else modelSelect.selectedIndex = -1;
+				renderReasoningSelect(sel);
 			}
+
+			// Thinking / effort for the next message. Site models: thinking on or off.
+			// Own keys: the provider's default, off, or an effort level (see byok.js).
+			var REASONING_LABELS = { "": "Default thinking", off: "No thinking", low: "Low effort", medium: "Medium effort", high: "High effort", max: "Max effort" };
+			function reasoningLevels(sel) {
+				if (!sel) return [];
+				return sel.kind === "byok" ? BYOK.reasoningLevels(sel.entry) : ["", "off"];
+			}
+			function currentReasoning(sel) {
+				var v = Object.prototype.hasOwnProperty.call(reasoningByModel, selKey(sel)) ? reasoningByModel[selKey(sel)] : "";
+				return reasoningLevels(sel).indexOf(v) >= 0 ? v : "";
+			}
+			function renderReasoningSelect(sel) {
+				var levels = reasoningLevels(sel);
+				reasoningSelect.innerHTML = "";
+				levels.forEach(function(l) {
+					var o = document.createElement("option");
+					o.value = l;
+					o.textContent = sel.kind === "site" && l === "" ? "Thinking" : REASONING_LABELS[l];
+					reasoningSelect.appendChild(o);
+				});
+				reasoningSelect.value = currentReasoning(sel);
+				reasoningSelect.classList.toggle("active", modelSelect.classList.contains("active") && levels.length > 0);
+			}
+			reasoningSelect.addEventListener("change", function() {
+				var k = selKey(currentSelection());
+				if (!k) return;
+				if (reasoningSelect.value) reasoningByModel[k] = reasoningSelect.value; else delete reasoningByModel[k];
+				try { localStorage.setItem(REASONING_KEY, JSON.stringify(reasoningByModel)); } catch (e) {}
+			});
 
 			function loadSiteModels() {
 				modelsPromise = fetch(WORKER_URL + "/models", {
@@ -518,6 +568,9 @@
 			function updateProviderFields() {
 				var p = PROVIDERS[kpProvider.value];
 				kpModel.placeholder = p.ph;
+				var dl = document.getElementById("kp-models");
+				dl.innerHTML = "";
+				(p.models || []).forEach(function(m) { var o = document.createElement("option"); o.value = m; dl.appendChild(o); });
 				kpBaseRow.style.display = kpProvider.value === "custom" ? "flex" : "none";
 			}
 			kpProvider.addEventListener("change", updateProviderFields);
@@ -530,6 +583,8 @@
 				kpKey.focus();
 			}
 			function closeKeyPanel() {
+				// Came from the bank to add a key and closed the form: back to the bank.
+				if (addKeyMode) { addKeyMode = false; if (goBackIfAsked()) return; }
 				keyPanel.classList.remove("active");
 				kpKey.value = "";
 				chatInput.focus();
@@ -555,6 +610,11 @@
 				selectedModel = "byok:" + entry.id;
 				try { localStorage.setItem(MODEL_KEY, selectedModel); } catch (e) {}
 				kpKey.value = ""; kpModel.value = "";
+				if (addKeyMode) {
+					addKeyMode = false;
+					try { localStorage.setItem("kzh-bank-grader", entry.id); } catch (e) {} // the bank grades with it
+					if (goBackIfAsked()) return;
+				}
 				renderModelSelect();
 				closeKeyPanel();
 			});
@@ -569,17 +629,7 @@
 				});
 			}
 
-			async function providerError(res) {
-				var t = "";
-				try { t = await res.text(); } catch (e) {}
-				var msg = "";
-				try {
-					var j = JSON.parse(t);
-					msg = (j.error && (j.error.message || (typeof j.error === "string" && j.error))) || j.message || "";
-				} catch (e) {}
-				if (!msg) msg = t.slice(0, 300) || res.statusText;
-				return "Provider error " + res.status + ": " + msg;
-			}
+			var providerError = BYOK.providerError;
 
 			// --- Auth ---
 			function unlock() {
@@ -592,7 +642,7 @@
 				modelSelect.classList.add("active");
 				if (siteAuthed()) loadSiteModels();
 				renderModelSelect();
-				if (!siteAuthed() && !keys.length) openKeyPanel(); else chatInput.focus();
+				if (addKeyMode || (!siteAuthed() && !keys.length)) openKeyPanel(); else chatInput.focus();
 			}
 
 			function getAuthBody() {
@@ -607,6 +657,9 @@
 			// Only pages of this site: same origin and under this site's base (on the shared
 			// ics.uci.edu origin, other ~user pages could read the sign-in).
 			var RETURN_KEY = "kzh-ask-ai-return";
+			// ?addkey: came to add an own API key (the question bank's grader picker): stay
+			// here until one is saved, then go back, signed in or not.
+			var addKeyMode = new URLSearchParams(window.location.search).has("addkey");
 			function safeReturn(r) {
 				if (typeof r !== "string" || r.charAt(0) !== "/" || /[\\\s]/.test(r)) return null;
 				var at = location.pathname.indexOf("/tools/ask-ai/");
@@ -626,13 +679,14 @@
 					// A visit that isn't a sign-in round trip forgets an old one.
 					else if (!q.has("return") && !/(^|[#&])token=/.test(window.location.hash) && !q.has("token")) sessionStorage.removeItem(RETURN_KEY);
 				} catch (e) {}
-				if (q.has("return")) {
-					q.delete("return");
+				if (q.has("return") || q.has("addkey")) {
+					q.delete("return"); q.delete("addkey");
 					var rest = q.toString();
 					window.history.replaceState({}, "", window.location.pathname + (rest ? "?" + rest : "") + window.location.hash);
 				}
 			})();
 			function goBackIfAsked() {
+				if (addKeyMode) return false;
 				var r = null;
 				try { r = sessionStorage.getItem(RETURN_KEY); sessionStorage.removeItem(RETURN_KEY); } catch (e) {}
 				r = safeReturn(r);
@@ -696,7 +750,7 @@
 				}
 			})();
 			// No site sign-in but a saved key: straight into the chat with own keys only.
-			if (!unlocked && keys.length) unlock();
+			if (!unlocked && (keys.length || addKeyMode)) unlock();
 
 			byokBtn.addEventListener("click", unlock);
 
@@ -917,6 +971,7 @@
 
 				var typing = showTyping();
 				var fullText = "";
+				lastUsage = null;
 				var katexLoading = false;
 
 					try {
@@ -925,24 +980,16 @@
 					if (!sel) throw new Error("No model available. Sign in or add an API key.");
 					var res;
 					if (sel.kind === "byok") {
-						var headers = { "Authorization": "Bearer " + sel.entry.key, "Content-Type": "application/json" };
-						if (sel.entry.provider === "openrouter") {
-							headers["HTTP-Referer"] = location.origin;
-							headers["X-Title"] = "Kazuha Ask AI";
-						}
 						try {
-							res = await fetch(sel.entry.baseUrl + "/chat/completions", {
-								method: "POST",
-								headers: headers,
-								body: JSON.stringify({ model: sel.entry.model, messages: byokMessages(), stream: true })
-							});
+							res = await BYOK.request(sel.entry, { messages: byokMessages(), stream: true, reasoning: currentReasoning(sel) });
 						} catch (netErr) {
-							throw new Error("Could not reach " + keyLabel(sel.entry).split(" \u00b7 ")[1] + " (network or CORS error).");
+							throw new Error("Could not reach " + keyLabel(sel.entry).split(" · ")[1] + " (network or CORS error).");
 						}
 						if (!res.ok) throw new Error(await providerError(res));
 					} else {
 						var reqBody = Object.assign({ mode: "chat", messages: chatHistory }, getAuthBody());
 						if (sel.id) reqBody.model = sel.id;
+						if (currentReasoning(sel) === "off") reqBody.thinking = false;
 						res = await fetch(WORKER_URL, {
 							method: "POST",
 							headers: { "Content-Type": "application/json" },
@@ -963,42 +1010,23 @@
 					// Keep the typing indicator until the first token arrives.
 					var assistantDiv = null;
 
-					var reader = res.body.getReader();
-					var decoder = new TextDecoder();
-					var buffer = "";
-
-					while (true) {
-						var result = await reader.read();
-						if (result.done) break;
-						buffer += decoder.decode(result.value, { stream: true });
-						var lines = buffer.split("\n");
-						buffer = lines.pop() || "";
-
-						for (var i = 0; i < lines.length; i++) {
-							var line = lines[i].trim();
-							if (!line.startsWith("data: ")) continue;
-							var data = line.slice(6);
-							if (data === "[DONE]") continue;
-							try {
-								var json = JSON.parse(data);
-								var d = (json.choices && json.choices[0] && json.choices[0].delta) || {};
-								var delta = d.content;
-								if (delta) {
-									if (!assistantDiv) { finishThinking(typing); assistantDiv = addMessage("assistant", ""); }
-									fullText += delta;
-									if (!katexLoading && /\$|\\[(\[]/.test(fullText)) { katexLoading = true; loadKatex(); }
-									assistantDiv.innerHTML = renderMd(fullText);
-									autoScroll();
-								}
-							} catch(e) { /* skip */ }
-						}
+					function onDelta(delta) {
+						if (!assistantDiv) { finishThinking(typing); assistantDiv = addMessage("assistant", ""); }
+						fullText += delta;
+						if (!katexLoading && /\$|\\[(\[]/.test(fullText)) { katexLoading = true; loadKatex(); }
+						assistantDiv.innerHTML = renderMd(fullText);
+						autoScroll();
 					}
+					// Own keys: the provider's stream (OpenAI or Anthropic format); site: OpenAI-style SSE.
+					await BYOK.readStream(sel.kind === "byok" ? sel.entry : { provider: "openai" }, res, onDelta, function(u) { lastUsage = u; });
 
 					if (!assistantDiv) { finishThinking(typing); assistantDiv = addMessage("assistant", ""); }
 					assistantDiv.innerHTML = fullText ? renderMd(fullText) : "(No response)";
 					await highlightCode(assistantDiv);
 					autoScroll();
-					chatHistory.push({ role: "assistant", content: fullText });
+					if (fullText) chatHistory.push({ role: "assistant", content: fullText }); // an empty turn breaks some providers
+					totalUsage.input += lastUsage ? lastUsage.input : 0;
+					totalUsage.output += lastUsage ? lastUsage.output : 0;
 
 				} catch(e) {
 					typing.remove();
@@ -1007,6 +1035,7 @@
 
 				isStreaming = false;
 				sendBtn.disabled = false;
+				updateContextStatus();
 				chatInput.focus();
 			}
 
@@ -1024,6 +1053,8 @@
 			// New chat
 			newChatBtn.addEventListener("click", function() {
 				chatHistory = [];
+				lastUsage = null; totalUsage = { input: 0, output: 0 };
+				updateContextStatus();
 				codeCache = {};
 				codePending = {};
 				clearPendingFile();
