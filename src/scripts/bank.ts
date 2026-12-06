@@ -8,7 +8,9 @@ import { applyVizRendering } from "./reader/viz";
 import { editorHtml, editorKey, refresh } from "./code-editor";
 
 type Lang = "en-US" | "zh-CN";
-type Rec = { n: number; c: number; ok: boolean; at: number };
+// n attempts; c = sum of scores; s = the latest attempt's score, 0–1 (partial credit); ok = s === 1.
+type Rec = { n: number; c: number; ok: boolean; s: number; at: number };
+const pct = (v: number) => `${Math.round(v * 100)}%`;
 type Settings = { mode: "practice" | "review"; kind: "real" | "pred" | "both"; topic: string; source: string; status: "all" | "fresh" | "wrong" | "star"; order: "seq" | "shuf"; recall: boolean; q: string };
 type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; set: Settings; seed: number };
 type Pick = number | number[] | (number | null)[] | string | null;
@@ -19,12 +21,12 @@ export interface GradeResponse { verdict: "correct" | "partial" | "incorrect"; s
 
 const T = {
   "en-US": {
-    total: "questions", done: "answered", acc: "correct", stars: "starred",
+    total: "questions", done: "answered", acc: "score", stars: "starred",
     submit: "Submit", retry: "Edit and resubmit", next: "Next →", prev: "← Previous", skip: "Skip", star: "Star (S)", reveal: "Show the choices",
     recallPh: "Write your answer and the reason first, then show the choices…", mine: "Your answer", shortPh: "Type your answer…", codePh: (l: string) => `Write your ${langName(l)} code… (Tab indents, Esc leaves the box)`, codeReset: "Reset",
-    right: "✓ Right", wrong: "✗ Not quite", answer: "Answer", model: "Model answer", why: "Why", review: "Review in the notes ↗",
-    multi: "Select every correct choice.", choose: "— choose —", last: (ok: boolean, n: number) => `last time ${ok ? "✓" : "✗"} (${n}×)`,
-    kw: (h: number, n: number) => `Key points covered: ${h} / ${n}`, selfMark: "How did you do?", iWasRight: "I got it", iWasWrong: "I missed it",
+    right: "✓ Right", wrong: "✗ Not quite", partial: (v: number) => `△ Partly right: ${pct(v)}`, answer: "Answer", model: "Model answer", why: "Why", review: "Review in the notes ↗",
+    multi: "Select every correct choice.", choose: "— choose —", last: (v: number, n: number) => `last time ${v >= 1 ? "✓" : v <= 0 ? "✗" : pct(v)} (${n}×)`,
+    kw: (h: number, n: number) => `Key points covered: ${h} / ${n}`, selfMark: "How did you do?", iWasRight: "I got it", iWasPart: "Partly (50%)", iWasWrong: "I missed it", useAi: (v: number) => `Use the AI's score (${pct(v)})`,
     ai: "Check with AI", aiAgain: "Check again", aiBusy: "Checking…", aiWait: (s: number) => `AI is checking your answer… ${s}s`, aiFail: "The AI check is unavailable right now.", showModel: "Show the answer",
     verdict: { correct: "AI: correct", partial: "AI: partly correct", incorrect: "AI: incorrect" },
     part: (label: string, i: number, n: number) => `(${label}) Part ${i} of ${n}`,
@@ -34,12 +36,12 @@ const T = {
     resetT: "Reset progress?", resetP: "Every answer record and star in this bank is deleted. This can't be undone.",
   },
   "zh-CN": {
-    total: "题", done: "已做", acc: "正确率", stars: "星标",
+    total: "题", done: "已做", acc: "得分率", stars: "星标",
     submit: "提交", retry: "修改后重交", next: "下一题 →", prev: "← 上一题", skip: "跳过", star: "星标（S）", reveal: "显示选项",
     recallPh: "先写下自己的答案和理由，再显示选项…", mine: "你写的答案", shortPh: "写下你的答案…", codePh: (l: string) => `写下你的 ${langName(l)} 代码…（Tab 缩进，Esc 离开输入框）`, codeReset: "重置",
-    right: "✓ 答对了", wrong: "✗ 不对", answer: "正确答案", model: "参考答案", why: "解析", review: "回笔记复习 ↗",
-    multi: "多选题：选出全部正确项。", choose: "— 选择 —", last: (ok: boolean, n: number) => `上次${ok ? "✓" : "✗"}（${n} 次）`,
-    kw: (h: number, n: number) => `覆盖要点：${h} / ${n}`, selfMark: "你答得怎么样？", iWasRight: "我答对了", iWasWrong: "没答对",
+    right: "✓ 答对了", wrong: "✗ 不对", partial: (v: number) => `△ 部分正确：${pct(v)}`, answer: "正确答案", model: "参考答案", why: "解析", review: "回笔记复习 ↗",
+    multi: "多选题：选出全部正确项。", choose: "— 选择 —", last: (v: number, n: number) => `上次${v >= 1 ? "✓" : v <= 0 ? "✗" : pct(v)}（${n} 次）`,
+    kw: (h: number, n: number) => `覆盖要点：${h} / ${n}`, selfMark: "你答得怎么样？", iWasRight: "我答对了", iWasPart: "部分对（50%）", iWasWrong: "没答对", useAi: (v: number) => `采用 AI 评分（${pct(v)}）`,
     ai: "AI 批改", aiAgain: "重新批改", aiBusy: "批改中…", aiWait: (s: number) => `AI 正在批改… ${s} 秒`, aiFail: "AI 批改暂时不可用。", showModel: "显示参考答案",
     verdict: { correct: "AI：正确", partial: "AI：部分正确", incorrect: "AI：不正确" },
     part: (label: string, i: number, n: number) => `(${label}) 第 ${i} / ${n} 小题`,
@@ -101,7 +103,8 @@ export function startBank(): void {
       if (!v || typeof v.at !== "number" || k === "__proto__") continue;
       const at = Math.min(v.at, now); // a clock ahead of ours must not win forever
       const mine = S.ans[k];
-      if (!mine || at > mine.at) S.ans[k] = { n: Number(v.n) || 1, c: Number(v.c) || 0, ok: !!v.ok, at };
+      const sc = typeof v.s === "number" && v.s >= 0 && v.s <= 1 ? v.s : v.ok ? 1 : 0; // older records have no score
+      if (!mine || at > mine.at) S.ans[k] = { n: Number(v.n) || 1, c: Number(v.c) || 0, ok: sc >= 1, s: sc, at };
     }
     // Stars are added, never removed, by an import.
     for (const [k, v] of Object.entries(o.star ?? {})) if (v && k !== "__proto__") S.star[k] = true;
@@ -114,19 +117,22 @@ export function startBank(): void {
   let submitted = false;
   let revealed = false;
   let aiNote = "";
+  let aiScore: number | null = null; // the AI grader's score for this attempt (0–1), offered as the mark
   let showModel = false; // short answers with an AI grader: the model answer stays folded until asked
   let aiStart = 0;       // when the running grade request started (for the seconds counter)
   let aiPending: number | null = null; // attemptNo of the grade request in flight
   // Grades already received this visit, by question id + answer + language: resubmitting
   // the same answer doesn't spend another request ("Check again" always re-sends).
-  const aiCache = new Map<string, string>();
+  const aiCache = new Map<string, { note: string; score: number }>();
   const aiBusy = () => aiPending === attemptNo;
   let attemptNo = 0;    // bumped on every new attempt, so a late grade is dropped
   // The current short answer has been self-marked (this attempt).
   let marked = false;
   // What the reader wrote before showing the choices (recall mode), kept for comparison.
   let recallText = "";
-  const status = (id: string) => { const a = S.ans[id]; return a ? (a.ok ? "ok" : "no") : "new"; };
+  // Latest score of a question (null = never answered); records saved before partial credit have only ok.
+  const scoreOf = (id: string): number | null => { const a = S.ans[id]; return a ? (Number.isFinite(a.s) ? Math.min(1, Math.max(0, a.s)) : a.ok ? 1 : 0) : null; };
+  const status = (id: string) => { const v = scoreOf(id); return v == null ? "new" : v >= 1 ? "ok" : v <= 0 ? "no" : "part"; };
   const rng = (seed: number) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 
   function build() {
@@ -136,7 +142,7 @@ export function startBank(): void {
       (f.kind === "both" || x.kind === f.kind) &&
       (f.topic === "all" || x.topic === f.topic) &&
       (f.source === "all" || fromSource(x, f.source)) &&
-      (f.status === "all" || (f.status === "fresh" && status(x.id) === "new") || (f.status === "wrong" && status(x.id) === "no") || (f.status === "star" && S.star[x.id])) &&
+      (f.status === "all" || (f.status === "fresh" && status(x.id) === "new") || (f.status === "wrong" && (status(x.id) === "no" || status(x.id) === "part")) || (f.status === "star" && S.star[x.id])) &&
       words.every((w) => (x.plain + " " + x.src.join(" ")).toLowerCase().includes(w)));
     if (f.order === "shuf") {
       // Shuffle whole questions: the parts of a multi-part question stay together, in order.
@@ -153,12 +159,23 @@ export function startBank(): void {
     if (cur >= view.length) cur = 0;
   }
 
-  function isRight(x: ClientQuestion, p: Pick): boolean {
-    if (p == null) return false;
-    if (x.type === "single") return p === x.key;
-    if (x.type === "multi") return Array.isArray(p) && Array.isArray(x.key) && [...p].sort().join() === [...x.key].sort().join();
-    if (x.type === "match") return Array.isArray(p) && Array.isArray(x.key) && x.key.every((k, i) => p[i] === k);
-    return false;
+  // Score of an answer, 0–1, with partial credit:
+  // single: 1 or 0;
+  // multi: (correct choices picked / all correct choices) − (wrong choices picked / all wrong choices), at least 0
+  //   (Canvas-style: picking everything scores 0, leaving one right choice out loses only its share);
+  // match: share of rows matched right.
+  function scoreAnswer(x: ClientQuestion, p: Pick): number {
+    if (p == null) return 0;
+    if (x.type === "single") return p === x.key ? 1 : 0;
+    if (x.type === "multi" && Array.isArray(p) && Array.isArray(x.key) && x.key.length) {
+      const key = new Set(x.key);
+      const wrongN = x.options.length - key.size;
+      const hit = (p as number[]).filter((i) => key.has(i)).length;
+      const bad = (p as number[]).filter((i) => !key.has(i)).length;
+      return Math.max(0, hit / key.size - (wrongN ? bad / wrongN : 0));
+    }
+    if (x.type === "match" && Array.isArray(p) && Array.isArray(x.key) && x.key.length) return x.key.filter((k, i) => p[i] === k).length / x.key.length;
+    return 0;
   }
   // A keyword matches at the start of a word ("dampen" matches "dampens", "low" not "below");
   // a keyword with CJK characters matches anywhere (no spaces between words).
@@ -170,23 +187,24 @@ export function startBank(): void {
 
   function stats() {
     const pool = B.questions.filter((x) => S.set.kind === "both" || x.kind === S.set.kind);
-    let done = 0, ok = 0;
-    for (const x of pool) { const s = status(x.id); if (s !== "new") { done++; if (s === "ok") ok++; } }
+    let done = 0, ok = 0; // ok = sum of scores (partial credit)
+    for (const x of pool) { const v = scoreOf(x.id); if (v != null) { done++; ok += v; } }
     const nStar = pool.filter((x) => S.star[x.id]).length;
     const el = document.querySelector<HTMLElement>("[data-stats]");
     if (el) el.innerHTML = `<span><b>${pool.length}</b>${t().total}</span><span><b>${done}</b>${t().done}</span><span><b>${done ? Math.round((ok / done) * 100) : 0}%</b>${t().acc}</span><span><b>${nStar}</b>${t().stars}</span>`;
+    // Per topic: the green part is the points earned, the red part the points lost.
     const by = new Map<string, { n: number; ok: number; no: number }>();
     for (const x of pool) {
       const b = by.get(x.topic) ?? { n: 0, ok: 0, no: 0 };
       b.n++;
-      const s = status(x.id);
-      if (s === "ok") b.ok++; else if (s === "no") b.no++;
+      const v = scoreOf(x.id);
+      if (v != null) { b.ok += v; b.no += 1 - v; }
       by.set(x.topic, b);
     }
     const box = document.querySelector<HTMLElement>("[data-topics]");
     if (box) box.innerHTML = B.topics.filter((tp) => by.has(tp.id)).map((tp) => {
       const b = by.get(tp.id)!;
-      return `<button type="button" class="bk-trow${S.set.topic === tp.id ? " on" : ""}" data-topic="${esc(tp.id)}"><span>${esc(tp.label[ui()])}</span><span class="bk-muted">${b.ok + b.no}/${b.n}</span><span class="bk-track"><i style="width:${(b.ok / b.n) * 100}%;background:var(--bk-ok)"></i><i style="width:${(b.no / b.n) * 100}%;background:var(--bk-no)"></i></span></button>`;
+      return `<button type="button" class="bk-trow${S.set.topic === tp.id ? " on" : ""}" data-topic="${esc(tp.id)}"><span>${esc(tp.label[ui()])}</span><span class="bk-muted">${Math.round(b.ok + b.no)}/${b.n}</span><span class="bk-track"><i style="width:${(b.ok / b.n) * 100}%;background:var(--bk-ok)"></i><i style="width:${(b.no / b.n) * 100}%;background:var(--bk-no)"></i></span></button>`;
     }).join("");
   }
 
@@ -196,7 +214,7 @@ export function startBank(): void {
     if (n) n.textContent = view.length ? `(${view.length})` : "";
     if (g) g.innerHTML = view.map((x, i) => {
       const s = status(x.id);
-      return `<button type="button" class="bk-cell${s === "ok" ? " ok" : s === "no" ? " no" : ""}${i === cur ? " cur" : ""}${S.star[x.id] ? " st" : ""}" data-go="${i}" aria-label="${esc(t().cell(i + 1))}"${i === cur ? ' aria-current="true"' : ""}>${i + 1}</button>`;
+      return `<button type="button" class="bk-cell${s === "ok" ? " ok" : s === "no" ? " no" : s === "part" ? " part" : ""}${i === cur ? " cur" : ""}${S.star[x.id] ? " st" : ""}" data-go="${i}" aria-label="${esc(t().cell(i + 1))}"${i === cur ? ' aria-current="true"' : ""}>${i + 1}</button>`;
     }).join("");
   }
 
@@ -216,7 +234,7 @@ export function startBank(): void {
     card!.innerHTML = view.map((x, i) => {
       const tp = topicOf.get(x.topic);
       const last = S.ans[x.id];
-      const meta = `<div class="bk-meta"><span class="bk-tag">${esc(tp ? tp.label[ui()] : x.topic)}</span>${hasBoth && x.kind === "pred" ? `<span class="bk-tag pred">${esc(B.kindLabels.pred[ui()])}</span>` : ""}${x.src.length ? `<span>${x.src.map(esc).join(" · ")}</span>` : ""}<span class="bk-pos">${i + 1} / ${view.length}${last ? " · " + esc(L.last(last.ok, last.n)) : ""}</span>` +
+      const meta = `<div class="bk-meta"><span class="bk-tag">${esc(tp ? tp.label[ui()] : x.topic)}</span>${hasBoth && x.kind === "pred" ? `<span class="bk-tag pred">${esc(B.kindLabels.pred[ui()])}</span>` : ""}${x.src.length ? `<span>${x.src.map(esc).join(" · ")}</span>` : ""}<span class="bk-pos">${i + 1} / ${view.length}${last ? " · " + esc(L.last(scoreOf(x.id) ?? 0, last.n)) : ""}</span>` +
         `<button type="button" class="bk-star" data-star-id="${esc(x.id)}" aria-pressed="${!!S.star[x.id]}" aria-label="${esc(L.star)}" title="${esc(L.star)}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></svg></button></div>`;
       let body = "";
       if (x.type === "single" || x.type === "multi") {
@@ -253,7 +271,7 @@ export function startBank(): void {
     const L = t();
     const last = S.ans[x.id];
     const tp = topicOf.get(x.topic);
-    const meta = `<div class="bk-meta"><span class="bk-tag">${esc(tp ? tp.label[ui()] : x.topic)}</span>${hasBoth && x.kind === "pred" ? `<span class="bk-tag pred">${esc(B.kindLabels.pred[ui()])}</span>` : ""}${x.src.length ? `<span>${x.src.map(esc).join(" · ")}</span>` : ""}<span class="bk-pos">${cur + 1} / ${view.length}${last && !submitted ? " · " + esc(L.last(last.ok, last.n)) : ""}</span>` +
+    const meta = `<div class="bk-meta"><span class="bk-tag">${esc(tp ? tp.label[ui()] : x.topic)}</span>${hasBoth && x.kind === "pred" ? `<span class="bk-tag pred">${esc(B.kindLabels.pred[ui()])}</span>` : ""}${x.src.length ? `<span>${x.src.map(esc).join(" · ")}</span>` : ""}<span class="bk-pos">${cur + 1} / ${view.length}${last && !submitted ? " · " + esc(L.last(scoreOf(x.id) ?? 0, last.n)) : ""}</span>` +
       `<button type="button" class="bk-star" data-act="star" aria-pressed="${!!S.star[x.id]}" aria-label="${esc(L.star)}" title="${esc(L.star)}" aria-keyshortcuts="s"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></svg></button></div>`;
     const hide = S.set.recall && !revealed && !submitted && x.type !== "short";
     let body = "";
@@ -290,8 +308,9 @@ export function startBank(): void {
     const ref = refOf(x);
     const tail = `${x.why ? h(x.why) : ""}${ref ? `<p><a href="${esc(ref[ui()])}" target="_blank" rel="noopener">${esc(L.review)}</a></p>` : ""}`;
     if (submitted && x.type !== "short") {
-      const ok = isRight(x, pick);
-      fb = `<div class="bk-fb markdown-body ${ok ? "ok" : "no"}"><h3>${esc(ok ? L.right : L.wrong)}</h3>${ok ? "" : `<p><b>${esc(L.answer)}:</b><br>${answerHtml(x)}</p>`}${tail}</div>`;
+      const v = scoreAnswer(x, pick);
+      const ok = v >= 1;
+      fb = `<div class="bk-fb markdown-body ${ok ? "ok" : v > 0 ? "part" : "no"}"><h3>${esc(ok ? L.right : v > 0 ? L.partial(v) : L.wrong)}</h3>${ok ? "" : `<p><b>${esc(L.answer)}:</b><br>${answerHtml(x)}</p>`}${tail}</div>`;
     } else if (submitted && x.type === "short") {
       const hits = kwHits(x, typeof pick === "string" ? pick : "");
       // With an AI grader the answer is graded on submit and the model answer (and the
@@ -300,15 +319,16 @@ export function startBank(): void {
       const aiLine = aiBusy()
         ? `<div class="bk-ai bk-ai-wait">${esc(L.aiWait(Math.floor((Date.now() - aiStart) / 1000)))}</div>`
         : aiNote ? `<div class="bk-ai" aria-live="polite">${esc(aiNote)}</div>` : "";
-      fb = `<div class="bk-fb markdown-body${marked ? (S.ans[x.id]?.ok ? " ok" : " no") : ""}">` +
+      const mv = scoreOf(x.id) ?? 0;
+      fb = `<div class="bk-fb markdown-body${marked ? (mv >= 1 ? " ok" : mv > 0 ? " part" : " no") : ""}">` +
         aiLine +
         (open
           ? (x.keywords.length ? `<p><b>${esc(L.kw(hits.filter(Boolean).length, hits.length))}</b></p><div class="bk-kw">${x.keywords.map((g, i) => `<span class="${hits[i] ? "hit" : ""}">${esc(g[0] ?? "")}</span>`).join("")}</div>` : "") +
             `<p><b>${esc(L.model)}:</b></p>${x.model ? h(x.model) : ""}${tail}`
           : `<div class="bk-acts"><button type="button" class="bk-btn" data-act="show-model">${esc(L.showModel)}</button></div>`) +
         (marked
-          ? `<h3>${esc(S.ans[x.id]?.ok ? L.right : L.wrong)}</h3>`
-          : `<p><b>${esc(L.selfMark)}</b></p><div class="bk-acts"><button type="button" class="bk-btn" data-act="mark-ok">${esc(L.iWasRight)}</button><button type="button" class="bk-btn" data-act="mark-no">${esc(L.iWasWrong)}</button>${B.grader.ai && !aiBusy() ? `<button type="button" class="bk-btn" data-act="ai">${esc(aiNote ? L.aiAgain : L.ai)}</button>` : ""}</div>`) +
+          ? `<h3>${esc(mv >= 1 ? L.right : mv > 0 ? L.partial(mv) : L.wrong)}</h3>`
+          : `<p><b>${esc(L.selfMark)}</b></p><div class="bk-acts">${aiScore != null ? `<button type="button" class="bk-btn primary" data-act="mark-ai">${esc(L.useAi(aiScore))}</button>` : ""}<button type="button" class="bk-btn" data-act="mark-ok">${esc(L.iWasRight)}</button><button type="button" class="bk-btn" data-act="mark-part">${esc(L.iWasPart)}</button><button type="button" class="bk-btn" data-act="mark-no">${esc(L.iWasWrong)}</button>${B.grader.ai && !aiBusy() ? `<button type="button" class="bk-btn" data-act="ai">${esc(aiNote ? L.aiAgain : L.ai)}</button>` : ""}</div>`) +
         `</div>`;
     }
 
@@ -356,12 +376,13 @@ export function startBank(): void {
       grid(); writeUrl();
       return;
     }
-    pick = null; submitted = false; revealed = false; aiNote = ""; marked = false; recallText = ""; showModel = false; attemptNo++;
+    pick = null; submitted = false; revealed = false; aiNote = ""; aiScore = null; marked = false; recallText = ""; showModel = false; attemptNo++;
     render();
   }
-  function record(x: ClientQuestion, ok: boolean) {
-    const a = S.ans[x.id] ?? { n: 0, c: 0, ok, at: 0 };
-    S.ans[x.id] = { n: a.n + 1, c: a.c + (ok ? 1 : 0), ok, at: Date.now() };
+  function record(x: ClientQuestion, score: number) {
+    const v = Math.min(1, Math.max(0, score));
+    const a = S.ans[x.id] ?? { n: 0, c: 0, ok: false, s: 0, at: 0 };
+    S.ans[x.id] = { n: a.n + 1, c: a.c + v, ok: v >= 1, s: v, at: Date.now() };
     save(); stats();
   }
   function submit() {
@@ -376,7 +397,7 @@ export function startBank(): void {
     if (x.type === "match") { if (!Array.isArray(pick) || x.rows.some((_, i) => (pick as (number | null)[])[i] == null)) return; }
     else if (pick == null || (Array.isArray(pick) && !pick.length)) return;
     submitted = true;
-    record(x, isRight(x, pick));
+    record(x, scoreAnswer(x, pick));
     render();
   }
   // Filters changed: in review mode rebuild the list (no scrolling), otherwise reopen the current question.
@@ -388,10 +409,11 @@ export function startBank(): void {
     const aiModel = x.aiModel ?? B.grader.model;
     const cacheKey = `${x.id}\u0000${ui()}\u0000${aiModel ?? ""}\u0000${pick.trim()}`;
     const cached = aiCache.get(cacheKey);
-    if (cached && !again) { aiNote = cached; render(); return; }
+    if (cached && !again) { aiNote = cached.note; aiScore = cached.score; render(); return; }
     aiPending = attemptNo;
     aiStart = Date.now();
     aiNote = "";
+    aiScore = null;
     const attempt = attemptNo;
     render();
     // Seconds counter while waiting (updates only the status line).
@@ -409,7 +431,9 @@ export function startBank(): void {
         aiNote = r.ok || typeof data?.error !== "string" ? t().aiFail : data.error;
       } else {
         aiNote = `${t().verdict[data.verdict]}${typeof data.score === "number" ? ` (${Math.round(data.score * 100)}%)` : ""}${typeof data.feedback === "string" && data.feedback ? `\n${data.feedback}` : ""}`;
-        aiCache.set(cacheKey, aiNote);
+        // The score offered as the mark: the grader's own, or its verdict's (partial = 50%).
+        aiScore = typeof data.score === "number" && data.score >= 0 && data.score <= 1 ? data.score : data.verdict === "correct" ? 1 : data.verdict === "partial" ? 0.5 : 0;
+        aiCache.set(cacheKey, { note: aiNote, score: aiScore });
       }
     } catch {
       if (attempt !== attemptNo || view[cur] !== x || !submitted) return;
@@ -458,7 +482,7 @@ export function startBank(): void {
     else if (act === "submit") submit();
     else if (act === "retry" && x) {
       // Keep the answer, unlock it, and grade the next submit as a new attempt.
-      submitted = false; aiNote = ""; marked = false; showModel = false; attemptNo++;
+      submitted = false; aiNote = ""; aiScore = null; marked = false; showModel = false; attemptNo++;
       render();
       card!.querySelector<HTMLElement>("textarea[data-short], .bk-opts input:not(:disabled), select[data-row]")?.focus();
     }
@@ -466,7 +490,10 @@ export function startBank(): void {
     else if (act === "prev") go(cur - 1);
     else if (act === "reveal") { revealed = true; render(); }
     else if (act === "star" && x) { S.star[x.id] = !S.star[x.id]; save(); stats(); render(); card!.querySelector<HTMLElement>('[data-act="star"]')?.focus(); }
-    else if ((act === "mark-ok" || act === "mark-no") && x && !marked) { marked = true; record(x, act === "mark-ok"); render(); }
+    else if ((act === "mark-ok" || act === "mark-part" || act === "mark-no" || act === "mark-ai") && x && !marked) {
+      const v = act === "mark-ok" ? 1 : act === "mark-part" ? 0.5 : act === "mark-ai" ? (aiScore ?? 0) : 0;
+      marked = true; record(x, v); render();
+    }
     else if (act === "ai") void aiGrade(true);
     else if (act === "show-model") { showModel = true; render(); }
     else if (act === "code-reset" && x) {

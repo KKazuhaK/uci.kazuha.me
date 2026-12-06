@@ -34,8 +34,8 @@ const nReal = payload.questions.filter((q) => q.kind === "real").length;
 const nPred = payload.questions.length - nReal;
 
 const S = {
-  "en-US": { bank: "Question bank", practice: "Practice", reviewAll: "Review (all answers)", kind: "Questions", both: "Both", topic: "Topic", allTopics: "All topics", source: "Source", allSources: "All sources", status: "Status", all: "All", fresh: "Not answered", wrong: "Wrong last time", star: "Starred", order: "Order", seq: "In order", shuf: "Shuffled", recall: "Answer before seeing the choices", search: "Search questions…", sheet: "Answer sheet", legend: "Green: right last time · red: wrong · gold underline: starred", progress: "Progress by topic", progLegend: "Green right, red wrong. Click a topic to filter.", data: "Your progress", export: "Copy progress", import: "Import progress", reset: "Reset", keys: "Keys: 1–9 choose · Enter submit / next · ← → move · S star", saved: "Progress is saved in this browser only. Copy it to move it to another device.", loading: "Loading questions…", ok: "OK", cancel: "Cancel" },
-  "zh-CN": { bank: "题库", practice: "做题", reviewAll: "复习（看全部答案）", kind: "题目", both: "全部", topic: "主题", allTopics: "全部主题", source: "来源", allSources: "全部来源", status: "状态", all: "全部", fresh: "未做", wrong: "上次做错", star: "已标星", order: "顺序", seq: "按顺序", shuf: "打乱", recall: "先不看选项作答", search: "搜索题目…", sheet: "答题卡", legend: "绿 = 上次答对 · 红 = 答错 · 金色下划线 = 星标", progress: "各主题进度", progLegend: "绿为答对，红为答错。点击主题即筛选。", data: "进度数据", export: "复制进度", import: "导入进度", reset: "清空", keys: "快捷键：1–9 选择 · Enter 提交/下一题 · ← → 翻题 · S 标星", saved: "进度只保存在这个浏览器里；复制进度可以带到另一台设备。", loading: "题目加载中…", ok: "确定", cancel: "取消" },
+  "en-US": { bank: "Question bank", practice: "Practice", reviewAll: "Review (all answers)", kind: "Questions", both: "Both", topic: "Topic", allTopics: "All topics", source: "Source", allSources: "All sources", status: "Status", all: "All", fresh: "Not answered", wrong: "Not fully right last time", star: "Starred", order: "Order", seq: "In order", shuf: "Shuffled", recall: "Answer before seeing the choices", search: "Search questions…", sheet: "Answer sheet", legend: "Green: right last time · amber: partly right · red: wrong · gold underline: starred", progress: "Progress by topic", progLegend: "Green: points earned, red: points lost (partial credit counts). Click a topic to filter.", data: "Your progress", export: "Copy progress", import: "Import progress", reset: "Reset", keys: "Keys: 1–9 choose · Enter submit / next · ← → move · S star", saved: "Progress is saved in this browser only. Copy it to move it to another device.", loading: "Loading questions…", ok: "OK", cancel: "Cancel" },
+  "zh-CN": { bank: "题库", practice: "做题", reviewAll: "复习（看全部答案）", kind: "题目", both: "全部", topic: "主题", allTopics: "全部主题", source: "来源", allSources: "全部来源", status: "状态", all: "全部", fresh: "未做", wrong: "上次没全对", star: "已标星", order: "顺序", seq: "按顺序", shuf: "打乱", recall: "先不看选项作答", search: "搜索题目…", sheet: "答题卡", legend: "绿 = 上次答对 · 橙 = 部分对 · 红 = 答错 · 金色下划线 = 星标", progress: "各主题进度", progLegend: "绿为得分，红为失分（部分分按比例计）。点击主题即筛选。", data: "进度数据", export: "复制进度", import: "导入进度", reset: "清空", keys: "快捷键：1–9 选择 · Enter 提交/下一题 · ← → 翻题 · S 标星", saved: "进度只保存在这个浏览器里；复制进度可以带到另一台设备。", loading: "题目加载中…", ok: "确定", cancel: "取消" },
 } satisfies Record<Lang, unknown>;
 ---
 
@@ -190,6 +190,7 @@ const S = {
   .bk-grid .bk-cell { height: 30px; border-radius: 7px; border: 1px solid var(--hairline); background: transparent; font: inherit; font-size: 11px; color: var(--subtle); padding: 0; cursor: pointer; }
   .bk-grid .bk-cell.ok { background: var(--bk-ok); border-color: var(--bk-ok); color: #fff; }
   .bk-grid .bk-cell.no { background: var(--bk-no); border-color: var(--bk-no); color: #fff; }
+  .bk-grid .bk-cell.part { background: var(--bk-part); border-color: var(--bk-part); color: #fff; }
   .bk-grid .bk-cell.cur { outline: 2px solid var(--uci-gold, #ffd200); outline-offset: 1px; }
   .bk-grid .bk-cell.st { box-shadow: inset 0 -3px 0 var(--uci-gold, #ffd200); }
 
@@ -213,7 +214,7 @@ const S = {
   html[data-theme="light"] .bk-card .bk-star[aria-pressed="true"] { color: #b08900; }
 
   /* Question card (built by scripts/bank.ts) */
-  .bank-page { --bk-ok: #15803d; --bk-no: #c2410c; --bk-ok-bg: rgba(21, 128, 61, .1); --bk-no-bg: rgba(194, 65, 12, .1); }
+  .bank-page { --bk-ok: #15803d; --bk-no: #c2410c; --bk-ok-bg: rgba(21, 128, 61, .1); --bk-no-bg: rgba(194, 65, 12, .1); --bk-part: #b45309; --bk-part-bg: rgba(217, 119, 6, .12); }
   .bk-card .bk-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12.5px; color: var(--subtle); }
   .bk-card .bk-tag { background: var(--uci-blue-soft); color: var(--uci-blue); border-radius: var(--r-pill); padding: 2px 10px; font-weight: 700; }
   .bk-card .bk-tag.pred { background: rgba(255, 210, 0, .25); color: inherit; }
@@ -261,6 +262,7 @@ const S = {
   .bk-card .bk-kw .hit { border-color: var(--bk-ok); color: var(--bk-ok); }
   .bk-card .bk-fb { margin-top: 16px; border-radius: 14px; padding: 14px 16px; background: var(--card-2); }
   .bk-card .bk-fb.ok { background: var(--bk-ok-bg); }
+  .bk-card .bk-fb.part { background: var(--bk-part-bg); }
   .bk-card .bk-fb.no { background: var(--bk-no-bg); }
   .bk-card .bk-fb h3 { margin: 0 0 6px; font-size: 15.5px; color: inherit; }
   .bk-card .bk-fb > :last-child { margin-bottom: 0; }

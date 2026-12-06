@@ -245,18 +245,20 @@ function topicCard(entry: TopicEntry, lang: Lang) {
   // Question bank cards: progress from the bank page's own record
   // (localStorage["kzh-bank:<COURSE>/<slug>"], see scripts/bank.ts).
   const DONE = {
-    "en-US": (d: number, n: number, ok: number) => `Answered ${d} / ${n} · ${ok} correct`,
-    "zh-CN": (d: number, n: number, ok: number) => `已做 ${d} / ${n} · 答对 ${ok}`,
+    "en-US": (d: number, n: number, sc: number) => `Answered ${d} / ${n} · score ${sc}%`,
+    "zh-CN": (d: number, n: number, sc: number) => `已做 ${d} / ${n} · 得分率 ${sc}%`,
   } as const;
   function showBankProgress() {
   for (const el of document.querySelectorAll<HTMLElement>(".bank-card")) {
-    let ans: Record<string, { ok?: boolean }> = {};
+    let ans: Record<string, { ok?: boolean; s?: number }> = {};
     try { ans = (JSON.parse(localStorage.getItem(`kzh-bank:${el.dataset["bank"]}`) ?? "null") as { ans?: typeof ans } | null)?.ans ?? {}; } catch {}
     const ids = (el.dataset["ids"] ?? "").split(" ").filter((id) => Object.hasOwn(ans, id));
     if (!ids.length) continue;
     const lang = el.closest<HTMLElement>("[lang]")?.lang === "zh-CN" ? "zh-CN" : "en-US";
     const prog = el.querySelector<HTMLElement>(".bank-progress")!;
-    prog.textContent = DONE[lang](ids.length, Number(el.dataset["n"]), ids.filter((id) => ans[id]?.ok).length);
+    // Latest score per question, with partial credit (older records only have ok).
+    const sum = ids.reduce((t, id) => { const a = ans[id]; return t + (Number.isFinite(a?.s) ? Math.min(1, Math.max(0, a!.s!)) : a?.ok ? 1 : 0); }, 0);
+    prog.textContent = DONE[lang](ids.length, Number(el.dataset["n"]), Math.round((sum / ids.length) * 100));
     prog.hidden = false;
     prog.classList.add("ready");
     const btn = el.querySelector<HTMLElement>(".btn-open")!;

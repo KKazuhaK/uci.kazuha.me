@@ -96,7 +96,17 @@ The reader types an answer and submits. The page then shows:
 
 ## The page
 
-- Filters: kind (when the bank has both), topic, source (when the bank defines `sources`), status (all / not answered / wrong last time / starred), order (in order / shuffled, a fixed shuffle until changed), search (question text, choices, code, `src`). All remembered.
+**Scoring (partial credit).** Every attempt is scored 0–1 and the latest score is what the answer sheet, the stats and the hub card show:
+
+- single: 1 or 0;
+- multi: (right choices picked ÷ all right choices) − (wrong choices picked ÷ all wrong choices), floored at 0 (Canvas-style: missing one of three right choices gives 67%; picking everything gives 0);
+- match: share of rows matched right;
+- short: the reader's mark: **I got it** (100%), **Partly** (50%), **I missed it** (0%), or **Use the AI's score** (the grader's `score`, or 100 / 50 / 0% from its verdict when it gives none);
+- multi-part questions: each part scored on its own.
+
+Records are `{ n, c, ok, s, at }` (`s` = latest score, `c` = sum of scores, `ok` = `s === 1`); older records without `s` count as 1 / 0 from `ok`. Answer sheet: green = 100%, amber = partly, red = 0. The "Not fully right last time" filter includes partial scores. Stats show the **score rate** (average latest score of the answered questions).
+
+- Filters: kind (when the bank has both), topic, source (when the bank defines `sources`), status (all / not answered / not fully right last time (wrong or partly right) / starred), order (in order / shuffled, a fixed shuffle until changed), search (question text, choices, code, `src`). All remembered.
 - Modes: **Practice** (one question at a time) and **Review** (`?mode=review`: every question in the current filters, one after another, with the answer, model answer, explanation and note link shown; stars can be toggled, nothing is recorded; the answer sheet jumps to a question, ← → / j k move).
 - Address bar: `?id=<question>&mode=&kind=&topic=&source=&status=&order=&q=<search>` (only values that differ from the defaults; `?lang=` is left alone), updated with `replaceState` as the reader moves. On load the URL wins over the saved settings; when the linked question is filtered out, the filters are widened until it shows.
 - **Answer before seeing the choices**: choice questions first show a free-text box and a Show the choices button (practice for written exams); what the reader wrote stays above the choices.
