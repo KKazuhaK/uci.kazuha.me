@@ -15,7 +15,7 @@ type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; se
 type Pick = number | number[] | (number | null)[] | string | null;
 
 /** What an AI grader endpoint receives (POST, JSON) and must answer. See docs/question-banks.md. */
-export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string; aiModel?: string /* Workers AI model id; the bank's grader.ai.model or the question's answer.aiModel */; token?: string /* Ask AI sign-in, only sent to ASK_AI_WORKER_ORIGIN */; pass?: string /* Turnstile pass from the page's chat widget, only sent to ASK_AI_WORKER_ORIGIN */ }
+export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string; aiModel?: string /* a site model id (e.g. "glm-5.3-flash") or a Workers AI id; the question's answer.aiModel, else the bank's grader.ai.model */; token?: string /* Ask AI sign-in, only sent to ASK_AI_WORKER_ORIGIN */; pass?: string /* Turnstile pass from the page's chat widget, only sent to ASK_AI_WORKER_ORIGIN */ }
 
 // The Ask AI worker. The site owner's Ask AI sign-in (SSO token from /tools/ask-ai/)
 // goes with grade requests to it, never to another grader endpoint.

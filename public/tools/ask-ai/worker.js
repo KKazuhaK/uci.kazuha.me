@@ -10,6 +10,10 @@
 //   JWT_SECRET         - random string for signing JWTs (encrypt it)
 //   OPENCODE_API_KEY   - OpenCode Go key (encrypt it); optional, see "OpenCode Go" below
 //   OPENCODE_GO_OWNER_IDS - comma-separated SSO `sub` ids whose requests use OpenCode Go
+//   DEEPSEEK_API_KEY   - DeepSeek platform key (encrypt it); optional. When set, visitors and
+//                        members get the default model (DeepSeek V4.1 Flash) through DeepSeek's
+//                        own pay-as-you-go API; without it they get Gemma 4 on Workers AI.
+//   DEEPSEEK_MODEL     - optional; DeepSeek API model id, default DEEPSEEK_API_MODEL below
 //   TURNSTILE_SECRET   - secret key of the invisible Turnstile widget (encrypt it); optional.
 //                        When set, the page widget and /grade need a pass from POST /pass.
 //
@@ -43,35 +47,72 @@ const AI_THINKING = true;
 // In the OpenCode workspace's privacy settings, Regions must include "Global"
 // (DeepSeek's requirement), or every request fails over to Workers AI.
 const OPENCODE_GO_ENDPOINT   = "https://opencode.ai/inference/go/openai/v1/chat/completions";
-const OPENCODE_GO_MODEL      = "deepseek-v4.1-flash";
 const OPENCODE_GO_USER_AGENT = "kzh-site/1.0"; // Go asks clients for their own user agent
 
-// How long Go may take to the first answer token (chat; reasoning comes first)
-// or to the whole reply (grade) before the request falls back to Workers AI.
+// --- DeepSeek API (visitors and members, optional) ---
+// DeepSeek's own OpenAI-compatible API, paid per token from a prepaid balance (the
+// balance is the spending cap). Used only when DEEPSEEK_API_KEY is set.
+const DEEPSEEK_ENDPOINT  = "https://api.deepseek.com/chat/completions";
+const DEEPSEEK_API_MODEL = "deepseek-flash"; // V4.1 Flash on DeepSeek's API (its /models list)
+// Most characters one chat request may send to DeepSeek (system prompt with the page
+// context, then the newest turns): about 15k tokens, a fraction of a cent.
+const UPSTREAM_MAX_INPUT_CHARS = 48_000;
+
+// How long an upstream (Go or DeepSeek) may take to the first answer token (chat;
+// reasoning comes first) or to the whole reply (grade) before falling back to Workers AI.
 const OPENCODE_GO_TIMEOUT_MS = 90_000;
 
 // --- Site models (global allowlist) ---
-// Every model the site offers, and who may use it. Chat page, page widget and the
-// owner's grades only ever run models from this list; an unknown or forbidden `model`
-// in a request is refused. Roles: "visitor" (page widget, question banks, no sign-in),
-// "member" (Ask AI page: access code or an invited SSO account), "owner" (SSO `sub` in
-// OPENCODE_GO_OWNER_IDS, with a Go key set). Go models are owner-only (Go's terms).
-// The first model a role may use is its default. Images always go to AI_VISION_MODEL.
+// Every model the site offers, and who may use it. Chat page, page widget and grades
+// only ever run models from this list; an unknown or forbidden `model` in a request is
+// refused. Roles: "visitor" (page widget, question banks, no sign-in), "member" (Ask AI
+// page: access code or an invited SSO account), "owner" (SSO `sub` in
+// OPENCODE_GO_OWNER_IDS, with a Go key set).
+// Kept to DeepSeek V4.1 Flash's value tier (on Go, each model has its own monthly dollar
+// allowance; GLM 5.3 and Kimi K3 get about a fifth of DeepSeek's, so they're left out).
+// Each model lists where it can run, tried in order for the role:
+//   go       - the owner's OpenCode Go plan (owner only: Go's terms allow only the
+//              subscriber's own use)
+//   deepseek - DeepSeek's own API (anyone, when DEEPSEEK_API_KEY is set)
+//   cf       - Workers AI (anyone)
+// Images always go to AI_VISION_MODEL.
+const DEFAULT_MODEL_ID = "deepseek-v4.1-flash"; // the one global default, everywhere
 const SITE_MODELS = [
-  { id: "deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", provider: "go", model: "deepseek-v4.1-flash", roles: ["owner"] },
-  { id: "glm-5.3",             label: "GLM 5.3",             provider: "go", model: "glm-5.3",             roles: ["owner"] },
-  { id: "kimi-k3",             label: "Kimi K3",             provider: "go", model: "kimi-k3",             roles: ["owner"] },
-  { id: "gemma-4",             label: "Gemma 4 26B",         provider: "cf", model: AI_MODEL,              roles: ["visitor", "member", "owner"] },
+  { id: "deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", run: { go: "deepseek-v4.1-flash", deepseek: true }, roles: ["visitor", "member", "owner"] },
+  { id: "glm-5.3-flash",       label: "GLM 5.3 Flash",       run: { go: "glm-5.3-flash" },                      roles: ["owner"] },
+  { id: "gemma-4",             label: "Gemma 4 26B",         run: { cf: AI_MODEL },                             roles: ["visitor", "member", "owner"] },
 ];
-function siteModelsFor(role) {
-  return SITE_MODELS.filter(m => m.roles.includes(role));
+// Where a site model runs for this role ({ provider, model }), or null when it can't.
+function siteModelRoute(m, role, env) {
+  if (!m.roles.includes(role)) return null;
+  if (m.run.go && role === "owner" && env.OPENCODE_API_KEY) return { provider: "go", model: m.run.go };
+  if (m.run.deepseek && env.DEEPSEEK_API_KEY) return { provider: "deepseek", model: String(env.DEEPSEEK_MODEL || DEEPSEEK_API_MODEL) };
+  if (m.run.cf) return { provider: "cf", model: m.run.cf };
+  return null;
 }
-// The model a request gets: its `model` when that role may use it, the role's
-// default when it names none, else null (refused).
-function pickSiteModel(role, id) {
-  const allowed = siteModelsFor(role);
-  if (id === undefined || id === null || id === "") return allowed[0] || null;
-  return allowed.find(m => m.id === id) || null;
+// The models this role can use right now, the default first.
+function siteModelsFor(role, env) {
+  const ok = SITE_MODELS.filter(m => siteModelRoute(m, role, env));
+  return ok.sort((a, b) => (b.id === DEFAULT_MODEL_ID) - (a.id === DEFAULT_MODEL_ID));
+}
+// The model a request gets, with its route: its `model` when that role may use it,
+// the default (DEFAULT_MODEL_ID, or the role's first model when that can't run) when
+// it names none, else null (refused).
+function pickSiteModel(role, id, env) {
+  const allowed = siteModelsFor(role, env);
+  const m = id === undefined || id === null || id === "" ? allowed[0] : allowed.find(x => x.id === id);
+  return m ? { ...m, route: siteModelRoute(m, role, env) } : null;
+}
+// Upstream (OpenAI-compatible) target for a go / deepseek route.
+function upstreamTarget(route, env) {
+  if (route.provider === "go") {
+    return { name: "OpenCode Go", endpoint: OPENCODE_GO_ENDPOINT, key: env.OPENCODE_API_KEY, model: route.model,
+      headers: { "User-Agent": OPENCODE_GO_USER_AGENT }, session: true };
+  }
+  if (route.provider === "deepseek") {
+    return { name: "DeepSeek", endpoint: DEEPSEEK_ENDPOINT, key: env.DEEPSEEK_API_KEY, model: route.model, headers: {} };
+  }
+  return null;
 }
 
 // The verified JWT payload when its `sub` is in OPENCODE_GO_OWNER_IDS and a Go key
@@ -99,25 +140,25 @@ function messageText(content) {
   return Array.isArray(content) ? content.filter(p => p && p.type === "text").map(p => p.text || "").join("\n") : "";
 }
 
-// POST to Go; the Response when it is 2xx, else null (the caller falls back).
-async function requestOpenCodeGo(env, sessionId, body, signal) {
+// POST to an upstream (upstreamTarget); the Response when it is 2xx, else null (the
+// caller falls back). Go also gets the conversation's session id.
+async function requestUpstream(target, sessionId, body, signal) {
   try {
-    const res = await fetch(OPENCODE_GO_ENDPOINT, {
+    const res = await fetch(target.endpoint, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${env.OPENCODE_API_KEY}`,
+        "Authorization": `Bearer ${target.key}`,
         "Content-Type": "application/json",
-        "User-Agent": OPENCODE_GO_USER_AGENT,
-        "x-opencode-session": sessionId,
+        ...target.headers,
+        ...(target.session ? { "x-opencode-session": sessionId } : {}),
       },
-      // body.model (a SITE_MODELS Go model) overrides the default.
-      body: JSON.stringify({ model: OPENCODE_GO_MODEL, ...body }),
+      body: JSON.stringify({ ...body, model: target.model }),
       signal,
     });
     if (res.ok) return res;
-    console.log("OpenCode Go", res.status, (await res.text().catch(() => "")).slice(0, 300));
+    console.log(target.name, res.status, (await res.text().catch(() => "")).slice(0, 300));
   } catch (err) {
-    console.log("OpenCode Go", String(err && err.message || err));
+    console.log(target.name, String(err && err.message || err));
   }
   return null;
 }
@@ -154,14 +195,14 @@ async function* openCodeGoDeltas(body) {
 // Streams a chat reply from Go in the frontends' SSE shape (see toOpenAiSse), or
 // returns null when Go fails, times out or ends before the first answer token,
 // so the caller can still fall back. A failure after that ends the reply early.
-async function openCodeGoChatStream(env, sessionId, body) {
+async function upstreamChatStream(target, sessionId, body) {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), OPENCODE_GO_TIMEOUT_MS);
-  const res = await requestOpenCodeGo(env, sessionId, { ...body, stream: true }, abort.signal);
+  const res = await requestUpstream(target, sessionId, { ...body, stream: true }, abort.signal);
   if (!res || !res.body) { clearTimeout(timer); return null; }
   const deltas = openCodeGoDeltas(res.body);
   let first;
-  try { first = await deltas.next(); } catch (err) { first = null; console.log("OpenCode Go", String(err && err.message || err)); }
+  try { first = await deltas.next(); } catch (err) { first = null; console.log("upstream", String(err && err.message || err)); }
   clearTimeout(timer);
   if (!first || first.done) { await deltas.return().catch(() => {}); return null; }
 
@@ -175,7 +216,7 @@ async function openCodeGoChatStream(env, sessionId, body) {
         const next = await deltas.next();
         if (next.done) end(c); else c.enqueue(frame(next.value));
       } catch (err) {
-        console.log("OpenCode Go", String(err && err.message || err));
+        console.log("upstream", String(err && err.message || err));
         end(c);
       }
     },
@@ -184,15 +225,15 @@ async function openCodeGoChatStream(env, sessionId, body) {
 }
 
 // One grade from Go, or null (the caller grades on Workers AI instead).
-async function openCodeGoGrade(env, sessionId, messages, model) {
+async function upstreamGrade(target, sessionId, messages) {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), OPENCODE_GO_TIMEOUT_MS);
   try {
     // Room for reasoning before the JSON.
-    const res = await requestOpenCodeGo(env, sessionId, { model, messages, max_tokens: 4096, temperature: 0.2 }, abort.signal);
+    const res = await requestUpstream(target, sessionId, { messages, max_tokens: 4096, temperature: 0.2 }, abort.signal);
     return res ? parseGrade(aiText(await res.json())) : null;
   } catch (err) {
-    console.log("OpenCode Go", String(err && err.message || err));
+    console.log("upstream", String(err && err.message || err));
     return null;
   } finally {
     clearTimeout(timer);
@@ -356,10 +397,11 @@ async function exchangeCode(code, env, workerURL) {
 // few seconds (≈ 10 neurons each; code ≈ 30–60).
 const GRADE_MAX_PER_WINDOW = 40;       // grades per IP … (pages grade every submitted short answer)
 const GRADE_WINDOW         = 10 * 60;  // … per this many seconds
-// Models a bank (grader.ai.model) or a question (answer.aiModel) may ask for, as
-// Workers AI ids; the default is AI_MODEL. A fixed list keeps a public endpoint from
-// spending the daily quota on arbitrary models; add more without a code change in the
-// GRADE_MODELS variable (comma-separated ids). Only Gemma takes the thinking switch.
+// Workers AI models a bank (grader.ai.model) or a question (answer.aiModel) may ask for
+// besides the site models (SITE_MODELS ids; the default is DEFAULT_MODEL_ID). A fixed
+// list keeps a public endpoint from spending the daily quota on arbitrary models; add
+// more without a code change in the GRADE_MODELS variable (comma-separated ids). Only
+// Gemma takes the thinking switch.
 const GRADE_MODELS = [
   AI_MODEL,
   "@cf/meta/llama-4-scout-17b-16e-instruct",
@@ -601,7 +643,8 @@ async function handleGrade(request, env, origin, url) {
   }
   const g = parseGradeRequest(body);
   if (!g) return errorResponse(zh ? "答案或题目太长，无法批改。" : "The answer or question is too long to check.", 400, origin);
-  if (g.aiModel && !gradeModelOk(g.aiModel, env)) {
+  const cfOverride = g.aiModel.startsWith("@") ? g.aiModel : "";
+  if (g.aiModel && !(cfOverride ? gradeModelOk(g.aiModel, env) : SITE_MODELS.some(m => m.id === g.aiModel))) {
     return errorResponse(zh ? `这个批改模型没有开放：${g.aiModel}` : `This grading model isn't enabled: ${g.aiModel}`, 400, origin);
   }
   if (!g.answer.trim()) {
@@ -609,30 +652,41 @@ async function handleGrade(request, env, origin, url) {
       { headers: corsHeaders(origin) });
   }
 
-  // The site owner's grades go to OpenCode Go (their default site model, whatever
-  // model the bank picks) and skip the pass and the per-IP limit, which only protect
-  // the Workers AI quota.
+  // The site owner's grades skip the pass and the per-IP limit, and their site models
+  // run on OpenCode Go.
   const owner = await verifyOpenCodeGoOwner(body.token, env);
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   if (owner) {
     const ownerWait = await ipLimit("owner", ip);
     if (ownerWait) return tooManyResponse(ownerWait, zh, origin);
   }
-  if (owner) {
-    const goModel = siteModelsFor("owner").find(m => m.provider === "go");
-    const sessionId = await openCodeGoSessionId("grade", owner.sub, String(body.bank), String(body.id));
-    const grade = goModel ? await openCodeGoGrade(env, sessionId, gradePrompt(g), goModel.model) : null;
-    if (grade) return Response.json(grade, { headers: corsHeaders(origin) });
-    // No usable grade from Go: grade on Workers AI below.
-  }
-
   if (!owner && !(await passOk(env, body.pass, ip))) return needPassResponse(zh, origin);
   const wait = owner ? 0 : await ipLimit("grade", ip);
   if (wait) return tooManyResponse(wait, zh, origin);
 
+  // Which model grades: the question's answer.aiModel, else the bank's grader.ai.model
+  // (the page sends whichever applies), else the global default (DEFAULT_MODEL_ID).
+  // A site model id runs on its route for this role (Go for the owner, DeepSeek's API
+  // for others when its key is set, else Workers AI); one the role can't use (an
+  // owner-only model, for a visitor) gets the default instead. A Workers AI id
+  // (GRADE_MODELS) runs on Workers AI for everyone.
+  let cfModel = cfOverride || AI_MODEL;
+  if (!cfOverride) {
+    const role = owner ? "owner" : "visitor";
+    const pick = pickSiteModel(role, g.aiModel, env) || pickSiteModel(role, "", env);
+    const target = pick && upstreamTarget(pick.route, env);
+    if (pick && pick.route.provider === "cf") cfModel = pick.route.model;
+    if (target) {
+      const sessionId = await openCodeGoSessionId("grade", owner ? owner.sub : "visitor", String(body.bank), String(body.id));
+      const grade = await upstreamGrade(target, sessionId, gradePrompt(g));
+      if (grade) return Response.json(grade, { headers: corsHeaders(origin) });
+      // No usable grade: grade on Workers AI below.
+    }
+  }
+
   let out;
   try {
-    const modelId = g.aiModel || AI_MODEL;
+    const modelId = cfModel;
     out = await env.AI.run(modelId, {
       messages: gradePrompt(g),
       // Thinking only for code answers (tracing code needs it; it takes ~15–20 s).
@@ -941,7 +995,7 @@ export default {
       const role = (await verifyOpenCodeGoOwner(body && body.token, env)) ? "owner" : "member";
       return Response.json({
         role,
-        models: siteModelsFor(role).map(m => ({ id: m.id, label: m.label })),
+        models: siteModelsFor(role, env).map(m => ({ id: m.id, label: m.label })),
       }, { headers: { "Cache-Control": "no-store", ...corsHeaders(origin) } });
     }
 
@@ -971,7 +1025,7 @@ export default {
     // pass and per-IP limit come before any AI call (PDF conversion included).
     const owner = await verifyOpenCodeGoOwner(token, env);
     const role = owner ? "owner" : mode === "chat" ? "member" : "visitor";
-    const siteModel = requestedModel === null ? null : pickSiteModel(role, requestedModel);
+    const siteModel = requestedModel === null ? null : pickSiteModel(role, requestedModel, env);
     if (!siteModel) {
       return errorResponse(zh ? `这个模型不可用：${String(requestedModel || "").slice(0, 60)}` : `This model isn't available: ${String(requestedModel || "").slice(0, 60)}`, 400, origin);
     }
@@ -1054,7 +1108,7 @@ ${truncatedContext}
     // Older turns: drop attachments, keep a placeholder. Last 4 turns keep
     // images (vision model) and get PDFs converted to text via toMarkdown().
     const cleaned = await Promise.all(recentMessages.map(async (msg, idx) => {
-      if (!Array.isArray(msg.content)) return msg;
+      if (!Array.isArray(msg.content)) return { role: msg.role, content: typeof msg.content === "string" ? msg.content : "" };
       const hadImage = msg.content.some(p => p.type === "image_url");
       const hadDoc = msg.content.some(p => p.type === "document_url");
       if (idx < recentMessages.length - 4) {
@@ -1081,14 +1135,31 @@ ${truncatedContext}
     const hasImage = cleaned.some(m => Array.isArray(m.content) && m.content.some(p => p.type === "image_url"));
     const fullMessages = systemPrompt ? [{ role: "system", content: systemPrompt }, ...cleaned] : cleaned;
 
-    // Go models (owner only) for text; on any Go failure, Workers AI below.
-    if (owner && siteModel.provider === "go" && !hasImage) {
-      // One conversation = same owner, mode, page and first question.
+    // Go / DeepSeek models for text; on any failure, Workers AI below.
+    const target = hasImage ? null : upstreamTarget(siteModel.route, env);
+    if (target) {
+      // DeepSeek's API is paid per token: cap what one request can send (the page
+      // context plus the newest turns that fit; older turns are dropped).
+      let upstreamMessages = fullMessages;
+      if (siteModel.route.provider === "deepseek") {
+        let budget = UPSTREAM_MAX_INPUT_CHARS;
+        const sys = systemPrompt ? [{ role: "system", content: systemPrompt.slice(0, budget) }] : [];
+        budget -= sys.length ? sys[0].content.length : 0;
+        const kept = [];
+        for (let i = cleaned.length - 1; i >= 0 && budget > 0; i--) {
+          const text = cleaned[i].content.slice(-budget);
+          kept.unshift({ role: cleaned[i].role, content: text });
+          budget -= text.length;
+        }
+        if (!kept.length) kept.push({ role: "user", content: messageText(cleaned[cleaned.length - 1].content).slice(-4000) });
+        upstreamMessages = [...sys, ...kept];
+      }
+      // One conversation = same person, mode, page and first question.
       const firstUser = messages.find(m => m && m.role === "user");
-      const sessionId = await openCodeGoSessionId("chat", owner.sub, mode === "chat" ? "chat" : "page",
+      const sessionId = await openCodeGoSessionId("chat", owner ? owner.sub : role, mode === "chat" ? "chat" : "page",
         mode === "chat" ? "" : String(context || "").slice(0, 2000),
         firstUser ? messageText(firstUser.content).slice(0, 2000) : "");
-      const stream = await openCodeGoChatStream(env, sessionId, { model: siteModel.model, messages: fullMessages, max_tokens: 6144 });
+      const stream = await upstreamChatStream(target, sessionId, { messages: upstreamMessages, max_tokens: 6144 });
       if (stream) {
         return new Response(stream, {
           status: 200,
@@ -1106,7 +1177,7 @@ ${truncatedContext}
         max_tokens: AI_THINKING && !hasImage ? 6144 : 2048,
       };
       if (!hasImage) input.chat_template_kwargs = { enable_thinking: AI_THINKING };
-      aiStream = await env.AI.run(hasImage ? AI_VISION_MODEL : AI_MODEL, input);
+      aiStream = await env.AI.run(hasImage ? AI_VISION_MODEL : siteModel.route.provider === "cf" ? siteModel.route.model : AI_MODEL, input);
     } catch (err) {
       const msg = String(err && err.message || err);
       // 4006 = daily free neuron allocation used up

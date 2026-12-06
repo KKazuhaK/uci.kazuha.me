@@ -3,6 +3,10 @@ import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import { LANGS } from "./lib/i18n";
 
+// A grading model: a site model id of the Ask AI worker (SITE_MODELS, e.g. "glm-5.3-flash")
+// or a Workers AI id on its GRADE_MODELS list (e.g. "@cf/qwen/qwen2.5-coder-32b-instruct").
+// Keep the site ids in step with SITE_MODELS in public/tools/ask-ai/worker.js.
+const MODEL_ID = /^(@[a-z]+\/[\w.-]+\/[\w.-]+|deepseek-v4\.1-flash|glm-5\.3-flash|gemma-4)$/;
 const localizedText = z.object({ "en-US": z.string().min(1), "zh-CN": z.string().min(1) });
 
 const localizedCourseCopy = z.object({
@@ -91,7 +95,7 @@ const bankAnswer = z.union([
   z.array(z.tuple([bankText, z.number().int().min(0)])).min(1),
   // `rubric`: grading notes for the AI grader on this question only (what earns partial credit, common mistakes).
   // `code`: the answer is code in that language (a code editor box; the AI grader judges it as code).
-  z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional(), starter: z.string().optional(), aiModel: z.string().regex(/^@[a-z]+\/[\w.-]+\/[\w.-]+$/).optional(), rubric: z.string().min(1).max(1000).optional(),
+  z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional(), starter: z.string().optional(), aiModel: z.string().regex(MODEL_ID).optional(), rubric: z.string().min(1).max(1000).optional(),
     // Gradescope-style rubric: what earns the points; the reader ticks the items earned, the AI grader sees them.
     rubricItems: z.array(z.object({ points: z.number().positive(), text: bankText }).strict()).optional() }).strict(),
 ]);
@@ -172,7 +176,7 @@ const banks = defineCollection({
       // Reserved: an endpoint that grades short answers (contract in docs/question-banks.md).
       // ai.instructions: extra grading rules for every short answer in this bank (course conventions,
       // how strict to be, notation); added to the grader's prompt. Plain text, ≤ 2000 chars.
-      grader: z.object({ ai: z.object({ endpoint: z.url(), instructions: z.string().min(1).max(2000).optional(), model: z.string().regex(/^@[a-z]+\/[\w.-]+\/[\w.-]+$/).optional() }).strict().optional() }).strict().optional(),
+      grader: z.object({ ai: z.object({ endpoint: z.url(), instructions: z.string().min(1).max(2000).optional(), model: z.string().regex(MODEL_ID).optional() }).strict().optional() }).strict().optional(),
       questions: z.array(bankQuestion).min(1),
     })
     .strict()
