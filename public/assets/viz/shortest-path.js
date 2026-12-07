@@ -106,46 +106,43 @@ export function validate(config) {
 	return [];
 }
 
+// The relax() of the Lecture 18 slides, verbatim; the slides give the two
+// algorithms only in words, so the panel shows those words as comments.
 const RELAX = [
 	"void relax(const DirectedEdge& e) {",      // 1
-	"    int v = e.from(), w = e.to();",        // 2
-	"    double nd = distTo[v] + e.weight();",  // 3
-	"    if (distTo[w] > nd) {",                // 4
-	"        distTo[w] = nd;",                  // 5
-	"        edgeTo[w] = e;",                   // 6
-	"        if (pq.contains(w))  // Dijkstra", // 7
-	"            pq.decreaseKey(w, nd);",       // 8
-	"        else pq.insert(w, nd);",           // 9
-	"    }",                                    // 10
-	"}"                                         // 11
+	"    int v = e.from();",                    // 2
+	"    int w = e.to();",                      // 3
+	"    double newDist = distTo[v] + e.weight();", // 4
+	"",                                         // 5
+	"    if (distTo[w] > newDist) {",           // 6
+	"        distTo[w] = newDist;",             // 7
+	"        edgeTo[w] = e;",                   // 8
+	"    }",                                    // 9
+	"}"                                         // 10
 ];
 const DIJ = [
-	"",                                         // 12
-	"distTo[*] = INF;  distTo[s] = 0;",         // 13
-	"pq.insert(s, 0);",                         // 14
-	"while (!pq.isEmpty()) {",                  // 15
-	"    int v = pq.delMin();",                 // 16
-	"    for (const auto& e : G.adj(v))",       // 17
-	"        relax(e);",                        // 18
-	"}"                                         // 19
+	"",                                         // 11
+	"// Dijkstra's algorithm:",                 // 12
+	"// distTo[s] = 0, every other distTo = INF", // 13
+	"// min-heap: key = distTo, value = vertex",  // 14
+	"// repeat: take the non-tree vertex with", // 15
+	"//   the lowest distTo, add it to the tree,", // 16
+	"//   relax all edges adjacent from it"     // 17
 ];
 const BF = [
-	"",                                         // 12
-	"distTo[*] = INF;  distTo[s] = 0;",         // 13
-	"for (int pass = 1; pass <= V; pass++) {",  // 14
-	"    bool changed = false;",                // 15
-	"    for (int v = 0; v < V; v++)",          // 16
-	"        for (const auto& e : G.adj(v))",   // 17
-	"            changed |= relax(e);",         // 18
-	"    if (!changed) break;   // done early", // 19
-	"    // a change in pass V: negative cycle",// 20
-	"}"                                         // 21
+	"",                                         // 11
+	"// Bellman-Ford algorithm:",               // 12
+	"// distTo[v] = INF, edgeTo[v] = null",     // 13
+	"// distTo[s] = 0",                         // 14
+	"// repeat |V| - 1 times:",                 // 15
+	"//     relax all edges",                   // 16
+	"// stop if a pass makes no update;",       // 17
+	"// one more pass (V in total): a change",  // 18
+	"//   means a negative cycle"               // 19
 ];
-const BF_RELAX = RELAX.slice(0, 6).concat(["        return true;", "    }", "    return false;", "}"]);
-// BF relax: lines 1–6 same, 7 return true, 8 }, 9 return false, 10 }
 
 export function code(config) {
-	if (config.algo === "bellman-ford") return { cpp: BF_RELAX.concat(BF) };
+	if (config.algo === "bellman-ford") return { cpp: RELAX.concat(BF) };
 	return { cpp: RELAX.concat(DIJ) };
 }
 
@@ -201,7 +198,7 @@ export function steps(config) {
 	const pqList = function() {
 		return Object.keys(pq).map(Number).sort(function(a, b) { return pq[a] - pq[b] || a - b; }).map(function(v) { return L(v) + ":" + fmt(pq[v]); });
 	};
-	const off = bf ? 10 : 11; // lines before the driver
+	const off = 10; // relax() is lines 1–10; the algorithm comments start at 11
 	const snap = function(f) {
 		frames.push({
 			group: group, msg: f.msg, lines: f.lines || [],
@@ -230,7 +227,7 @@ export function steps(config) {
 		return { improved: false, w: w, msg: T("Relax " + E(k) + " (weight " + x + "): " + dist[v] + " + " + x + " = " + nd + " is not < distTo[" + L(w) + "] = " + fmt(dist[w]) + " — no change.", "松弛 " + E(k) + "（权重 " + x + "）：" + dist[v] + " + " + x + " = " + nd + " 不小于 distTo[" + L(w) + "] = " + fmt(dist[w]) + "——不变。") };
 	};
 	const neg = arcs.some(function(e) { return e[2] < 0; });
-	snap({ lines: bf ? [off + 2] : [off + 2, off + 3], msg: T("Start: distTo[" + L(s) + "] = 0, every other distTo[] = ∞, edgeTo[] empty." + (g.undirected ? " Undirected graph: each edge v-w is relaxed as v→w and as w→v." : "") + (bf ? "" : " Insert " + L(s) + " into the min-PQ with key 0.") + (!bf && neg ? " ⚠ This graph has a negative edge: Dijkstra's answer may be wrong." : ""),
+	snap({ lines: [off + 3, off + 4], msg: T("Start: distTo[" + L(s) + "] = 0, every other distTo[] = ∞, edgeTo[] empty." + (g.undirected ? " Undirected graph: each edge v-w is relaxed as v→w and as w→v." : "") + (bf ? "" : " Insert " + L(s) + " into the min-PQ with key 0.") + (!bf && neg ? " ⚠ This graph has a negative edge: Dijkstra's answer may be wrong." : ""),
 		"开始：distTo[" + L(s) + "] = 0，其余 distTo[] = ∞，edgeTo[] 为空。" + (g.undirected ? "无向图：每条边 v-w 按 v→w 和 w→v 各松弛一次。" : "") + (bf ? "" : "把 " + L(s) + " 以键 0 插入最小 PQ。") + (!bf && neg ? "⚠ 图中有负权边：Dijkstra 的结果可能是错的。" : "")) });
 	if (!bf) {
 		pq[s] = 0; state[s] = "swap";
@@ -240,7 +237,7 @@ export function steps(config) {
 			group++;
 			state[v] = "cmp";
 			const outs = g.adj[v];
-			snap({ cur: v, lines: [off + 5], msg: T("delMin() → " + L(v) + " (distTo = " + dist[v] + "). Its distance is now final. Relax its " + outs.length + " outgoing edge" + (outs.length === 1 ? "" : "s") + (outs.length ? ": " + outs.map(E).join(", ") : "") + ".",
+			snap({ cur: v, lines: [off + 5, off + 6, off + 7], msg: T("delMin() → " + L(v) + " (distTo = " + dist[v] + "). Its distance is now final. Relax its " + outs.length + " outgoing edge" + (outs.length === 1 ? "" : "s") + (outs.length ? ": " + outs.map(E).join(", ") : "") + ".",
 				"delMin() → " + L(v) + "（distTo = " + dist[v] + "）。它的距离已经确定。松弛它的 " + outs.length + " 条出边" + (outs.length ? "：" + outs.map(E).join("、") : "") + "。") });
 			for (const k of outs) {
 				const w = arcs[k][1];
@@ -251,12 +248,12 @@ export function steps(config) {
 					if (state[w] === "sorted") extra = T(" (" + L(w) + " was already deleted — only a negative edge can do this.)", "（" + L(w) + " 已经出队——只有负权边才会这样。）");
 					else { pq[w] = dist[w]; state[w] = "swap"; extra = had ? T(" decreaseKey(" + L(w) + ", " + dist[w] + ").", " decreaseKey(" + L(w) + ", " + dist[w] + ")。") : T(" insert(" + L(w) + ", " + dist[w] + ").", " insert(" + L(w) + ", " + dist[w] + ")。"); }
 				}
-				snap({ cur: v, arc: k, changed: r.improved ? w : -1, lines: r.improved ? (had ? [3, 4, 5, 6, 7, 8] : [3, 4, 5, 6, 9]) : [3, 4], msg: r.msg + extra });
+				snap({ cur: v, arc: k, changed: r.improved ? w : -1, lines: r.improved ? [2, 3, 4, 6, 7, 8] : [2, 3, 4, 6], msg: r.msg + extra });
 			}
 			state[v] = "sorted";
 		}
 		group++;
-		snap({ lines: [off + 4], msg: T("The PQ is empty: Dijkstra is done. Each vertex was deleted once, in order of distance; every edge was relaxed once.", "PQ 为空：Dijkstra 结束。每个顶点按距离顺序各出队一次，每条边各松弛一次。") });
+		snap({ lines: [off + 5], msg: T("The PQ is empty: Dijkstra is done. Each vertex was deleted once, in order of distance; every edge was relaxed once.", "PQ 为空：Dijkstra 结束。每个顶点按距离顺序各出队一次，每条边各松弛一次。") });
 	} else {
 		state[s] = "sorted";
 		let negCycle = false;
@@ -264,24 +261,24 @@ export function steps(config) {
 			group++;
 			let changed = false;
 			const updates = [];
-			snap({ lines: [off + 3, off + 4], msg: T("Pass " + pass + ": relax all " + arcs.length + " edges in order " + g.order.map(E).join(", ") + ".", "第 " + pass + " 轮：按顺序松弛全部 " + arcs.length + " 条边：" + g.order.map(E).join("、") + "。") });
+			snap({ lines: [off + 5, off + 6], msg: T("Pass " + pass + ": relax all " + arcs.length + " edges in order " + g.order.map(E).join(", ") + ".", "第 " + pass + " 轮：按顺序松弛全部 " + arcs.length + " 条边：" + g.order.map(E).join("、") + "。") });
 			for (const k of g.order) {
 				const r = relax(k);
 				if (r.improved) { changed = true; state[r.w] = "swap"; updates.push(L(r.w) + "=" + dist[r.w]); }
 				if (!byPass) {
-					snap({ arc: k, changed: r.improved ? r.w : -1, lines: r.improved ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 9], msg: T("Pass " + pass + ": ", "第 " + pass + " 轮：") + r.msg });
+					snap({ arc: k, changed: r.improved ? r.w : -1, lines: r.improved ? [2, 3, 4, 6, 7, 8] : [2, 3, 4, 6], msg: T("Pass " + pass + ": ", "第 " + pass + " 轮：") + r.msg });
 					if (r.improved) state[r.w] = "sorted";
 				}
 			}
 			for (let v = 0; v < n; v++) if (state[v] === "swap" || dist[v] !== Infinity) state[v] = "sorted";
-			if (byPass) snap({ lines: [off + 5, off + 6, off + 7], msg: T("End of pass " + pass + ": " + (updates.length ? "updated " + updates.join(", ") + "." : "no change."), "第 " + pass + " 轮结束：" + (updates.length ? "更新了 " + updates.join("、") + "。" : "没有变化。")) });
+			if (byPass) snap({ lines: [off + 6], msg: T("End of pass " + pass + ": " + (updates.length ? "updated " + updates.join(", ") + "." : "no change."), "第 " + pass + " 轮结束：" + (updates.length ? "更新了 " + updates.join("、") + "。" : "没有变化。")) });
 			if (!changed) {
-				snap({ lines: [off + 8], msg: T("Pass " + pass + " changed nothing: every distTo[] is final, stop early (" + pass + " of at most " + n + " passes).", "第 " + pass + " 轮没有任何变化：所有 distTo[] 都已确定，提前结束（最多 " + n + " 轮，用了 " + pass + " 轮）。") });
+				snap({ lines: [off + 7], msg: T("Pass " + pass + " changed nothing: every distTo[] is final, stop early (" + pass + " of at most " + n + " passes).", "第 " + pass + " 轮没有任何变化：所有 distTo[] 都已确定，提前结束（最多 " + n + " 轮，用了 " + pass + " 轮）。") });
 				break;
 			}
 			if (pass === n) {
 				negCycle = true;
-				snap({ lines: [off + 9], msg: T("Pass " + n + " (= V) still changed a distance. A simple path has at most V − 1 = " + (n - 1) + " edges, so this means a negative cycle is reachable from " + L(s) + ": there are no shortest paths (they can be made arbitrarily short).", "第 " + n + " 轮（= V）仍然改变了距离。简单路径最多 V − 1 = " + (n - 1) + " 条边，所以说明从 " + L(s) + " 可达一个负环：最短路径不存在（可以无限变短）。") });
+				snap({ lines: [off + 8, off + 9], msg: T("Pass " + n + " (= V) still changed a distance. A simple path has at most V − 1 = " + (n - 1) + " edges, so this means a negative cycle is reachable from " + L(s) + ": there are no shortest paths (they can be made arbitrarily short).", "第 " + n + " 轮（= V）仍然改变了距离。简单路径最多 V − 1 = " + (n - 1) + " 条边，所以说明从 " + L(s) + " 可达一个负环：最短路径不存在（可以无限变短）。") });
 			}
 		}
 		pass = Math.min(pass, n);

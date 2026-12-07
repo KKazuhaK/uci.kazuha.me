@@ -1,6 +1,6 @@
 ---
 title: "Graphs"
-summary: "Graphs: vertices and edges, undirected and directed terminology (paths, cycles, components, reachability, strong connectivity, DAGs), the Graph API, density, adjacency matrix vs adjacency lists, depth-first search, breadth-first search with hop distances, and testing strong connectivity."
+summary: "Graphs: vertices and edges, undirected and directed terminology (paths, cycles, components, reachability, strong connectivity, DAGs), the Graph API, density, adjacency matrix vs adjacency lists, depth-first search, breadth-first search with hop distances, testing strong connectivity, and shortest paths in edge-weighted digraphs (edge relaxation, Dijkstra with an indexed min-heap, Bellman-Ford and negative cycles)."
 topics:
   - graphs
 kind: "topic"
@@ -18,10 +18,11 @@ order: 509
 - [5. Depth-First Search](#5-depth-first-search)
 - [6. Breadth-First Search](#6-breadth-first-search)
 - [7. Strong Connectivity](#7-strong-connectivity)
-- [8. Complete Implementation](#8-complete-implementation)
-- [9. Quick Reference & Top 5 Things to Remember](#9-quick-reference--top-5-things-to-remember)
+- [8. Shortest Paths](#8-shortest-paths)
+- [9. Complete Implementation](#9-complete-implementation)
+- [10. Quick Reference & Top 5 Things to Remember](#10-quick-reference--top-5-things-to-remember)
 
-> This chapter covers graphs from the definitions up: terminology for undirected and directed graphs, the two standard representations and their costs, and the two fundamental traversals, depth-first and breadth-first search, with complete C++ code. It assumes linked lists and queues ([Lists, Stacks & Queues](topic-linear.en-US.md)), recursion and big-O ([Algorithm Analysis](topic-analysis.en-US.md)), tree traversals ([Trees](topic-trees.en-US.md)), and hash tables for mapping names to vertex ids ([Hash Tables](topic-hashing.en-US.md)).
+> This chapter covers graphs from the definitions up: terminology for undirected and directed graphs, the two standard representations and their costs, the two fundamental traversals, depth-first and breadth-first search, and shortest paths in weighted digraphs with Dijkstra's algorithm and Bellman-Ford, with complete C++ code. It assumes linked lists and queues ([Lists, Stacks & Queues](topic-linear.en-US.md)), recursion and big-O ([Algorithm Analysis](topic-analysis.en-US.md)), tree traversals ([Trees](topic-trees.en-US.md)), binary heaps as priority queues ([Heaps & Priority Queues](topic-heaps.en-US.md)), and hash tables for mapping names to vertex ids ([Hash Tables](topic-hashing.en-US.md)).
 
 ## 1. Graphs: Vertices and Edges
 
@@ -181,7 +182,7 @@ Built by adding each new neighbor at the **head** of the list (as a singly linke
 | 5 | 3 4 0 | 12 | 11 9 |
 | 6 | 0 4 | | |
 
-The C++ representation is a `std::vector` of lists ([section 8](#8-complete-implementation) has the full `Graph` and `Digraph` classes):
+The C++ representation is a `std::vector` of lists ([section 9](#9-complete-implementation) has the full `Graph` and `Digraph` classes):
 
 ```cpp
 class Graph {
@@ -620,11 +621,251 @@ A strongly connected digraph is a directed graph in which it is possible to reac
 <details>
 <summary>Solution</summary>
 
-Pick any vertex s. Run DFS (or BFS) from s in G: every vertex must be marked (s reaches everyone). Build the reverse digraph Gᴿ and run DFS from s there: every vertex must be marked again (everyone reaches s, because a path s ⇝ v in Gᴿ is a path v ⇝ s in G). If both hold, any u reaches any v via u ⇝ s ⇝ v, so G is strongly connected; if either search misses a vertex, it isn't. Cost: two searches plus building Gᴿ, **O(V + E)**. `isStronglyConnected` in [section 8](#8-complete-implementation) implements it.
+Pick any vertex s. Run DFS (or BFS) from s in G: every vertex must be marked (s reaches everyone). Build the reverse digraph Gᴿ and run DFS from s there: every vertex must be marked again (everyone reaches s, because a path s ⇝ v in Gᴿ is a path v ⇝ s in G). If both hold, any u reaches any v via u ⇝ s ⇝ v, so G is strongly connected; if either search misses a vertex, it isn't. Cost: two searches plus building Gᴿ, **O(V + E)**. `isStronglyConnected` in [section 9](#9-complete-implementation) implements it.
 
 </details>
 
-## 8. Complete Implementation
+## 8. Shortest Paths
+
+### 8.1 Edge-weighted digraphs and the problem
+
+An **edge-weighted digraph** puts a weight (a cost) on every directed edge: a distance, a travel time, a price — anything that adds up along a path. A **shortest path from s to t** is a directed path from s to t whose total weight is minimal; no other s ⇝ t path weighs less. Shortest means least total weight, not fewest edges: a path with more edges can be shorter. 4→5 and 5→4 are two different edges, each with its own weight.
+
+| Variant | Shortest paths … |
+|---|---|
+| Single source | from one vertex s to every other vertex |
+| Single sink | from every vertex to one vertex t |
+| Source-sink | from one vertex s to another vertex t (what a navigation app answers) |
+| All pairs | from every vertex to every other vertex |
+
+This chapter solves the single-source problem. Assumptions:
+
+1. **Reachability**: not every vertex needs to be reachable from s (its distance stays ∞).
+2. **Edge weights decide the algorithm**: non-negative weights only → **Dijkstra**; negative weights allowed → **Bellman-Ford**.
+3. **Uniqueness and simplicity**: shortest paths need not be unique, but they are **simple** (no repeated vertex), so a shortest path has at most V − 1 edges.
+
+### 8.2 The APIs and the shortest-paths tree
+
+| `DirectedEdge` | |
+|---|---|
+| `DirectedEdge(int v, int w, double weight)` | a weighted edge from v to w |
+| `int from()` / `int to()` | source v / destination w |
+| `double weight()` | the weight |
+
+An `EdgeWeightedDigraph` is a digraph whose adjacency lists hold `DirectedEdge`s: `addEdge(e)` puts e only in `adj[e.from()]`, at the head of the list (so each list is in reverse insertion order).
+
+| `SP` (single-source shortest paths) | |
+|---|---|
+| `SP(const EdgeWeightedDigraph& G, int s)` | shortest paths from s in G |
+| `double distTo(int v)` | length of the shortest path from s to v (∞ if none) |
+| `pathTo(int v)` | the edges along that path, as a list |
+| `bool hasPathTo(int v)` | is there a path from s to v? |
+
+The answer is a **shortest-paths tree (SPT)**: a directed tree rooted at s that contains every vertex reachable from s, in which every tree path is a shortest path in the digraph. It is stored in two vertex-indexed arrays, exactly like the `edgeTo` of DFS and BFS but with edges and weights:
+
+- **`edgeTo[v]`** — the last edge on a shortest path from s to v;
+- **`distTo[v]`** — the length of that path.
+
+`pathTo(v)` follows `edgeTo` back from v until it reaches s, adding each edge at the head of a list. Example: an 8-vertex digraph whose SPT from 0 has edgeTo[6] = 3→6, edgeTo[3] = 7→3, edgeTo[7] = 2→7, edgeTo[2] = 0→2 gives the path 0→2→7→3→6, of length 0.26 + 0.34 + 0.39 + 0.52 = 1.51.
+
+### 8.3 Edge relaxation
+
+Both algorithms are built on one operation. **Relaxing edge v→w** asks: is going to v and then along v→w shorter than the best path to w known so far? If so, update w.
+
+```cpp
+void relax(const DirectedEdge& e) {
+    int v = e.from();
+    int w = e.to();
+    double newDist = distTo[v] + e.weight();
+
+    if (distTo[w] > newDist) {
+        distTo[w] = newDist;
+        edgeTo[w] = e;
+    }
+}
+```
+
+Example: distTo[v] = 3.1, weight(v→w) = 1.3, distTo[w] = 3.3. Since 3.1 + 1.3 = 4.4 > 3.3, v→w is **ineligible** and nothing changes.
+
+Start with distTo[s] = 0 and every other distTo = ∞. Relaxation only ever lowers a distTo. When **no edge can be relaxed any more** — distTo[w] ≤ distTo[v] + weight(v→w) for every edge — the distTo values are the shortest distances. Dijkstra and Bellman-Ford differ only in the order in which they relax edges.
+
+### 8.4 Dijkstra's algorithm
+
+**Consider vertices in increasing order of distance from s; add the closest non-tree vertex to the tree and relax all edges leaving it**:
+
+1. distTo[s] = 0, every other distTo = ∞; put s in a **min priority queue** keyed by distTo.
+2. Repeat: delete the vertex v with the smallest distTo (its distance is now final) and relax every edge v→w. When distTo[w] drops, insert w, or **decrease its key** if it is already in the queue.
+3. Stop when the queue is empty. For a single destination t, stop as soon as t is deleted.
+
+The queue is an **indexed min-heap**: key = distTo, value = the vertex, plus an index (vertex → heap position) so decrease-key can find w and swim it up. Step through Dijkstra from 0 below (← / → keys work when the demo is focused):
+
+```viz shortest-path
+{"title": "Dijkstra from 0", "edges": "0->1:5, 0->4:9, 0->7:8, 1->2:12, 1->3:15, 1->7:4, 2->3:3, 2->6:11, 3->6:9, 4->5:4, 4->6:20, 4->7:5, 5->2:1, 5->6:13, 7->5:6, 7->2:7", "algo": "dijkstra", "path": 6, "layout": "0:0,0.8 1:1.7,0 3:4,0 7:1.7,1.3 2:3.3,1.3 5:2.2,2.3 4:0,3.1 6:5,3.1", "interactive": true}
+```
+
+Vertices join the tree in the order 0 (0), 1 (5), 7 (8), 4 (9), 5 (13), 2 (14), 3 (17), 6 (25). Overwritten on the way: distTo[2] 17 → 15 → 14, distTo[3] 20 → 17, distTo[6] 29 → 26 → 25.
+
+| v | distTo[] | edgeTo[] |
+|---|---|---|
+| 0 | 0 | – |
+| 1 | 5 | 0→1 |
+| 2 | 14 | 5→2 |
+| 3 | 17 | 2→3 |
+| 4 | 9 | 0→4 |
+| 5 | 13 | 4→5 |
+| 6 | 25 | 2→6 |
+| 7 | 8 | 0→7 |
+
+**Cost** with a binary heap: insert, delete-min and decrease-key are each O(log V). V delete-mins cost O(V log V); E relaxations, each of which may decrease a key, cost O(E log V). Total **O(E log V + V log V)**, written **O(E log V)** for a connected graph (E ≥ V − 1). Extra space **O(V)**.
+
+> 📘 **Going further**: Without decrease-key, the "lazy" version pushes w again with its new key and skips a vertex already in the tree when a stale copy comes out; the heap holds up to E entries, still O(E log V). With an unsorted array instead of a heap, Dijkstra costs O(V²), better for very dense graphs.
+
+**No negative weights.** Once a vertex is deleted from the queue, Dijkstra never revisits it. With non-negative weights that is safe: vertices come out in increasing order of distance, and any path found later goes through a vertex at least as far away. A negative edge breaks this. Example: 0→1 (2), 0→2 (5), 2→1 (−4), 1→3 (3). Dijkstra deletes 1 at distance 2 and sets distTo[3] = 5; later 2→1 would give 1 the distance 1, but 1 is already final, so Dijkstra reports 5 for vertex 3 while 0→2→1→3 costs 4.
+
+### 8.5 Bellman-Ford
+
+1. distTo[v] = ∞ and edgeTo[v] = null for every v; distTo[s] = 0.
+2. **Repeat V − 1 times: relax all edges.** The edges may be relaxed in any order within a pass; the order changes the intermediate tables, not the final distances.
+3. **Stop early** when a pass changes nothing.
+4. Usually run **one more pass (V in total)**: if any distTo still drops, there is a **negative cycle** reachable from s.
+
+Why V − 1 passes are enough: a shortest path is simple, so it has at most V − 1 edges, and **each pass settles at least one more hop along every shortest path from s** (after pass k, every vertex whose shortest path has ≤ k edges has its final distTo). If pass V still changes something, some path with V or more edges is shorter, which only a negative cycle allows.
+
+A **negative cycle** is a directed cycle whose weights sum to a negative number. Going around it once more always shortens the path, so a vertex reachable through it has no shortest path at all.
+
+Below, Bellman-Ford on the digraph from [section 8.4](#84-dijkstras-algorithm), relaxing the edges vertex by vertex (0→1 0→4 0→7 1→2 1→3 1→7 2→3 2→6 3→6 4→5 4→6 4→7 5→2 5→6 7→5 7→2) every pass:
+
+```viz shortest-path
+{"title": "Bellman-Ford from 0", "edges": "0->1:5, 0->4:9, 0->7:8, 1->2:12, 1->3:15, 1->7:4, 2->3:3, 2->6:11, 3->6:9, 4->5:4, 4->6:20, 4->7:5, 5->2:1, 5->6:13, 7->5:6, 7->2:7", "algo": "bellman-ford", "path": 6, "layout": "0:0,0.8 1:1.7,0 3:4,0 7:1.7,1.3 2:3.3,1.3 5:2.2,2.3 4:0,3.1 6:5,3.1"}
+```
+
+| Pass | Changes |
+|---|---|
+| 1 | 1 = 5, 4 = 9, 7 = 8, 2 = 17 (1→2), 3 = 20 (1→3), 6 = 28 (2→6), 5 = 13, 2 = 14 (5→2), 6 = 26 (5→6) |
+| 2 | 3 = 17 (2→3), 6 = 25 (2→6): 2→3 comes before 5→2 in the order, so the better distTo[2] reaches 3 one pass later |
+| 3 | nothing changes → stop |
+
+The result is the same tree Dijkstra found.
+
+| | Dijkstra | Bellman-Ford |
+|---|---|---|
+| Worst-case time | O(E log V) | O(E · V) |
+| Extra space | O(V) | O(V) |
+| Graphs with cycles | yes | yes |
+| Negative edge weights | **no** | **yes**, as long as no cycle sums to a negative weight |
+
+> ⚠️ **Pitfall**: In an **undirected** graph every edge works both ways, so a single negative edge u–v is already a negative cycle (u→v→u). Neither algorithm gives shortest paths there.
+
+> 📘 **Going further**: A practical Bellman-Ford keeps a FIFO queue of the vertices whose distTo changed in the last pass and relaxes only their edges, since no other edge can change anything. Same O(EV) worst case, usually much faster.
+
+### 8.6 Practice
+
+#### Dijkstra by hand (1)
+
+Run Dijkstra's algorithm on the following graph with 0 being the starting vertex, and fill in distTo[] and edgeTo[].
+
+```viz shortest-path
+{"edges": "0->1:8, 0->3:5, 0->2:2, 1->5:13, 3->1:2, 3->5:6, 2->3:2, 2->4:5, 3->4:1, 3->6:3, 4->6:1, 5->7:3, 5->6:2, 6->7:6", "layout": "0:0,1.2 1:1.5,0 3:2.5,1.2 2:1.5,2.4 5:3.6,0 4:3.6,2.4 7:5,0.6 6:5,1.8", "figure": true}
+```
+
+<details>
+<summary>Solution</summary>
+
+Delete order (distance): 0 (0), 2 (2), 3 (4), 4 (5), 1 (6), 6 (6), 5 (10), 7 (12).
+
+| v | distTo[] | edgeTo[] |
+|---|---|---|
+| 0 | 0 | – |
+| 1 | ~~8~~ 6 | ~~0→1~~ 3→1 |
+| 2 | 2 | 0→2 |
+| 3 | ~~5~~ 4 | ~~0→3~~ 2→3 |
+| 4 | ~~7~~ 5 | ~~2→4~~ 3→4 |
+| 5 | 10 | 3→5 |
+| 6 | ~~7~~ 6 | ~~3→6~~ 4→6 |
+| 7 | 12 | 6→7 |
+
+0→2→3 (4) beats 0→3 (5), and 3 then improves 1, 4 and 6. 1 and 6 tie at 6 (either may be deleted first). 1→5 (19), 5→7 (13) and 5→6 (12) improve nothing.
+
+```viz shortest-path
+{"title": "Dijkstra from 0", "edges": "0->1:8, 0->3:5, 0->2:2, 1->5:13, 3->1:2, 3->5:6, 2->3:2, 2->4:5, 3->4:1, 3->6:3, 4->6:1, 5->7:3, 5->6:2, 6->7:6", "algo": "dijkstra", "path": 7, "layout": "0:0,1.2 1:1.5,0 3:2.5,1.2 2:1.5,2.4 5:3.6,0 4:3.6,2.4 7:5,0.6 6:5,1.8"}
+```
+
+</details>
+
+#### Dijkstra by hand (2)
+
+Run Dijkstra's algorithm on this weighted directed graph, starting at vertex A.
+
+```viz shortest-path
+{"edges": "0->1:2, 0->2:7, 0->4:12, 1->3:2, 2->1:3, 2->3:1, 2->4:2, 3->5:2, 4->0:4, 4->6:7, 5->6:2, 6->3:1", "names": "A B C D E F G", "layout": "0:0,1 1:1,0 2:1.6,1.2 3:3,1.2 4:1.6,2.3 5:3,2.3 6:2.3,3.2", "figure": true}
+```
+
+<details>
+<summary>Solution</summary>
+
+Delete order (distance): A 0, B 2, D 4, F 6, C 7, G 8, E 9.
+
+| v | distTo | edgeTo |
+|---|---|---|
+| A | 0 | – |
+| B | 2 | A→B |
+| C | 7 | A→C |
+| D | 4 | B→D |
+| E | ~~12~~ 9 | ~~A→E~~ C→E |
+| F | 6 | D→F |
+| G | 8 | F→G |
+
+Only E is ever overwritten: A→E sets 12, then C (deleted at 7) relaxes C→E to 9. C→B (10), C→D (8) and G→D (9) improve nothing.
+
+```viz shortest-path
+{"title": "Dijkstra from A", "edges": "0->1:2, 0->2:7, 0->4:12, 1->3:2, 2->1:3, 2->3:1, 2->4:2, 3->5:2, 4->0:4, 4->6:7, 5->6:2, 6->3:1", "names": "A B C D E F G", "algo": "dijkstra", "layout": "0:0,1 1:1,0 2:1.6,1.2 3:3,1.2 4:1.6,2.3 5:3,2.3 6:2.3,3.2"}
+```
+
+</details>
+
+#### Bellman-Ford with negative edges
+
+Run Bellman-Ford with 1 as the starting vertex, relaxing the edges in this order every pass (`from to weight`): 1 2 10 · 3 2 1 · 3 4 1 · 4 5 3 · 5 6 −1 · 7 6 −1 · 8 7 1 · 1 8 8 · 7 2 −4 · 2 6 2 · 6 3 −2 · 9 5 −10 · 9 4 7. Give distTo after each pass.
+
+```viz shortest-path
+{"edges": "0->1:10, 2->1:1, 2->3:1, 3->4:3, 4->5:-1, 6->5:-1, 7->6:1, 0->7:8, 6->1:-4, 1->5:2, 5->2:-2, 8->4:-10, 8->3:7", "names": "1 2 3 4 5 6 7 8 9", "layout": "0:1,0 1:2.6,0 2:3.6,1 3:3.6,2.2 4:2.6,3.2 5:1,3.2 6:0,2.2 7:0,1 8:4.6,3.4", "figure": true}
+```
+
+<details>
+<summary>Solution</summary>
+
+| v | pass 1 | pass 2 | pass 3 | pass 4 |
+|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 |
+| 2 | 10 (1→2) | **5** (7→2) | 5 | 5 |
+| 3 | 10 (6→3) | **5** (6→3) | 5 | 5 |
+| 4 | ∞ | 11 (3→4) | **6** (3→4) | 6 |
+| 5 | ∞ | 14 (4→5) | **9** (4→5) | 9 |
+| 6 | 12 (2→6) | **7** (2→6) | 7 | 7 |
+| 7 | ∞ | 9 (8→7) | 9 | 9 |
+| 8 | 8 (1→8) | 8 | 8 | 8 |
+| 9 | ∞ | ∞ | ∞ | ∞ |
+
+Pass 4 changes nothing, so it stops early. In pass 1, 8→7 comes before 1→8, so 7 is set only in pass 2; 2→6 and 6→3 come after 1→2, so 6 and 3 are set in pass 1. There is no negative cycle (2→6→3→2 costs 1), and 9 has no incoming edge, so it stays ∞ and its −10 edge never matters.
+
+```viz shortest-path
+{"title": "Bellman-Ford from 1, edges in the listed order", "edges": "0->1:10, 2->1:1, 2->3:1, 3->4:3, 4->5:-1, 6->5:-1, 7->6:1, 0->7:8, 6->1:-4, 1->5:2, 5->2:-2, 8->4:-10, 8->3:7", "names": "1 2 3 4 5 6 7 8 9", "algo": "bellman-ford", "order": "input", "detail": "pass", "layout": "0:1,0 1:2.6,0 2:3.6,1 3:3.6,2.2 4:2.6,3.2 5:1,3.2 6:0,2.2 7:0,1 8:4.6,3.4"}
+```
+
+</details>
+
+#### The extra pass
+
+Bellman-Ford is usually run for V passes rather than V − 1. What does the extra pass tell us?
+
+<details>
+<summary>Solution</summary>
+
+Whether a negative cycle is reachable from s. After V − 1 passes every simple shortest path is settled; if pass V still lowers some distTo, a path with V or more edges is shorter, which only a negative cycle allows. If pass V changes nothing, the distances are final.
+
+</details>
+
+## 9. Complete Implementation
 
 `Graph` and `Digraph` on adjacency lists (`std::forward_list` with `push_front`, so each list is in reverse insertion order; `Digraph::reverse()` for strong connectivity), one class template for DFS on either kind of graph, BFS with hop distances, `hasPathTo` / `pathTo` / `dist` queries, and `isStronglyConnected`. `main` replays the undirected DFS / BFS practice problem and the digraph BFS one.
 
@@ -794,7 +1035,7 @@ cycle strongly connected: true
 digraph d strongly connected: false
 ```
 
-## 9. Quick Reference & Top 5 Things to Remember
+## 10. Quick Reference & Top 5 Things to Remember
 
 | Representation | Space | Edge lookup | Iterate adj(v) | Add edge |
 |---|---|---|---|---|
@@ -818,10 +1059,19 @@ digraph d strongly connected: false
 | strong component | maximal strongly connected subgraph |
 | DAG | no directed cycles |
 
+| Shortest paths | Dijkstra | Bellman-Ford |
+|---|---|---|
+| Idea | delete the closest non-tree vertex, relax its edges | relax every edge, V − 1 passes |
+| Data structure | indexed min-heap (key = distTo) | only distTo / edgeTo |
+| Time | O(E log V + V log V) → O(E log V) | O(E · V) |
+| Extra space | O(V) | O(V) |
+| Negative weights | no | yes, unless a negative cycle (found by pass V) |
+| Early stop | once the target is deleted | once a pass changes nothing |
+
 **Top 5 things to remember**
 
 1. A simple graph on n vertices has 0 to n(n − 1)/2 edges; adjacency lists (V + E space, iterate in degree(v)) suit sparse graphs, the matrix (V², O(1) edge lookup, O(V) to iterate a row) suits dense ones.
 2. DFS: mark v, then recursively visit each unmarked neighbor, setting `edgeTo[w] = v` first; it marks exactly the vertices connected to s, and following `edgeTo` back from t gives a path.
-3. BFS marks a vertex when it is **enqueued**, so `distTo` is the hop distance and its `edgeTo` path has the fewest edges; DFS paths can be longer.
-4. Both run in O(V + E) with adjacency lists (2E entries undirected, E directed); the same code works on digraphs because `adj(v)` lists only outgoing edges.
-5. Strongly connected ⇔ DFS from s reaches all vertices in G **and** in the reversed graph — O(V + E).
+3. BFS marks a vertex when it is **enqueued**, so `distTo` is the hop distance and its `edgeTo` path has the fewest edges; DFS and BFS both run in O(V + E) with adjacency lists.
+4. Strongly connected ⇔ DFS from s reaches all vertices in G **and** in the reversed graph — O(V + E).
+5. Shortest paths = repeated `relax(v→w)`: Dijkstra deletes vertices in distTo order from an indexed min-heap (O(E log V), no negative edges, a deleted vertex is final); Bellman-Ford relaxes every edge V − 1 times (O(EV), negative edges fine, a change in pass V means a negative cycle).

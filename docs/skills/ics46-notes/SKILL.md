@@ -292,6 +292,14 @@ Per concept section:
   sometimes have bugs (wrong field names, missing constructors, off-by-one
   range checks, Java leftovers); keep the slide version as shown, then flag
   the bug and give the fix — a quiz may test the slide as written.
+- **Never invent code (Kazuha, Dec 2026).** Every code block is the slides'
+  code verbatim, or a lab's code verbatim (name the lab), in notes, topic
+  notes, review sheets and viz code panels alike. When the slides describe
+  an algorithm only in words (e.g. Dijkstra, Bellman-Ford), keep the steps
+  as words; don't write an implementation, and don't add a "Complete
+  implementation" for a lecture that doesn't build a class on its slides.
+  Small glue the slides leave out (a missing include, an initializer) is
+  marked as added. Answers to questions that ask for code are fine.
 - **Code must compile.** Assemble the lecture's class (e.g. `SinglyLinkedList`)
   into a scratch `.cpp` in the work dir with a small `main`, build it with
   `g++ -std=c++17 -Wall -fsanitize=address,undefined`, run it, and put the

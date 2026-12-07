@@ -95,51 +95,45 @@ kind: "review"
 
 ### 2.3 堆排序
 
-期末唯一考的排序（[§1](#1-范围与形式)）。在同一个数组上分两个阶段：**（1）建堆**——自底向上建最大堆，O(n)；**（2）下沉排序（sortdown）**——反复把最大值（位置 1）与堆的最后一个位置交换，堆缩小 1，再让新的根下沉，O(n log n)。每次取出的最大值都停放在缩小后的堆末尾之后，所以数组最终是**升序**。堆的位置为 1 … n，存放在 `a[k - 1]` 中（讲义中可以排序任意 `T* a` 的版本）：
+期末唯一考的排序（[§1](#1-范围与形式)）。在同一个数组上分两个阶段：**（1）建堆**——自底向上建最大堆，O(n)；**（2）下沉排序（sortdown）**——反复把最大值（位置 1）与堆的最后一个位置交换，堆缩小 1，再让新的根下沉，O(n log n)。每次取出的最大值都停放在缩小后的堆末尾之后，所以数组最终是**升序**。讲义中的版本，键存放在 `a[1..n]`（`a[0]` 不用）；第一阶段把 `2 9 7 6 5 8` 变成 `9 6 8 2 5 7`：
 
 ```cpp
 #include <iostream>
 #include <utility>
+#include <vector>
 
 template <typename T>
-void sink(T* a, int k, int n) {
+bool less(const std::vector<T>& a, int i, int j) { return a[i] < a[j]; }
+
+template <typename T>
+void exch(std::vector<T>& a, int i, int j) { std::swap(a[i], a[j]); }
+
+template <typename T>
+void sink(std::vector<T>& a, int k, int n) {
     while (2 * k <= n) {
         int j = 2 * k;
-        if (j < n && a[j - 1] < a[j]) j++;    // the larger child
-        if (!(a[k - 1] < a[j - 1])) break;    // heap order restored
-        std::swap(a[k - 1], a[j - 1]);
+        if (j < n && less(a, j, j + 1)) j++;
+        if (!less(a, k, j)) break;
+        exch(a, k, j);
         k = j;
     }
 }
 
 template <typename T>
-void buildBottomUp(T* a, int n) {             // phase 1: O(n)
-    for (int k = n / 2; k >= 1; k--)
+void heapSort(std::vector<T>& a) {       // a[1..n] holds the keys
+    int n = static_cast<int>(a.size()) - 1;
+    for (int k = n / 2; k >= 1; k--)     // 1) heap construction
         sink(a, k, n);
-}
-
-template <typename T>
-void sortdown(T* a, int n) {                  // phase 2: O(n log n)
-    while (n > 1) {
-        std::swap(a[0], a[n - 1]);            // exchange positions 1 and n
-        n--;                                  // the heap shrinks
-        sink(a, 1, n);                        // repair the new root
+    while (n > 1) {                       // 2) sortdown
+        exch(a, 1, n--);
+        sink(a, 1, n);
     }
 }
 
-template <typename T>
-void heapSort(T* a, int n) {
-    buildBottomUp(a, n);
-    sortdown(a, n);
-}
-
 int main() {
-    int a[] = {2, 9, 7, 6, 5, 8};
-    buildBottomUp(a, 6);
-    for (int x : a) std::cout << x << ' ';
-    std::cout << '\n';
-    sortdown(a, 6);
-    for (int x : a) std::cout << x << ' ';
+    std::vector<int> a = {0, 2, 9, 7, 6, 5, 8};   // a[0] unused
+    heapSort(a);
+    for (int i = 1; i <= 6; i++) std::cout << a[i] << ' ';
     std::cout << '\n';
 }
 ```
@@ -147,7 +141,6 @@ int main() {
 Output:
 
 ```text
-9 6 8 2 5 7
 2 5 6 7 8 9
 ```
 
@@ -210,40 +203,59 @@ BinaryTree::Node* BSTTree::findBST(Node* x, int item) const {
 三个修复操作（Lab 6 的代码，依据讲义中的逻辑）：
 
 ```cpp
-Node* rotateLeft(Node* h) {
-    Node* x = h->right;
-    h->right = x->left;
-    x->left = h;
-    x->red = h->red;
-    h->red = true;
-    return x;
+template <typename T>
+typename BinaryTree<T>::Node* BinaryTree<T>::rotateLeft(Node* node) {
+    Node* newRoot = node->right;
+    node->right = newRoot->left;
+    newRoot->left = node;
+    newRoot->red = node->red;
+    node->red = true;
+
+    return newRoot;
 }
 
-Node* rotateRight(Node* h) {
-    Node* x = h->left;
-    h->left = x->right;
-    x->right = h;
-    x->red = h->red;
-    h->red = true;
-    return x;
+template <typename T>
+typename BinaryTree<T>::Node* BinaryTree<T>::rotateRight(Node* node) {
+    Node* newRoot = node->left;
+    node->left = newRoot->right;
+    newRoot->right = node;
+    newRoot->red = node->red;
+    node->red = true;
+
+    return newRoot;
 }
 
-void flipColors(Node* h) {
-    h->red = !h->red;
-    h->left->red = !h->left->red;
-    h->right->red = !h->right->red;
+template <typename T>
+void BinaryTree<T>::flipColors(Node* node) {
+    node->red = !node->red;
+    node->left->red = !node->left->red;
+    node->right->red = !node->right->red;
 }
 
-Node* insertLLRB(Node* h, const T& item) {
-    if (!h) return new Node(item, true);          // new node is red
-    if (item < h->value)      h->left  = insertLLRB(h->left, item);
-    else if (h->value < item) h->right = insertLLRB(h->right, item);
-    else                      h->value = item;
+template <typename T>
+typename BinaryTree<T>::Node* BinaryTree<T>::insertLLRB(Node* node, const T& item) {
+    if (!node) {
+        return new Node(item, true);
+    }
+    if (item < node->value) {
+        node->left = insertLLRB(node->left, item);
+    } else if (node->value < item) {
+        node->right = insertLLRB(node->right, item);
+    } else {
+        node->value = item;
+    }
 
-    if (isRed(h->right) && !isRed(h->left))     h = rotateLeft(h);
-    if (isRed(h->left) && isRed(h->left->left)) h = rotateRight(h);
-    if (isRed(h->left) && isRed(h->right))      flipColors(h);
-    return h;
+    if (isRed(node->right) && !isRed(node->left)){
+        node = rotateLeft(node);
+    }
+    if (isRed(node->left) && isRed(node->left->left)){
+        node = rotateRight(node);
+    }
+    if (isRed(node->left) && isRed(node->right)){
+        flipColors(node);
+    }
+
+    return node;
 }
 // insert(): root_ = insertLLRB(root_, item); root_->red = false;
 ```
@@ -352,7 +364,7 @@ private:
 
 ## 7. 最短路径：Dijkstra 与 Bellman-Ford（第 18 讲）
 
-期末样卷在本讲（12/3）上占了 15 分，并占去了 Q4 和 Q5 的大部分。本节内容来自第 18 讲的幻灯片，以及它们所依据的 algs4 §4.4。
+期末样卷在本讲（12/3）上占了 15 分，并占去了 Q4 和 Q5 的大部分。本节内容来自第 18 讲的幻灯片，以及它们所依据的 algs4 §4.4；完整笔记见[第 18 讲](lec-18.zh-CN.md)。
 
 ### 7.1 问题与 API
 
@@ -444,177 +456,6 @@ void relax(const DirectedEdge& e) {
 ```
 
 > ⚠️ **易错点**：在**无向**图中，一条负边 u-v *本身就是*一个负环：u → v → u 的代价为 2·w < 0。此时 Bellman-Ford 永远不会收敛（第 V 轮会指出这一点）；Dijkstra 也无法使用。样卷 Q3(g)–(h) 正是这个陷阱（[§11.4](#114-q3-最短路径)）。
-
-### 7.5 完整实现
-
-这里的 Dijkstra 使用 `std::priority_queue`，采用"惰性"做法：不做 decrease-key，而是把顶点以新键值再次压入，出队时跳过过时的条目。复杂度相同，仍为 O(E log V)（堆中至多有 E 个条目，且 log E ≤ 2 log V）。
-
-```cpp
-#include <iostream>
-#include <vector>
-#include <list>
-#include <limits>
-#include <queue>
-#include <functional>
-#include <stdexcept>
-
-class DirectedEdge {
-public:
-    DirectedEdge(int v = -1, int w = -1, double weight = 0)
-        : v_(v), w_(w), weight_(weight) {}
-    int from() const { return v_; }
-    int to() const { return w_; }
-    double weight() const { return weight_; }
-private:
-    int v_, w_;
-    double weight_;
-};
-
-class EdgeWeightedDigraph {
-public:
-    explicit EdgeWeightedDigraph(int V) : V_(V), adj_(V) {}
-    void addEdge(const DirectedEdge& e) {
-        adj_[e.from()].push_front(e);   // add at head, like the slides' SLL
-        E_++;
-    }
-    const std::list<DirectedEdge>& adj(int v) const { return adj_[v]; }
-    int V() const { return V_; }
-    int E() const { return E_; }
-private:
-    int V_, E_ = 0;
-    std::vector<std::list<DirectedEdge>> adj_;
-};
-
-const double INF = std::numeric_limits<double>::infinity();
-
-// ---- Dijkstra (lazy version: duplicates in the PQ are skipped) ----
-class DijkstraSP {
-public:
-    DijkstraSP(const EdgeWeightedDigraph& G, int s)
-        : distTo_(G.V(), INF), edgeTo_(G.V()), done_(G.V(), false) {
-        for (int v = 0; v < G.V(); v++)
-            for (const auto& e : G.adj(v))
-                if (e.weight() < 0)
-                    throw std::invalid_argument("negative edge");
-        distTo_[s] = 0;
-        pq_.push({0.0, s});
-        while (!pq_.empty()) {
-            int v = pq_.top().second;
-            pq_.pop();
-            if (done_[v]) continue;           // stale entry
-            done_[v] = true;
-            for (const auto& e : G.adj(v)) relax(e);
-        }
-    }
-    double distTo(int v) const { return distTo_[v]; }
-    bool hasPathTo(int v) const { return distTo_[v] < INF; }
-    std::list<DirectedEdge> pathTo(int v) const {
-        std::list<DirectedEdge> path;
-        if (!hasPathTo(v)) return path;
-        for (int x = v; edgeTo_[x].from() != -1;
-             x = edgeTo_[x].from())
-            path.push_front(edgeTo_[x]);
-        return path;
-    }
-private:
-    using Entry = std::pair<double, int>;    // (key, vertex)
-    std::vector<double> distTo_;
-    std::vector<DirectedEdge> edgeTo_;
-    std::vector<bool> done_;
-    std::priority_queue<Entry, std::vector<Entry>,
-                        std::greater<Entry>> pq_;
-    void relax(const DirectedEdge& e) {
-        int v = e.from(), w = e.to();
-        double newDist = distTo_[v] + e.weight();
-        if (distTo_[w] > newDist) {
-            distTo_[w] = newDist;
-            edgeTo_[w] = e;
-            pq_.push({newDist, w});           // "decrease-key"
-        }
-    }
-};
-
-// ---- Bellman-Ford ----
-class BellmanFordSP {
-public:
-    BellmanFordSP(const EdgeWeightedDigraph& G, int s)
-        : distTo_(G.V(), INF), edgeTo_(G.V()) {
-        distTo_[s] = 0;
-        int V = G.V();
-        for (int pass = 1; pass <= V; pass++) {
-            bool changed = false;
-            for (int v = 0; v < V; v++)
-                for (const auto& e : G.adj(v))
-                    if (relax(e)) changed = true;
-            passes_ = pass;
-            if (!changed) return;            // stop early
-            if (pass == V) negCycle_ = true;  // V-th pass changed
-        }
-    }
-    bool hasNegativeCycle() const { return negCycle_; }
-    double distTo(int v) const { return distTo_[v]; }
-    int passes() const { return passes_; }
-private:
-    std::vector<double> distTo_;
-    std::vector<DirectedEdge> edgeTo_;
-    bool negCycle_ = false;
-    int passes_ = 0;
-    bool relax(const DirectedEdge& e) {
-        int v = e.from(), w = e.to();
-        if (distTo_[v] == INF) return false;
-        double newDist = distTo_[v] + e.weight();
-        if (distTo_[w] > newDist) {
-            distTo_[w] = newDist;
-            edgeTo_[w] = e;
-            return true;
-        }
-        return false;
-    }
-};
-
-int main() {
-    int E[][3] = {{0,1,1},{0,2,7},{1,5,15},{1,3,9},{1,4,3},
-                  {3,5,5},{3,4,10},{4,5,3},{2,4,4}};
-    EdgeWeightedDigraph G(6);
-    for (auto& e : E) G.addEdge(DirectedEdge(e[0], e[1], e[2]));
-    DijkstraSP sp(G, 0);
-    for (int v = 0; v < 6; v++) std::cout << sp.distTo(v) << ' ';
-    std::cout << "\npath to 5:";
-    for (const auto& e : sp.pathTo(5))
-        std::cout << ' ' << e.from() << "->" << e.to();
-    std::cout << '\n';
-
-    BellmanFordSP bf(G, 0);
-    std::cout << "BF: ";
-    for (int v = 0; v < 6; v++) std::cout << bf.distTo(v) << ' ';
-    std::cout << "passes " << bf.passes() << '\n';
-
-    // (g)+(h): 1-3 weight -3, every edge undirected
-    EdgeWeightedDigraph U(6);
-    for (auto& e : E) {
-        int w = (e[0] == 1 && e[1] == 3) ? -3 : e[2];
-        U.addEdge(DirectedEdge(e[0], e[1], w));
-        U.addEdge(DirectedEdge(e[1], e[0], w));
-    }
-    BellmanFordSP bu(U, 0);
-    std::cout << "undirected, -3: negative cycle? "
-              << std::boolalpha << bu.hasNegativeCycle() << '\n';
-    try { DijkstraSP bad(U, 0); }
-    catch (const std::invalid_argument& ex) {
-        std::cout << "Dijkstra refuses: " << ex.what() << '\n';
-    }
-}
-```
-
-输出：
-
-```text
-0 1 7 10 4 7 
-path to 5: 0->1 1->4 4->5
-BF: 0 1 7 10 4 7 passes 2
-undirected, -3: negative cycle? true
-Dijkstra refuses: negative edge
-```
 
 ---
 
@@ -1195,7 +1036,7 @@ BinaryTree::Node* BinaryTree::findBST(Node* x, int item) const {
 <details>
 <summary>解答</summary>
 
-**(a)** Lab 5 的 `findBST`：
+**(a)** 填好空后的代码：
 
 ```cpp
 BinaryTree::Node* BinaryTree::findBST(Node* x, int item) const {
@@ -1486,8 +1327,8 @@ int main() {
 **代码段 1**
 
 ```cpp
-while (k > 1 && pq[k/2] < pq[k]) {
-    std::swap(pq[k/2], pq[k]);
+while (k > 1 && less(k/2, k)) {
+    exch(k, k/2);
     k = k/2;
 }
 ```
@@ -1495,7 +1336,7 @@ while (k > 1 && pq[k/2] < pq[k]) {
 <details>
 <summary>解答</summary>
 
-**swim**（堆插入的后半部分）。最坏 O(log n)（新的最大值一路上浮到根），最好 O(1)（已经 ≤ 其父节点）。后续问题：在*最小*堆中，比较变为 `pq[k/2] > pq[k]`；插入 = 追加到位置 n + 1，然后上浮。
+**swim**（堆插入的后半部分）。最坏 O(log n)（新的最大值一路上浮到根），最好 O(1)（已经 ≤ 其父节点）。后续问题：在*最小*堆中，`less` 换成 `greater`（`pq[i] > pq[j]`）；插入 = 追加到位置 n + 1，然后上浮。
 
 </details>
 
@@ -1503,10 +1344,10 @@ while (k > 1 && pq[k/2] < pq[k]) {
 
 ```cpp
 while (2*k <= n) {
-    int j = 2*k;
-    if (j < n && pq[j] < pq[j+1]) j++;
-    if (!(pq[k] < pq[j])) break;
-    std::swap(pq[k], pq[j]);
+    size_t j = 2*k;
+    if (j < n && less(j, j+1)) j++;
+    if (!less(k, j)) break;
+    exch(k, j);
     k = j;
 }
 ```
@@ -1521,12 +1362,13 @@ while (2*k <= n) {
 **代码段 3**
 
 ```cpp
-Node* x = h->right;
-h->right = x->left;
-x->left = h;
-x->red = h->red;
-h->red = true;
-return x;
+Node* newRoot = node->right;
+node->right = newRoot->left;
+newRoot->left = node;
+newRoot->red = node->red;
+node->red = true;
+
+return newRoot;
 ```
 
 <details>
@@ -1540,11 +1382,10 @@ return x;
 
 ```cpp
 size_t index = hash(key);
-for (size_t i = 0; i < capacity_; ++i) {
+for (size_t i = 0; i < capacity_; ++i){
     auto& slot = table_.get(index);
     if (slot.status == SlotStatus::EMPTY) return nullptr;
-    if (slot.status == SlotStatus::OCCUPIED && slot.key == key)
-        return &*slot.value;
+    if (slot.status == SlotStatus::OCCUPIED && slot.key == key) return &*slot.value;
     index = (index + 1) % capacity_;
 }
 return nullptr;
@@ -1553,16 +1394,19 @@ return nullptr;
 <details>
 <summary>解答</summary>
 
-带墓碑的线性探测哈希表中的 **find**（Lab 7）。当 α ≤ ½ 时平均 O(1)；最坏 O(n)（一个大聚集）。后续问题：它只在 EMPTY 处停止，并跨过 DELETED 槽——若在墓碑处停止就会丢失键；改为尝试 `(home + i * i) % capacity_` 而不是下一个槽，就得到二次探测。
+带墓碑的线性探测哈希表中的 **find**（Lab 7）。当 α ≤ 0.7 时平均 O(1)（超过时 Lab 7 会重新哈希）；最坏 O(n)（一个大聚集）。后续问题：它只在 EMPTY 处停止，并跨过 DELETED 槽——若在墓碑处停止就会丢失键；改为尝试 `(home + i * i) % capacity_` 而不是下一个槽，就得到二次探测。
 
 </details>
 
 **代码段 5**
 
 ```cpp
-double nd = distTo[v] + e.weight();
-if (distTo[w] > nd) {
-    distTo[w] = nd;
+int v = e.from();
+int w = e.to();
+double newDist = distTo[v] + e.weight();
+
+if (distTo[w] > newDist) {
+    distTo[w] = newDist;
     edgeTo[w] = e;
 }
 ```
@@ -1577,14 +1421,22 @@ if (distTo[w] > nd) {
 **代码段 6**
 
 ```cpp
-q.push(s); marked[s] = true;
+distTo[s] = 0;
+marked[s] = true;
+q.push(s);                // enqueue
+
 while (!q.empty()) {
-    int v = q.front(); q.pop();
-    for (int w : G.adj(v))
-        if (!marked[w]) {
-            marked[w] = true; edgeTo[w] = v;
-            distTo[w] = distTo[v] + 1; q.push(w);
-        }
+     int v = q.front();     // dequeue
+     q.pop();
+
+     for (int w : G.adj(v)) {
+          if (!marked[w]) {
+               edgeTo[w] = v;
+               distTo[w] = distTo[v] + 1;
+               marked[w] = true;
+               q.push(w);
+          }
+     }
 }
 ```
 
@@ -1598,14 +1450,24 @@ while (!q.empty()) {
 **代码段 7**
 
 ```cpp
-for (size_t kick = 0; kick < maxKick_; ++kick) {
+for (size_t kick = 0; kick < maxKick_; ++kick){
     Slot& slot = table_.get(index);
-    if (!slot.occupied) { /* place, ++count_, return */ }
+
+    if (!slot.occupied){
+        slot.key = currentKey;
+        slot.value = currentValue;
+        slot.occupied = true;
+        ++count_;
+        return;
+    }
+
     std::swap(currentKey, *slot.key);
     std::swap(currentValue, *slot.value);
+
     if (index == hash1(currentKey, capacity_)) index = hash2(currentKey, capacity_);
     else index = hash1(currentKey, capacity_);
 }
+
 rehash();
 insert(currentKey, currentValue);
 ```
