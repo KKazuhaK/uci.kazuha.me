@@ -63,6 +63,7 @@ function hashPair(key, m, map) {
 // Runs the operations; returns { frames-ready events } via the callback.
 function simulate(config, push, T) {
 	const m = config.m, two = Number(config.tables) !== 1;
+	const L = LINES(two ? CODE2 : CODE1);
 	const map = parseHashes(config.hashes).map;
 	const ops = parseOps(config.ops).ops;
 	const tab = [[], []];
@@ -99,17 +100,18 @@ function simulate(config, push, T) {
 			const marks = cells.map(function(c) { return [c[0], c[1], at && at[0] === c[0] && at[1] === c[1] ? (o.op === "search" ? "sorted" : "swap") : "cmp"]; });
 			if (o.op === "search") {
 				state.result = at ? "true" : "false";
-				push({ tab: tab, state: state, group: g, marks: marks, lines: [1, 2, 3], msg: at
+				push({ tab: tab, state: state, group: g, marks: marks, lines: !at ? L.findMiss : (at[0] === cells[0][0] && at[1] === cells[0][1] ? L.find1 : L.find2), msg: at
 					? T(hs + ": check " + name(cells[0][0]) + "[" + cells[0][1] + "] and " + name(cells[1][0]) + "[" + cells[1][1] + "] — `" + k + "` is in " + name(at[0]) + "[" + at[1] + "]. Found: at most two probes, O(1) worst case.", hs + "：查看 " + name(cells[0][0]) + "[" + cells[0][1] + "] 和 " + name(cells[1][0]) + "[" + cells[1][1] + "]——`" + k + "` 在 " + name(at[0]) + "[" + at[1] + "]。找到：最多两次探测，最坏 O(1)。")
 					: T(hs + ": `" + k + "` is in neither " + name(cells[0][0]) + "[" + cells[0][1] + "] nor " + name(cells[1][0]) + "[" + cells[1][1] + "], so it is not in the table (it can't be anywhere else).", hs + "：`" + k + "` 既不在 " + name(cells[0][0]) + "[" + cells[0][1] + "] 也不在 " + name(cells[1][0]) + "[" + cells[1][1] + "]，所以不在表中（它不可能在别处）。") });
 			} else {
 				state.result = "—";
 				if (at) {
-					push({ tab: tab, state: state, group: g, marks: marks, lines: [5, 6, 7], msg: T(hs + ": `" + k + "` is in " + name(at[0]) + "[" + at[1] + "] …", hs + "：`" + k + "` 在 " + name(at[0]) + "[" + at[1] + "]……") });
+					const atFirst = at[0] === cells[0][0] && at[1] === cells[0][1];
+					push({ tab: tab, state: state, group: g, marks: marks, lines: at[0] === cells[0][0] && at[1] === cells[0][1] ? L.del1 : L.del2, msg: T(hs + ": `" + k + "` is in " + name(at[0]) + "[" + at[1] + "] …", hs + "：`" + k + "` 在 " + name(at[0]) + "[" + at[1] + "]……") });
 					tab[at[0]][at[1]] = null; state.n--;
-					push({ tab: tab, state: state, group: g, marks: [[at[0], at[1], "cmp"]], lines: [6, 7], msg: T("… so empty that slot. No tombstone is needed: no search ever walks past a slot, it only looks at the two nests. O(1) worst case.", "……清空这个槽即可。不需要墓碑：查找从不“越过”某个槽，只看两个巢。最坏 O(1)。") });
+					push({ tab: tab, state: state, group: g, marks: [[at[0], at[1], "cmp"]], lines: atFirst ? L.clr1 : L.clr2, msg: T("… so empty that slot. No tombstone is needed: no search ever walks past a slot, it only looks at the two nests. O(1) worst case.", "……清空这个槽即可。不需要墓碑：查找从不“越过”某个槽，只看两个巢。最坏 O(1)。") });
 				} else {
-					push({ tab: tab, state: state, group: g, marks: marks, lines: [5, 6, 7], msg: T(hs + ": `" + k + "` is in neither nest: nothing to delete.", hs + "：`" + k + "` 不在任何一个巢里：无需删除。") });
+					push({ tab: tab, state: state, group: g, marks: marks, lines: L.delMiss, msg: T(hs + ": `" + k + "` is in neither nest: nothing to delete.", hs + "：`" + k + "` 不在任何一个巢里：无需删除。") });
 				}
 			}
 			return;
@@ -118,10 +120,10 @@ function simulate(config, push, T) {
 		state.result = "—";
 		const at0 = where(k);
 		if (at0) {
-			push({ tab: tab, state: state, group: g, marks: look(k).map(function(c) { return [c[0], c[1], c[0] === at0[0] && c[1] === at0[1] ? "sorted" : "cmp"]; }), lines: [10], msg: T(hs + ": `" + k + "` is already in " + name(at0[0]) + "[" + at0[1] + "] — nothing to insert.", hs + "：`" + k + "` 已在 " + name(at0[0]) + "[" + at0[1] + "]——无需插入。") });
+			push({ tab: tab, state: state, group: g, marks: look(k).map(function(c) { return [c[0], c[1], c[0] === at0[0] && c[1] === at0[1] ? "sorted" : "cmp"]; }), lines: L.check.concat([L.check[0] + 1]), msg: T(hs + ": `" + k + "` is already in " + name(at0[0]) + "[" + at0[1] + "] — nothing to insert.", hs + "：`" + k + "` 已在 " + name(at0[0]) + "[" + at0[1] + "]——无需插入。") });
 			return;
 		}
-		push({ tab: tab, state: state, group: g, marks: look(k).map(function(c) { return [c[0], c[1], "cmp"]; }), lines: [10], msg: T(hs + ". Check both nests first: `" + k + "` isn't there, so insert it into " + name(0) + " at h1(" + k + ") = " + h[0] + ".", hs + "。先查两个巢：`" + k + "` 不在，于是插入 " + name(0) + " 的 h1(" + k + ") = " + h[0] + "。") });
+		push({ tab: tab, state: state, group: g, marks: look(k).map(function(c) { return [c[0], c[1], "cmp"]; }), lines: L.check, msg: T(hs + ". Check both nests first: `" + k + "` isn't there, so insert it into " + name(0) + " at h1(" + k + ") = " + h[0] + ".", hs + "。先查两个巢：`" + k + "` 不在，于是插入 " + name(0) + " 的 h1(" + k + ") = " + h[0] + "。") });
 		let x = k, t = 0, i = h[0];
 		const evicted = {};
 		state.kicks = 0;
@@ -129,7 +131,7 @@ function simulate(config, push, T) {
 			const y = tab[t][i];
 			if (y === null) {
 				tab[t][i] = x; state.n++; state.hand = null;
-				push({ tab: tab, state: state, group: g, marks: [[t, i, "swap"]], lines: two ? [14] : [14], msg: T(name(t) + "[" + i + "] is empty: place `" + x + "` there. Done" + (state.kicks ? " after " + state.kicks + " kick-out" + (state.kicks === 1 ? "" : "s") : "") + ".", name(t) + "[" + i + "] 是空的：把 `" + x + "` 放进去。完成" + (state.kicks ? "（共踢出 " + state.kicks + " 次）" : "") + "。") });
+				push({ tab: tab, state: state, group: g, marks: [[t, i, "swap"]], lines: L.place, msg: T(name(t) + "[" + i + "] is empty: place `" + x + "` there. Done" + (state.kicks ? " after " + state.kicks + " kick-out" + (state.kicks === 1 ? "" : "s") : "") + ".", name(t) + "[" + i + "] 是空的：把 `" + x + "` 放进去。完成" + (state.kicks ? "（共踢出 " + state.kicks + " 次）" : "") + "。") });
 				break;
 			}
 			tab[t][i] = x;
@@ -139,11 +141,11 @@ function simulate(config, push, T) {
 			const hy = H(y);
 			let nt, ni;
 			if (two) { nt = 1 - t; ni = hy[nt]; } else { nt = 0; ni = i === hy[0] ? hy[1] : hy[0]; }
-			push({ tab: tab, state: state, group: g, marks: [[t, i, "swap"], [nt, ni, "cmp"]], lines: [15, 16], msg: T(name(t) + "[" + i + "] holds `" + y + "`: put `" + x + "` there and kick `" + y + "` out (evicted " + evicted[y] + "×). Its other nest is " + (two ? fn(nt) + "(" + y + ") = " + ni + " in " + name(nt) : (ni === hy[0] ? "h1" : "h2") + "(" + y + ") = " + ni) + ".",
+			push({ tab: tab, state: state, group: g, marks: [[t, i, "swap"], [nt, ni, "cmp"]], lines: L.kick, msg: T(name(t) + "[" + i + "] holds `" + y + "`: put `" + x + "` there and kick `" + y + "` out (evicted " + evicted[y] + "×). Its other nest is " + (two ? fn(nt) + "(" + y + ") = " + ni + " in " + name(nt) : (ni === hy[0] ? "h1" : "h2") + "(" + y + ") = " + ni) + ".",
 				name(t) + "[" + i + "] 存着 `" + y + "`：把 `" + x + "` 放进去，踢出 `" + y + "`（第 " + evicted[y] + " 次被踢）。它的另一个巢是 " + (two ? name(nt) + " 的 " + fn(nt) + "(" + y + ") = " + ni : (ni === hy[0] ? "h1" : "h2") + "(" + y + ") = " + ni) + "。") });
 			if (evicted[y] >= 3) {
 				state.failed = true;
-				push({ tab: tab, state: state, group: g, marks: [[nt, ni, "cmp"]], lines: [17, 18], msg: T("`" + y + "` has now been evicted 3 times: the kick-outs go round a cycle and would never end. Stop and rehash — pick new h1, h2 (usually a bigger table) and reinsert every key, O(n). (Later operations are not run.)", "`" + y + "` 已被踢出 3 次：踢出在一个环上打转，永远不会结束。停止并重新哈希——换新的 h1、h2（通常同时扩大表），再把所有键重新插入，O(n)。（后面的操作不再执行。）") });
+				push({ tab: tab, state: state, group: g, marks: [[nt, ni, "cmp"]], lines: L.cycle, msg: T("`" + y + "` has now been evicted 3 times: the kick-outs go round a cycle and would never end. Stop and rehash — pick new h1, h2 (usually a bigger table) and reinsert every key, O(n). (Later operations are not run.)", "`" + y + "` 已被踢出 3 次：踢出在一个环上打转，永远不会结束。停止并重新哈希——换新的 h1、h2（通常同时扩大表），再把所有键重新插入，O(n)。（后面的操作不再执行。）") });
 				break;
 			}
 			x = y; t = nt; i = ni;
@@ -168,51 +170,86 @@ export function validate(config) {
 	return [];
 }
 
-const CODE2 = [
-	"bool search(const Key& x) const {",          // 1
-	"    return T1[h1(x)] == x",                  // 2
-	"        || T2[h2(x)] == x;      // 2 probes",// 3
-	"}",                                          // 4
-	"void remove(const Key& x) {",                // 5
-	"    if (T1[h1(x)] == x) T1[h1(x)] = EMPTY;",  // 6
-	"    else if (T2[h2(x)]==x) T2[h2(x)] = EMPTY;", // 7
-	"}",                                          // 8
-	"void insert(Key x) {",                       // 9
-	"    if (search(x)) return;",                 // 10
-	"    for (int t = 0; ; t = 1 - t) {",         // 11
-	"        Key* slot = (t == 0) ? &T1[h1(x)]",  // 12
-	"                             : &T2[h2(x)];", // 13
-	"        if (*slot == EMPTY) {*slot = x; return;}", // 14
-	"        std::swap(x, *slot); // kick out",   // 15
-	"        // x = the evicted key, other table",// 16
-	"        if (cycle()) {  // evicted 3 times",  // 17
-	"            rehash(); insert(x); return; }", // 18
-	"    }",                                      // 19
-	"}"                                           // 20
-];
-const CODE1 = [
-	"bool search(const Key& x) const {",          // 1
-	"    return T[h1(x)] == x",                   // 2
-	"        || T[h2(x)] == x;       // 2 probes",// 3
-	"}",                                          // 4
-	"void remove(const Key& x) {",                // 5
-	"    if (T[h1(x)] == x) T[h1(x)] = EMPTY;",    // 6
-	"    else if (T[h2(x)] == x) T[h2(x)] = EMPTY;", // 7
-	"}",                                          // 8
-	"void insert(Key x) {",                       // 9
-	"    if (search(x)) return;",                 // 10
-	"    int i = h1(x);",                         // 11
-	"    for (;;) {",                             // 12
-	"        // T[i] is x's nest",                // 13
-	"        if (T[i] == EMPTY) {T[i] = x; return;}", // 14
-	"        std::swap(x, T[i]);   // kick out",  // 15
-	"        i = (i == h1(x)) ? h2(x) : h1(x);",  // 16
-	"        if (cycle()) {  // evicted 3 times",  // 17
-	"            rehash(); insert(x); return; }", // 18
-	"    }",                                      // 19
-	"}"                                           // 20
-];
-
+// two=true: the notes' CuckooHash (the lecture's two tables in Lab 7's style).
+// two=false: one table with two hash functions, as in Lab 7, but with the
+// lecture's "evicted 3 times" cycle rule (Lab 7 rehashes after maxKick_
+// kicks instead). Lines are looked up by text in LINES().
+function cuckooCode(two) {
+	const T1 = two ? "table1_" : "table_", T2 = two ? "table2_" : "table_";
+	const lookup = [
+		"Value* find(const Key& key) {",
+		"  Slot& slot1 = " + T1 + "[hash1(key)];",
+		"  if (slot1.occupied && *slot1.key == key)",
+		"    return &*slot1.value;",
+		"  Slot& slot2 = " + T2 + "[hash2(key)];",
+		"  if (slot2.occupied && *slot2.key == key)",
+		"    return &*slot2.value;",
+		"  return nullptr;",
+		"}",
+		"bool remove(const Key& key) {",
+		"  Slot& slot1 = " + T1 + "[hash1(key)];",
+		"  if (slot1.occupied && *slot1.key == key) {",
+		"    slot1.occupied = false; --count_;",
+		"    return true; }",
+		"  Slot& slot2 = " + T2 + "[hash2(key)];",
+		"  if (slot2.occupied && *slot2.key == key) {",
+		"    slot2.occupied = false; --count_;",
+		"    return true; }",
+		"  return false;",
+		"}",
+		"void insert(const Key& key, const Value& value) {",
+		"  if (Value* ptr = find(key)) {",
+		"    *ptr = value; return; }",
+		"  Key currentKey = key;",
+		"  Value currentValue = value;",
+		"  std::unordered_map<Key, int> evicted;"
+	];
+	const loop = two ? [
+		"  for (int t = 1; ; t = 3 - t) {  // T1, T2, T1, ...",
+		"    Slot& slot = (t == 1) ? table1_[hash1(currentKey)]",
+		"                          : table2_[hash2(currentKey)];"
+	] : [
+		"  size_t index = hash1(currentKey);",
+		"  for (;;) {",
+		"    Slot& slot = table_[index];"
+	];
+	const body = [
+		"    if (!slot.occupied) {",
+		"      slot.key = currentKey;",
+		"      slot.value = currentValue;",
+		"      slot.occupied = true; ++count_; return; }",
+		"    std::swap(currentKey, *slot.key);  // kick out",
+		"    std::swap(currentValue, *slot.value);",
+		"    if (++evicted[currentKey] == 3) {  // a cycle",
+		"      rehash(); insert(currentKey, currentValue);",
+		"      return; }"
+	];
+	const other = two ? [] : [
+		"    if (index == hash1(currentKey))  // other nest",
+		"      index = hash2(currentKey);",
+		"    else index = hash1(currentKey);"
+	];
+	const note = two ? [] : ["// one table; Lab 7 rehashes after maxKick_ kicks", "// instead of the evicted-3-times rule below"];
+	return note.concat(lookup, loop, body, other, ["  }", "}"]);
+}
+const CODE2 = cuckooCode(true), CODE1 = cuckooCode(false);
+function LINES(code) {
+	const ln = function(t, from) { let j = from ? code.indexOf(from) : 0; while (code[j].indexOf(t) < 0) j++; return j + 1; };
+	const R = "bool remove(const Key& key) {", I = "void insert(";
+	const ins = code.findIndex(function(l) { return l.indexOf(I) === 0; });
+	return {
+		find1: [ln("Slot& slot1"), ln("if (slot1.occupied"), ln("return &*slot1")],
+		find2: [ln("Slot& slot1"), ln("Slot& slot2"), ln("if (slot2.occupied"), ln("return &*slot2")],
+		findMiss: [ln("Slot& slot1"), ln("Slot& slot2"), ln("return nullptr")],
+		del1: [ln("Slot& slot1", R), ln("if (slot1.occupied", R)], clr1: [ln("slot1.occupied = false"), ln("slot1.occupied = false") + 1],
+		del2: [ln("Slot& slot2", R), ln("if (slot2.occupied", R)], clr2: [ln("slot2.occupied = false"), ln("slot2.occupied = false") + 1],
+		delMiss: [ln("Slot& slot1", R), ln("Slot& slot2", R), ln("return false")],
+		check: [ins + 2],
+		place: [ln("if (!slot.occupied)"), ln("slot.key = currentKey"), ln("slot.occupied = true")],
+		kick: [ln("std::swap(currentKey"), ln("std::swap(currentValue"), ln("++evicted[currentKey]")].concat(code === CODE1 ? [ln("if (index == hash1"), ln("index = hash2"), ln("else index")] : [ln("for (int t")]),
+		cycle: [ln("++evicted[currentKey]"), ln("rehash(); insert")]
+	};
+}
 export function code(config) {
 	return { cpp: Number(config.tables) === 1 ? CODE1 : CODE2 };
 }

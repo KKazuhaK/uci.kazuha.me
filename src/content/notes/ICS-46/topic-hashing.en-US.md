@@ -109,7 +109,7 @@ The second E (value 6), second A (8) and third E (12) are **updates**, not new n
 
 ### 4.2 Implementation
 
-The table is an array `dict` of `m` head pointers; the hash function is the hash code compressed with `% m`. All of the code in this chapter uses `size_t` for sizes and indices, `n` for the number of stored pairs and `m` for the number of buckets or slots:
+Slide 24's class: the table is an array `dict` of `m` head pointers (`static const int m = 128`). The slide doesn't show `hashFunction`; it is the hash code compressed with `% m`. Lines marked *added* are not on the slide:
 
 ```cpp
 template <typename Key, typename Value>
@@ -120,64 +120,60 @@ private:
     Value val;
     Node* next;
   };
-  size_t m;                // number of buckets
-  size_t n = 0;            // number of key-value pairs
-  Node** dict;             // dict[i] = head of chain i
+  static const int m = 128; // hash table size
+  Node* dict[m] = {};       // array of linked lists (added "= {}": every head starts as nullptr)
 
-  size_t hashFunction(const Key& key) const {
-    return std::hash<Key>{}(key) % m;  // hash code, then compression
+  // Added: the slide doesn't show hashFunction; it is hash code % m.
+  int hashFunction(const Key& key) const {
+    return std::hash<Key>{}(key) % m;
   }
 public:
-  explicit SeparateChaining(size_t buckets = 7)
-      : m(buckets), dict(new Node*[buckets]()) {}  // () zero-initializes: all nullptr
   // ...
 ```
 
-`get` and `put` each hash the key once and walk only chain i:
+`get` and `put` (slide 24) each hash the key once and walk only chain i:
 
 ```cpp
   Value get(const Key& key) const {
-    size_t i = hashFunction(key);                       // compute hash value
+    int i = hashFunction(key); // compute hash value
     for (Node* x = dict[i]; x != nullptr; x = x->next) {
-      if (x->key == key) return x->val;                 // return when found
+      if (x->key == key) return x->val; // return when found
     }
     return Value();
   }
-
   void put(const Key& key, const Value& val) {
-    size_t i = hashFunction(key);
+    int i = hashFunction(key);
     for (Node* x = dict[i]; x != nullptr; x = x->next) {
-      if (x->key == key) { x->val = val; return; }      // already there: update
+      if (x->key == key) { x->val = val; return; }
     }
-    dict[i] = new Node{key, val, dict[i]};              // insert at head
-    n++;
+    dict[i] = new Node{key, val, dict[i]}; // insert at head
   }
 ```
 
 `put` scans the chain first (update if found), then links a new node at the head: its `next` is the old head `dict[i]`, and `dict[i]` now points at it, which is O(1) after the scan.
 
-> ⚠️ **Pitfall**: Two easy mistakes. First, forgetting to initialize the array of head pointers: `new Node*[m]` (without the `()`) leaves garbage pointers instead of `nullptr`, so the first scan of any chain crashes. Second, `Node` is an aggregate with no constructor, so it must be created with braces, `new Node{key, val, dict[i]}`; `new Node(key, val, dict[i])` does not compile in C++17.
+> ⚠️ **Pitfall**: Two easy mistakes. First, the slide declares `Node* dict[m];` with no initializer: for a table created as a local `SeparateChaining<K, V> t;` or with `new SeparateChaining<K, V>` the heads are garbage instead of `nullptr`, so the first scan of any chain crashes. Write `Node* dict[m] = {};` (or initialize it in a constructor). Second, `Node` is an aggregate with no constructor, so it must be created with braces, `new Node{key, val, dict[i]}`; `new Node(key, val, dict[i])` does not compile in C++17.
 
-Deletion is easy with chaining: find the node in chain i and unlink it, as in a linked list; nothing else moves. Walk the chain with `x` and remember the node before it in `prev`. To unlink `x`, whatever points at it must skip it: `dict[i]` if `x` is the head (`prev` is still `nullptr`), otherwise `prev->next`:
+The slide stops at `get` and `put`. Deletion is easy with chaining: find the node in chain i and unlink it, as in a linked list; nothing else moves. Walk the chain with `x` and remember the node before it in `prev`. To unlink `x`, whatever points at it must skip it: `dict[i]` if `x` is the head (`prev` is still `nullptr`), otherwise `prev->next`:
 
 ```cpp
+  // Added: unlink the node from chain i, remembering the node before it.
   void remove(const Key& key) {
-    size_t i = hashFunction(key);
+    int i = hashFunction(key);
     Node* prev = nullptr;
     Node* x = dict[i];
-    while (x != nullptr && x->key != key) {             // walk the chain, remembering the previous node
+    while (x != nullptr && x->key != key) {
       prev = x;
       x = x->next;
     }
-    if (x == nullptr) return;                           // not found
-    if (prev == nullptr) dict[i] = x->next;             // x is the head: the bucket skips it
-    else prev->next = x->next;                          // otherwise the previous node skips it
+    if (x == nullptr) return;                // not found
+    if (prev == nullptr) dict[i] = x->next;  // x is the head
+    else prev->next = x->next;
     delete x;
-    n--;
   }
 ```
 
-Because the table owns heap-allocated nodes, the destructor must delete every chain and the array, and copying is disabled (see [section 8](#8-complete-implementation)).
+Because the table owns heap-allocated nodes, the destructor must delete every chain, and copying is disabled (see [section 8](#8-complete-implementation)).
 
 ### 4.3 Analysis: Load Factor
 
@@ -191,27 +187,7 @@ Because the table owns heap-allocated nodes, the destructor must delete every ch
 - load factor too high (m too small) → slow operations with long chains;
 - load factor too low (m too large) → wasted memory, many empty chains.
 
-Resizing is a **rehash**: every key's bucket depends on m (`hash % m`), so each node must be relinked into the new array according to its hash under the new m. It costs O(n) once, and since the table grows geometrically it is amortized O(1) per insert:
-
-```cpp
-  void rehash(size_t newM) {
-    Node** old = dict;
-    size_t oldM = m;
-    dict = new Node*[newM]();
-    m = newM;
-    for (size_t i = 0; i < oldM; i++) {
-      Node* x = old[i];
-      while (x != nullptr) {
-        Node* next = x->next;
-        size_t j = hashFunction(x->key);                // new hash value
-        x->next = dict[j];
-        dict[j] = x;
-        x = next;
-      }
-    }
-    delete[] old;
-  }
-```
+Resizing is a **rehash**: every key's bucket depends on m (`hash % m`), so every key must be reinserted into a new, bigger array under the new m. (The slide's fixed `static const int m` can't grow; a resizable table keeps its array on the heap, as Lab 7's classes do.) It costs O(n) once, and since the table grows geometrically it is amortized O(1) per insert. Lab 7's `rehash` for probing is in [5.4](#54-time-analysis-and-resizing); a chaining table reinserts every node the same way.
 
 **Ordered operations** (min, max, the keys in sorted order, range queries) **are not supported**; use a (balanced) BST for those ([Search Trees](topic-search-trees.en-US.md)). Average case for insert, search and delete: O(1); worst case: O(n).
 
@@ -274,65 +250,83 @@ Picture the table as a ring of m = 16 slots holding z (2), x (7), w (8), r (9) a
 {"title": "Linear probing on a ring of 16", "mode": "linear", "m": 16, "hashes": "z:2, x:7, w:7, r:8, y:14, b:7, a:8", "ops": "put(z); put(x); put(w); put(r); put(y); get(a); put(b); remove(w); get(r)", "interactive": true}
 ```
 
-In code, `find` walks the probe sequence and counts the slots it examines; `put` remembers the first reusable slot (empty or tombstone, see the next section) but keeps scanning until it reaches an empty slot, so an existing key further along is updated instead of duplicated:
+The lecture shows no code for probing; Lab 7's `LinearProbing` is the implementation. Each slot has a status, `EMPTY`, `OCCUPIED` or `DELETED` (a tombstone, see the next section). The lab keeps the slots in its own `ArrayList<Slot>` (`table_.get(index)`); these notes use `std::vector<Slot>` (`table_[index]`) so the code compiles on its own:
 
 ```cpp
-template <typename Key, typename Value, bool Quadratic = false>
-class OpenAddressing {
-private:
-  enum class State { Empty, Full, Deleted };
-  struct Slot {
-    Key key{};
-    Value val{};
-    State state = State::Empty;
-  };
-  size_t m;                // number of slots
-  size_t n = 0;            // number of full slots
-  Slot* table;
-
-  size_t home(const Key& key) const { return std::hash<Key>{}(key) % m; }
-  size_t probe(size_t h, size_t i) const {
-    return Quadratic ? (h + i * i) % m : (h + i) % m;   // i-th slot of the probe sequence
-  }
+template <typename Key, typename Value>
+class LinearProbing {
 public:
-  static constexpr size_t npos = static_cast<size_t>(-1);
-
-  // Slot holding key, or npos. probes counts the slots examined.
-  size_t find(const Key& key, size_t& probes) const {
-    size_t h = home(key);
-    probes = 0;
-    for (size_t i = 0; i < m; i++) {
-      size_t s = probe(h, i);
-      probes++;
-      if (table[s].state == State::Empty) return npos;           // blank spot: stop
-      if (table[s].state == State::Full && table[s].key == key) return s;
-      // a tombstone or another key: keep going
-    }
-    return npos;
-  }
-
-  // Returns false only if no free slot was reachable.
-  bool put(const Key& key, const Value& val) {
-    size_t h = home(key), firstFree = npos;
-    for (size_t i = 0; i < m; i++) {
-      size_t s = probe(h, i);
-      if (table[s].state == State::Full && table[s].key == key) {
-        table[s].val = val;                                      // update
-        return true;
-      }
-      if (table[s].state != State::Full && firstFree == npos)
-        firstFree = s;                                           // empty or tombstone
-      if (table[s].state == State::Empty) break;                 // key cannot be further on
-    }
-    if (firstFree == npos) return false;
-    table[firstFree] = Slot{key, val, State::Full};
-    n++;
-    return true;
-  }
+  LinearProbing(size_t initialCapacity = 101)
+      : table_(initialCapacity), count_(0), capacity_(initialCapacity) {}
   // ...
+private:
+  enum class SlotStatus { EMPTY, OCCUPIED, DELETED };
+
+  struct Slot {
+    std::optional<Key> key;
+    std::optional<Value> value;
+    SlotStatus status = SlotStatus::EMPTY;
+  };
+
+  std::vector<Slot> table_;
+  size_t count_;
+  size_t capacity_;
+  static constexpr double LOAD_FACTOR = 0.7;   // Lab 7's threshold (lecture's rule of thumb: ½)
+
+  size_t hash(const Key& key) const {
+    return std::hash<Key>{}(key) % capacity_;
+  }
+};
 ```
 
-The class is one template for both probing schemes: with `Quadratic = false` the probe is `(h + i) % m`; section 6 switches the flag.
+`find` starts at the home slot and steps `index = (index + 1) % capacity_` (wrapping around) until it finds the key or reaches an `EMPTY` slot:
+
+```cpp
+  Value* find(const Key& key) {
+    size_t index = hash(key);
+    for (size_t i = 0; i < capacity_; ++i) {
+      auto& slot = table_[index];
+      if (slot.status == SlotStatus::EMPTY) return nullptr;
+      if (slot.status == SlotStatus::OCCUPIED && slot.key == key) return &*slot.value;
+      index = (index + 1) % capacity_;
+    }
+    return nullptr;
+  }
+```
+
+`insert` remembers the first reusable slot (`EMPTY` or `DELETED`) but keeps scanning until an `EMPTY` slot, so a key that is already further along is updated instead of duplicated. It rehashes first when the table would get too full, or when no free slot was found (see [5.4](#54-time-analysis-and-resizing)):
+
+```cpp
+  void insert(const Key& key, const Value& value) {
+    size_t index = hash(key);
+    size_t firstFree = capacity_;                     // capacity_ = none found yet
+    for (size_t i = 0; i < capacity_; ++i) {
+      auto& slot = table_[index];
+      if (slot.status == SlotStatus::OCCUPIED) {
+        if (slot.key == key) {                        // already there: update
+          slot.value = value;
+          return;
+        }
+      } else {
+        if (firstFree == capacity_) firstFree = index;  // first EMPTY or DELETED slot
+        if (slot.status == SlotStatus::EMPTY) break;    // the key can't be further on
+      }
+      index = (index + 1) % capacity_;
+    }
+
+    if (count_ + 1 > capacity_ * LOAD_FACTOR || firstFree == capacity_) {
+      rehash();
+      insert(key, value);
+      return;
+    }
+
+    auto& slot = table_[firstFree];
+    slot.key = key;
+    slot.value = value;
+    slot.status = SlotStatus::OCCUPIED;
+    ++count_;
+  }
+```
 
 ### 5.2 Deletion: Tombstones
 
@@ -344,16 +338,22 @@ The fix: **tombstones**, which distinguish *deleted* from *empty*.
 - When searching, **don't stop at a tombstone**; keep going.
 - Insert can **replace a tombstone** (reuse the slot).
 
-In the demo above, the last two operations remove w (slot 8 becomes †) and then find r by probing past the tombstone. In code a removal only changes the slot's state:
+In the demo above, the last two operations remove w (slot 8 becomes †) and then find r by probing past the tombstone. In code a removal only changes the slot's status:
 
 ```cpp
-  void remove(const Key& key) {
-    size_t probes;
-    size_t s = find(key, probes);
-    if (s != npos) {
-      table[s].state = State::Deleted;                           // tombstone, not Empty
-      n--;
+  bool remove(const Key& key) {
+    size_t index = hash(key);
+    for (size_t i = 0; i < capacity_; ++i) {
+      auto& slot = table_[index];
+      if (slot.status == SlotStatus::EMPTY) return false;   // blank spot: not here
+      if (slot.status == SlotStatus::OCCUPIED && slot.key == key) {
+        slot.status = SlotStatus::DELETED;                  // tombstone, not EMPTY
+        --count_;
+        return true;
+      }
+      index = (index + 1) % capacity_;                      // tombstone or other key
     }
+    return false;
   }
 ```
 
@@ -387,16 +387,22 @@ Near a full table the misses explode. **Typical choice: n/m = ½**, which gives 
 
 What is the cost of changing the hash table size? Every key's slot depends on m (`hash % m`), so a resize must **rehash every key** into the new array, O(n) for that one operation. Because the size doubles or halves (like an ArrayList), the cost spreads over the operations that led to it: **amortized O(1)** per operation.
 
+Lab 7's `insert` calls `rehash` when one more key would push n/m past `LOAD_FACTOR` (0.7 in the lab; the lecture's typical choice is ½), or when the probe sequence has no free slot. `rehash` doubles the capacity (the lab never halves) and reinserts every `OCCUPIED` slot:
+
 ```cpp
-  void rehash(size_t newM) {
-    Slot* old = table;
-    size_t oldM = m;
-    table = new Slot[newM];
-    m = newM;
-    n = 0;
-    for (size_t s = 0; s < oldM; s++)
-      if (old[s].state == State::Full) put(old[s].key, old[s].val);
-    delete[] old;
+  // Double the capacity and reinsert every OCCUPIED slot (tombstones are dropped).
+  void rehash() {
+    std::vector<Slot> oldTable = std::move(table_);
+    size_t oldCapacity = capacity_;
+
+    capacity_ *= 2;
+    table_ = std::vector<Slot>(capacity_);
+    count_ = 0;
+
+    for (size_t i = 0; i < oldCapacity; ++i) {
+      auto& slot = oldTable[i];
+      if (slot.status == SlotStatus::OCCUPIED) insert(*slot.key, *slot.value);
+    }
   }
 ```
 
@@ -441,15 +447,21 @@ Modify the probe sequence so that
 
 **h(k, i) = (h(k) + c₁·i + c₂·i²) % m, with c₂ ≠ 0**, where i is the number of collisions so far for this key (i = 0 is the first try).
 
-When c₂ = 0, quadratic probing reduces to linear probing. The jumps grow (1, 4, 9, … past the home slot with c₁ = 0, c₂ = 1), so keys that collide don't all pile onto the same contiguous cluster. Search and delete use the **same probe sequence** and **tombstones**, exactly as in linear probing. In the code of section 5 only the `probe` function changes, and the class selects it with its `Quadratic` template flag (c₁ = 0, c₂ = 1):
+When c₂ = 0, quadratic probing reduces to linear probing. The jumps grow (1, 4, 9, … past the home slot with c₁ = 0, c₂ = 1), so keys that collide don't all pile onto the same contiguous cluster. Search and delete use the **same probe sequence** and **tombstones**, exactly as in linear probing. In the code of section 5 only the step changes: instead of moving on with `index = (index + 1) % capacity_`, the i-th try is computed from the home slot, `(home + i * i) % capacity_` (c₁ = 0, c₂ = 1). `insert` and `remove` change the same way ([section 8](#8-complete-implementation) has the whole `QuadraticProbing` class):
 
 ```cpp
-  size_t probe(size_t h, size_t i) const {
-    return Quadratic ? (h + i * i) % m : (h + i) % m;
+  Value* find(const Key& key) {
+    size_t home = hash(key);
+    for (size_t i = 0; i < capacity_; ++i) {
+      auto& slot = table_[(home + i * i) % capacity_];
+      if (slot.status == SlotStatus::EMPTY) return nullptr;
+      if (slot.status == SlotStatus::OCCUPIED && slot.key == key) return &*slot.value;
+    }
+    return nullptr;
   }
 ```
 
-> ⚠️ **Pitfall**: The probe sequence does not necessarily visit every slot. With h(k, i) = (h(k) + i²) % 13 the offsets i² % 13 take only 7 distinct values (0, 1, 3, 4, 9, 10, 12), so an insert can fail while the table still has empty slots. In the compiled program, 13 keys that all hash to slot 0 fill only 7 of the 13 slots. This is another reason to keep the load factor low.
+> ⚠️ **Pitfall**: The probe sequence does not necessarily visit every slot. With h(k, i) = (h(k) + i²) % 13 the offsets i² % 13 take only 7 distinct values (0, 1, 3, 4, 9, 10, 12), so an insert can fail while the table still has empty slots. In the compiled program, after 7 keys with home slot 0 an 8th one finds no free slot, and `insert` rehashes at a load factor of only 0.54. This is another reason to keep the load factor low.
 
 ### 6.2 Practice
 
@@ -549,6 +561,34 @@ The [complete implementation](#8-complete-implementation) rehashes into tables o
 
 A variation uses **one table with two hash functions** instead of two tables: each key may sit at h₁(x) or h₂(x) of the same table, and an evicted key moves to whichever of its two positions it is *not* in. Search and delete still check two slots. Switch the demo in [7.2](#72-insert-kick-out-and-bounce) to "One table" to watch it.
 
+Lab 7's `CuckooHash` is this variation, and it detects a cycle with the first method of [7.3](#73-cycles-and-rehashing): after `maxKick_` evictions it gives up and rehashes (doubling the capacity). The body of its `insert`:
+
+```cpp
+  if (Value* ptr = find(key)) { *ptr = value; return; }   // already there: update
+  if (count_ + 1 > capacity_ * LOAD_FACTOR) rehash();     // LOAD_FACTOR = 0.5
+
+  Key currentKey = key;
+  Value currentValue = value;
+  size_t index = hash1(currentKey, capacity_);
+
+  for (size_t kick = 0; kick < maxKick_; ++kick) {
+    Slot& slot = table_.get(index);
+    if (!slot.occupied) {
+      slot.key = currentKey;
+      slot.value = currentValue;
+      slot.occupied = true;
+      ++count_;
+      return;
+    }
+    std::swap(currentKey, *slot.key);                     // kick out the occupant
+    std::swap(currentValue, *slot.value);
+    if (index == hash1(currentKey, capacity_)) index = hash2(currentKey, capacity_);
+    else index = hash1(currentKey, capacity_);            // its other position
+  }
+  rehash();                                               // too many kicks: assume a cycle
+  insert(currentKey, currentValue);
+```
+
 ### 7.5 Costs
 
 | Operation | Cost | Why |
@@ -616,16 +656,16 @@ A → T₁[1]; D kicks A to T₂[1]; L → T₁[2]; M → T₁[0]. Then **N fail
 
 ## 8. Complete Implementation
 
-Two class templates cover the chapter: `SeparateChaining` (m buckets, chains of nodes, `rehash`, destructor) and `OpenAddressing`, one template whose `Quadratic` flag selects linear or quadratic probing (tombstones as a `Deleted` state, `rehash` clears them). `main` replays the three practice problems; the table sizes are set by the constructors (7 and 13). `X` marks a tombstone and `.` an empty slot.
+Three class templates cover sections 4–6: `SeparateChaining` (slide 24's class with `remove`, a destructor and `m = 7` for the practice problem), and Lab 7's `LinearProbing` with its quadratic twin `QuadraticProbing` (identical except for the probe step). `main` replays the three practice problems. `X` marks a tombstone and `.` an empty slot.
 
 ```cpp
-#include <cstddef>
 #include <functional>
 #include <iostream>
-#include <string>
+#include <optional>
+#include <vector>
 
 // ---------------------------------------------------------------------------
-// Separate chaining: an array of m singly linked lists.
+// Separate chaining: slide 24's class. Additions (not on the slide) are marked.
 // ---------------------------------------------------------------------------
 template <typename Key, typename Value>
 class SeparateChaining {
@@ -635,86 +675,59 @@ private:
     Value val;
     Node* next;
   };
-  size_t m;                // number of buckets
-  size_t n = 0;            // number of key-value pairs
-  Node** dict;             // dict[i] = head of chain i
+  static const int m = 7; // hash table size (slide: 128; 7 for Activity 1)
+  Node* dict[m] = {};     // array of linked lists (added "= {}": every head starts as nullptr)
 
-  size_t hashFunction(const Key& key) const {
-    return std::hash<Key>{}(key) % m;  // hash code, then compression
+  // Added: the slide doesn't show hashFunction; it is hash code % m.
+  int hashFunction(const Key& key) const {
+    return std::hash<Key>{}(key) % m;
   }
-
 public:
-  explicit SeparateChaining(size_t buckets = 7)
-      : m(buckets), dict(new Node*[buckets]()) {}  // () zero-initializes: all nullptr
-  SeparateChaining(const SeparateChaining&) = delete;
+  SeparateChaining() = default;                                 // added
+  SeparateChaining(const SeparateChaining&) = delete;            // added: the table owns its nodes
   SeparateChaining& operator=(const SeparateChaining&) = delete;
-  ~SeparateChaining() {
-    for (size_t i = 0; i < m; i++) {
+  ~SeparateChaining() {                                          // added: free every chain
+    for (int i = 0; i < m; i++) {
       while (dict[i] != nullptr) {
         Node* x = dict[i];
         dict[i] = x->next;
         delete x;
       }
     }
-    delete[] dict;
   }
 
-  size_t size() const { return n; }
-  double loadFactor() const { return static_cast<double>(n) / m; }
-
   Value get(const Key& key) const {
-    size_t i = hashFunction(key);                       // compute hash value
+    int i = hashFunction(key); // compute hash value
     for (Node* x = dict[i]; x != nullptr; x = x->next) {
-      if (x->key == key) return x->val;                 // return when found
+      if (x->key == key) return x->val; // return when found
     }
     return Value();
   }
-
   void put(const Key& key, const Value& val) {
-    size_t i = hashFunction(key);
+    int i = hashFunction(key);
     for (Node* x = dict[i]; x != nullptr; x = x->next) {
-      if (x->key == key) { x->val = val; return; }      // already there: update
+      if (x->key == key) { x->val = val; return; }
     }
-    dict[i] = new Node{key, val, dict[i]};              // insert at head
-    n++;
+    dict[i] = new Node{key, val, dict[i]}; // insert at head
   }
 
+  // Added: unlink the node from chain i, remembering the node before it.
   void remove(const Key& key) {
-    size_t i = hashFunction(key);
+    int i = hashFunction(key);
     Node* prev = nullptr;
     Node* x = dict[i];
-    while (x != nullptr && x->key != key) {             // walk the chain, remembering the previous node
+    while (x != nullptr && x->key != key) {
       prev = x;
       x = x->next;
     }
-    if (x == nullptr) return;                           // not found
-    if (prev == nullptr) dict[i] = x->next;             // x is the head: the bucket skips it
-    else prev->next = x->next;                          // otherwise the previous node skips it
+    if (x == nullptr) return;                // not found
+    if (prev == nullptr) dict[i] = x->next;  // x is the head
+    else prev->next = x->next;
     delete x;
-    n--;
   }
 
-  // Rehash every node into a new array of newM buckets.
-  void rehash(size_t newM) {
-    Node** old = dict;
-    size_t oldM = m;
-    dict = new Node*[newM]();
-    m = newM;
-    for (size_t i = 0; i < oldM; i++) {
-      Node* x = old[i];
-      while (x != nullptr) {
-        Node* next = x->next;
-        size_t j = hashFunction(x->key);                // new hash value
-        x->next = dict[j];
-        dict[j] = x;
-        x = next;
-      }
-    }
-    delete[] old;
-  }
-
-  void print() const {
-    for (size_t i = 0; i < m; i++) {
+  void print() const {                                          // added: for main
+    for (int i = 0; i < m; i++) {
       std::cout << i << ':';
       for (Node* x = dict[i]; x != nullptr; x = x->next)
         std::cout << " (" << x->key << ',' << x->val << ')';
@@ -724,163 +737,281 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// Open addressing: one array of slots. Quadratic = false -> linear probing,
-// Quadratic = true -> h(k, i) = (h(k) + i*i) % m.
+// Linear probing with tombstones: Lab 7's LinearProbing (std::vector in place
+// of the lab's ArrayList: table_[i] for table_.get(i)).
 // ---------------------------------------------------------------------------
-template <typename Key, typename Value, bool Quadratic = false>
-class OpenAddressing {
-private:
-  enum class State { Empty, Full, Deleted };
-  struct Slot {
-    Key key{};
-    Value val{};
-    State state = State::Empty;
-  };
-  size_t m;                // number of slots
-  size_t n = 0;            // number of full slots
-  Slot* table;
-
-  size_t home(const Key& key) const { return std::hash<Key>{}(key) % m; }
-  size_t probe(size_t h, size_t i) const {
-    return Quadratic ? (h + i * i) % m : (h + i) % m;
-  }
-
+template <typename Key, typename Value>
+class LinearProbing {
 public:
-  static constexpr size_t npos = static_cast<size_t>(-1);
+  LinearProbing(size_t initialCapacity = 101)
+      : table_(initialCapacity), count_(0), capacity_(initialCapacity) {}
 
-  explicit OpenAddressing(size_t slots = 13) : m(slots), table(new Slot[slots]) {}
-  OpenAddressing(const OpenAddressing&) = delete;
-  OpenAddressing& operator=(const OpenAddressing&) = delete;
-  ~OpenAddressing() { delete[] table; }
-
-  size_t size() const { return n; }
-  double loadFactor() const { return static_cast<double>(n) / m; }
-
-  // Slot holding key, or npos. probes counts the slots examined.
-  size_t find(const Key& key, size_t& probes) const {
-    size_t h = home(key);
-    probes = 0;
-    for (size_t i = 0; i < m; i++) {
-      size_t s = probe(h, i);
-      probes++;
-      if (table[s].state == State::Empty) return npos;           // blank spot: stop
-      if (table[s].state == State::Full && table[s].key == key) return s;
-      // a tombstone or another key: keep going
+  void insert(const Key& key, const Value& value) {
+    size_t index = hash(key);
+    size_t firstFree = capacity_;                     // capacity_ = none found yet
+    for (size_t i = 0; i < capacity_; ++i) {
+      auto& slot = table_[index];
+      if (slot.status == SlotStatus::OCCUPIED) {
+        if (slot.key == key) {                        // already there: update
+          slot.value = value;
+          return;
+        }
+      } else {
+        if (firstFree == capacity_) firstFree = index;  // first EMPTY or DELETED slot
+        if (slot.status == SlotStatus::EMPTY) break;    // the key can't be further on
+      }
+      index = (index + 1) % capacity_;
     }
-    return npos;
+
+    if (count_ + 1 > capacity_ * LOAD_FACTOR || firstFree == capacity_) {
+      rehash();
+      insert(key, value);
+      return;
+    }
+
+    auto& slot = table_[firstFree];
+    slot.key = key;
+    slot.value = value;
+    slot.status = SlotStatus::OCCUPIED;
+    ++count_;
   }
 
-  Value get(const Key& key) const {
-    size_t probes;
-    size_t s = find(key, probes);
-    return s == npos ? Value() : table[s].val;
-  }
-
-  // Returns false only if no free slot was reachable.
-  bool put(const Key& key, const Value& val) {
-    size_t h = home(key), firstFree = npos;
-    for (size_t i = 0; i < m; i++) {
-      size_t s = probe(h, i);
-      if (table[s].state == State::Full && table[s].key == key) {
-        table[s].val = val;                                      // update
+  bool remove(const Key& key) {
+    size_t index = hash(key);
+    for (size_t i = 0; i < capacity_; ++i) {
+      auto& slot = table_[index];
+      if (slot.status == SlotStatus::EMPTY) return false;   // blank spot: not here
+      if (slot.status == SlotStatus::OCCUPIED && slot.key == key) {
+        slot.status = SlotStatus::DELETED;                  // tombstone, not EMPTY
+        --count_;
         return true;
       }
-      if (table[s].state != State::Full && firstFree == npos)
-        firstFree = s;                                           // empty or tombstone
-      if (table[s].state == State::Empty) break;                 // key cannot be further on
+      index = (index + 1) % capacity_;                      // tombstone or other key
     }
-    if (firstFree == npos) return false;
-    table[firstFree] = Slot{key, val, State::Full};
-    n++;
-    return true;
+    return false;
   }
 
-  void remove(const Key& key) {
-    size_t probes;
-    size_t s = find(key, probes);
-    if (s != npos) {
-      table[s].state = State::Deleted;                           // tombstone, not Empty
-      n--;
+  Value* find(const Key& key) {
+    size_t index = hash(key);
+    for (size_t i = 0; i < capacity_; ++i) {
+      auto& slot = table_[index];
+      if (slot.status == SlotStatus::EMPTY) return nullptr;
+      if (slot.status == SlotStatus::OCCUPIED && slot.key == key) return &*slot.value;
+      index = (index + 1) % capacity_;
     }
+    return nullptr;
   }
 
-  // Rehash every key into a new array; this also discards all tombstones.
-  void rehash(size_t newM) {
-    Slot* old = table;
-    size_t oldM = m;
-    table = new Slot[newM];
-    m = newM;
-    n = 0;
-    for (size_t s = 0; s < oldM; s++)
-      if (old[s].state == State::Full) put(old[s].key, old[s].val);
-    delete[] old;
+  Value& operator[](const Key& key) {
+    Value* ptr = find(key);
+    if (ptr == nullptr) {
+      insert(key, Value());
+      ptr = find(key);
+    }
+    return *ptr;
   }
+
+  size_t size() const { return count_; }
+  size_t capacity() const { return capacity_; }
 
   void print() const {
-    for (size_t s = 0; s < m; s++) {
-      if (table[s].state == State::Full) std::cout << table[s].key;
-      else std::cout << (table[s].state == State::Deleted ? "X" : ".");
+    for (const auto& slot : table_) {
+      if (slot.status == SlotStatus::OCCUPIED) std::cout << *slot.key;
+      else std::cout << (slot.status == SlotStatus::DELETED ? "X" : ".");
       std::cout << ' ';
     }
     std::cout << '\n';
   }
+
+private:
+  enum class SlotStatus { EMPTY, OCCUPIED, DELETED };
+
+  struct Slot {
+    std::optional<Key> key;
+    std::optional<Value> value;
+    SlotStatus status = SlotStatus::EMPTY;
+  };
+
+  std::vector<Slot> table_;
+  size_t count_;
+  size_t capacity_;
+  static constexpr double LOAD_FACTOR = 0.7;   // Lab 7's threshold (lecture's rule of thumb: ½)
+
+  size_t hash(const Key& key) const {
+    return std::hash<Key>{}(key) % capacity_;
+  }
+
+  // Double the capacity and reinsert every OCCUPIED slot (tombstones are dropped).
+  void rehash() {
+    std::vector<Slot> oldTable = std::move(table_);
+    size_t oldCapacity = capacity_;
+
+    capacity_ *= 2;
+    table_ = std::vector<Slot>(capacity_);
+    count_ = 0;
+
+    for (size_t i = 0; i < oldCapacity; ++i) {
+      auto& slot = oldTable[i];
+      if (slot.status == SlotStatus::OCCUPIED) insert(*slot.key, *slot.value);
+    }
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Quadratic probing: LinearProbing with one change, the i-th slot tried is
+// (home + i*i) % capacity_ instead of the next slot.
+// ---------------------------------------------------------------------------
+template <typename Key, typename Value>
+class QuadraticProbing {
+public:
+  QuadraticProbing(size_t initialCapacity = 101)
+      : table_(initialCapacity), count_(0), capacity_(initialCapacity) {}
+
+  void insert(const Key& key, const Value& value) {
+    size_t home = hash(key);
+    size_t firstFree = capacity_;
+    for (size_t i = 0; i < capacity_; ++i) {
+      size_t index = (home + i * i) % capacity_;    // the only change
+      auto& slot = table_[index];
+      if (slot.status == SlotStatus::OCCUPIED) {
+        if (slot.key == key) {
+          slot.value = value;
+          return;
+        }
+      } else {
+        if (firstFree == capacity_) firstFree = index;
+        if (slot.status == SlotStatus::EMPTY) break;
+      }
+    }
+
+    if (count_ + 1 > capacity_ * LOAD_FACTOR || firstFree == capacity_) {
+      rehash();
+      insert(key, value);
+      return;
+    }
+
+    auto& slot = table_[firstFree];
+    slot.key = key;
+    slot.value = value;
+    slot.status = SlotStatus::OCCUPIED;
+    ++count_;
+  }
+
+  bool remove(const Key& key) {
+    size_t home = hash(key);
+    for (size_t i = 0; i < capacity_; ++i) {
+      auto& slot = table_[(home + i * i) % capacity_];
+      if (slot.status == SlotStatus::EMPTY) return false;
+      if (slot.status == SlotStatus::OCCUPIED && slot.key == key) {
+        slot.status = SlotStatus::DELETED;
+        --count_;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Value* find(const Key& key) {
+    size_t home = hash(key);
+    for (size_t i = 0; i < capacity_; ++i) {
+      auto& slot = table_[(home + i * i) % capacity_];
+      if (slot.status == SlotStatus::EMPTY) return nullptr;
+      if (slot.status == SlotStatus::OCCUPIED && slot.key == key) return &*slot.value;
+    }
+    return nullptr;
+  }
+
+  size_t size() const { return count_; }
+  size_t capacity() const { return capacity_; }
+
+  void print() const {
+    for (const auto& slot : table_) {
+      if (slot.status == SlotStatus::OCCUPIED) std::cout << *slot.key;
+      else std::cout << (slot.status == SlotStatus::DELETED ? "X" : ".");
+      std::cout << ' ';
+    }
+    std::cout << '\n';
+  }
+
+private:
+  enum class SlotStatus { EMPTY, OCCUPIED, DELETED };
+
+  struct Slot {
+    std::optional<Key> key;
+    std::optional<Value> value;
+    SlotStatus status = SlotStatus::EMPTY;
+  };
+
+  std::vector<Slot> table_;
+  size_t count_;
+  size_t capacity_;
+  static constexpr double LOAD_FACTOR = 0.7;
+
+  size_t hash(const Key& key) const {
+    return std::hash<Key>{}(key) % capacity_;
+  }
+
+  void rehash() {
+    std::vector<Slot> oldTable = std::move(table_);
+    size_t oldCapacity = capacity_;
+
+    capacity_ *= 2;
+    table_ = std::vector<Slot>(capacity_);
+    count_ = 0;
+
+    for (size_t i = 0; i < oldCapacity; ++i) {
+      auto& slot = oldTable[i];
+      if (slot.status == SlotStatus::OCCUPIED) insert(*slot.key, *slot.value);
+    }
+  }
 };
 
 int main() {
-  // Separate chaining, m = 7
-  SeparateChaining<int, int> chain(7);
+  // Separate chaining, m = 7 (Activity 1)
+  SeparateChaining<int, int> chain;
   int pairs[][2] = {{47, 0}, {3, 1}, {28, 2}, {14, 3}, {9, 4}, {47, 5}};
   for (auto& p : pairs) chain.put(p[0], p[1]);
   chain.print();
-  std::cout << "get(28) = " << chain.get(28) << ", get(47) = " << chain.get(47)
-            << ", n = " << chain.size() << ", load factor = " << chain.loadFactor() << '\n';
+  std::cout << "get(28) = " << chain.get(28) << ", get(47) = " << chain.get(47) << '\n';
   chain.remove(14);
   std::cout << "after remove(14):\n";
   chain.print();
-  chain.rehash(14);
-  std::cout << "after rehash(14):\n";
-  chain.print();
 
-  // Linear probing, m = 13
+  // Linear probing, m = 13 (Activity 2)
   std::cout << "\nlinear probing\n";
-  OpenAddressing<int, int> lp(13);
-  for (int k : {18, 3, 16, 22, 21, 8}) lp.put(k, 0);
+  LinearProbing<int, int> lp(13);
+  for (int k : {18, 3, 16, 22, 21, 8}) lp.insert(k, 0);
   lp.print();
   lp.remove(16);
   lp.remove(21);
   lp.print();
-  size_t probes;
-  size_t s = lp.find(8, probes);
-  std::cout << "find(8): slot " << s << ", " << probes << " probes\n";
-  lp.put(20, 0);
-  lp.put(7, 0);
-  lp.print();
-  lp.rehash(26);
-  std::cout << "after rehash(26), tombstones gone:\n";
+  std::cout << "find(8): " << (lp.find(8) != nullptr ? "found" : "missing") << '\n';
+  lp.insert(20, 0);
+  lp.insert(7, 0);
   lp.print();
 
-  // Quadratic probing, m = 13
+  // Quadratic probing, m = 13 (Activity 3)
   std::cout << "\nquadratic probing\n";
-  OpenAddressing<int, int, true> qp(13);
+  QuadraticProbing<int, int> qp(13);
   int qpairs[][2] = {{17, 0}, {33, 1}, {18, 2}, {20, 3}, {44, 4}, {11, 5}, {19, 6}, {7, 7}};
-  for (auto& p : qpairs) qp.put(p[0], p[1]);
+  for (auto& p : qpairs) qp.insert(p[0], p[1]);
   qp.print();
   qp.remove(44);
-  s = qp.find(19, probes);
-  std::cout << "find(19): slot " << s << ", value " << qp.get(19) << ", " << probes << " probes\n";
-  qp.put(5, 8);
+  std::cout << "find(19): value " << *qp.find(19) << '\n';
+  qp.insert(5, 8);
   qp.print();
 
   // Quadratic probing may never reach some free slots: i*i % 13 takes only 7 values.
-  OpenAddressing<int, int, true> few(13);
-  int stored = 0;
-  for (int k = 0; k < 13 * 13; k += 13) stored += few.put(k, 0) ? 1 : 0;   // 13 keys, all home slot 0
-  std::cout << "\n13 keys that all hash to slot 0: " << stored << " stored, "
-            << 13 - stored << " rejected\n";
+  QuadraticProbing<int, int> few(13);
+  for (int k = 0; k < 7 * 13; k += 13) few.insert(k, 0);   // 7 keys, all home slot 0
+  std::cout << "\n7 keys with home slot 0: capacity " << few.capacity() << ", ";
+  few.insert(7 * 13, 0);                                    // the 8th finds no free slot
+  std::cout << "after the 8th: capacity " << few.capacity()
+            << " (rehash at load factor " << 7.0 / 13 << ")\n";
 }
 ```
 
-Output:
+Output (compiled with `g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined`):
 
 ```text
 0: (14,3) (28,2)
@@ -890,7 +1021,7 @@ Output:
 4:
 5: (47,5)
 6:
-get(28) = 2, get(47) = 5, n = 5, load factor = 0.714286
+get(28) = 2, get(47) = 5
 after remove(14):
 0: (28,2)
 1:
@@ -899,113 +1030,149 @@ after remove(14):
 4:
 5: (47,5)
 6:
-after rehash(14):
-0: (28,2)
-1:
-2:
-3: (3,1)
-4:
-5: (47,5)
-6:
-7:
-8:
-9: (9,4)
-10:
-11:
-12:
-13:
 
 linear probing
 . . . 3 16 18 . . 21 22 8 . . 
 . . . 3 X 18 . . X 22 8 . . 
-find(8): slot 10, 3 probes
+find(8): found
 . . . 3 X 18 . 20 7 22 8 . . 
-after rehash(26), tombstones gone:
-. . . 3 . . . 7 8 . . . . . . . . . 18 . 20 . 22 . . . 
 
 quadratic probing
 . . . 7 17 18 44 33 20 . 19 11 . 
-find(19): slot 10, value 6, 3 probes
+find(19): value 6
 . . . 7 17 18 5 33 20 . 19 11 . 
 
-13 keys that all hash to slot 0: 7 stored, 6 rejected
+7 keys with home slot 0: capacity 13, after the 8th: capacity 26 (rehash at load factor 0.538462)
 ```
 
-`CuckooHash`: `int` keys, two tables with h₁(k) = k % m and h₂(k) = (k / m) % m, the "evicted 3 times" cycle rule, and a rehash that grows the table to 2m + 1 (which changes both hash functions, since they depend on m). `main` replays the cuckoo example from [7.3](#73-cycles-and-rehashing).
+`CuckooHash` follows the lecture's version (two tables T₁ and T₂, the "evicted 3 times" cycle rule) in Lab 7's style (`Slot`, `insert` / `find` / `remove` / `rehash`), with integer keys and the example's h₁(k) = k % m and h₂(k) = (k / m) % m. Its rehash grows the tables to 2m + 1, which also changes both hash functions, since they depend on m. `main` replays the cuckoo example from [7.3](#73-cycles-and-rehashing).
 
 ```cpp
 #include <iostream>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
+// Two tables as in the lecture (T1 with h1, T2 with h2), written like Lab 7's
+// CuckooHash (Slot / insert / find / remove / rehash). Integer keys, with the
+// example's h1(k) = k % m and h2(k) = (k / m) % m.
+template <typename Key, typename Value>
 class CuckooHash {
 public:
-    explicit CuckooHash(int m = 11) : m(m), T1(m, EMPTY), T2(m, EMPTY) {}
+  CuckooHash(size_t initialCapacity = 11)
+      : table1_(initialCapacity), table2_(initialCapacity), count_(0), capacity_(initialCapacity) {}
 
-    bool search(int x) const {              // at most 2 probes
-        return T1[h1(x)] == x || T2[h2(x)] == x;
+  void insert(const Key& key, const Value& value) {
+    if (Value* ptr = find(key)) {                // check both nests first
+      *ptr = value;
+      return;
     }
-    void remove(int x) {                    // no tombstones needed
-        if (T1[h1(x)] == x) { T1[h1(x)] = EMPTY; --n; }
-        else if (T2[h2(x)] == x) { T2[h2(x)] = EMPTY; --n; }
+    Key currentKey = key;
+    Value currentValue = value;
+    std::unordered_map<Key, int> evicted;        // times each key was kicked out
+    for (int t = 1; ; t = 3 - t) {               // T1, T2, T1, ...
+      Slot& slot = (t == 1) ? table1_[hash1(currentKey)] : table2_[hash2(currentKey)];
+      if (!slot.occupied) {
+        slot.key = currentKey;
+        slot.value = currentValue;
+        slot.occupied = true;
+        ++count_;
+        return;
+      }
+      std::swap(currentKey, *slot.key);          // kick out the occupant ...
+      std::swap(currentValue, *slot.value);      // ... it goes to its nest in the other table
+      if (++evicted[currentKey] == 3) {          // evicted 3 times: a cycle
+        rehash();
+        insert(currentKey, currentValue);
+        return;
+      }
     }
-    void insert(int x) {
-        if (search(x)) return;              // check both nests first
-        std::unordered_map<int, int> evicted;
-        for (int t = 0; ; t = 1 - t) {      // T1, T2, T1, ...
-            int& slot = (t == 0) ? T1[h1(x)] : T2[h2(x)];
-            if (slot == EMPTY) { slot = x; ++n; return; }
-            std::swap(x, slot);             // kick out: x = evicted key
-            if (++evicted[x] == 3) {        // cycle detected
-                rehash(2 * m + 1);
-                insert(x);
-                return;
-            }
-        }
+  }
+
+  bool remove(const Key& key) {                  // no tombstones needed
+    Slot& slot1 = table1_[hash1(key)];
+    if (slot1.occupied && *slot1.key == key) {
+      slot1.occupied = false;
+      --count_;
+      return true;
     }
-    void print() const {
-        std::cout << "m = " << m << ", n = " << n << '\n';
-        for (const auto* T : {&T1, &T2}) {
-            std::cout << (T == &T1 ? "T1:" : "T2:");
-            for (int k : *T) std::cout << ' ' << (k == EMPTY ? "." : std::to_string(k));
-            std::cout << '\n';
-        }
+    Slot& slot2 = table2_[hash2(key)];
+    if (slot2.occupied && *slot2.key == key) {
+      slot2.occupied = false;
+      --count_;
+      return true;
     }
+    return false;
+  }
+
+  Value* find(const Key& key) {                  // at most 2 probes
+    Slot& slot1 = table1_[hash1(key)];
+    if (slot1.occupied && *slot1.key == key) return &*slot1.value;
+    Slot& slot2 = table2_[hash2(key)];
+    if (slot2.occupied && *slot2.key == key) return &*slot2.value;
+    return nullptr;
+  }
+
+  size_t size() const { return count_; }
+  size_t capacity() const { return capacity_; }
+
+  void print() const {
+    std::cout << "m = " << capacity_ << ", n = " << count_ << '\n';
+    for (const auto* table : {&table1_, &table2_}) {
+      std::cout << (table == &table1_ ? "T1:" : "T2:");
+      for (const Slot& slot : *table)
+        std::cout << ' ' << (slot.occupied ? std::to_string(*slot.key) : ".");
+      std::cout << '\n';
+    }
+  }
+
 private:
-    static constexpr int EMPTY = -1;
-    int m, n = 0;
-    std::vector<int> T1, T2;
-    int h1(int k) const { return k % m; }
-    int h2(int k) const { return (k / m) % m; }
-    void rehash(int newM) {                 // O(n): new functions, reinsert all
-        std::vector<int> keys;
-        for (int k : T1) if (k != EMPTY) keys.push_back(k);
-        for (int k : T2) if (k != EMPTY) keys.push_back(k);
-        m = newM; n = 0;
-        T1.assign(m, EMPTY); T2.assign(m, EMPTY);
-        for (int k : keys) insert(k);
-    }
+  struct Slot {
+    std::optional<Key> key;
+    std::optional<Value> value;
+    bool occupied = false;
+  };
+
+  std::vector<Slot> table1_, table2_;
+  size_t count_;
+  size_t capacity_;
+
+  size_t hash1(const Key& key) const { return key % capacity_; }
+  size_t hash2(const Key& key) const { return (key / capacity_) % capacity_; }
+
+  // New table size 2m + 1, which also changes both hash functions; reinsert all: O(n).
+  void rehash() {
+    std::vector<Slot> old1 = std::move(table1_), old2 = std::move(table2_);
+    capacity_ = 2 * capacity_ + 1;
+    table1_ = std::vector<Slot>(capacity_);
+    table2_ = std::vector<Slot>(capacity_);
+    count_ = 0;
+    for (const auto* old : {&old1, &old2})
+      for (const Slot& slot : *old)
+        if (slot.occupied) insert(*slot.key, *slot.value);
+  }
 };
 
 int main() {
-    CuckooHash h(11);
-    for (int k : {12, 26, 92, 23, 28}) h.insert(k);
-    h.remove(26);
-    h.insert(94); h.insert(15);
-    std::cout << std::boolalpha << "search(92): " << h.search(92) << '\n';
-    h.print();
-    h.insert(17);                           // cycle → rehash to m = 23
-    std::cout << "after insert(17):\n";
-    h.print();
+  CuckooHash<int, int> h(11);
+  for (int k : {12, 26, 92, 23, 28}) h.insert(k, 0);
+  h.remove(26);
+  h.insert(94, 0);
+  h.insert(15, 0);
+  std::cout << std::boolalpha << "find(92): " << (h.find(92) != nullptr) << '\n';
+  h.print();
+  h.insert(17, 0);                               // cycle -> rehash to m = 23
+  std::cout << "after insert(17):\n";
+  h.print();
 }
 ```
 
 Output:
 
 ```text
-search(92): true
+find(92): true
 m = 11, n = 6
 T1: . 23 . . 15 . 94 . . . .
 T2: . 12 28 . . . . . 92 . .

@@ -646,7 +646,7 @@ Dijkstra refuses: negative edge
 
 - `FreqList::add`: `++flist_[word]; ++totalFreq_;` (one lookup covers both cases). `get(p)`: empty → `""` (checked before the bounds check), p outside [0, 1) → `std::invalid_argument`, else walk the map accumulating counts until p × total < running sum.
 - `SeparateChaining`: buckets = ArrayList of linked lists; `insert` updates an existing key or adds at the head; `remove` unlinks; no tombstones, no resizing in the lab.
-- `LinearProbing`: slots EMPTY / OCCUPIED / DELETED; `find` stops only at EMPTY; `insert` remembers the **first free slot** (EMPTY or DELETED) while checking the key isn't further on, rehashes when `count + 1 > capacity × 0.5` (or no free slot), and `rehash` doubles and **re-inserts** occupied slots only (tombstones vanish).
+- `LinearProbing`: slots EMPTY / OCCUPIED / DELETED; `find` stops only at EMPTY; `insert` remembers the **first free slot** (EMPTY or DELETED) while checking the key isn't further on, rehashes when `count + 1 > capacity × 0.7` (or no free slot), and `rehash` doubles and **re-inserts** occupied slots only (tombstones vanish).
 - `CuckooHash`: one table, two hash functions; `find` / `remove` check `hash1` then `hash2`; `insert` kicks occupants to their other index, at most `maxKick` times, then rehashes (double) and retries; load factor kept ≤ 0.5.
 - `operator[]` (all three): `find`; if missing, `insert(key, Value())` and return the new value.
 - `TextGenerator::enter(a, b, c)`: find the pair's FreqList, insert an empty one if missing, `add(c)`. `getNextWord(a, b)`: find the pair, `""` if missing, else `get(p)` with p uniform in [0, 1).
@@ -1539,12 +1539,13 @@ return x;
 **Snippet 4**
 
 ```cpp
-size_t i = hash(key);
-for (size_t k = 0; k < m; k++) {
-    if (table[i].state == EMPTY) return nullptr;
-    if (table[i].state == FULL && table[i].key == key)
-        return &table[i].value;
-    i = (i + 1) % m;
+size_t index = hash(key);
+for (size_t i = 0; i < capacity_; ++i) {
+    auto& slot = table_.get(index);
+    if (slot.status == SlotStatus::EMPTY) return nullptr;
+    if (slot.status == SlotStatus::OCCUPIED && slot.key == key)
+        return &*slot.value;
+    index = (index + 1) % capacity_;
 }
 return nullptr;
 ```
@@ -1552,7 +1553,7 @@ return nullptr;
 <details>
 <summary>Solution</summary>
 
-**find** in a linear-probing hash table with tombstones (Lab 7). Average O(1) with α ≤ ½; worst O(n) (one big cluster). Follow-up: it stops only at EMPTY and steps over DELETED slots — stopping at a tombstone loses keys; changing `i + 1` to `i + k*k` from the home slot gives quadratic probing.
+**find** in a linear-probing hash table with tombstones (Lab 7). Average O(1) with α ≤ ½; worst O(n) (one big cluster). Follow-up: it stops only at EMPTY and steps over DELETED slots — stopping at a tombstone loses keys; trying `(home + i * i) % capacity_` instead of the next slot gives quadratic probing.
 
 </details>
 
@@ -1597,22 +1598,22 @@ while (!q.empty()) {
 **Snippet 7**
 
 ```cpp
-for (size_t kick = 0; kick < maxKick; ++kick) {
-    Slot& slot = table.get(index);
-    if (!slot.occupied) { /* place, ++count, return */ }
-    std::swap(curKey, *slot.key);
-    std::swap(curVal, *slot.value);
-    index = (index == hash1(curKey)) ? hash2(curKey)
-                                     : hash1(curKey);
+for (size_t kick = 0; kick < maxKick_; ++kick) {
+    Slot& slot = table_.get(index);
+    if (!slot.occupied) { /* place, ++count_, return */ }
+    std::swap(currentKey, *slot.key);
+    std::swap(currentValue, *slot.value);
+    if (index == hash1(currentKey, capacity_)) index = hash2(currentKey, capacity_);
+    else index = hash1(currentKey, capacity_);
 }
 rehash();
-insert(curKey, curVal);
+insert(currentKey, currentValue);
 ```
 
 <details>
 <summary>Solution</summary>
 
-**cuckoo insert** with one table and two hash functions (Lab 7). O(1) amortized with low load factor; worst O(n) (a rehash after `maxKick` evictions — the cycle guard). Follow-up: the evicted key moves to its *other* nest; search/delete check only two slots, O(1) worst case.
+**cuckoo insert** with one table and two hash functions (Lab 7). O(1) amortized with low load factor; worst O(n) (a rehash after `maxKick_` evictions — the cycle guard). Follow-up: the evicted key moves to its *other* nest; search/delete check only two slots, O(1) worst case.
 
 </details>
 

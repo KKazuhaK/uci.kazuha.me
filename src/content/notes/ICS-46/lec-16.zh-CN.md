@@ -370,81 +370,134 @@ private:
 
 ### 16.1 CuckooHash
 
-这是我自己写的实现（幻灯片没有给出布谷鸟哈希的代码）：`int` 类型的键、两张表、活动 1 的哈希函数、"被踢出 3 次"的循环规则，以及一次将表扩容到 2m + 1 的重新哈希（由于两个哈希函数依赖于 m，重新哈希也会改变它们）。
+幻灯片没有布谷鸟的代码。这里遵循讲义的版本（两张表，“被踢出 3 次”的环规则），采用 Lab 7 的风格（`Slot`、`insert` / `find` / `remove` / `rehash`；实验本身只用一张表，并在 `maxKick_` 次踢出后放弃），键为整数，并使用活动 1 的哈希函数。重新哈希把两张表扩大到 2m + 1，这也会改变两个哈希函数，因为它们都依赖 m。
 
 ```cpp
 #include <iostream>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
+// Two tables as in the lecture (T1 with h1, T2 with h2), written like Lab 7's
+// CuckooHash (Slot / insert / find / remove / rehash). Integer keys, with the
+// example's h1(k) = k % m and h2(k) = (k / m) % m.
+template <typename Key, typename Value>
 class CuckooHash {
 public:
-    explicit CuckooHash(int m = 11) : m(m), T1(m, EMPTY), T2(m, EMPTY) {}
+  CuckooHash(size_t initialCapacity = 11)
+      : table1_(initialCapacity), table2_(initialCapacity), count_(0), capacity_(initialCapacity) {}
 
-    bool search(int x) const {              // at most 2 probes
-        return T1[h1(x)] == x || T2[h2(x)] == x;
+  void insert(const Key& key, const Value& value) {
+    if (Value* ptr = find(key)) {                // check both nests first
+      *ptr = value;
+      return;
     }
-    void remove(int x) {                    // no tombstones needed
-        if (T1[h1(x)] == x) { T1[h1(x)] = EMPTY; --n; }
-        else if (T2[h2(x)] == x) { T2[h2(x)] = EMPTY; --n; }
+    Key currentKey = key;
+    Value currentValue = value;
+    std::unordered_map<Key, int> evicted;        // times each key was kicked out
+    for (int t = 1; ; t = 3 - t) {               // T1, T2, T1, ...
+      Slot& slot = (t == 1) ? table1_[hash1(currentKey)] : table2_[hash2(currentKey)];
+      if (!slot.occupied) {
+        slot.key = currentKey;
+        slot.value = currentValue;
+        slot.occupied = true;
+        ++count_;
+        return;
+      }
+      std::swap(currentKey, *slot.key);          // kick out the occupant ...
+      std::swap(currentValue, *slot.value);      // ... it goes to its nest in the other table
+      if (++evicted[currentKey] == 3) {          // evicted 3 times: a cycle
+        rehash();
+        insert(currentKey, currentValue);
+        return;
+      }
     }
-    void insert(int x) {
-        if (search(x)) return;              // check both nests first
-        std::unordered_map<int, int> evicted;
-        for (int t = 0; ; t = 1 - t) {      // T1, T2, T1, ...
-            int& slot = (t == 0) ? T1[h1(x)] : T2[h2(x)];
-            if (slot == EMPTY) { slot = x; ++n; return; }
-            std::swap(x, slot);             // kick out: x = evicted key
-            if (++evicted[x] == 3) {        // cycle detected
-                rehash(2 * m + 1);
-                insert(x);
-                return;
-            }
-        }
+  }
+
+  bool remove(const Key& key) {                  // no tombstones needed
+    Slot& slot1 = table1_[hash1(key)];
+    if (slot1.occupied && *slot1.key == key) {
+      slot1.occupied = false;
+      --count_;
+      return true;
     }
-    void print() const {
-        std::cout << "m = " << m << ", n = " << n << '\n';
-        for (const auto* T : {&T1, &T2}) {
-            std::cout << (T == &T1 ? "T1:" : "T2:");
-            for (int k : *T) std::cout << ' ' << (k == EMPTY ? "." : std::to_string(k));
-            std::cout << '\n';
-        }
+    Slot& slot2 = table2_[hash2(key)];
+    if (slot2.occupied && *slot2.key == key) {
+      slot2.occupied = false;
+      --count_;
+      return true;
     }
+    return false;
+  }
+
+  Value* find(const Key& key) {                  // at most 2 probes
+    Slot& slot1 = table1_[hash1(key)];
+    if (slot1.occupied && *slot1.key == key) return &*slot1.value;
+    Slot& slot2 = table2_[hash2(key)];
+    if (slot2.occupied && *slot2.key == key) return &*slot2.value;
+    return nullptr;
+  }
+
+  size_t size() const { return count_; }
+  size_t capacity() const { return capacity_; }
+
+  void print() const {
+    std::cout << "m = " << capacity_ << ", n = " << count_ << '\n';
+    for (const auto* table : {&table1_, &table2_}) {
+      std::cout << (table == &table1_ ? "T1:" : "T2:");
+      for (const Slot& slot : *table)
+        std::cout << ' ' << (slot.occupied ? std::to_string(*slot.key) : ".");
+      std::cout << '\n';
+    }
+  }
+
 private:
-    static constexpr int EMPTY = -1;
-    int m, n = 0;
-    std::vector<int> T1, T2;
-    int h1(int k) const { return k % m; }
-    int h2(int k) const { return (k / m) % m; }
-    void rehash(int newM) {                 // O(n): new functions, reinsert all
-        std::vector<int> keys;
-        for (int k : T1) if (k != EMPTY) keys.push_back(k);
-        for (int k : T2) if (k != EMPTY) keys.push_back(k);
-        m = newM; n = 0;
-        T1.assign(m, EMPTY); T2.assign(m, EMPTY);
-        for (int k : keys) insert(k);
-    }
+  struct Slot {
+    std::optional<Key> key;
+    std::optional<Value> value;
+    bool occupied = false;
+  };
+
+  std::vector<Slot> table1_, table2_;
+  size_t count_;
+  size_t capacity_;
+
+  size_t hash1(const Key& key) const { return key % capacity_; }
+  size_t hash2(const Key& key) const { return (key / capacity_) % capacity_; }
+
+  // New table size 2m + 1, which also changes both hash functions; reinsert all: O(n).
+  void rehash() {
+    std::vector<Slot> old1 = std::move(table1_), old2 = std::move(table2_);
+    capacity_ = 2 * capacity_ + 1;
+    table1_ = std::vector<Slot>(capacity_);
+    table2_ = std::vector<Slot>(capacity_);
+    count_ = 0;
+    for (const auto* old : {&old1, &old2})
+      for (const Slot& slot : *old)
+        if (slot.occupied) insert(*slot.key, *slot.value);
+  }
 };
 
 int main() {
-    CuckooHash h(11);
-    for (int k : {12, 26, 92, 23, 28}) h.insert(k);
-    h.remove(26);
-    h.insert(94); h.insert(15);
-    std::cout << std::boolalpha << "search(92): " << h.search(92) << '\n';
-    h.print();
-    h.insert(17);                           // cycle → rehash to m = 23
-    std::cout << "after insert(17):\n";
-    h.print();
+  CuckooHash<int, int> h(11);
+  for (int k : {12, 26, 92, 23, 28}) h.insert(k, 0);
+  h.remove(26);
+  h.insert(94, 0);
+  h.insert(15, 0);
+  std::cout << std::boolalpha << "find(92): " << (h.find(92) != nullptr) << '\n';
+  h.print();
+  h.insert(17, 0);                               // cycle -> rehash to m = 23
+  std::cout << "after insert(17):\n";
+  h.print();
 }
 ```
 
-输出（使用 `g++ -std=c++17 -Wall -fsanitize=address,undefined` 编译）：
+输出（使用 `g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined` 编译）：
 
 ```text
-search(92): true
+find(92): true
 m = 11, n = 6
 T1: . 23 . . 15 . 94 . . . .
 T2: . 12 28 . . . . . 92 . .

@@ -646,7 +646,7 @@ Dijkstra refuses: negative edge
 
 - `FreqList::add`：`++flist_[word]; ++totalFreq_;`（一次查找覆盖两种情况）。`get(p)`：为空 → `""`（先于边界检查），p 不在 [0, 1) 内 → `std::invalid_argument`，否则沿 map 遍历并累加计数，直到 p × total < 运行和。
 - `SeparateChaining`：桶为链表的 ArrayList；`insert` 更新已存在的键或在头部添加；`remove` 摘除节点；实验中没有墓碑，也没有扩容。
-- `LinearProbing`：槽位状态为 EMPTY / OCCUPIED / DELETED；`find` 只在 EMPTY 处停止；`insert` 在检查键不在后面的同时记住**第一个空闲槽**（EMPTY 或 DELETED），当 `count + 1 > capacity × 0.5`（或没有空闲槽）时重新哈希；`rehash` 将容量翻倍，且只**重新插入**已占用的槽（墓碑随之消失）。
+- `LinearProbing`：槽位状态为 EMPTY / OCCUPIED / DELETED；`find` 只在 EMPTY 处停止；`insert` 在检查键不在后面的同时记住**第一个空闲槽**（EMPTY 或 DELETED），当 `count + 1 > capacity × 0.7`（或没有空闲槽）时重新哈希；`rehash` 将容量翻倍，且只**重新插入**已占用的槽（墓碑随之消失）。
 - `CuckooHash`：一张表，两个哈希函数；`find` / `remove` 先检查 `hash1` 再检查 `hash2`；`insert` 把占用者踢到它的另一个下标，最多 `maxKick` 次，然后重新哈希（翻倍）并重试；负载因子保持 ≤ 0.5。
 - `operator[]`（三者皆是）：`find`；若不存在，则 `insert(key, Value())` 并返回新值。
 - `TextGenerator::enter(a, b, c)`：查找该词对的 FreqList，若不存在则插入一个空的，然后 `add(c)`。`getNextWord(a, b)`：查找该词对，不存在则返回 `""`，否则以 [0, 1) 中均匀分布的 p 调用 `get(p)`。
@@ -1539,12 +1539,13 @@ return x;
 **代码段 4**
 
 ```cpp
-size_t i = hash(key);
-for (size_t k = 0; k < m; k++) {
-    if (table[i].state == EMPTY) return nullptr;
-    if (table[i].state == FULL && table[i].key == key)
-        return &table[i].value;
-    i = (i + 1) % m;
+size_t index = hash(key);
+for (size_t i = 0; i < capacity_; ++i) {
+    auto& slot = table_.get(index);
+    if (slot.status == SlotStatus::EMPTY) return nullptr;
+    if (slot.status == SlotStatus::OCCUPIED && slot.key == key)
+        return &*slot.value;
+    index = (index + 1) % capacity_;
 }
 return nullptr;
 ```
@@ -1552,7 +1553,7 @@ return nullptr;
 <details>
 <summary>解答</summary>
 
-带墓碑的线性探测哈希表中的 **find**（Lab 7）。当 α ≤ ½ 时平均 O(1)；最坏 O(n)（一个大聚集）。后续问题：它只在 EMPTY 处停止，并跨过 DELETED 槽——若在墓碑处停止就会丢失键；把从初始槽位出发的 `i + 1` 改为 `i + k*k`，就得到二次探测。
+带墓碑的线性探测哈希表中的 **find**（Lab 7）。当 α ≤ ½ 时平均 O(1)；最坏 O(n)（一个大聚集）。后续问题：它只在 EMPTY 处停止，并跨过 DELETED 槽——若在墓碑处停止就会丢失键；改为尝试 `(home + i * i) % capacity_` 而不是下一个槽，就得到二次探测。
 
 </details>
 
@@ -1597,22 +1598,22 @@ while (!q.empty()) {
 **代码段 7**
 
 ```cpp
-for (size_t kick = 0; kick < maxKick; ++kick) {
-    Slot& slot = table.get(index);
-    if (!slot.occupied) { /* place, ++count, return */ }
-    std::swap(curKey, *slot.key);
-    std::swap(curVal, *slot.value);
-    index = (index == hash1(curKey)) ? hash2(curKey)
-                                     : hash1(curKey);
+for (size_t kick = 0; kick < maxKick_; ++kick) {
+    Slot& slot = table_.get(index);
+    if (!slot.occupied) { /* place, ++count_, return */ }
+    std::swap(currentKey, *slot.key);
+    std::swap(currentValue, *slot.value);
+    if (index == hash1(currentKey, capacity_)) index = hash2(currentKey, capacity_);
+    else index = hash1(currentKey, capacity_);
 }
 rehash();
-insert(curKey, curVal);
+insert(currentKey, currentValue);
 ```
 
 <details>
 <summary>解答</summary>
 
-使用一张表和两个哈希函数的**布谷鸟插入**（Lab 7）。在低负载因子下均摊 O(1)；最坏 O(n)（经过 `maxKick` 次踢出后重新哈希——即环的防护）。后续问题：被踢出的键移动到它的*另一个*位置；查找和删除只检查两个槽，最坏 O(1)。
+使用一张表和两个哈希函数的**布谷鸟插入**（Lab 7）。在低负载因子下均摊 O(1)；最坏 O(n)（经过 `maxKick_` 次踢出后重新哈希——即环的防护）。后续问题：被踢出的键移动到它的*另一个*位置；查找和删除只检查两个槽，最坏 O(1)。
 
 </details>
 

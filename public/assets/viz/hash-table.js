@@ -90,9 +90,9 @@ const CHAIN_CODE = [
 	"         x = x->next)",                           // 11
 	"        if (x->key == key) {",                    // 12
 	"            x->val = val; return; }",             // 13
-	"    dict[i] = new Node{key, val, dict[i]}; n++;", // 14
+	"    dict[i] = new Node{key, val, dict[i]};",      // 14
 	"}",                                               // 15
-	"void remove(const Key& key) {",                   // 16
+	"void remove(const Key& key) {  // not on slide",  // 16
 	"    int i = hashFunction(key);",                  // 17
 	"    Node* prev = nullptr;",                       // 18
 	"    Node* x = dict[i];",                          // 19
@@ -101,49 +101,76 @@ const CHAIN_CODE = [
 	"    if (!x) return;  // not found",               // 22
 	"    if (!prev) dict[i] = x->next;  // head",      // 23
 	"    else prev->next = x->next;",                  // 24
-	"    delete x; n--;  // n = number of keys",       // 25
+	"    delete x;",                                   // 25
 	"}"                                                // 26
 ];
-const PROBE_CODE = [
-	"// slot(h, i) = (h + i) % m       (linear)",       // 1
-	"// slot(h, i) = (h + i*i) % m     (quadratic)",    // 2
-	"Value get(const Key& key) const {",                // 3
-	"    int h = hashFunction(key);",                   // 4
-	"    for (int i = 0; i < m; i++) {",                // 5
-	"        int s = slot(h, i);",                      // 6
-	"        if (empty[s]) break;  // miss",            // 7
-	"        if (!deleted[s] && keys[s] == key)",       // 8
-	"            return vals[s];",                      // 9
-	"    }   // tombstone: keep going",                 // 10
-	"    return Value();",                              // 11
-	"}",                                                // 12
-	"void put(const Key& key, const Value& val) {",     // 13
-	"    int h = hashFunction(key), free = -1;",        // 14
-	"    for (int i = 0; i < m; i++) {",                // 15
-	"        int s = slot(h, i);",                      // 16
-	"        if (empty[s]) { if (free < 0) free = s; break; }", // 17
-	"        if (deleted[s]) { if (free < 0) free = s; continue; }", // 18
-	"        if (keys[s] == key) { vals[s] = val; return; }", // 19
-	"    }",                                            // 20
-	"    if (free < 0) return;  // no free slot found", // 21
-	"    keys[free] = key; vals[free] = val;",          // 22
-	"    empty[free] = deleted[free] = false; n++;",    // 23
-	"}",                                                // 24
-	"void remove(const Key& key) {",                    // 25
-	"    int h = hashFunction(key);",                   // 26
-	"    for (int i = 0; i < m; i++) {",                // 27
-	"        int s = slot(h, i);",                      // 28
-	"        if (empty[s]) return;  // not found",      // 29
-	"        if (!deleted[s] && keys[s] == key) {",     // 30
-	"            deleted[s] = true; n--;  // tombstone", // 31
-	"            return;",                              // 32
-	"        }",                                        // 33
-	"    }   // tombstone: keep going",                 // 34
-	"}"                                                 // 35
-];
+// Lab 7's LinearProbing (find / insert / remove); quadratic probing changes
+// only how the next slot is chosen. Lines are looked up by their text (pl()).
+function probeCode(quad) {
+	const start = quad ? "  size_t home = hash(key);" : "  size_t index = hash(key);";
+	const at = quad ? ["    auto& slot = table_[(home + i * i) % capacity_];"] : ["    auto& slot = table_[index];"];
+	const atIns = quad ? ["    size_t index = (home + i * i) % capacity_;", "    auto& slot = table_[index];"] : at;
+	const step = quad ? [] : ["    index = (index + 1) % capacity_;"];
+	return [].concat(
+		["// EMPTY, OCCUPIED, DELETED: SlotStatus::…",
+		 "Value* find(const Key& key) {",
+		 start,
+		 "  for (size_t i = 0; i < capacity_; ++i) {"],
+		at,
+		["    if (slot.status == EMPTY) return nullptr;",
+		 "    if (slot.status == OCCUPIED &&",
+		 "        slot.key == key) return &*slot.value;"],
+		step,
+		["  }",
+		 "  return nullptr;",
+		 "}",
+		 "void insert(const Key& key, const Value& value) {",
+		 start,
+		 "  size_t firstFree = capacity_;",
+		 "  for (size_t i = 0; i < capacity_; ++i) {"],
+		atIns,
+		["    if (slot.status == OCCUPIED) {",
+		 "      if (slot.key == key) {",
+		 "        slot.value = value; return; }",
+		 "    } else {",
+		 "      if (firstFree == capacity_) firstFree = index;",
+		 "      if (slot.status == EMPTY) break;",
+		 "    }"],
+		step,
+		["  }",
+		 "  if (count_ + 1 > capacity_ * LOAD_FACTOR ||",
+		 "      firstFree == capacity_) {  // LOAD_FACTOR = 0.7",
+		 "    rehash(); insert(key, value); return; }",
+		 "  auto& slot = table_[firstFree];",
+		 "  slot.key = key; slot.value = value;",
+		 "  slot.status = OCCUPIED; ++count_;",
+		 "}",
+		 "bool remove(const Key& key) {",
+		 start,
+		 "  for (size_t i = 0; i < capacity_; ++i) {"],
+		at,
+		["    if (slot.status == EMPTY) return false;",
+		 "    if (slot.status == OCCUPIED &&",
+		 "        slot.key == key) {",
+		 "      slot.status = DELETED; --count_;",
+		 "      return true; }"],
+		step,
+		["  }",
+		 "  return false;",
+		 "}"]
+	);
+}
+const LINEAR_CODE = probeCode(false), QUAD_CODE = probeCode(true);
+// 1-based line numbers of the lines containing each text, searched from the
+// start of function fn.
+function pl(code, fn, texts) {
+	let i = code.findIndex(function(l) { return l.indexOf(fn) === 0 || l.indexOf(" " + fn + "(") > 0; });
+	return texts.map(function(t) { let j = i; while (code[j].indexOf(t) < 0) j++; return j + 1; });
+}
 
 export function code(config) {
-	if (config.mode === "linear" || config.mode === "quadratic") return { cpp: PROBE_CODE };
+	if (config.mode === "linear") return { cpp: LINEAR_CODE };
+	if (config.mode === "quadratic") return { cpp: QUAD_CODE };
 	return { cpp: CHAIN_CODE };
 }
 
@@ -261,7 +288,12 @@ export function steps(config) {
 	push({ group: 0, msg: T("Empty table of m = " + m + " slots. " + (mode === "linear" ? "Linear probing: on a collision try the next slot, (h + i) % m, wrapping around." : "Quadratic probing: the i-th try is (h + i²) % m."), "m = " + m + " 个槽的空表。" + (mode === "linear" ? "线性探测：冲突时试下一个槽 (h + i) % m，到末尾绕回开头。" : "二次探测：第 i 次尝试 (h + i²) % m。")) });
 	ops.forEach(function(o, idx) {
 		const g = idx + 1, h = hashOf(o.key, m, map);
-		const lineSet = o.op === "get" ? { probe: [5, 6], hit: [8, 9], empty: [7], tomb: [10] } : o.op === "put" ? { probe: [15, 16], hit: [19], empty: [17], tomb: [18] } : { probe: [27, 28], hit: [30], empty: [29], tomb: [34] };
+		const C = mode === "linear" ? LINEAR_CODE : QUAD_CODE;
+		const fn = o.op === "get" ? "Value* find" : o.op === "put" ? "void insert" : "bool remove";
+		const stepLine = mode === "linear" ? "index = (index + 1)" : "for (size_t i";
+		const lineSet = o.op === "get" ? { probe: pl(C, fn, ["slot.key == key", stepLine]), hit: pl(C, fn, ["if (slot.status == OCCUPIED", "slot.key == key"]), empty: pl(C, fn, ["== EMPTY) return"]), tomb: pl(C, fn, ["if (slot.status == OCCUPIED", stepLine]), miss: pl(C, fn, ["  return nullptr;"]) }
+			: o.op === "put" ? { probe: pl(C, fn, ["if (slot.key == key)", stepLine]), hit: pl(C, fn, ["if (slot.key == key)", "slot.value = value"]), empty: pl(C, fn, ["firstFree = index", "== EMPTY) break"]), tomb: pl(C, fn, ["firstFree = index"]), full: pl(C, fn, ["if (count_ + 1 >", "firstFree == capacity_) {", "rehash();"]), store: pl(C, fn, ["table_[firstFree]", "slot.key = key;", "++count_"]) }
+			: { probe: pl(C, fn, ["slot.key == key", stepLine]), hit: pl(C, fn, ["if (slot.status == OCCUPIED", "slot.key == key"]), empty: pl(C, fn, ["== EMPTY) return false"]), tomb: pl(C, fn, ["if (slot.status == OCCUPIED", stepLine]), mark: pl(C, fn, ["slot.status = DELETED", "return true"]), miss: pl(C, fn, ["  return false;"]) };
 		const startProbes = probes;
 		let free = -1, found = -1, endEmpty = -1;
 		for (let i = 0; i < m; i++) {
@@ -294,32 +326,33 @@ export function steps(config) {
 		}
 		if (o.op === "get") {
 			result = found >= 0 ? slots[found].val : "Value()";
-			if (found < 0 && probes - startProbes >= m) push({ key: o.key, group: g, lines: [11], msg: T("Probed " + m + " times without finding it: miss.", "探测了 " + m + " 次都没找到：未命中。") });
+			if (found < 0 && probes - startProbes >= m) push({ key: o.key, group: g, lines: lineSet.miss, msg: T("Probed " + m + " times without finding it: miss.", "探测了 " + m + " 次都没找到：未命中。") });
 		} else if (o.op === "put") {
 			result = "—";
 			if (found >= 0) {
 				const old = slots[found].val; slots[found].val = o.val;
 				const mk = {}; mk[found] = "swap";
-				push({ key: o.key, ptr: found, group: g, marks: mk, lines: [19], msg: T("Update the value of `" + o.key + "`: " + old + " → " + o.val + ".", "更新 `" + o.key + "` 的值：" + old + " → " + o.val + "。") });
+				push({ key: o.key, ptr: found, group: g, marks: mk, lines: lineSet.hit, msg: T("Update the value of `" + o.key + "`: " + old + " → " + o.val + ".", "更新 `" + o.key + "` 的值：" + old + " → " + o.val + "。") });
 			} else if (free < 0) {
-				push({ key: o.key, group: g, lines: [21], msg: T("No free slot on the probe sequence after " + m + " probes" + (mode === "quadratic" ? " (quadratic probing doesn't visit every slot)" : " — the table is full") + ": the insert fails. A real table resizes long before this (keep n/m ≤ ½).",
-					"探测 " + m + " 次都没有空位" + (mode === "quadratic" ? "（二次探测不会访问所有槽）" : "——表已满") + "：插入失败。真正的哈希表会远在此之前扩容（保持 n/m ≤ ½）。") });
+				push({ key: o.key, group: g, lines: lineSet.full, msg: T("No free slot on the probe sequence after " + m + " probes" + (mode === "quadratic" ? " (quadratic probing doesn't visit every slot)" : " — the table is full") + ": `insert` calls `rehash()` (doubling the table) and inserts again — not animated here.",
+					"探测 " + m + " 次都没有空位" + (mode === "quadratic" ? "（二次探测不会访问所有槽）" : "——表已满") + "：`insert` 调用 `rehash()`（表加倍）后重新插入——这里不演示。") });
 			} else {
+				if (n + 1 > m * 0.7) push({ key: o.key, group: g, lines: lineSet.full, msg: T("count_ + 1 = " + (n + 1) + " > " + m + " × 0.7: Lab 7's `insert` would `rehash()` (double the table) here. This demo keeps m = " + m + " and stores the key anyway, as the lecture's activities do.", "count_ + 1 = " + (n + 1) + " > " + m + " × 0.7：Lab 7 的 `insert` 此时会 `rehash()`（表加倍）。本演示保持 m = " + m + "，照样存入，和课堂活动一样。") });
 				const reuse = slots[free] && slots[free].dead;
 				slots[free] = { id: "v" + nextId++, key: o.key, val: o.val, dead: false };
 				n++;
 				const mk = {}; mk[free] = "swap";
-				push({ key: o.key, ptr: free, group: g, marks: mk, lines: [22, 23], msg: T("Store (" + o.key + ", " + o.val + ") in slot " + free + (reuse ? ", replacing the tombstone there" : "") + ".", "把 (" + o.key + ", " + o.val + ") 存进槽 " + free + (reuse ? "，复用那里的墓碑" : "") + "。") });
+				push({ key: o.key, ptr: free, group: g, marks: mk, lines: lineSet.store, msg: T("Store (" + o.key + ", " + o.val + ") in slot " + free + (reuse ? ", replacing the tombstone there" : "") + ".", "把 (" + o.key + ", " + o.val + ") 存进槽 " + free + (reuse ? "，复用那里的墓碑" : "") + "。") });
 			}
 		} else {
 			if (found >= 0) {
 				result = slots[found].val;
 				slots[found].dead = true; n--;
 				const mk = {}; mk[found] = "swap";
-				push({ key: o.key, ptr: found, group: g, marks: mk, lines: [31], msg: T("Mark slot " + found + " as a tombstone (deleted, not empty), so later searches still probe past it.", "把槽 " + found + " 标成墓碑（已删除，而不是空），后面的查找仍会越过它继续探测。") });
+				push({ key: o.key, ptr: found, group: g, marks: mk, lines: lineSet.mark, msg: T("Mark slot " + found + " as a tombstone (deleted, not empty), so later searches still probe past it.", "把槽 " + found + " 标成墓碑（已删除，而不是空），后面的查找仍会越过它继续探测。") });
 			} else {
 				result = "—";
-				push({ key: o.key, group: g, lines: endEmpty >= 0 ? [29] : [35], msg: T("Not found: nothing to remove.", "没找到：无需删除。") });
+				push({ key: o.key, group: g, lines: endEmpty >= 0 ? lineSet.empty : lineSet.miss, msg: T("Not found: nothing to remove.", "没找到：无需删除。") });
 			}
 		}
 	});
