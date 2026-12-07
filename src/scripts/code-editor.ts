@@ -77,11 +77,14 @@ const langName = (l: string) => ({ cpp: "C++", "c++": "C++", c: "C", java: "Java
 export function editorHtml(o: { text: string; lang: string; readOnly: boolean; placeholder: string; resetLabel: string; hasStarter: boolean }): string {
   const lines = Math.max(o.text.split("\n").length, 8);
   return `<div class="bk-editor" data-editor data-lang="${esc(o.lang)}">` +
-    `<div class="bk-ed-bar"><span>${esc(langName(o.lang))}</span>${o.readOnly ? "" : `<button type="button" class="bk-ed-reset" data-act="code-reset">${esc(o.resetLabel)}</button>`}</div>` +
+    `<div class="bk-ed-bar"><span>${esc(langName(o.lang))}</span>${o.readOnly ? "" : `<button type="button" class="bk-ed-reset" data-act="code-reset">${RESET_ICON}<span>${esc(o.resetLabel)}</span></button>`}</div>` +
     `<div class="bk-ed-body"><div class="bk-ed-gutter" aria-hidden="true">${gutter(lines)}</div>` +
     `<div class="bk-ed-area"><pre class="bk-ed-hl" aria-hidden="true">${highlight(o.text, o.lang)}</pre>` +
     `<textarea data-short class="bk-code" maxlength="3000" rows="${lines}" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" placeholder="${esc(o.placeholder)}"${o.readOnly ? " readonly" : ""}>${esc(o.text)}</textarea></div></div></div>`;
 }
+
+// Lucide rotate-ccw
+const RESET_ICON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
 
 const gutter = (n: number) => Array.from({ length: n }, (_, i) => i + 1).join("\n");
 

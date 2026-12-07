@@ -14,8 +14,9 @@ const marked = { Marked, Renderer };
 const legacy = new Function("marked", "markedFootnote", legacySrc + "\nreturn markdownToHtml;")(marked, markedFootnote) as (md: string) => string;
 
 const strip = (s: string) =>
-  s.replace(/<button type="button" class="code-(?:copy|collapse)-btn"[\s\S]*?<\/button>/g, "")
-   .replace(/<div class="code-(?:wrap|collapse is-collapsed)">([\s\S]*?<\/pre>)<\/div>\n/g, "$1");
+  s.replace(/<button type="button" class="code-(?:copy|collapse)-btn[^"]*"[\s\S]*?<\/button>/g, "")
+   .replace(/<div class="code-bar"><span class="code-lang">[^<]*<\/span><\/div>/g, "")
+   .replace(/<div class="code-(?:wrap|collapse is-collapsed)(?: has-bar)?">([\s\S]*?<\/pre>)<\/div>\n/g, "$1");
 
 let bad = 0, total = 0;
 for (const course of readdirSync("src/content/notes")) {

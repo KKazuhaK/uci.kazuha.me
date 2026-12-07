@@ -769,6 +769,90 @@ a.course-chip:focus {
 	}
 }
 
+/* Code blocks with a language: a title bar (language + Copy) and a line-number
+   gutter, the same look as the question banks' code editor. The numbers are a
+   ::before, so they are not in textContent (Copy) or a text selection, and they
+   stay put (sticky) when a long line scrolls sideways. */
+.markdown-body .has-bar {
+	overflow: hidden;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-radius: 1rem;
+	background: #1e1e1e;
+}
+
+.markdown-body .has-bar > pre {
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+}
+
+.markdown-body .code-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 5px 8px 5px 14px;
+	background: #252526;
+	color: #9d9d9d;
+	font: 600 12px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+	letter-spacing: 0.02em;
+}
+
+.markdown-body .code-copy-btn.is-text {
+	position: static;
+	height: auto;
+	min-width: 0;
+	padding: 3px 10px;
+	border: 1px solid #3c3c3c;
+	border-radius: 6px;
+	background: #2d2d2d;
+	color: #cccccc;
+	font: 600 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+	opacity: 1;
+}
+
+.markdown-body .code-copy-btn.is-text svg {
+	width: 13px;
+	height: 13px;
+}
+
+.markdown-body .code-copy-btn.is-text:hover {
+	background: #3a3a3a;
+	color: #fff;
+}
+
+.markdown-body .code-copy-btn.is-text.is-copied {
+	color: #4ec9b0;
+}
+
+.markdown-body .has-bar > pre.shiki {
+	padding-left: 0;
+	/* gutter divider, fixed while the code scrolls sideways */
+	background-image: linear-gradient(to right, transparent calc(3.4em - 1px), #2b2b2b calc(3.4em - 1px), #2b2b2b 3.4em, transparent 3.4em) !important;
+}
+
+.markdown-body .has-bar > pre.shiki code {
+	counter-reset: kzh-ln;
+}
+
+.markdown-body .has-bar > pre.shiki code .line::before {
+	counter-increment: kzh-ln;
+	content: counter(kzh-ln);
+	position: sticky;
+	left: 0;
+	display: inline-block;
+	box-sizing: border-box;
+	width: 3.4em;
+	margin-right: 1.1em;
+	padding-right: 0.85em;
+	border-right: 1px solid #2b2b2b; /* over code scrolled under it; the background line covers the padding */
+	text-align: right;
+	background: #1e1e1e;
+	color: #858585;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
 .markdown-body .mermaid-block {
 	position: relative;
 	margin: 1.25rem 0;
@@ -1133,6 +1217,10 @@ a.course-chip:focus {
 	.markdown-body code {
 		font-size: 0.82em;
 		padding: 0.1rem 0.32rem;
+	}
+
+	.markdown-body .has-bar {
+		border-radius: 0.6rem;
 	}
 
 	.markdown-body pre {

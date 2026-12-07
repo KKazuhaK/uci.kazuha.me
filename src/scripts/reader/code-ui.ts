@@ -29,15 +29,16 @@ export function bindCodeUi(container: HTMLElement, lang: Lang | (() => Lang), on
 
     const copyBtn = target.closest<HTMLButtonElement>(".code-copy-btn");
     if (copyBtn) {
-      const pre = copyBtn.parentElement?.querySelector("pre");
+      const pre = copyBtn.closest(".code-wrap, .code-collapse")?.querySelector("pre");
       if (!pre) return;
+      const isText = copyBtn.classList.contains("is-text");
       writeClipboard((pre.textContent || "").replace(/\n$/, "")).then(() => {
         copyBtn.classList.add("is-copied");
         copyBtn.innerHTML = CODE_ICONS.check + "<span>" + strings().copied + "</span>";
         clearTimeout(resetTimers.get(copyBtn));
         resetTimers.set(copyBtn, setTimeout(() => {
           copyBtn.classList.remove("is-copied");
-          copyBtn.innerHTML = CODE_ICONS.copy;
+          copyBtn.innerHTML = isText ? CODE_ICONS.copy + "<span>" + strings().copyText + "</span>" : CODE_ICONS.copy;
         }, 1600));
       }).catch((error) => console.warn("Copy failed.", error));
       return;

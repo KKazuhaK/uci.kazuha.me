@@ -30,17 +30,35 @@ const ICON = {
 export { ICON as CODE_ICONS };
 
 export const CODE_STRINGS = {
-  "en-US": { showAll: (n: number) => `Show all ${n} lines`, collapse: "Collapse", copy: "Copy code", copied: "Copied" },
-  "zh-CN": { showAll: (n: number) => `展开全部（${n} 行）`, collapse: "收起", copy: "复制代码", copied: "已复制" },
+  "en-US": { showAll: (n: number) => `Show all ${n} lines`, collapse: "Collapse", copy: "Copy code", copied: "Copied", copyText: "Copy" },
+  "zh-CN": { showAll: (n: number) => `展开全部（${n} 行）`, collapse: "收起", copy: "复制代码", copied: "已复制", copyText: "复制" },
 } satisfies Record<Lang, unknown>;
 
+// Name shown in a code block's title bar (same names as the question banks' code editor).
+const LANG_NAMES: Record<string, string> = {
+  cpp: "C++", c: "C", java: "Java", csharp: "C#", cs: "C#", python: "Python", javascript: "JavaScript",
+  typescript: "TypeScript", go: "Go", rust: "Rust", sql: "SQL", bash: "Bash", powershell: "PowerShell",
+  html: "HTML", css: "CSS", json: "JSON", yaml: "YAML", markdown: "Markdown", xml: "XML", text: "Text",
+};
+export function codeLanguageName(language: string): string {
+  return LANG_NAMES[language] ?? language;
+}
+
 /** Wrap a rendered <pre> with the copy button, and the collapse toggle when it is long.
+ *  A block with a language gets a title bar (language name + a "Copy" text button),
+ *  like the question banks' code editor; one without keeps the floating icon button.
  *  Behaviour is wired up by scripts/reader/code-ui.ts via event delegation. */
 export function codeBlockUi(preHtml: string, code: string, lang: Lang): string {
   const s = CODE_STRINGS[lang];
-  const copy = `<button type="button" class="code-copy-btn" title="${s.copy}" aria-label="${s.copy}">${ICON.copy}</button>`;
+  const language = /^<pre[^>]*\sdata-language="([^"]+)"/.exec(preHtml)?.[1] ?? "";
+  const bar = language
+    ? `<div class="code-bar"><span class="code-lang">${escapeHtml(codeLanguageName(language))}</span>` +
+      `<button type="button" class="code-copy-btn is-text" aria-label="${s.copy}">${ICON.copy}<span>${s.copyText}</span></button></div>`
+    : "";
+  const copy = language ? "" : `<button type="button" class="code-copy-btn" title="${s.copy}" aria-label="${s.copy}">${ICON.copy}</button>`;
+  const cls = language ? " has-bar" : "";
   const lineCount = code.replace(/\n+$/, "").split("\n").length;
-  if (lineCount <= CODE_COLLAPSE_MIN) return `<div class="code-wrap">${preHtml}${copy}</div>\n`;
+  if (lineCount <= CODE_COLLAPSE_MIN) return `<div class="code-wrap${cls}">${bar}${preHtml}${copy}</div>\n`;
   const toggle = `<button type="button" class="code-collapse-btn" aria-expanded="false" data-lines="${lineCount}">${ICON.chevron}<span>${s.showAll(lineCount)}</span></button>`;
-  return `<div class="code-collapse is-collapsed">${preHtml}${toggle}${copy}</div>\n`;
+  return `<div class="code-collapse is-collapsed${cls}">${bar}${preHtml}${toggle}${copy}</div>\n`;
 }
