@@ -90,40 +90,56 @@ const CHAIN_CODE = [
 	"         x = x->next)",                           // 11
 	"        if (x->key == key) {",                    // 12
 	"            x->val = val; return; }",             // 13
-	"    dict[i] = new Node{key, val, dict[i]};",      // 14
+	"    dict[i] = new Node{key, val, dict[i]}; n++;", // 14
 	"}",                                               // 15
 	"void remove(const Key& key) {",                   // 16
 	"    int i = hashFunction(key);",                  // 17
-	"    Node** p = &dict[i];  // link to fix",        // 18
-	"    while (*p && (*p)->key != key)",              // 19
-	"        p = &(*p)->next;",                        // 20
-	"    if (*p) { Node* x = *p;",                     // 21
-	"        *p = x->next; delete x; }",               // 22
-	"}"                                                // 23
+	"    Node* prev = nullptr;",                       // 18
+	"    Node* x = dict[i];",                          // 19
+	"    while (x && x->key != key) {",                // 20
+	"        prev = x; x = x->next; }",                // 21
+	"    if (!x) return;  // not found",               // 22
+	"    if (!prev) dict[i] = x->next;  // head",      // 23
+	"    else prev->next = x->next;",                  // 24
+	"    delete x; n--;  // n = number of keys",       // 25
+	"}"                                                // 26
 ];
 const PROBE_CODE = [
-	"// slot s(i) = (h + i) % m       (linear)",       // 1
-	"// slot s(i) = (h + i*i) % m     (quadratic)",    // 2
-	"Value get(const Key& key) const {",               // 3
-	"    int h = hashFunction(key);",                  // 4
-	"    for (int i = 0; i < m; i++) {",               // 5
-	"        int s = slot(h, i);",                     // 6
-	"        if (empty[s]) break;  // miss",           // 7
-	"        if (!deleted[s] && keys[s] == key)",      // 8
-	"            return vals[s];",                     // 9
-	"    }   // tombstone: keep going",                // 10
-	"    return Value();",                             // 11
-	"}",                                               // 12
-	"void put(const Key& key, const Value& val) {",    // 13
-	"    // probe like get; update if found, else",    // 14
-	"    // use the first tombstone or empty slot",    // 15
-	"    keys[s] = key; vals[s] = val;",               // 16
-	"    empty[s] = deleted[s] = false;",              // 17
-	"}",                                               // 18
-	"void remove(const Key& key) {",                   // 19
-	"    // probe like get; when found:",              // 20
-	"    deleted[s] = true;    // tombstone",          // 21
-	"}"                                                // 22
+	"// slot(h, i) = (h + i) % m       (linear)",       // 1
+	"// slot(h, i) = (h + i*i) % m     (quadratic)",    // 2
+	"Value get(const Key& key) const {",                // 3
+	"    int h = hashFunction(key);",                   // 4
+	"    for (int i = 0; i < m; i++) {",                // 5
+	"        int s = slot(h, i);",                      // 6
+	"        if (empty[s]) break;  // miss",            // 7
+	"        if (!deleted[s] && keys[s] == key)",       // 8
+	"            return vals[s];",                      // 9
+	"    }   // tombstone: keep going",                 // 10
+	"    return Value();",                              // 11
+	"}",                                                // 12
+	"void put(const Key& key, const Value& val) {",     // 13
+	"    int h = hashFunction(key), free = -1;",        // 14
+	"    for (int i = 0; i < m; i++) {",                // 15
+	"        int s = slot(h, i);",                      // 16
+	"        if (empty[s]) { if (free < 0) free = s; break; }", // 17
+	"        if (deleted[s]) { if (free < 0) free = s; continue; }", // 18
+	"        if (keys[s] == key) { vals[s] = val; return; }", // 19
+	"    }",                                            // 20
+	"    if (free < 0) return;  // no free slot found", // 21
+	"    keys[free] = key; vals[free] = val;",          // 22
+	"    empty[free] = deleted[free] = false; n++;",    // 23
+	"}",                                                // 24
+	"void remove(const Key& key) {",                    // 25
+	"    int h = hashFunction(key);",                   // 26
+	"    for (int i = 0; i < m; i++) {",                // 27
+	"        int s = slot(h, i);",                      // 28
+	"        if (empty[s]) return;  // not found",      // 29
+	"        if (!deleted[s] && keys[s] == key) {",     // 30
+	"            deleted[s] = true; n--;  // tombstone", // 31
+	"            return;",                              // 32
+	"        }",                                        // 33
+	"    }   // tombstone: keep going",                 // 34
+	"}"                                                 // 35
 ];
 
 export function code(config) {
@@ -184,7 +200,7 @@ export function steps(config) {
 				probes++;
 				const mk = {}; mk[c[j].id] = "cmp";
 				if (c[j].key === o.key) { at = j; break; }
-				push({ key: o.key, bucket: h, group: g, marks: mk, lines: o.op === "remove" ? [19, 20] : (o.op === "get" ? [3, 4, 5] : [10, 11, 12]), msg: T("Compare with `" + c[j].key + "`: not equal, next node.", "与 `" + c[j].key + "` 比较：不相等，看下一个节点。") });
+				push({ key: o.key, bucket: h, group: g, marks: mk, lines: o.op === "remove" ? [20, 21] : (o.op === "get" ? [3, 4, 5] : [10, 11, 12]), msg: T("Compare with `" + c[j].key + "`: not equal, next node.", "与 `" + c[j].key + "` 比较：不相等，看下一个节点。") });
 			}
 			const used = probes - startProbes;
 			if (o.op === "get") {
@@ -212,13 +228,15 @@ export function steps(config) {
 				if (at >= 0) {
 					const x = c[at];
 					const mk = {}; mk[x.id] = "ghost";
-					push({ key: o.key, bucket: h, group: g, marks: mk, lines: [21], msg: T("Found `" + o.key + "`: unlink it from the chain …", "找到 `" + o.key + "`：把它从链中摘下……") });
+					push({ key: o.key, bucket: h, group: g, marks: mk, lines: [at === 0 ? 23 : 24], msg: at === 0
+						? T("Found `" + o.key + "` at the head (`prev` is `nullptr`): `dict[" + h + "] = x->next` unlinks it …", "在链头找到 `" + o.key + "`（`prev` 为 `nullptr`）：`dict[" + h + "] = x->next` 把它摘下……")
+						: T("Found `" + o.key + "` after `" + c[at - 1].key + "` (`prev`): `prev->next = x->next` unlinks it …", "在 `" + c[at - 1].key + "`（`prev`）之后找到 `" + o.key + "`：`prev->next = x->next` 把它摘下……") });
 					c.splice(at, 1); n--;
 					result = x.val;
-					push({ key: o.key, bucket: h, group: g, lines: [22], msg: T("… and delete the node. Nothing else moves — deletion is easy with chaining.", "……再删除节点。其他都不动——拉链法删除很简单。") });
+					push({ key: o.key, bucket: h, group: g, lines: [25], msg: T("… and delete the node. Nothing else moves — deletion is easy with chaining.", "……再删除节点。其他都不动——拉链法删除很简单。") });
 				} else {
 					result = "—";
-					push({ key: o.key, bucket: h, group: g, lines: [19], msg: T("Not found: nothing to remove.", "没找到：无需删除。") });
+					push({ key: o.key, bucket: h, group: g, lines: [22], msg: T("Not found: nothing to remove.", "没找到：无需删除。") });
 				}
 			}
 		});
@@ -243,7 +261,7 @@ export function steps(config) {
 	push({ group: 0, msg: T("Empty table of m = " + m + " slots. " + (mode === "linear" ? "Linear probing: on a collision try the next slot, (h + i) % m, wrapping around." : "Quadratic probing: the i-th try is (h + i²) % m."), "m = " + m + " 个槽的空表。" + (mode === "linear" ? "线性探测：冲突时试下一个槽 (h + i) % m，到末尾绕回开头。" : "二次探测：第 i 次尝试 (h + i²) % m。")) });
 	ops.forEach(function(o, idx) {
 		const g = idx + 1, h = hashOf(o.key, m, map);
-		const lineSet = o.op === "get" ? { probe: [5, 6], hit: [8, 9], miss: [7, 11] } : o.op === "put" ? { probe: [14], hit: [14], miss: [15, 16, 17] } : { probe: [20], hit: [21], miss: [20] };
+		const lineSet = o.op === "get" ? { probe: [5, 6], hit: [8, 9], empty: [7], tomb: [10] } : o.op === "put" ? { probe: [15, 16], hit: [19], empty: [17], tomb: [18] } : { probe: [27, 28], hit: [30], empty: [29], tomb: [34] };
 		const startProbes = probes;
 		let free = -1, found = -1, endEmpty = -1;
 		for (let i = 0; i < m; i++) {
@@ -257,12 +275,12 @@ export function steps(config) {
 				endEmpty = s;
 				if (o.op === "get") result = "Value()";
 				if (free < 0) free = s;
-				push({ key: o.key, i: i, ptr: s, group: g, marks: mk, lines: o.op === "get" ? [7] : lineSet.probe, msg: head + T(where[0].toUpperCase() + where.slice(1) + " is empty" + (o.op === "put" ? "." : ": stop — `" + o.key + "` is not in the table."), where + " 是空的" + (o.op === "put" ? "。" : "：停止——`" + o.key + "` 不在表中。")) });
+				push({ key: o.key, i: i, ptr: s, group: g, marks: mk, lines: lineSet.empty, msg: head + T(where[0].toUpperCase() + where.slice(1) + " is empty" + (o.op === "put" ? "." : ": stop — `" + o.key + "` is not in the table."), where + " 是空的" + (o.op === "put" ? "。" : "：停止——`" + o.key + "` 不在表中。")) });
 				break;
 			}
 			if (cell.dead) {
 				if (free < 0) free = s;
-				push({ key: o.key, i: i, ptr: s, group: g, marks: mk, lines: [10], msg: head + T(where[0].toUpperCase() + where.slice(1) + " holds a tombstone: don't stop, keep probing" + (o.op === "put" && free === s ? " (remember it as a free spot)" : "") + ".", where + " 是墓碑：不能停，继续探测" + (o.op === "put" && free === s ? "（记下它可以复用）" : "") + "。") });
+				push({ key: o.key, i: i, ptr: s, group: g, marks: mk, lines: lineSet.tomb, msg: head + T(where[0].toUpperCase() + where.slice(1) + " holds a tombstone: don't stop, keep probing" + (o.op === "put" && free === s ? " (remember it as a free spot)" : "") + ".", where + " 是墓碑：不能停，继续探测" + (o.op === "put" && free === s ? "（记下它可以复用）" : "") + "。") });
 				continue;
 			}
 			if (cell.key === o.key) {
@@ -274,7 +292,6 @@ export function steps(config) {
 			}
 			push({ key: o.key, i: i, ptr: s, group: g, marks: mk, lines: lineSet.probe, msg: head + T(where[0].toUpperCase() + where.slice(1) + " holds `" + cell.key + "` ≠ `" + o.key + "`: collision, probe again.", where + " 存的是 `" + cell.key + "` ≠ `" + o.key + "`：冲突，继续探测。") });
 		}
-		void endEmpty;
 		if (o.op === "get") {
 			result = found >= 0 ? slots[found].val : "Value()";
 			if (found < 0 && probes - startProbes >= m) push({ key: o.key, group: g, lines: [11], msg: T("Probed " + m + " times without finding it: miss.", "探测了 " + m + " 次都没找到：未命中。") });
@@ -283,26 +300,26 @@ export function steps(config) {
 			if (found >= 0) {
 				const old = slots[found].val; slots[found].val = o.val;
 				const mk = {}; mk[found] = "swap";
-				push({ key: o.key, ptr: found, group: g, marks: mk, lines: [16], msg: T("Update the value of `" + o.key + "`: " + old + " → " + o.val + ".", "更新 `" + o.key + "` 的值：" + old + " → " + o.val + "。") });
+				push({ key: o.key, ptr: found, group: g, marks: mk, lines: [19], msg: T("Update the value of `" + o.key + "`: " + old + " → " + o.val + ".", "更新 `" + o.key + "` 的值：" + old + " → " + o.val + "。") });
 			} else if (free < 0) {
-				push({ key: o.key, group: g, lines: [15], msg: T("No free slot on the probe sequence after " + m + " probes" + (mode === "quadratic" ? " (quadratic probing doesn't visit every slot)" : " — the table is full") + ": the insert fails. A real table resizes long before this (keep n/m ≤ ½).",
+				push({ key: o.key, group: g, lines: [21], msg: T("No free slot on the probe sequence after " + m + " probes" + (mode === "quadratic" ? " (quadratic probing doesn't visit every slot)" : " — the table is full") + ": the insert fails. A real table resizes long before this (keep n/m ≤ ½).",
 					"探测 " + m + " 次都没有空位" + (mode === "quadratic" ? "（二次探测不会访问所有槽）" : "——表已满") + "：插入失败。真正的哈希表会远在此之前扩容（保持 n/m ≤ ½）。") });
 			} else {
 				const reuse = slots[free] && slots[free].dead;
 				slots[free] = { id: "v" + nextId++, key: o.key, val: o.val, dead: false };
 				n++;
 				const mk = {}; mk[free] = "swap";
-				push({ key: o.key, ptr: free, group: g, marks: mk, lines: [15, 16, 17], msg: T("Store (" + o.key + ", " + o.val + ") in slot " + free + (reuse ? ", replacing the tombstone there" : "") + ".", "把 (" + o.key + ", " + o.val + ") 存进槽 " + free + (reuse ? "，复用那里的墓碑" : "") + "。") });
+				push({ key: o.key, ptr: free, group: g, marks: mk, lines: [22, 23], msg: T("Store (" + o.key + ", " + o.val + ") in slot " + free + (reuse ? ", replacing the tombstone there" : "") + ".", "把 (" + o.key + ", " + o.val + ") 存进槽 " + free + (reuse ? "，复用那里的墓碑" : "") + "。") });
 			}
 		} else {
 			if (found >= 0) {
 				result = slots[found].val;
 				slots[found].dead = true; n--;
 				const mk = {}; mk[found] = "swap";
-				push({ key: o.key, ptr: found, group: g, marks: mk, lines: [21], msg: T("Mark slot " + found + " as a tombstone (deleted, not empty), so later searches still probe past it.", "把槽 " + found + " 标成墓碑（已删除，而不是空），后面的查找仍会越过它继续探测。") });
+				push({ key: o.key, ptr: found, group: g, marks: mk, lines: [31], msg: T("Mark slot " + found + " as a tombstone (deleted, not empty), so later searches still probe past it.", "把槽 " + found + " 标成墓碑（已删除，而不是空），后面的查找仍会越过它继续探测。") });
 			} else {
 				result = "—";
-				push({ key: o.key, group: g, lines: [20], msg: T("Not found: nothing to remove.", "没找到：无需删除。") });
+				push({ key: o.key, group: g, lines: endEmpty >= 0 ? [29] : [35], msg: T("Not found: nothing to remove.", "没找到：无需删除。") });
 			}
 		}
 	});

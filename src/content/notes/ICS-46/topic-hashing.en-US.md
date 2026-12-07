@@ -158,19 +158,22 @@ public:
 
 > ⚠️ **Pitfall**: Two easy mistakes. First, forgetting to initialize the array of head pointers: `new Node*[m]` (without the `()`) leaves garbage pointers instead of `nullptr`, so the first scan of any chain crashes. Second, `Node` is an aggregate with no constructor, so it must be created with braces, `new Node{key, val, dict[i]}`; `new Node(key, val, dict[i])` does not compile in C++17.
 
-Deletion is easy with chaining: find the node in chain i and unlink it, as in a linked list; nothing else moves. Walking with a pointer to the *link* that points at the current node (`Node**`) avoids a special case for the head:
+Deletion is easy with chaining: find the node in chain i and unlink it, as in a linked list; nothing else moves. Walk the chain with `x` and remember the node before it in `prev`. To unlink `x`, whatever points at it must skip it: `dict[i]` if `x` is the head (`prev` is still `nullptr`), otherwise `prev->next`:
 
 ```cpp
   void remove(const Key& key) {
     size_t i = hashFunction(key);
-    Node** p = &dict[i];                                // the link that may need fixing
-    while (*p != nullptr && (*p)->key != key) p = &(*p)->next;
-    if (*p != nullptr) {
-      Node* x = *p;
-      *p = x->next;                                     // unlink
-      delete x;
-      n--;
+    Node* prev = nullptr;
+    Node* x = dict[i];
+    while (x != nullptr && x->key != key) {             // walk the chain, remembering the previous node
+      prev = x;
+      x = x->next;
     }
+    if (x == nullptr) return;                           // not found
+    if (prev == nullptr) dict[i] = x->next;             // x is the head: the bucket skips it
+    else prev->next = x->next;                          // otherwise the previous node skips it
+    delete x;
+    n--;
   }
 ```
 
@@ -678,14 +681,17 @@ public:
 
   void remove(const Key& key) {
     size_t i = hashFunction(key);
-    Node** p = &dict[i];                                // the link that may need fixing
-    while (*p != nullptr && (*p)->key != key) p = &(*p)->next;
-    if (*p != nullptr) {
-      Node* x = *p;
-      *p = x->next;                                     // unlink
-      delete x;
-      n--;
+    Node* prev = nullptr;
+    Node* x = dict[i];
+    while (x != nullptr && x->key != key) {             // walk the chain, remembering the previous node
+      prev = x;
+      x = x->next;
     }
+    if (x == nullptr) return;                           // not found
+    if (prev == nullptr) dict[i] = x->next;             // x is the head: the bucket skips it
+    else prev->next = x->next;                          // otherwise the previous node skips it
+    delete x;
+    n--;
   }
 
   // Rehash every node into a new array of newM buckets.

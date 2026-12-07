@@ -158,19 +158,22 @@ public:
 
 > ⚠️ **易错点**：有两个容易犯的错误。其一，忘记初始化头指针数组：写成 `new Node*[m]`（没有 `()`）会留下垃圾指针而不是 `nullptr`，于是任何链的第一次扫描都会崩溃。其二，`Node` 是没有构造函数的聚合类型，因此必须用花括号创建，即 `new Node{key, val, dict[i]}`；`new Node(key, val, dict[i])` 在 C++17 中无法编译。
 
-使用拉链法删除很简单：在第 i 条链中找到节点，并像链表一样把它摘下；其他部分都不会移动。通过指向*链接*的指针（`Node**`）来遍历，可以避免对头节点做特殊处理：
+使用拉链法删除很简单：在第 i 条链中找到节点，并像链表一样把它摘下；其他部分都不会移动。用 `x` 沿链往下走，同时用 `prev` 记住它前面的节点。要摘下 `x`，就让原本指向它的那个指针跳过它：若 `x` 是头节点（`prev` 仍为 `nullptr`），改的是 `dict[i]`；否则改的是 `prev->next`：
 
 ```cpp
   void remove(const Key& key) {
     size_t i = hashFunction(key);
-    Node** p = &dict[i];                                // the link that may need fixing
-    while (*p != nullptr && (*p)->key != key) p = &(*p)->next;
-    if (*p != nullptr) {
-      Node* x = *p;
-      *p = x->next;                                     // unlink
-      delete x;
-      n--;
+    Node* prev = nullptr;
+    Node* x = dict[i];
+    while (x != nullptr && x->key != key) {             // walk the chain, remembering the previous node
+      prev = x;
+      x = x->next;
     }
+    if (x == nullptr) return;                           // not found
+    if (prev == nullptr) dict[i] = x->next;             // x is the head: the bucket skips it
+    else prev->next = x->next;                          // otherwise the previous node skips it
+    delete x;
+    n--;
   }
 ```
 
@@ -678,14 +681,17 @@ public:
 
   void remove(const Key& key) {
     size_t i = hashFunction(key);
-    Node** p = &dict[i];                                // the link that may need fixing
-    while (*p != nullptr && (*p)->key != key) p = &(*p)->next;
-    if (*p != nullptr) {
-      Node* x = *p;
-      *p = x->next;                                     // unlink
-      delete x;
-      n--;
+    Node* prev = nullptr;
+    Node* x = dict[i];
+    while (x != nullptr && x->key != key) {             // walk the chain, remembering the previous node
+      prev = x;
+      x = x->next;
     }
+    if (x == nullptr) return;                           // not found
+    if (prev == nullptr) dict[i] = x->next;             // x is the head: the bucket skips it
+    else prev->next = x->next;                          // otherwise the previous node skips it
+    delete x;
+    n--;
   }
 
   // Rehash every node into a new array of newM buckets.

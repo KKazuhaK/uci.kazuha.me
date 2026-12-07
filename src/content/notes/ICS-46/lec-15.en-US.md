@@ -250,9 +250,13 @@ public:
 
     void remove(const Key& key) {
         int i = hashFunction(key);
-        Node** p = &dict[i];                       // the link that may need fixing
-        while (*p != nullptr && (*p)->key != key) p = &(*p)->next;
-        if (*p != nullptr) { Node* x = *p; *p = x->next; delete x; }
+        Node* prev = nullptr;
+        Node* x = dict[i];
+        while (x != nullptr && x->key != key) { prev = x; x = x->next; }
+        if (x == nullptr) return;                  // not found
+        if (prev == nullptr) dict[i] = x->next;    // removing the head
+        else prev->next = x->next;
+        delete x;
     }
 
     void print() const {
