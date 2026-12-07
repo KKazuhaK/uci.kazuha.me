@@ -68,6 +68,14 @@ A **directed graph (digraph)** (slide 6) is a graph whose **edges are directiona
 
 The slide's "anatomy of a digraph" labels a directed edge, a **directed cycle of length 3**, a **directed path of length 4**, and a **vertex of indegree 3 and outdegree 2**. Its second picture shades a 13-vertex digraph's **strong components** (groups of mutually reachable vertices). The representation is the same vertex-indexed array of lists, except `addEdge(v, w)` adds w to `adj[v]` **only** (algs4 §4.2).
 
+```viz graph-search
+{"title": "Anatomy of a digraph", "edges": "0->1, 1->2, 2->0, 2->3, 4->3, 5->3, 3->6, 3->7, 7->8, 8->9, 9->10, 10->11", "directed": true, "layout": "0:0,0 1:1,0.6 2:0,1.2 4:1.5,2.4 5:2.6,2.4 3:2,1.3 6:3,0.3 7:3.2,1.4 8:4.2,0.8 9:5,1.6 10:5.8,0.8 11:6.6,1.6", "figure": true, "mark": "directed cycle of length 3 | 长度为 3 的有向环: 0->1, 1->2, 2->0; directed path of length 4 | 长度为 4 的有向路径: 7->8, 8->9, 9->10, 10->11; indegree 3, outdegree 2 | 入度 3、出度 2: 3"}
+```
+
+```viz graph-search
+{"title": "Strong components", "edges": "0->1, 1->2, 2->0, 2->3, 3->4, 4->3, 4->5, 1->5, 5->6, 6->7, 7->5", "directed": true, "layout": "0:0,0 1:1.4,0 2:0.7,1.2 3:0,2.6 4:1.4,2.6 5:3,1 6:4.2,0.3 7:4.2,1.8", "figure": true, "mark": "strong component {0, 1, 2} | 强连通分量 {0, 1, 2}: 0, 1, 2; strong component {3, 4} | 强连通分量 {3, 4}: 3, 4; strong component {5, 6, 7} | 强连通分量 {5, 6, 7}: 5, 6, 7"}
+```
+
 ## 3. Directed Graph Terminology and Reachability
 
 Slide 8:
@@ -77,6 +85,12 @@ Slide 8:
 - A **directed acyclic graph (DAG)** is a digraph with **no directed cycles**.
 
 Slide 7, "Is W reachable from V?", draws an 8 × 8 grid whose edges all carry arrows, with v at the bottom-left corner and w at the top-right. Following arrows by eye is hopeless; that is the question graph search answers mechanically: run DFS or BFS from v and check `marked[w]`.
+
+```viz graph-search
+{"title": "Is w reachable from v?", "edges": "1->0, 2->1, 2->3, 4->5, 5->6, 7->6, 8->9, 10->9, 10->11, 0->4, 5->1, 6->2, 3->7, 4->8, 9->5, 10->6, 11->7", "directed": true, "names": "8:v 3:w", "layout": "0:0,0 1:1,0 2:2,0 3:3,0 4:0,1 5:1,1 6:2,1 7:3,1 8:0,2 9:1,2 10:2,2 11:3,2", "figure": true, "mark": "start v | 起点 v: 8; target w | 目标 w: 3"}
+```
+
+In this smaller one-way grid, DFS from v does mark w, along v → 9 → 5 → 6 → 2 → w.
 
 > 📘 **Beyond the lecture**: A digraph whose arrows are all ignored can "look connected" without being strongly connected; Thornton calls that **weakly connected** (its underlying undirected graph is connected). Every strongly connected digraph is weakly connected, not the other way round. (Thornton, Graph Connectedness)
 

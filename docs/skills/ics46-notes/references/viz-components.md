@@ -310,7 +310,12 @@ scanned. Params: `edges` (`"0-4, 0-2"`; `"0->1"` or `"0-1"` with
 in that order), `algo` (`dfs` | `bfs`), `source` (default 0), `adj`
 (`sorted` default | `head` = add-at-head like `SinglyLinkedList::add`, which
 reproduces the algs4 demo tables | `tail`), `n`, `path` (target, -1 = none),
-`layout` (`"0:2,0 1:0,2 …"` column,row per vertex; default a circle), `code`.
+`layout` (`"0:2,0 1:0,2 …"` column,row per vertex; default a circle), `code`,
+`names` (`"0:A 1:B …"`, labels drawn instead of ids, for the slides' lettered
+graphs), and, for `"figure": true` only, `mark` — up to 4 coloured groups
+with a legend, each `label | 中文标签: items` with items = edges (`v-w`, or
+`v->w` in a digraph) and vertices, groups separated by `;` (e.g. the slides'
+"anatomy of a graph": a cycle, a path, a degree-3 vertex, a component).
 ≤ 13 vertices, ≤ 32 edges, no self-loops.
 algs4 DFS demo: `{"edges": "0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3", "adj": "head"}`.
 

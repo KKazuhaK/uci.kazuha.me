@@ -45,6 +45,14 @@ In an undirected graph the edges are **bidirectional**: the edge v-w can be foll
 - **Connected components**: the separate pieces of a graph, each connected inside, with no edge between pieces. A graph is **connected** if it has one component (a path between every pair of vertices).
 - A **tree** is an acyclic connected graph; a tree on V vertices has exactly **V − 1 edges** (e.g. 19 vertices, 18 edges).
 
+```viz graph-search
+{"title": "Anatomy of a graph", "edges": "0-1, 1-2, 2-3, 3-4, 4-0, 4-5, 5-6, 6-7, 7-8, 9-10, 10-11, 11-9", "layout": "0:1,0 1:0,0.8 2:0.4,2 3:1.6,2 4:2,0.8 5:3,0.8 6:4,0.2 7:5,0.8 8:6,0.2 9:4,1.9 10:5,2.4 11:6,1.9", "figure": true, "mark": "cycle of length 5 | 长度为 5 的环: 0-1, 1-2, 2-3, 3-4, 4-0; path of length 4 | 长度为 4 的路径: 4-5, 5-6, 6-7, 7-8; vertex of degree 3 | 度为 3 的顶点: 4; another connected component | 另一个连通分量: 9, 10, 11"}
+```
+
+```viz graph-search
+{"title": "A tree: 8 vertices, 7 edges", "edges": "0-1, 0-2, 1-3, 1-4, 2-5, 2-6, 6-7", "layout": "0:2,0 1:1,1 2:3,1 3:0.5,2 4:1.5,2 5:2.5,2 6:3.5,2 7:3.5,3", "figure": true}
+```
+
 Classic graph-processing problems:
 
 | Problem | Description |
@@ -69,6 +77,20 @@ A **directed graph (digraph)** has **directional edges**: v → w points *from* 
 
 Typical pieces of a digraph: a directed cycle of length 3, a directed path of length 4, a vertex with indegree 3 and outdegree 2. Is w reachable from v in a large grid of one-way edges? Following arrows by eye is hopeless — graph search answers it mechanically: search from v and check whether w was marked.
 
+```viz graph-search
+{"title": "Anatomy of a digraph", "edges": "0->1, 1->2, 2->0, 2->3, 4->3, 5->3, 3->6, 3->7, 7->8, 8->9, 9->10, 10->11", "directed": true, "layout": "0:0,0 1:1,0.6 2:0,1.2 4:1.5,2.4 5:2.6,2.4 3:2,1.3 6:3,0.3 7:3.2,1.4 8:4.2,0.8 9:5,1.6 10:5.8,0.8 11:6.6,1.6", "figure": true, "mark": "directed cycle of length 3 | 长度为 3 的有向环: 0->1, 1->2, 2->0; directed path of length 4 | 长度为 4 的有向路径: 7->8, 8->9, 9->10, 10->11; indegree 3, outdegree 2 | 入度 3、出度 2: 3"}
+```
+
+```viz graph-search
+{"title": "Strong components", "edges": "0->1, 1->2, 2->0, 2->3, 3->4, 4->3, 4->5, 1->5, 5->6, 6->7, 7->5", "directed": true, "layout": "0:0,0 1:1.4,0 2:0.7,1.2 3:0,2.6 4:1.4,2.6 5:3,1 6:4.2,0.3 7:4.2,1.8", "figure": true, "mark": "strong component {0, 1, 2} | 强连通分量 {0, 1, 2}: 0, 1, 2; strong component {3, 4} | 强连通分量 {3, 4}: 3, 4; strong component {5, 6, 7} | 强连通分量 {5, 6, 7}: 5, 6, 7"}
+```
+
+```viz graph-search
+{"title": "Is w reachable from v?", "edges": "1->0, 2->1, 2->3, 4->5, 5->6, 7->6, 8->9, 10->9, 10->11, 0->4, 5->1, 6->2, 3->7, 4->8, 9->5, 10->6, 11->7", "directed": true, "names": "8:v 3:w", "layout": "0:0,0 1:1,0 2:2,0 3:3,0 4:0,1 5:1,1 6:2,1 7:3,1 8:0,2 9:1,2 10:2,2 11:3,2", "figure": true, "mark": "start v | 起点 v: 8; target w | 目标 w: 3"}
+```
+
+In this smaller one-way grid, DFS from v does mark w, along v → 9 → 5 → 6 → 2 → w.
+
 > 📘 **Going further**: A digraph can "look connected" when its arrows are ignored without being strongly connected; it is then called **weakly connected** (its underlying undirected graph is connected). Every strongly connected digraph is weakly connected, not the other way round.
 
 ## 4. Representing a Graph
@@ -87,6 +109,10 @@ Represent vertices as **integers between 0 and V − 1**, so they can index arra
 | "Houston" | 5 |
 
 A graph is often given as an **edge list**, one edge `v w` per line. The 13-vertex graph used below has edges 0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3 and three connected components: {0, 1, 2, 3, 4, 5, 6}, {7, 8} and {9, 10, 11, 12}.
+
+```viz graph-search
+{"title": "The 13-vertex graph", "edges": "0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3", "layout": "0:0,0 1:0.7,0.9 2:1.6,0.9 6:2.6,0.4 3:0.6,1.8 4:1.6,2.1 5:0,2.5 7:4,0.4 8:5,0.4 9:4,1.4 10:5,1.4 11:4,2.4 12:5,2.4", "figure": true}
+```
 
 ### 4.2 The Graph API
 
@@ -110,6 +136,12 @@ int degree(const Graph& g, int v) {
 }
 ```
 
+With the edges A-B, A-C, A-D, B-D, `degree(g, A)` walks A's list (B, C, D) and returns 3:
+
+```viz graph-search
+{"title": "degree(g, A) = 3", "edges": "0-1, 0-2, 0-3, 1-3", "names": "0:A 1:B 2:C 3:D", "layout": "0:0,0 1:2,0 2:0,1.4 3:2,1.4", "figure": true, "mark": "A and its edges: count = 3 | A 和它的边：count = 3: 0, 0-1, 0-2, 0-3"}
+```
+
 A `Digraph` has the same API; the only difference is that `addEdge(v, w)` records w in v's list **only** (one-way arrow v → w), while the undirected `Graph` records w in v's list **and** v in w's list.
 
 ### 4.3 Density
@@ -119,6 +151,10 @@ In a **simple graph** (no parallel edges, no self-loops) with n vertices the num
 ### 4.4 Adjacency Matrix
 
 A **|V|-by-|V| boolean 2D array**; for each edge v-w set `adj[v][w] = adj[w][v] = true`. For the edges A-B, A-C, A-D, B-D:
+
+```viz graph-search
+{"title": "Edges A-B, A-C, A-D, B-D", "edges": "0-1, 0-2, 0-3, 1-3", "names": "0:A 1:B 2:C 3:D", "layout": "0:0,0 1:2,0 2:0,1.4 3:2,1.4", "figure": true}
+```
 
 | | A | B | C | D |
 |---|---|---|---|---|

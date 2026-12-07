@@ -234,6 +234,14 @@ Slide 25:
 
 The slide's "anatomy of a graph" also labels a **vertex of degree 3** (degree = number of edges at the vertex), a **cycle of length 5** and a **path of length 4** (length = number of edges), and **connected components** (the separate pieces, each connected inside). Its second picture is **a tree**: acyclic and connected, here with 19 vertices and 18 edges — a tree on V vertices always has V − 1 edges.
 
+```viz graph-search
+{"title": "Anatomy of a graph", "edges": "0-1, 1-2, 2-3, 3-4, 4-0, 4-5, 5-6, 6-7, 7-8, 9-10, 10-11, 11-9", "layout": "0:1,0 1:0,0.8 2:0.4,2 3:1.6,2 4:2,0.8 5:3,0.8 6:4,0.2 7:5,0.8 8:6,0.2 9:4,1.9 10:5,2.4 11:6,1.9", "figure": true, "mark": "cycle of length 5 | 长度为 5 的环: 0-1, 1-2, 2-3, 3-4, 4-0; path of length 4 | 长度为 4 的路径: 4-5, 5-6, 6-7, 7-8; vertex of degree 3 | 度为 3 的顶点: 4; another connected component | 另一个连通分量: 9, 10, 11"}
+```
+
+```viz graph-search
+{"title": "A tree: 8 vertices, 7 edges", "edges": "0-1, 0-2, 1-3, 1-4, 2-5, 2-6, 6-7", "layout": "0:2,0 1:1,1 2:3,1 3:0.5,2 4:1.5,2 5:2.5,2 6:3.5,2 7:3.5,3", "figure": true}
+```
+
 Example graph-processing problems (slide 26):
 
 | Problem | Description |
@@ -262,6 +270,10 @@ Slide 28: represent vertices as **integers between 0 and V − 1**, so they can 
 
 The slide's example graph has 13 vertices given as an edge list (the input format: one edge `v w` per line): 0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3. It has three connected components: {0, 1, 2, 3, 4, 5, 6}, {7, 8} and {9, 10, 11, 12}.
 
+```viz graph-search
+{"title": "The 13-vertex graph", "edges": "0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3", "layout": "0:0,0 1:0.7,0.9 2:1.6,0.9 6:2.6,0.4 3:0.6,1.8 4:1.6,2.1 5:0,2.5 7:4,0.4 8:5,0.4 9:4,1.4 10:5,1.4 11:4,2.4 12:5,2.4", "figure": true}
+```
+
 ## 12. The Graph API
 
 `class Graph` (slide 29):
@@ -286,6 +298,12 @@ int degree(const Graph& g, int v) {
 }
 ```
 
+With the edges A-B, A-C, A-D, B-D, `degree(g, A)` walks A's list (B, C, D) and returns 3:
+
+```viz graph-search
+{"title": "degree(g, A) = 3", "edges": "0-1, 0-2, 0-3, 1-3", "names": "0:A 1:B 2:C 3:D", "layout": "0:0,0 1:2,0 2:0,1.4 3:2,1.4", "figure": true, "mark": "A and its edges: count = 3 | A 和它的边：count = 3: 0, 0-1, 0-2, 0-3"}
+```
+
 ## 13. Graph Density
 
 Slide 31: in a **simple graph** (no parallel edges or loops) with n vertices, the number of edges ranges from a minimum to a maximum:
@@ -298,6 +316,10 @@ A **dense** graph has a number of edges close to the maximum (~|V|²); a **spars
 ## 14. Adjacency Matrix
 
 Slide 32: maintain a **|V|-by-|V| boolean 2D array**; for each edge v-w set `adj[v][w] = adj[w][v] = true` (1). The slide's example has edges A-B, A-C, A-D, B-D:
+
+```viz graph-search
+{"title": "Edges A-B, A-C, A-D, B-D", "edges": "0-1, 0-2, 0-3, 1-3", "names": "0:A 1:B 2:C 3:D", "layout": "0:0,0 1:2,0 2:0,1.4 3:2,1.4", "figure": true}
+```
 
 | | A | B | C | D |
 |---|---|---|---|---|

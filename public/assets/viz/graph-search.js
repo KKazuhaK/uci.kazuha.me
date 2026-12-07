@@ -26,6 +26,8 @@ export const meta = {
 		n: { type: "int", default: 0, min: 0, max: MAXV, desc: "Number of vertices (0 = largest vertex id + 1)." },
 		path: { type: "int", default: -1, min: -1, max: MAXV - 1, desc: "After the search, show pathTo(path) by following edgeTo[] back (-1 = none)." },
 		layout: { type: "string", default: "", desc: "Vertex positions \"0:2,0 1:0,2 …\" (column,row; decimals allowed). Default, or when a vertex has no position: a circle." },
+		names: { type: "string", default: "", desc: "Vertex labels \"0:A 1:B …\" drawn instead of the ids (for the slides' lettered examples); the tables and lists keep the ids." },
+		mark: { type: "string", default: "", desc: "Figures only: up to 4 coloured groups with a legend, \"cycle of length 3 | 长度为 3 的环: 0-1, 1-2, 2-0; degree 3 | 度为 3: 4\" — a group's label (English | Chinese), then edges (v-w, or v->w in a digraph) and vertices." },
 		code: { type: "enum", values: ["cpp", "none"], default: "cpp", desc: "Code panel." }
 	},
 	example: { edges: "0-4, 0-2, 0-5, 4-2, 4-1, 4-5, 1-5, 2-3", algo: "dfs", path: 1 }
@@ -98,6 +100,48 @@ function parseLayout(text, n) {
 	return { pos: pos };
 }
 
+function parseNames(text) {
+	const names = {};
+	if (!text || !String(text).trim()) return { names: names };
+	for (const p of String(text).trim().split(/\s+/)) {
+		const m = /^(\d+):(\S{1,3})$/.exec(p);
+		if (!m) return { error: "\"names\": can't read \"" + p + "\" (use v:label, at most 3 characters)" };
+		names[Number(m[1])] = m[2];
+	}
+	return { names: names };
+}
+
+function parseMark(text, g) {
+	const groups = [];
+	if (!text) return { groups: groups };
+	const has = {};
+	g.edges.forEach(function(e) { has[e[0] + ">" + e[1]] = true; if (!g.directed) has[e[1] + ">" + e[0]] = true; });
+	for (const part of String(text).split(";").map(function(x) { return x.trim(); }).filter(Boolean)) {
+		const c = part.lastIndexOf(":");
+		if (c < 0) return { error: "\"mark\": \"" + part + "\" needs \"label: items\"" };
+		const lab = part.slice(0, c).split("|").map(function(x) { return x.trim(); });
+		if (!lab[0]) return { error: "\"mark\": \"" + part + "\" has no label" };
+		const grp = { en: lab[0], zh: lab[1] || lab[0], edges: {}, nodes: {} };
+		for (const it of part.slice(c + 1).split(",").map(function(x) { return x.trim(); }).filter(Boolean)) {
+			let m = /^(\d+)\s*(->|-)\s*(\d+)$/.exec(it);
+			if (m) {
+				const a = Number(m[1]), b = Number(m[3]);
+				if (!has[a + ">" + b]) return { error: "\"mark\": " + it + " is not an edge of the graph" };
+				if (groups.some(function(o) { return o.edges[a + ">" + b]; })) return { error: "\"mark\": " + it + " is in two groups" };
+				grp.edges[a + ">" + b] = true; if (!g.directed) grp.edges[b + ">" + a] = true;
+			} else if ((m = /^(\d+)$/.exec(it))) {
+				if (Number(m[1]) >= g.n) return { error: "\"mark\": " + it + " is not a vertex" };
+				if (groups.some(function(o) { return o.nodes[Number(m[1])]; })) return { error: "\"mark\": vertex " + it + " is in two groups" };
+				grp.nodes[Number(m[1])] = true;
+			} else return { error: "\"mark\": can't read \"" + it + "\" (use v-w, v->w or v)" };
+		}
+		if (!Object.keys(grp.edges).length && !Object.keys(grp.nodes).length) return { error: "\"mark\": group \"" + grp.en + "\" has no edges or vertices" };
+		groups.push(grp);
+	}
+	if (groups.length > 4) return { error: "\"mark\": at most 4 groups" };
+	return { groups: groups };
+}
+
 export function validate(config) {
 	const errors = checkParams(meta.params, config);
 	if (errors.length) return errors;
@@ -107,8 +151,15 @@ export function validate(config) {
 	if (config.path !== undefined && config.path >= g.n) return ["\"path\" = " + config.path + " is not a vertex"];
 	const l = parseLayout(config.layout, g.n);
 	if (l.error) return [l.error];
+	const nm = parseNames(config.names);
+	if (nm.error) return [nm.error];
+	const mk = parseMark(config.mark, g);
+	if (mk.error) return [mk.error];
+	if (config.mark && !config.figure) return ["\"mark\" is for figures: set \"figure\": true"];
 	return [];
 }
+
+const MK_COL = ["var(--vz-cmp-bd)", "var(--vz-min-fg)", "var(--vz-swap-fg)", "var(--vz-sorted-fg)"];
 
 const DFS = [
 	"void dfs(const Graph& G, int v) {",   // 1
@@ -281,6 +332,21 @@ const STYLE = `
 .vz-gs svg { max-width: 100%; height: auto; }
 .vz-gs .gs-edge { stroke: var(--vz-border); stroke-width: 2; fill: none; }
 .vz-gs.is-fig .gs-edge { stroke: var(--vz-muted); }
+.vz-gs.is-fig { flex-direction: column; align-items: center; }
+.vz-gs .gs-edge.is-mk0 { stroke: var(--vz-cmp-bd); stroke-width: 4.5; }
+.vz-gs .gs-edge.is-mk1 { stroke: var(--vz-min-fg); stroke-width: 4.5; }
+.vz-gs .gs-edge.is-mk2 { stroke: var(--vz-swap-fg); stroke-width: 4.5; }
+.vz-gs .gs-edge.is-mk3 { stroke: var(--vz-sorted-fg); stroke-width: 4.5; }
+.vz-gs .gs-node.is-mk0 circle { fill: var(--vz-cmp-bg); stroke: var(--vz-cmp-bd); stroke-width: 3.5; }
+.vz-gs .gs-node.is-mk1 circle { fill: var(--vz-min-bg); stroke: var(--vz-min-bd); stroke-width: 3.5; }
+.vz-gs .gs-node.is-mk2 circle { fill: var(--vz-swap-bg); stroke: var(--vz-swap-bd); stroke-width: 3.5; }
+.vz-gs .gs-node.is-mk3 circle { fill: var(--vz-sorted-bg); stroke: var(--vz-sorted-fg); stroke-width: 3.5; }
+.vz-gs .gs-mklegend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; justify-content: center; font: 0.82rem/1.3 system-ui, sans-serif; color: var(--vz-ink); }
+.vz-gs .gs-mklegend i { display: inline-block; width: 1.4em; height: 0.3em; border-radius: 0.2em; margin-right: 0.4em; vertical-align: middle; }
+.vz-gs .gs-mklegend .is-mk0 i { background: var(--vz-cmp-bd); }
+.vz-gs .gs-mklegend .is-mk1 i { background: var(--vz-min-fg); }
+.vz-gs .gs-mklegend .is-mk2 i { background: var(--vz-swap-fg); }
+.vz-gs .gs-mklegend .is-mk3 i { background: var(--vz-sorted-fg); }
 .vz-gs .gs-edge.is-tree { stroke: var(--vz-muted); stroke-width: 3; }
 .vz-gs .gs-edge.is-chk { stroke: var(--vz-min-bd); stroke-width: 4; }
 .vz-gs .gs-edge.is-path { stroke: var(--vz-sorted-fg); stroke-width: 4.5; }
@@ -324,6 +390,11 @@ export function render(stage, frame, config) {
 	// Question figure: the bare graph, nothing marked, no table or lists.
 	const fig = !!(config && config.figure);
 	if (fig) frame = Object.assign({}, frame, { state: [], cur: -1, chk: -1, path: null, edgeTo: frame.edgeTo.map(function() { return -1; }) });
+	const names = parseNames(config && config.names).names || {};
+	const groups = fig && config.mark ? (parseMark(config.mark, { edges: frame.edges, directed: frame.directed, n: frame.n }).groups || []) : [];
+	const zh = !!config && config._lang === "zh-CN";
+	const gEdge = function(a, b) { for (let k = 0; k < groups.length; k++) if (groups[k].edges[a + ">" + b]) return k; return -1; };
+	const gNode = function(v) { for (let k = 0; k < groups.length; k++) if (groups[k].nodes[v]) return k; return -1; };
 	const U = 64, r = 15, pad = 24;
 	const xs = [], ys = [];
 	for (let v = 0; v < frame.n; v++) { xs.push(frame.pos[v][0]); ys.push(frame.pos[v][1]); }
@@ -337,8 +408,8 @@ export function render(stage, frame, config) {
 	frame.edges.forEach(function(e) { has[e[0] + ">" + e[1]] = true; });
 	let svg = '<svg viewBox="0 0 ' + W.toFixed(0) + " " + H.toFixed(0) + '" width="' + W.toFixed(0) + '" role="img">';
 	if (frame.directed) {
-		svg += "<defs>" + ["", "-tree", "-chk", "-path"].map(function(k) {
-			const col = k === "-chk" ? "var(--vz-min-bd)" : k === "-path" ? "var(--vz-sorted-fg)" : k === "-tree" ? "var(--vz-muted)" : "var(--vz-border)";
+		svg += "<defs>" + ["", "-tree", "-chk", "-path", "-mk0", "-mk1", "-mk2", "-mk3"].map(function(k) {
+			const col = k === "-chk" ? "var(--vz-min-bd)" : k === "-path" ? "var(--vz-sorted-fg)" : k === "-tree" ? "var(--vz-muted)" : k.indexOf("-mk") === 0 ? MK_COL[Number(k.slice(3))] : "var(--vz-border)";
 			return '<marker id="' + mid + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" style="fill: ' + col + '"/></marker>';
 		}).join("") + "</defs>";
 	}
@@ -352,8 +423,9 @@ export function render(stage, frame, config) {
 		const tree = frame.edgeTo[b] === a || (!frame.directed && frame.edgeTo[a] === b);
 		const chk = (frame.cur === a && frame.chk === b) || (!frame.directed && frame.cur === b && frame.chk === a);
 		const path = onPath[a + ">" + b];
-		const cls = path ? "is-path" : chk ? "is-chk" : tree ? "is-tree" : "";
-		const mk = frame.directed ? ' marker-end="url(#' + mid + (path ? "-path" : chk ? "-chk" : tree || fig ? "-tree" : "") + ')"' : "";
+		const gk = gEdge(a, b);
+		const cls = gk >= 0 ? "is-mk" + gk : path ? "is-path" : chk ? "is-chk" : tree ? "is-tree" : "";
+		const mk = frame.directed ? ' marker-end="url(#' + mid + (gk >= 0 ? "-mk" + gk : path ? "-path" : chk ? "-chk" : tree || fig ? "-tree" : "") + ')"' : "";
 		svg += '<path class="gs-edge ' + cls + '"' + mk + ' d="M' + sx.toFixed(1) + " " + sy.toFixed(1) + " Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1) + '"/>';
 	});
 	for (let v = 0; v < frame.n; v++) {
@@ -362,7 +434,9 @@ export function render(stage, frame, config) {
 		if (frame.chk === v) cls += " is-min";
 		else if (frame.state[v]) cls += " is-" + frame.state[v];
 		if (frame.cur === v) cls += " is-cmp";
-		svg += '<g class="' + cls + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '"/><text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '">' + v + "</text></g>";
+		const nk = gNode(v);
+		if (nk >= 0) cls += " is-mk" + nk;
+		svg += '<g class="' + cls + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '"/><text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '">' + esc(names[v] !== undefined ? names[v] : v) + "</text></g>";
 	}
 	svg += "</svg>";
 
@@ -383,6 +457,10 @@ export function render(stage, frame, config) {
 	}
 	lists += "</div>";
 	const list = '<div class="gs-list">' + esc(frame.ui.list) + ":<br>" + (frame.list.length ? frame.list.map(function(v) { return "<span>" + v + "</span>"; }).join("") : esc(frame.ui.empty)) + "</div>";
-	if (fig) { stage.innerHTML = '<div class="vz-gs is-fig">' + svg + "</div>"; return; }
+	if (fig) {
+		const leg = groups.length ? '<div class="gs-mklegend">' + groups.map(function(gr, k) { return '<span class="is-mk' + k + '"><i></i>' + esc(zh ? gr.zh : gr.en) + "</span>"; }).join("") + "</div>" : "";
+		stage.innerHTML = '<div class="vz-gs is-fig">' + svg + leg + "</div>";
+		return;
+	}
 	stage.innerHTML = '<div class="vz-gs">' + svg + '<div class="gs-side">' + tab + list + "</div>" + lists + "</div>";
 }
