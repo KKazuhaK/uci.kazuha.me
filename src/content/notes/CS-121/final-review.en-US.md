@@ -1,6 +1,6 @@
 ---
 title: "Final Review"
-summary: "Final review for CS 121: exam facts and format, every calculation type on the list (Jaccard, tf-idf and cosine, HITS, PageRank, precision, recall, F-measure, P@K, average precision, MAP, interpolation, MRR, DCG and NDCG, centroid text classification) with the slides' examples solved and extra practice, code reading on the crawler and indexer code, Quizzes 1–3 answered without the answer choices, last year's final and an earlier Quiz 4 from Quizlet with checked answers, key definitions, likely conceptual questions and a formula card for the cheat sheet."
+summary: "Final review for CS 121: exam facts and format, every calculation type on the list (Jaccard, tf-idf and cosine, HITS, PageRank, precision, recall, F-measure, P@K, average precision, MAP, interpolation, MRR, DCG and NDCG, centroid text classification) with the slides' examples solved and extra practice, code reading on the crawler and indexer code, Quizzes 1–4 answered without the answer choices, last year's final and an earlier Quiz 4 from Quizlet with checked answers, key definitions, likely conceptual questions and a formula card for the cheat sheet."
 kind: "review"
 ---
 
@@ -24,7 +24,7 @@ kind: "review"
 - [14. Formula Card and Top 5 Things to Remember](#14-formula-card-and-top-5-things-to-remember)
 
 > UCI CS 121 / IN4MATX 141: Information Retrieval — Prof. Alberto Krone-Martins, Fall 2026.
-> Built from the "On the Final Exam" slide (L27 p2), Quizzes 1–3, the Week 1–9 notes and the Week 10 decks (L26 Search Engine Evaluation, L27 Text Classification; there is no Week 10 note yet, so [§7](#7-calculation-ranked-evaluation-pk-ap-map-mrr-ndcg) and [§8](#8-text-classification) teach them in full). Each topic links to its topic note for the full explanation; this page is the exam layer on top.
+> Built from the "On the Final Exam" slide (L27 p2), Quizzes 1–4, the Week 1–9 notes and the Week 10 decks (L26 Search Engine Evaluation, L27 Text Classification; there is no Week 10 note yet, so [§7](#7-calculation-ranked-evaluation-pk-ap-map-mrr-ndcg) and [§8](#8-text-classification) teach them in full). Each topic links to its topic note for the full explanation; this page is the exam layer on top.
 > Every number below was reproduced with a script; every Python block was run and shows its real output. Problems marked **Practice (mine)** are not from the slides; they use small made-up inputs to drill a calculation the slides only define.
 
 ---
@@ -51,7 +51,7 @@ kind: "review"
 | Conceptual questions | "Why", "what goes wrong", "compare" | [§13](#13-conceptual-questions) |
 | *(Last year's final and past Quiz 4)* | Same style, often the same questions | [§11](#11-past-finals-and-quiz-4-from-quizlet) |
 
-🗣️ The professor's hint (relayed on the class Discord): to get an idea of the exam, **do the quizzes without the answer choices** — i.e. be ready to write the explanation, not just pick it. [§10](#10-the-quizzes-without-answer-choices) does exactly that for Quizzes 1–3.
+🗣️ The professor's hint (relayed on the class Discord): to get an idea of the exam, **do the quizzes without the answer choices** — i.e. be ready to write the explanation, not just pick it. [§10](#10-the-quizzes-without-answer-choices) does exactly that for Quizzes 1–4.
 
 **The whole course in one list** (L27 p27–28), with the topic notes:
 
@@ -67,7 +67,7 @@ kind: "review"
 | Evaluation: Precision, Recall, MAP and NDCG | [Evaluation](topic-evaluation.en-US.md) + [§6–7](#6-calculation-precision-recall-and-f-measure) here |
 | Text classification | [§8](#8-text-classification) here |
 
-> 📝 **Not covered**: this year's Quiz 0 (ungraded) and **Quiz 4** (Dec 2) are not in the course files here; go over Quiz 4 on Canvas. [§11](#11-past-finals-and-quiz-4-from-quizlet) has **last year's final** and an earlier **Quiz 4** (from Quizlet), with answers checked.
+> 📝 **Not covered**: this year's Quiz 0 (ungraded). **Quiz 4** (Dec 2) is in [§10.4](#104-quiz-4-ranked-retrieval); [§11](#11-past-finals-and-quiz-4-from-quizlet) has **last year's final** and the earlier **Quiz 4** (from Quizlet), with answers checked.
 
 ---
 
@@ -759,6 +759,31 @@ Each question as an open question, with the answer you'd write and the reason. C
 | 19 | Can one disk file directly replace RAM to avoid partial indexes for a multi-TB index? | **False** | Every random update becomes a disk seek |
 | 20 | Best way to keep the index up to date? | **Small temporary indexes in memory** for new/modified pages, searched together with the main index, **merged into the main index before memory is full** | Rebuilding from scratch is too slow; large disk-based temporary indexes lose the speed advantage |
 
+### 10.4 Quiz 4 (Ranked retrieval)
+
+This year's Quiz 4 (Dec 2) reused earlier quizzes almost word for word: all 18 of its questions had appeared before (Q1 in Quiz 1, Q3–Q6 in Quizzes 2–3, Q7–Q18 in the earlier Quiz 4 in [§11.2](#112-past-quiz-4-ranking-the-calculation-questions), Q2 in an older quiz), so **expect the final to reuse quiz questions too**. Turkey documents: S1 *deep fry turkey is the bomb turkey*, S2 *I like slow slow roasted turkey*, S3 *turkey stuffing contains the turkey liver*.
+
+| # | Question | Answer | Why |
+|---|---|---|---|
+| 1 | "Crawlers can and should send hundreds of requests per second to a site" | **False** | Politeness: one host at a time, with a delay |
+| 2 | "If it's on the Web, a crawler has the right to get it" | **False** | robots.txt, terms of use, copyright |
+| 3 | What is a crawler trap? | **A chain of URLs that may never end** | Calendars, session IDs, ever-deeper paths |
+| 4 | Remove `time.sleep` (#15) from the A2 loop? | **Impolite**, and **could crawl much faster depending on the servers** | [§9.1](#91-the-a2-crawler-loop-quiz-2-q3q7-quiz-3-q3) |
+| 5 | Postings for *this* in S1–S3 of Quiz 3 Q8 | **S1, S2, S3** | Case folding |
+| 6 | Minimum information in a posting? | **The document ID** | — |
+| 7 | Jaccard(*turkey breast*, S3) | **1/6** | {turkey} / {turkey, breast, stuffing, contains, the, liver} |
+| 8 | df(*turkey*) | **3** | Documents, not occurrences (5) |
+| 9 | idf(*turkey*) | **log(3/3) = 0** | In every document → no weight. Distractors: log(3/5) puts the 5 occurrences in place of df, log(5/3) flips it, log(13/3) uses the vocabulary size (13 distinct words) instead of N |
+| 10 | tf-idf(*turkey*, S1) | **0** | (1 + log 2) × 0; the distractors use a wrong idf (log(3/2), log(5/3)), one also a wrong tf (1 + log 3) |
+| 11 | With one-term queries, idf affects the ranking | **False** | Same constant for every document |
+| 12 | tf-idf decreases as occurrences in the document increase | **False** | tf part increases |
+| 13 | tf-idf increases with rarity in the corpus | **True** | idf = log(N/df) |
+| 14 | In the VSM, the points are… | **The documents** | Terms are the axes |
+| 15 | Q [1,1,1,1], D1 [0,2,1,0], D2 [1,0,1,1]: ranking by cosine | **D2, D1** | 0.866 vs 0.671 |
+| 16 | Cosine captures proximity in terms of… | **The angle between the vectors** | — |
+| 17 | Why tiered indexes? | **More efficient scoring: score the more important documents first** | Not "skip less important documents": lower tiers are used when the top tier gives fewer than K |
+| 18 | Order for *web AND ranked AND retrieval* (df 154,383 / 623,146 / 483,259) | **(web AND retrieval) first, then ranked** | Increasing df |
+
 ---
 
 ## 11. Past Finals and Quiz 4 (from Quizlet)
@@ -854,7 +879,7 @@ The professor reuses questions, and students have posted earlier versions of thi
 
 ### 11.2 Past Quiz 4 (ranking): the calculation questions
 
-Quiz 4 in an earlier year asked these. This year's Quiz 4 covered the same weeks, so expect the same shapes.
+Quiz 4 in an earlier year asked these, and this year's Quiz 4 ([§10.4](#104-quiz-4-ranked-retrieval)) reused most of them.
 
 **Turkey documents.** S1 *deep fry turkey is the bomb turkey*, S2 *I like slow slow roasted turkey*, S3 *turkey stuffing contains the turkey liver*; $N = 3$, $\log_{10}$.
 

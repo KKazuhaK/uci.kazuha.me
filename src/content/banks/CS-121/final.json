@@ -4,8 +4,8 @@
   "zh-CN": "期末题库"
  },
  "summary": {
-  "en-US": "Quizzes 1–3 (2026), last year's final, an earlier Quiz 4 and older-year variants, plus predicted questions for the topics no quiz has asked yet. Every answer checked against the slides.",
-  "zh-CN": "2026 年 Quiz 1–3、去年期末、往年 Quiz 4 与旧题变体，另有覆盖尚未考过主题的预测题。所有答案都对照幻灯片核对过。"
+  "en-US": "Quizzes 1–4 (2026), last year's final, an earlier Quiz 4 and older-year variants, plus predicted questions for the topics no quiz has asked yet. Every answer checked against the slides.",
+  "zh-CN": "2026 年 Quiz 1–4、去年期末、往年 Quiz 4 与旧题变体，另有覆盖尚未考过主题的预测题。所有答案都对照幻灯片核对过。"
  },
  "order": 0,
  "grader": {
@@ -943,6 +943,7 @@
    "topic": "crawl",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Quiz 1 '26",
     "Past quizzes"
    ],
@@ -1002,6 +1003,7 @@
    "topic": "crawl",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Past quizzes"
    ],
    "type": "single",
@@ -1042,6 +1044,7 @@
    "topic": "crawl",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Quiz 2 '26",
     "Quiz 3 '26"
    ],
@@ -1182,6 +1185,7 @@
    "topic": "crawl",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Quiz 2 '26",
     "Past quizzes"
    ],
@@ -1189,13 +1193,13 @@
    "q": "What is a crawler trap?",
    "options": [
     "A set of pages that aren't interesting",
-    "A non-HTML file",
+    "A very large file",
     "A chain of URLs that may never end"
    ],
    "answer": 2,
    "why": {
-    "en-US": "A **crawler trap** is a set of URLs that a crawler can follow **forever** because the site generates new URLs endlessly, e.g.:\n\n- a **calendar** with a \"next month\" link on every page;\n- **session IDs** or other parameters that make every link look new;\n- ever-deepening paths like `/a/a/a/a/…` from relative-link bugs.\n\nUninteresting pages or non-HTML files are just things to filter, not traps.",
-    "zh-CN": "**爬虫陷阱**是一组能让爬虫**永远**爬下去的 URL，因为网站会无穷无尽地生成新 URL，比如：\n\n- 每页都有“下个月”链接的**日历**；\n- 让每个链接都像新链接的**会话 ID** 等参数；\n- 相对链接出错导致越来越深的路径，如 `/a/a/a/a/…`。\n\n无趣的页面或非 HTML 文件只是需要过滤的东西，不是陷阱。"
+    "en-US": "A **crawler trap** is a set of URLs that a crawler can follow **forever** because the site generates new URLs endlessly, e.g.:\n\n- a **calendar** with a \"next month\" link on every page;\n- **session IDs** or other parameters that make every link look new;\n- ever-deepening paths like `/a/a/a/a/…` from relative-link bugs.\n\nUninteresting pages or very large files are just things to filter or skip, not traps.",
+    "zh-CN": "**爬虫陷阱**是一组能让爬虫**永远**爬下去的 URL，因为网站会无穷无尽地生成新 URL，比如：\n\n- 每页都有“下个月”链接的**日历**；\n- 让每个链接都像新链接的**会话 ID** 等参数；\n- 相对链接出错导致越来越深的路径，如 `/a/a/a/a/…`。\n\n无趣的页面或超大文件只是需要过滤或跳过的东西，不是陷阱。"
    }
   },
   {
@@ -2423,6 +2427,7 @@
    "topic": "index",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Quiz 3 '26",
     "Past quizzes"
    ],
@@ -2445,6 +2450,7 @@
    "topic": "index",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Quiz 3 '26"
    ],
    "type": "single",
@@ -2453,7 +2459,8 @@
     "S2",
     "S1, S3",
     "S2, S3",
-    "S1, S2, S3"
+    "S1, S2, S3",
+    "3"
    ],
    "answer": 3,
    "why": {
@@ -3053,14 +3060,17 @@
    "topic": "query",
    "kind": "real",
    "src": [
-    "Past quizzes"
+    "Quiz 4 '26",
+    "Past quizzes",
+    "Past Quiz 4"
    ],
    "type": "single",
    "q": "Q: web AND ranked AND retrieval. df: web 154,383; ranked 623,146; retrieval 483,259. Most efficient order?",
    "options": [
     "(web AND ranked) first, then retrieval",
     "(web AND retrieval) first, then ranked",
-    "(retrieval AND ranked) first, then web"
+    "(retrieval AND ranked) first, then web",
+    "Any order would result in the same amount of operations"
    ],
    "answer": 1,
    "why": {
@@ -3224,20 +3234,22 @@
    "topic": "query",
    "kind": "real",
    "src": [
-    "Past quizzes"
+    "Quiz 4 '26",
+    "Past quizzes",
+    "Past Quiz 4"
    ],
    "type": "single",
    "q": "Why implement tiered indexes?",
    "options": [
-    "Because the assignment requires it",
+    "To score first the least important documents",
     "It allows more efficient scoring: score the more important documents first",
-    "To skip less important documents forever",
-    "No reason"
+    "To skip less important documents in your index",
+    "There is no reason"
    ],
    "answer": 1,
    "why": {
-    "en-US": "**Tiered indexes** split each postings list into **tiers by importance** (e.g. tier 1 = documents with high tf-idf or high quality g(d), tier 2 = the rest).\n\nAt query time, search **tier 1 first**; only if it yields **fewer than K** results do you go down to tier 2, and so on. Most queries are answered from the small top tier, which is much faster. Lower tiers are not thrown away; they're consulted when needed.",
-    "zh-CN": "**分层索引**把每个倒排记录表**按重要性分成几层**（比如第 1 层 = tf-idf 高或质量分 g(d) 高的文档，第 2 层 = 其余）。\n\n查询时**先查第 1 层**；只有结果**少于 K** 个时才往下查第 2 层，依此类推。大多数查询只用小小的第一层就能回答，快得多。下层的文档并没有被丢弃，需要时才会用到。"
+    "en-US": "**Tiered indexes** split each postings list into **tiers by importance** (e.g. tier 1 = documents with high tf-idf or high quality g(d), tier 2 = the rest).\n\nAt query time, search **tier 1 first**; only if it yields **fewer than K** results do you go down to tier 2, and so on. Most queries are answered from the small top tier, which is much faster. Lower tiers are not thrown away; they're consulted when needed. Scoring the *least* important documents first would be backwards.",
+    "zh-CN": "**分层索引**把每个倒排记录表**按重要性分成几层**（比如第 1 层 = tf-idf 高或质量分 g(d) 高的文档，第 2 层 = 其余）。\n\n查询时**先查第 1 层**；只有结果**少于 K** 个时才往下查第 2 层，依此类推。大多数查询只用小小的第一层就能回答，快得多。下层的文档并没有被丢弃，需要时才会用到。“先给最不重要的文档打分”正好反了。"
    }
   },
   {
@@ -3416,15 +3428,16 @@
    "topic": "rank",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Past Quiz 4"
    ],
    "type": "single",
    "q": "S1: deep fry turkey is the bomb turkey  \nS2: I like slow slow roasted turkey  \nS3: turkey stuffing contains the turkey liver  \nJaccard(Q = turkey breast, S3)?",
    "options": [
-    "1/5",
+    "2/6",
     "1/6",
-    "1/7",
-    "2/7"
+    "2/7",
+    "1/7"
    ],
    "answer": 1,
    "why": {
@@ -3437,6 +3450,7 @@
    "topic": "rank",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Past Quiz 4"
    ],
    "type": "single",
@@ -3444,8 +3458,7 @@
    "options": [
     "3",
     "5",
-    "2",
-    "1"
+    "4"
    ],
    "answer": 0,
    "why": {
@@ -3475,19 +3488,42 @@
    }
   },
   {
+   "id": "q4-idfturkey",
+   "topic": "rank",
+   "kind": "real",
+   "src": [
+    "Quiz 4 '26",
+    "Past Quiz 4"
+   ],
+   "type": "single",
+   "q": "S1: deep fry turkey is the bomb turkey  \nS2: I like slow slow roasted turkey  \nS3: turkey stuffing contains the turkey liver  \nInverse document frequency of \"turkey\"?",
+   "options": [
+    "log(5/3)",
+    "log(3/5)",
+    "log(13/3)",
+    "log(3/3) = 0"
+   ],
+   "answer": 3,
+   "why": {
+    "en-US": "**idf** (inverse document frequency) = log(N / df), where **N** = number of documents (here 3) and **df** = number of documents containing the term.\n\n\"turkey\" is in S1, S2 and S3, so df = **3** and idf = **log(3/3) = log 1 = 0**: a term that occurs in every document can't tell them apart.\n\nThe traps: log(3/5) puts the 5 **occurrences** (collection frequency) where df belongs; log(5/3) is that upside down; log(13/3) uses the vocabulary size (13 distinct words) instead of N.",
+    "zh-CN": "**idf**（逆文档频率）= log(N / df)，**N** 是文档总数（这里是 3），**df** 是包含该词的文档数。\n\n“turkey” 出现在 S1、S2、S3 三篇中，所以 df = **3**，idf = **log(3/3) = log 1 = 0**：每篇都出现的词无法区分文档。\n\n陷阱：log(3/5) 把 5 次**出现次数**（集合频率）放在了 df 的位置；log(5/3) 是它的倒数；log(13/3) 用的是词汇表大小（13 个不同的词）而不是 N。"
+   }
+  },
+  {
    "id": "q4-tfidfturkey",
    "topic": "rank",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Past Quiz 4"
    ],
    "type": "single",
    "q": "S1: deep fry turkey is the bomb turkey  \nS2: I like slow slow roasted turkey  \nS3: turkey stuffing contains the turkey liver  \ntf-idf of \"turkey\" in S1?",
    "options": [
     "0",
-    "1 + log 2",
-    "log 3",
-    "(1 + log 2) · log 3"
+    "(1 + log 2) × log(3/2)",
+    "(1 + log 2) × log(5/3)",
+    "(1 + log 3) × log(3/2)"
    ],
    "answer": 0,
    "why": {
@@ -3521,6 +3557,7 @@
    "topic": "rank",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Past Quiz 4",
     "Past quizzes"
    ],
@@ -3541,6 +3578,7 @@
    "topic": "rank",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Past Quiz 4",
     "Past quizzes"
    ],
@@ -3561,6 +3599,7 @@
    "topic": "rank",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Past Quiz 4",
     "Past quizzes"
    ],
@@ -3581,6 +3620,7 @@
    "topic": "rank",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Past Quiz 4",
     "Past quizzes"
    ],
@@ -3602,6 +3642,7 @@
    "topic": "rank",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Past Quiz 4",
     "Past quizzes"
    ],
@@ -3623,6 +3664,7 @@
    "topic": "rank",
    "kind": "real",
    "src": [
+    "Quiz 4 '26",
     "Past Quiz 4",
     "Past quizzes"
    ],
