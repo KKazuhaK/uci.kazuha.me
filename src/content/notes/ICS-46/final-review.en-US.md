@@ -352,7 +352,7 @@ private:
 
 ## 7. Shortest Paths: Dijkstra and Bellman-Ford (Lecture 18)
 
-This lecture (12/3) has no notes yet, and the sample final spends 15 points on it plus most of Q4 and Q5. Everything below is from the Lecture 18 slides, with the algs4 §4.4 background they follow.
+The sample final spends 15 points on this lecture (12/3), plus most of Q4 and Q5. This section follows the Lecture 18 slides and the algs4 §4.4 material they are based on.
 
 ### 7.1 The problem and the API
 
