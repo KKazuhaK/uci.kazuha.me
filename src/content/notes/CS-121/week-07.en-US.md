@@ -102,11 +102,18 @@ procedure BuildIndex(D)
 
 L17 p12–15 builds one picture. Index A holds `aardvark 2 3 4 5` and `apple 2 4`; Index B holds `aardvark 6 9` and `actor 15 42 68`. Walk both in term order: `aardvark` is in both, so A's postings are followed by B's; `actor` only in B; `apple` only in A.
 
-| Combined index | Postings |
-|---|---|
-| aardvark | 2 3 4 5 6 9 |
-| actor | 15 42 68 |
-| apple | 2 4 |
+Laid out as on L17 p15. The two partial indexes:
+
+| Index A | aardvark | 2 | 3 | 4 | 5 | apple | 2 | 4 |
+|---|---|---|---|---|---|---|---|---|
+| Index B | aardvark | 6 | 9 | actor | 15 | 42 | 68 | |
+
+Lined up in term order, the combined index is one run:
+
+| Index A | aardvark | 2 | 3 | 4 | 5 | | | | | | | apple | 2 | 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Index B | aardvark | | | | | 6 | 9 | actor | 15 | 42 | 68 | | | |
+| **Combined index** | **aardvark** | 2 | 3 | 4 | 5 | 6 | 9 | **actor** | 15 | 42 | 68 | **apple** | 2 | 4 |
 
 The whole external algorithm of §2.1–2.2 as one picture:
 
@@ -798,6 +805,13 @@ On *salt water tropical*, only document 1 has all three terms, so conjunctive pr
 - **Likely $\tau' > \mu_{tree}$**: $\tau'$ is the score of a document that contains **both** query terms.
 - So we can **safely skip over all gray postings**: in the figure, the *tree* postings are white only for the first few documents and for documents that also contain *eucalyptus*; every other *tree* posting is gray — a tree-only document scores at most $\mu_{tree} < \tau'$ and can't enter the top 3.
 
+The postings as drawn on L19 p57–60 (`[#]` = the gray postings that are skipped):
+
+```text
+eucalyptus     [ ][ ][ ]            [ ]         [ ]            [ ][ ]               [ ]
+tree        [ ][ ][ ][ ][#][#][#][#][ ][#][#][#][ ][#][#][#][#][ ][ ][#][#][#][#][#][ ]
+```
+
 ```mermaid
 flowchart TD
   a["Score documents until the top k = 3 are full; τ′ = the lowest of their scores"] --> b{"τ′ > μ_tree ?"}
@@ -1126,22 +1140,27 @@ Postings (doc:count): salt `1:1 4:1` · water `1:1 2:1 4:1` · tropical `1:2 2:2
 <details>
 <summary>Solution</summary>
 
-**Document-at-a-time** (one column at a time):
+**Document-at-a-time**, laid out as on L19 p30–33: one row per term plus a **score** row, one column per document; on the slide, gray lines between the columns mark the retrieval steps, so each column is finished before the next one starts:
 
-| Doc | salt | water | tropical | Score |
+| | doc 1 | doc 2 | doc 3 | doc 4 |
 |---|---|---|---|---|
-| 1 | 1 | 1 | 2 | **4** |
-| 2 | — | 1 | 2 | **3** |
-| 3 | — | — | 1 | **1** |
-| 4 | 1 | 1 | — | **2** |
+| salt | 1:1 | | | 4:1 |
+| water | 1:1 | 2:1 | | 4:1 |
+| tropical | 1:2 | 2:2 | 3:1 | |
+| **score** | **1:4** | **2:3** | **3:1** | **4:2** |
 
-**Term-at-a-time** (one row at a time, accumulators):
+**Term-at-a-time**, laid out as on L19 p36–38: one band per term (on the slide, gray lines between the bands mark the retrieval steps). Each band reads one inverted list and adds it to the old partial scores (the accumulators):
 
-| After | Accumulators |
-|---|---|
-| salt | 1:1, 4:1 |
-| water | 1:2, 2:1, 4:2 |
-| tropical | 1:4, 2:3, 3:1, 4:2 |
+| | doc 1 | doc 2 | doc 3 | doc 4 |
+|---|---|---|---|---|
+| salt | 1:1 | | | 4:1 |
+| partial scores | 1:1 | | | 4:1 |
+| **old partial scores** | 1:1 | | | 4:1 |
+| water | 1:1 | 2:1 | | 4:1 |
+| new partial scores | 1:2 | 2:1 | | 4:2 |
+| **old partial scores** | 1:2 | 2:1 | | 4:2 |
+| tropical | 1:2 | 2:2 | 3:1 | |
+| **final scores** | **1:4** | **2:3** | **3:1** | **4:2** |
 
 Same final scores; ranking: **1, 2, 4, 3**. (The slide's last row prints 2:2 for the third box; it's 3:1.)
 

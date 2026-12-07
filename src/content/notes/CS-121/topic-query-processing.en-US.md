@@ -391,22 +391,27 @@ Postings (doc:count): salt `1:1 4:1` · water `1:1 2:1 4:1` · tropical `1:2 2:2
 <details>
 <summary>Solution</summary>
 
-**Document-at-a-time** (one column at a time):
+**Document-at-a-time**: one row per term plus a **score** row, one column per document; each column is finished before the next one starts:
 
-| Doc | salt | water | tropical | Score |
+| | doc 1 | doc 2 | doc 3 | doc 4 |
 |---|---|---|---|---|
-| 1 | 1 | 1 | 2 | **4** |
-| 2 | — | 1 | 2 | **3** |
-| 3 | — | — | 1 | **1** |
-| 4 | 1 | 1 | — | **2** |
+| salt | 1:1 | | | 4:1 |
+| water | 1:1 | 2:1 | | 4:1 |
+| tropical | 1:2 | 2:2 | 3:1 | |
+| **score** | **1:4** | **2:3** | **3:1** | **4:2** |
 
-**Term-at-a-time** (one row at a time, accumulators):
+**Term-at-a-time**: one band per term (salt, then water, then tropical). Each band reads one inverted list and adds it to the old partial scores (the accumulators):
 
-| After | Accumulators |
-|---|---|
-| salt | 1:1, 4:1 |
-| water | 1:2, 2:1, 4:2 |
-| tropical | 1:4, 2:3, 3:1, 4:2 |
+| | doc 1 | doc 2 | doc 3 | doc 4 |
+|---|---|---|---|---|
+| salt | 1:1 | | | 4:1 |
+| partial scores | 1:1 | | | 4:1 |
+| **old partial scores** | 1:1 | | | 4:1 |
+| water | 1:1 | 2:1 | | 4:1 |
+| new partial scores | 1:2 | 2:1 | | 4:2 |
+| **old partial scores** | 1:2 | 2:1 | | 4:2 |
+| tropical | 1:2 | 2:2 | 3:1 | |
+| **final scores** | **1:4** | **2:3** | **3:1** | **4:2** |
 
 Same final scores; ranking: **1, 2, 4, 3**.
 
@@ -542,6 +547,13 @@ print(conjunctive(query, index, 10))
 - Assume $k = 3$; $\tau'$ is the lowest score after the first three documents.
 - **Likely $\tau' > \mu_{tree}$**: $\tau'$ is the score of a document that contains **both** query terms.
 - So we can **safely skip over all gray postings**: the *tree* postings need to be read only for the first few documents and for documents that also contain *eucalyptus*; every other *tree* posting is skipped: a tree-only document scores at most $\mu_{tree} < \tau'$ and can't enter the top 3.
+
+The postings (`[#]` = the gray postings that are skipped):
+
+```text
+eucalyptus     [ ][ ][ ]            [ ]         [ ]            [ ][ ]               [ ]
+tree        [ ][ ][ ][ ][#][#][#][#][ ][#][#][#][ ][#][#][#][#][ ][ ][#][#][#][#][#][ ]
+```
 
 ```mermaid
 flowchart TD
@@ -930,12 +942,20 @@ We only want to compute scores for docs for which $\mathrm{wf}_{t,d}$ (the weigh
 
 **Example tiered index**: four terms, three documents:
 
-| Term | Tier 1 | Tier 2 | Tier 3 |
-|---|---|---|---|
-| auto | Doc2 | — | Doc1 |
-| best | — | Doc1, Doc3 | — |
-| car | Doc1, Doc3 | — | Doc2 |
-| insurance | Doc2, Doc3 | — | — |
+| Tier | Term | Postings |
+|---|---|---|
+| **Tier 1** | auto | Doc2 |
+|  | best |  |
+|  | car | Doc1 → Doc3 |
+|  | insurance | Doc2 → Doc3 |
+| **Tier 2** | auto |  |
+|  | best | Doc1 → Doc3 |
+|  | car |  |
+|  | insurance |  |
+| **Tier 3** | auto | Doc1 |
+|  | best |  |
+|  | car | Doc2 |
+|  | insurance |  |
 
 High and low lists (§9.4) are the two-tier case.
 

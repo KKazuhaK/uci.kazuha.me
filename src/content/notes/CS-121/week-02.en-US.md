@@ -217,11 +217,12 @@ So 41.2% give up by the end of the first page and 67.0% by the end of the second
 | Query | EPA Sound Pollution |
 
 ```mermaid
-flowchart LR
-  t["Task: stop the noisy fan in the courtyard"] --> n["Info need: EPA regulations"]
-  n --> v["Verbal form: What are EPA rules on noise pollution?"]
+flowchart TD
+  user["User"] --> t["Task: Stop the noisy fan in the courtyard"]
+  t --> n["Info Need: Info about EPA regulations"]
+  n --> v["Verbal Form: What are EPA rules on noise pollution?"]
   v --> q["Query: EPA Sound Pollution"]
-  q --> se["Search engine"]
+  q --> se["Search box"]
 ```
 
 **Answering the need behind the query** (L4 p46–47). The query is often an **imprecise indicator** of what the user wants. What can we do?

@@ -155,24 +155,32 @@ A standard small example indexes four sentences about tropical fish; later secti
 
 Its **simple inverted index** (each posting = a sentence number; 46 terms):
 
-```text
-and          1          marine       2           species      1
-aquarium     3          often        2 3         term         2
-are          3 4        only         2           the          1 2
-around       1          pigmented    4           their        3
-as           2          popular      3           this         4
-both         1          refer        2           those        2
-bright       3          referred     2           to           2 3
-coloration   3 4        requiring    2           tropical     1 2 3
-derives      4          salt         1 4         typically    4
-due          3          saltwater    2           use          2
-environments 1          fish         1 2 3 4     water        1 2 4
-fishkeepers  2          found        1           while        4
-fresh        2          freshwater   1 4         with         2
-from         4          generally    4           world        1
-in           1 4        include      1
-including    1          iridescence  4
-```
+| term | postings | term | postings |
+|--:|---|--:|---|
+| and | `1` | only | `2` |
+| aquarium | `3` | pigmented | `4` |
+| are | `3` `4` | popular | `3` |
+| around | `1` | refer | `2` |
+| as | `2` | referred | `2` |
+| both | `1` | requiring | `2` |
+| bright | `3` | salt | `1` `4` |
+| coloration | `3` `4` | saltwater | `2` |
+| derives | `4` | species | `1` |
+| due | `3` | term | `2` |
+| environments | `1` | the | `1` `2` |
+| fish | `1` `2` `3` `4` | their | `3` |
+| fishkeepers | `2` | this | `4` |
+| found | `1` | those | `2` |
+| fresh | `2` | to | `2` `3` |
+| freshwater | `1` `4` | tropical | `1` `2` `3` |
+| from | `4` | typically | `4` |
+| generally | `4` | use | `2` |
+| in | `1` `4` | water | `1` `2` `4` |
+| include | `1` | while | `4` |
+| including | `1` | with | `2` |
+| iridescence | `4` | world | `1` |
+| marine | `2` |  |  |
+| often | `2` `3` |  |  |
 
 > 💡 **Key Insight**: The index never stores the 0s. `fish` has 4 postings, `marine` has 1 — space grows with the number of (term, document) pairs, not terms × documents.
 
@@ -220,6 +228,67 @@ Index two documents:
 1. **Token sequence**: a sequence of **(modified token, document ID) pairs**, in text order — `(I, 1) (did, 1) (enact, 1) … (me, 1) (so, 2) … (ambitious, 2)`: 29 pairs.
 2. **Sort** by term, then by docID: `(ambitious, 2) (be, 2) (brutus, 1) (brutus, 2) (caesar, 1) (caesar, 2) (caesar, 2) (capitol, 1) …`.
 3. **Merge and split**: multiple entries of a term in a single document are **merged**; the result is split into a **dictionary** and **postings**; **document frequency** (df, the number of documents containing the term) is added to the dictionary.
+
+The token sequence (left, in text order) is sorted (right):
+
+| Term | docID | → | Term | docID |
+|---|--:|:-:|---|--:|
+| I | 1 | | ambitious | 2 |
+| did | 1 | | be | 2 |
+| enact | 1 | | brutus | 1 |
+| julius | 1 | | brutus | 2 |
+| caesar | 1 | | caesar | 1 |
+| I | 1 | | caesar | 2 |
+| was | 1 | | caesar | 2 |
+| killed | 1 | | capitol | 1 |
+| i' | 1 | | did | 1 |
+| the | 1 | | enact | 1 |
+| capitol | 1 | | hath | 2 |
+| brutus | 1 | | I | 1 |
+| killed | 1 | | I | 1 |
+| me | 1 | | i' | 1 |
+| so | 2 | | it | 2 |
+| let | 2 | | julius | 1 |
+| it | 2 | | killed | 1 |
+| be | 2 | | killed | 1 |
+| with | 2 | | let | 2 |
+| caesar | 2 | | me | 1 |
+| the | 2 | | noble | 2 |
+| noble | 2 | | so | 2 |
+| brutus | 2 | | the | 1 |
+| hath | 2 | | the | 2 |
+| told | 2 | | told | 2 |
+| you | 2 | | was | 1 |
+| caesar | 2 | | was | 2 |
+| was | 2 | | with | 2 |
+| ambitious | 2 | | you | 2 |
+
+Then repeats of a term in one document are merged, and the table is split into a dictionary (term, doc. freq.) and postings lists:
+
+| term | doc. freq. | → | postings lists |
+|---|--:|:-:|---|
+| ambitious | 1 | → | `2` |
+| be | 1 | → | `2` |
+| brutus | 2 | → | `1` → `2` |
+| caesar | 2 | → | `1` → `2` |
+| capitol | 1 | → | `1` |
+| did | 1 | → | `1` |
+| enact | 1 | → | `1` |
+| hath | 1 | → | `2` |
+| i | 1 | → | `1` |
+| i' | 1 | → | `1` |
+| it | 1 | → | `2` |
+| julius | 1 | → | `1` |
+| killed | 1 | → | `1` |
+| let | 1 | → | `2` |
+| me | 1 | → | `1` |
+| noble | 1 | → | `2` |
+| so | 1 | → | `2` |
+| the | 2 | → | `1` → `2` |
+| told | 1 | → | `2` |
+| was | 2 | → | `1` → `2` |
+| with | 1 | → | `2` |
+| you | 1 | → | `2` |
 
 Result: 22 terms. The ones with two postings are `brutus`, `caesar`, `the`, `was` (df = 2, postings `1 → 2`); every other term has df = 1. For instance `hath` occurs only in Doc 2, so its posting is just `2`. The steps in Python:
 
@@ -459,24 +528,63 @@ Starting from the S1–S4 index of [§2.3](#23-the-running-example-s1s4), inform
 
 **Inverted index with counts**: each posting is `docID:count`, the number of times the term occurs in that document. It **supports better ranking algorithms**.
 
-```text
-fish      1:2  2:3  3:2  4:2
-tropical  1:2  2:2  3:1
-to        2:2  3:1
-the       1:1  2:1
-```
-
-(every other term has count 1 in each of its documents).
+| term | postings | term | postings |
+|--:|---|--:|---|
+| and | `1:1` | only | `2:1` |
+| aquarium | `3:1` | pigmented | `4:1` |
+| are | `3:1` `4:1` | popular | `3:1` |
+| around | `1:1` | refer | `2:1` |
+| as | `2:1` | referred | `2:1` |
+| both | `1:1` | requiring | `2:1` |
+| bright | `3:1` | salt | `1:1` `4:1` |
+| coloration | `3:1` `4:1` | saltwater | `2:1` |
+| derives | `4:1` | species | `1:1` |
+| due | `3:1` | term | `2:1` |
+| environments | `1:1` | the | `1:1` `2:1` |
+| fish | `1:2` `2:3` `3:2` `4:2` | their | `3:1` |
+| fishkeepers | `2:1` | this | `4:1` |
+| found | `1:1` | those | `2:1` |
+| fresh | `2:1` | to | `2:2` `3:1` |
+| freshwater | `1:1` `4:1` | tropical | `1:2` `2:2` `3:1` |
+| from | `4:1` | typically | `4:1` |
+| generally | `4:1` | use | `2:1` |
+| in | `1:1` `4:1` | water | `1:1` `2:1` `4:1` |
+| include | `1:1` | while | `4:1` |
+| including | `1:1` | with | `2:1` |
+| iridescence | `4:1` | world | `1:1` |
+| marine | `2:1` |  |  |
+| often | `2:1` `3:1` |  |  |
 
 ### 4.2 Positions and proximity matches
 
 **Inverted index with positions**: each posting is `docID,position` (word number in the sentence), one posting per occurrence. It **supports proximity matches**.
 
-```text
-tropical  1,1  1,7  2,6  2,17  3,1
-fish      1,2  1,4  2,7  2,18  2,23  3,2  3,6  4,3  4,13
-water     1,17  2,14  4,12
-```
+| term | postings | term | postings |
+|--:|---|--:|---|
+| and | `1,15` | marine | `2,22` |
+| aquarium | `3,5` | often | `2,2` `3,10` |
+| are | `3,3` `4,14` | only | `2,10` |
+| around | `1,9` | pigmented | `4,16` |
+| as | `2,21` | popular | `3,4` |
+| both | `1,13` | refer | `2,9` |
+| bright | `3,11` | referred | `2,19` |
+| coloration | `3,12` `4,5` | requiring | `2,12` |
+| derives | `4,7` | salt | `1,16` `4,11` |
+| due | `3,7` | saltwater | `2,16` |
+| environments | `1,8` | species | `1,18` |
+| fish | `1,2` `1,4` `2,7` `2,18` `2,23` `3,2` `3,6` `4,3` `4,13` | term | `2,5` |
+| fishkeepers | `2,1` | the | `1,10` `2,4` |
+| found | `1,5` | their | `3,9` |
+| fresh | `2,13` | this | `4,4` |
+| freshwater | `1,14` `4,2` | those | `2,11` |
+| from | `4,8` | to | `2,8` `2,20` `3,8` |
+| generally | `4,15` | tropical | `1,1` `1,7` `2,6` `2,17` `3,1` |
+| in | `1,6` `4,1` | typically | `4,6` |
+| include | `1,3` | use | `2,3` |
+| including | `1,12` | water | `1,17` `2,14` `4,12` |
+| iridescence | `4,9` | while | `4,10` |
+| | | with | `2,15` |
+| | | world | `1,11` |
 
 **Proximity matches** are matching **phrases** ("tropical fish") or **words within a window** ("find *tropical* within 5 words of *fish*"). An inverted index whose postings store positions — postings `[docID, word pos]` — makes these query features **efficient**: align the two lists and look for `fish` at position $p+1$ after `tropical` at $p$, in the same document.
 
@@ -861,11 +969,18 @@ procedure BuildIndex(D)
 
 Index A holds `aardvark 2 3 4 5` and `apple 2 4`; Index B holds `aardvark 6 9` and `actor 15 42 68`. Walk both in term order: `aardvark` is in both, so A's postings are followed by B's; `actor` only in B; `apple` only in A.
 
-| Combined index | Postings |
-|---|---|
-| aardvark | 2 3 4 5 6 9 |
-| actor | 15 42 68 |
-| apple | 2 4 |
+The two partial indexes:
+
+| Index A | aardvark | 2 | 3 | 4 | 5 | apple | 2 | 4 |
+|---|---|---|---|---|---|---|---|---|
+| Index B | aardvark | 6 | 9 | actor | 15 | 42 | 68 | |
+
+Lined up in term order, the combined index is one run:
+
+| Index A | aardvark | 2 | 3 | 4 | 5 | | | | | | | apple | 2 | 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Index B | aardvark | | | | | 6 | 9 | actor | 15 | 42 | 68 | | | |
+| **Combined index** | **aardvark** | 2 | 3 | 4 | 5 | 6 | 9 | **actor** | 15 | 42 | 68 | **apple** | 2 | 4 |
 
 ```mermaid
 flowchart LR

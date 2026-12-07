@@ -155,24 +155,32 @@ Croft 的术语：
 
 它的**简单倒排索引**（每个 posting 是句子编号；共 46 个词项）：
 
-```text
-and          1          marine       2           species      1
-aquarium     3          often        2 3         term         2
-are          3 4        only         2           the          1 2
-around       1          pigmented    4           their        3
-as           2          popular      3           this         4
-both         1          refer        2           those        2
-bright       3          referred     2           to           2 3
-coloration   3 4        requiring    2           tropical     1 2 3
-derives      4          salt         1 4         typically    4
-due          3          saltwater    2           use          2
-environments 1          fish         1 2 3 4     water        1 2 4
-fishkeepers  2          found        1           while        4
-fresh        2          freshwater   1 4         with         2
-from         4          generally    4           world        1
-in           1 4        include      1
-including    1          iridescence  4
-```
+| 词项 | postings | 词项 | postings |
+|--:|---|--:|---|
+| and | `1` | only | `2` |
+| aquarium | `3` | pigmented | `4` |
+| are | `3` `4` | popular | `3` |
+| around | `1` | refer | `2` |
+| as | `2` | referred | `2` |
+| both | `1` | requiring | `2` |
+| bright | `3` | salt | `1` `4` |
+| coloration | `3` `4` | saltwater | `2` |
+| derives | `4` | species | `1` |
+| due | `3` | term | `2` |
+| environments | `1` | the | `1` `2` |
+| fish | `1` `2` `3` `4` | their | `3` |
+| fishkeepers | `2` | this | `4` |
+| found | `1` | those | `2` |
+| fresh | `2` | to | `2` `3` |
+| freshwater | `1` `4` | tropical | `1` `2` `3` |
+| from | `4` | typically | `4` |
+| generally | `4` | use | `2` |
+| in | `1` `4` | water | `1` `2` `4` |
+| include | `1` | while | `4` |
+| including | `1` | with | `2` |
+| iridescence | `4` | world | `1` |
+| marine | `2` |  |  |
+| often | `2` `3` |  |  |
 
 > 💡 **关键洞见**：索引从不存储 0。`fish` 有 4 个 posting，`marine` 只有 1 个——存储空间随（词项，文档）对的数量增长，而不是随词项数 × 文档数增长。
 
@@ -220,6 +228,67 @@ including    1          iridescence  4
 1. **词元序列**：按文本顺序排列的 **（修改后的词元，文档 ID）对**，即 `(I, 1) (did, 1) (enact, 1) … (me, 1) (so, 2) … (ambitious, 2)`，共 29 对。
 2. **排序**：先按词项，再按 docID 排序：`(ambitious, 2) (be, 2) (brutus, 1) (brutus, 2) (caesar, 1) (caesar, 2) (caesar, 2) (capitol, 1) …`。
 3. **合并与拆分**：同一文档中某词项的多个条目被**合并**；结果被拆分为**词典**和 **postings**；**文档频率**（df，即包含该词的文档数）被加入词典。
+
+词元序列（左，按文本顺序）排序后得到右边：
+
+| Term | docID | → | Term | docID |
+|---|--:|:-:|---|--:|
+| I | 1 | | ambitious | 2 |
+| did | 1 | | be | 2 |
+| enact | 1 | | brutus | 1 |
+| julius | 1 | | brutus | 2 |
+| caesar | 1 | | caesar | 1 |
+| I | 1 | | caesar | 2 |
+| was | 1 | | caesar | 2 |
+| killed | 1 | | capitol | 1 |
+| i' | 1 | | did | 1 |
+| the | 1 | | enact | 1 |
+| capitol | 1 | | hath | 2 |
+| brutus | 1 | | I | 1 |
+| killed | 1 | | I | 1 |
+| me | 1 | | i' | 1 |
+| so | 2 | | it | 2 |
+| let | 2 | | julius | 1 |
+| it | 2 | | killed | 1 |
+| be | 2 | | killed | 1 |
+| with | 2 | | let | 2 |
+| caesar | 2 | | me | 1 |
+| the | 2 | | noble | 2 |
+| noble | 2 | | so | 2 |
+| brutus | 2 | | the | 1 |
+| hath | 2 | | the | 2 |
+| told | 2 | | told | 2 |
+| you | 2 | | was | 1 |
+| caesar | 2 | | was | 2 |
+| was | 2 | | with | 2 |
+| ambitious | 2 | | you | 2 |
+
+然后同一文档里重复的词项合并，表拆成词典（term, doc. freq.）和 postings 表：
+
+| term | doc. freq. | → | postings lists |
+|---|--:|:-:|---|
+| ambitious | 1 | → | `2` |
+| be | 1 | → | `2` |
+| brutus | 2 | → | `1` → `2` |
+| caesar | 2 | → | `1` → `2` |
+| capitol | 1 | → | `1` |
+| did | 1 | → | `1` |
+| enact | 1 | → | `1` |
+| hath | 1 | → | `2` |
+| i | 1 | → | `1` |
+| i' | 1 | → | `1` |
+| it | 1 | → | `2` |
+| julius | 1 | → | `1` |
+| killed | 1 | → | `1` |
+| let | 1 | → | `2` |
+| me | 1 | → | `1` |
+| noble | 1 | → | `2` |
+| so | 1 | → | `2` |
+| the | 2 | → | `1` → `2` |
+| told | 1 | → | `2` |
+| was | 2 | → | `1` → `2` |
+| with | 1 | → | `2` |
+| you | 1 | → | `2` |
 
 结果共 22 个词项。其中 `brutus`、`caesar`、`the`、`was` 有两条 posting（df = 2，postings 为 `1 → 2`），其他词项的 df 都是 1。例如 `hath` 只出现在 Doc 2 中，所以它的 posting 就是 `2`。下面是这些步骤的 Python 实现：
 
@@ -459,24 +528,63 @@ URL：10,000 × 20 × 100 = 20,000,000 字节 ≈ **20 MB**。整数：10,000 ×
 
 **带计数的倒排索引**：每个 posting 是 `docID:count`，即该词在该文档中出现的次数。它**支持更好的排序算法**。
 
-```text
-fish      1:2  2:3  3:2  4:2
-tropical  1:2  2:2  3:1
-to        2:2  3:1
-the       1:1  2:1
-```
-
-（其他词在它所在的每个文档中计数都是 1。）
+| 词项 | postings | 词项 | postings |
+|--:|---|--:|---|
+| and | `1:1` | only | `2:1` |
+| aquarium | `3:1` | pigmented | `4:1` |
+| are | `3:1` `4:1` | popular | `3:1` |
+| around | `1:1` | refer | `2:1` |
+| as | `2:1` | referred | `2:1` |
+| both | `1:1` | requiring | `2:1` |
+| bright | `3:1` | salt | `1:1` `4:1` |
+| coloration | `3:1` `4:1` | saltwater | `2:1` |
+| derives | `4:1` | species | `1:1` |
+| due | `3:1` | term | `2:1` |
+| environments | `1:1` | the | `1:1` `2:1` |
+| fish | `1:2` `2:3` `3:2` `4:2` | their | `3:1` |
+| fishkeepers | `2:1` | this | `4:1` |
+| found | `1:1` | those | `2:1` |
+| fresh | `2:1` | to | `2:2` `3:1` |
+| freshwater | `1:1` `4:1` | tropical | `1:2` `2:2` `3:1` |
+| from | `4:1` | typically | `4:1` |
+| generally | `4:1` | use | `2:1` |
+| in | `1:1` `4:1` | water | `1:1` `2:1` `4:1` |
+| include | `1:1` | while | `4:1` |
+| including | `1:1` | with | `2:1` |
+| iridescence | `4:1` | world | `1:1` |
+| marine | `2:1` |  |  |
+| often | `2:1` `3:1` |  |  |
 
 ### 4.2 位置与邻近匹配
 
 **带位置的倒排索引**：每个 posting 是 `docID,position`（词在句子中的序号），每次出现对应一个 posting。它**支持邻近匹配**。
 
-```text
-tropical  1,1  1,7  2,6  2,17  3,1
-fish      1,2  1,4  2,7  2,18  2,23  3,2  3,6  4,3  4,13
-water     1,17  2,14  4,12
-```
+| 词项 | postings | 词项 | postings |
+|--:|---|--:|---|
+| and | `1,15` | marine | `2,22` |
+| aquarium | `3,5` | often | `2,2` `3,10` |
+| are | `3,3` `4,14` | only | `2,10` |
+| around | `1,9` | pigmented | `4,16` |
+| as | `2,21` | popular | `3,4` |
+| both | `1,13` | refer | `2,9` |
+| bright | `3,11` | referred | `2,19` |
+| coloration | `3,12` `4,5` | requiring | `2,12` |
+| derives | `4,7` | salt | `1,16` `4,11` |
+| due | `3,7` | saltwater | `2,16` |
+| environments | `1,8` | species | `1,18` |
+| fish | `1,2` `1,4` `2,7` `2,18` `2,23` `3,2` `3,6` `4,3` `4,13` | term | `2,5` |
+| fishkeepers | `2,1` | the | `1,10` `2,4` |
+| found | `1,5` | their | `3,9` |
+| fresh | `2,13` | this | `4,4` |
+| freshwater | `1,14` `4,2` | those | `2,11` |
+| from | `4,8` | to | `2,8` `2,20` `3,8` |
+| generally | `4,15` | tropical | `1,1` `1,7` `2,6` `2,17` `3,1` |
+| in | `1,6` `4,1` | typically | `4,6` |
+| include | `1,3` | use | `2,3` |
+| including | `1,12` | water | `1,17` `2,14` `4,12` |
+| iridescence | `4,9` | while | `4,10` |
+| | | with | `2,15` |
+| | | world | `1,11` |
 
 **邻近匹配**指匹配**短语**（"tropical fish"），或匹配**窗口内的词**（在 *fish* 的 5 个词之内找 *tropical*）。如果 posting 存储了位置，即 `[docID, 词位置]`，这些查询特征就能**高效**实现：对齐两个列表，查找同一文档中位于 *tropical* 位置 $p$ 之后、位置 $p+1$ 处的 `fish`。
 
@@ -861,11 +969,18 @@ procedure BuildIndex(D)
 
 索引 A 包含 `aardvark 2 3 4 5` 和 `apple 2 4`；索引 B 包含 `aardvark 6 9` 和 `actor 15 42 68`。按词项顺序同时遍历两者：`aardvark` 两边都有，所以 A 的 postings 后面接上 B 的；`actor` 只在 B 中；`apple` 只在 A 中。
 
-| 合并后的索引 | Postings |
-|---|---|
-| aardvark | 2 3 4 5 6 9 |
-| actor | 15 42 68 |
-| apple | 2 4 |
+两个部分索引：
+
+| Index A | aardvark | 2 | 3 | 4 | 5 | apple | 2 | 4 |
+|---|---|---|---|---|---|---|---|---|
+| Index B | aardvark | 6 | 9 | actor | 15 | 42 | 68 | |
+
+对齐后，合并后的索引是一整段：
+
+| Index A | aardvark | 2 | 3 | 4 | 5 | | | | | | | apple | 2 | 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Index B | aardvark | | | | | 6 | 9 | actor | 15 | 42 | 68 | | | |
+| **合并后的索引** | **aardvark** | 2 | 3 | 4 | 5 | 6 | 9 | **actor** | 15 | 42 | 68 | **apple** | 2 | 4 |
 
 ```mermaid
 flowchart LR

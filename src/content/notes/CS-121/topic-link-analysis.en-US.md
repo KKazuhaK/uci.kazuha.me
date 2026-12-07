@@ -52,6 +52,16 @@ The definition is **circular**:
 
 The circularity is turned into an **iterative computation**. The hope: if hubs Alice and Bob both link to AT&T, Sprint and Tmob, those three come out as the authorities for *mobile telecom companies* (worked out in [§2.5](#25-practice)).
 
+Mobile telecom companies:
+
+```mermaid
+flowchart LR
+  H["Hubs"] -.-> Alice & Bob
+  Alice --> ATT["AT&T"] & Sprint & Tmob
+  Bob --> ATT & Sprint & Tmob
+  ATT & Sprint & Tmob <-.- AU["Authorities"]
+```
+
 ### 2.2 The base set and the connectivity server
 
 **High-level scheme**: extract from the web a **base set** of pages that could be good hubs or authorities; from these, identify a **small set of top hub and authority pages** by an iterative algorithm.
@@ -216,6 +226,23 @@ $$PR(B) = 0.15 + 0.85 \cdot \left(\frac{PR(A)}{1} + \frac{PR(C)}{2}\right)$$
 $$PR(C) = 0.15 + 0.85 \cdot \frac{PR(B)}{1}$$
 
 **How do we start?** Guess $PR(p) = 1$ for starters, then **iterate**. Each iteration computes all three new values from the **previous** iteration's values:
+
+```text
+        PR(A) = 0.15 + 0.85 * PR(C)/2
+        PR(B) = 0.15 + 0.85 * (PR(A)/1 + PR(C)/2)
+        PR(C) = 0.15 + 0.85 * (PR(B)/1)
+
+Iter 1  PR(A) = 0.15+0.85 * 1/2 = 0.575
+        PR(B) = 0.15+0.85 * (1+1/2) = 1.425
+        PR(C) = 0.15+0.85 * 1 = 1
+
+Iter 2  PR(A) = 0.15+0.85 * 1/2 = 0.575
+        PR(B) = 0.15+0.85 * (0.575+1/2) = 1.06375
+        PR(C) = 0.15+0.85 * 1.425 = 1.36125
+...
+```
+
+The same numbers by iteration, run until they stop changing:
 
 | Iteration | PR(A) | PR(B) | PR(C) | Sum |
 |---|---|---|---|---|

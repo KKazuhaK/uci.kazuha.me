@@ -265,17 +265,21 @@ flowchart LR
 
 ```mermaid
 flowchart BT
-  wp["Web Pages"] --> ta["Text Acquisition"]
-  ta --> ds[("Local Document Store")]
-  ds --> tt["Text Transformation/Processing"]
-  tt --> ic["Index Creation"]
-  ic --> ix[("Index")]
-  ix <--> rk["Ranking"]
-  rk <--> ui["UI"]
-  ui <--> user["User"]
-  ui --> ev["Evaluation"]
-  ev --> lg[("Log")]
-  ev --> rk
+  subgraph qp["Querying Process"]
+    user["User"] <--> ui["UI"]
+    ui <--> rk["Ranking"]
+    ui --> ev["Evaluation"]
+    ev --> rk
+    ev --> lg[("Log")]
+  end
+  subgraph pre["Preprocessing Steps"]
+    wp["Web Pages"] --> ta["Text Acquisition"]
+    ta --> ds[("Local Document Store")]
+    ds --> tt["Text Transformation/Processing"]
+    tt --> ic["Index Creation"]
+    ic --> ix[("Index")]
+  end
+  ix <--> rk
 ```
 
 What each block does (L3 p17–27):

@@ -225,13 +225,13 @@ From robotstxt.org:
 
 | Goal | robots.txt |
 |---|---|
-| Exclude all robots from the whole server | `User-agent: *` / `Disallow: /` |
-| Allow all robots complete access | `User-agent: *` / `Disallow:` (empty) |
-| Exclude all robots from part of the site | `User-agent: *` / `Disallow: /cgi-bin/` / `Disallow: /tmp/` / `Disallow: /junk/` |
-| Exclude a single robot | `User-agent: BadBot` / `Disallow: /` |
-| Allow a single robot | `User-agent: Google` / `Disallow:` — blank line — `User-agent: *` / `Disallow: /` |
+| Exclude all robots from the whole server | <code>User-agent: *<br>Disallow: /</code> |
+| Allow all robots complete access | <code>User-agent: *<br>Disallow:</code> |
+| Exclude all robots from part of the site | <code>User-agent: *<br>Disallow: /cgi-bin/<br>Disallow: /tmp/<br>Disallow: /junk/</code> |
+| Exclude a single robot | <code>User-agent: BadBot<br>Disallow: /</code> |
+| Allow a single robot | <code>User-agent: Google<br>Disallow:<br>&nbsp;<br>User-agent: *<br>Disallow: /</code> |
 
-(` / ` separates lines of the file.) `Disallow:` followed by nothing disallows nothing, so it means "allow all". `Disallow: /` blocks everything, because every path starts with `/`.
+`Disallow:` followed by nothing disallows nothing, so it means "allow all". `Disallow: /` blocks everything, because every path starts with `/`.
 
 > 💡 **Key Insight**: **There is a precedence rule**: if there is a section that is specific for a bot, the rules that are valid for that bot are **only** the rules in that section. In "allow a single robot", Google reads only its own group (`Disallow:` = everything allowed) and never sees the `*` group's `Disallow: /`.
 

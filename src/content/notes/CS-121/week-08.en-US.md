@@ -171,6 +171,15 @@ $$\cos(\vec q, \vec d) = \vec q \cdot \vec d = \sum_{i=1}^{|V|} q_i d_i \qquad \
 | gossip | 2 | 0 | 6 |
 | wuthering | 0 | 0 | 38 |
 
+As on L21 p37–41: **log frequency weighting** (left) and **after length normalization** (right):
+
+| term | SaS | PaP | WH | | term | SaS | PaP | WH |
+|---|--:|--:|--:|---|---|--:|--:|--:|
+| affection | 3.06 | 2.76 | 2.30 | | affection | 0.789 | 0.832 | 0.524 |
+| jealous | 2.00 | 1.85 | 2.04 | | jealous | 0.515 | 0.557 | 0.465 |
+| gossip | 1.30 | 0 | 1.78 | | gossip | 0.335 | 0 | 0.405 |
+| wuthering | 0 | 0 | 2.58 | | wuthering | 0 | 0 | 0.588 |
+
 Result: $\cos(\text{SaS}, \text{PaP}) \approx 0.94$, $\cos(\text{SaS}, \text{WH}) \approx 0.79$, $\cos(\text{PaP}, \text{WH}) \approx 0.69$. The two Austen novels are closest. Step through it:
 
 ```viz tfidf-cosine

@@ -239,17 +239,21 @@ The architecture has two halves:
 
 ```mermaid
 flowchart BT
-  wp["Web Pages"] --> ta["Text Acquisition"]
-  ta --> ds[("Local Document Store")]
-  ds --> tt["Text Transformation/Processing"]
-  tt --> ic["Index Creation"]
-  ic --> ix[("Index")]
-  ix <--> rk["Ranking"]
-  rk <--> ui["UI"]
-  ui <--> user["User"]
-  ui --> ev["Evaluation"]
-  ev --> lg[("Log")]
-  ev --> rk
+  subgraph qp["Querying Process"]
+    user["User"] <--> ui["UI"]
+    ui <--> rk["Ranking"]
+    ui --> ev["Evaluation"]
+    ev --> rk
+    ev --> lg[("Log")]
+  end
+  subgraph pre["Preprocessing Steps"]
+    wp["Web Pages"] --> ta["Text Acquisition"]
+    ta --> ds[("Local Document Store")]
+    ds --> tt["Text Transformation/Processing"]
+    tt --> ic["Index Creation"]
+    ic --> ix[("Index")]
+  end
+  ix <--> rk
 ```
 
 What each block does:
@@ -392,11 +396,12 @@ The query is the last link of a chain, losing meaning at each step.
 | Query | EPA Sound Pollution |
 
 ```mermaid
-flowchart LR
-  t["Task: stop the noisy fan in the courtyard"] --> n["Info need: EPA regulations"]
-  n --> v["Verbal form: What are EPA rules on noise pollution?"]
+flowchart TD
+  user["User"] --> t["Task: Stop the noisy fan in the courtyard"]
+  t --> n["Info Need: Info about EPA regulations"]
+  n --> v["Verbal Form: What are EPA rules on noise pollution?"]
   v --> q["Query: EPA Sound Pollution"]
-  q --> se["Search engine"]
+  q --> se["Search box"]
 ```
 
 ### 7.5 Answering the need behind the query

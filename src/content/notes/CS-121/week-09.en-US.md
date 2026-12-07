@@ -207,12 +207,20 @@ Zones in the **postings** — one list for the term, each posting tagged with it
 
 **Example tiered index** (L23 p57) — four terms, three documents:
 
-| Term | Tier 1 | Tier 2 | Tier 3 |
-|---|---|---|---|
-| auto | Doc2 | — | Doc1 |
-| best | — | Doc1, Doc3 | — |
-| car | Doc1, Doc3 | — | Doc2 |
-| insurance | Doc2, Doc3 | — | — |
+| Tier | Term | Postings |
+|---|---|---|
+| **Tier 1** | auto | Doc2 |
+|  | best |  |
+|  | car | Doc1 → Doc3 |
+|  | insurance | Doc2 → Doc3 |
+| **Tier 2** | auto |  |
+|  | best | Doc1 → Doc3 |
+|  | car |  |
+|  | insurance |  |
+| **Tier 3** | auto | Doc1 |
+|  | best |  |
+|  | car | Doc2 |
+|  | insurance |  |
 
 High and low lists (§5.3) are the two-tier case.
 
@@ -313,6 +321,16 @@ The definition (L24 p8–10) is **circular**:
 - A good **authority** page for a topic **is pointed to** by many good hubs for that topic.
 
 The circularity is turned into an **iterative computation**. "The hope" (L24 p11): hubs Alice and Bob both link to AT&T, Sprint and Tmob, which come out as the authorities for *mobile telecom companies*.
+
+Mobile telecom companies (L24 p11):
+
+```mermaid
+flowchart LR
+  H["Hubs"] -.-> Alice & Bob
+  Alice --> ATT["AT&T"] & Sprint & Tmob
+  Bob --> ATT & Sprint & Tmob
+  ATT & Sprint & Tmob <-.- AU["Authorities"]
+```
 
 ### 11.2 The base set and the connectivity server
 
@@ -436,6 +454,23 @@ $$PR(B) = 0.15 + 0.85 \cdot \left(\frac{PR(A)}{1} + \frac{PR(C)}{2}\right)$$
 $$PR(C) = 0.15 + 0.85 \cdot \frac{PR(B)}{1}$$
 
 **How do we start?!?** Guess $PR(p) = 1$ for starters, then **iterate**. Each iteration computes all three new values from the **previous** iteration's values:
+
+```text
+        PR(A) = 0.15 + 0.85 * PR(C)/2
+        PR(B) = 0.15 + 0.85 * (PR(A)/1 + PR(C)/2)
+        PR(C) = 0.15 + 0.85 * (PR(B)/1)
+
+Iter 1  PR(A) = 0.15+0.85 * 1/2 = 0.575
+        PR(B) = 0.15+0.85 * (1+1/2) = 1.425
+        PR(C) = 0.15+0.85 * 1 = 1
+
+Iter 2  PR(A) = 0.15+0.85 * 1/2 = 0.575
+        PR(B) = 0.15+0.85 * (0.575+1/2) = 1.06375
+        PR(C) = 0.15+0.85 * 1.425 = 1.36125
+...
+```
+
+The same numbers by iteration, run until they stop changing:
 
 | Iteration | PR(A) | PR(B) | PR(C) | Sum |
 |---|---|---|---|---|

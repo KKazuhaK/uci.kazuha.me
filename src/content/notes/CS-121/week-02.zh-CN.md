@@ -217,11 +217,12 @@ topics:
 | 查询 | EPA Sound Pollution |
 
 ```mermaid
-flowchart LR
-  t["任务：制止庭院里嘈杂的风扇"] --> n["信息需求：EPA 法规"]
-  n --> v["口头表达：EPA 关于噪声污染的规定是什么？"]
-  v --> q["查询：EPA Sound Pollution"]
-  q --> se["搜索引擎"]
+flowchart TD
+  user["用户"] --> t["任务 Task: 制止庭院里嘈杂的风扇"]
+  t --> n["信息需求 Info Need: EPA 法规的信息"]
+  n --> v["口头表达 Verbal Form: EPA 关于噪声污染的规定是什么？"]
+  v --> q["查询 Query: EPA Sound Pollution"]
+  q --> se["搜索框"]
 ```
 
 **回应查询背后的需求**（L4 p46–47）。查询往往只是用户真正想要什么的一个**不精确的指示**。我们能做什么？

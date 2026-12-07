@@ -324,7 +324,7 @@ Normal IR techniques work for search; for discovery, you need compact representa
 The example is built one stage at a time:
 
 - (a) Text: "Tropical fish include fish found in tropical environments around the world, including both freshwater and salt water species."
-- (b) 3-grams: tropical fish include, fish include fish, include fish found, …, salt water species — 18 words give **16** 3-grams.
+- (b) 3-grams (18 words give **16**): tropical fish include, fish include fish, include fish found, fish found in, found in tropical, in tropical environments, tropical environments around, environments around the, around the world, the world including, world including both, including both freshwater, both freshwater and, freshwater and salt, and salt water, salt water species.
 - (c) Hash values: `938 664 463 822 492 798 78 969 143 236 913 908 694 553 870 779`.
 - (d) Selected using **0 mod 4**: `664 492 236 908`.
 

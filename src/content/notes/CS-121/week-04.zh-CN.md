@@ -296,7 +296,7 @@ for s in [b"Tropical fish", b"Tropical fihs"]:
 幻灯片的例子（L11 p31–34），每帧展示一个阶段：
 
 - (a) 文本："Tropical fish include fish found in tropical environments around the world, including both freshwater and salt water species."
-- (b) 3-gram：tropical fish include、fish include fish、include fish found、……、salt water species——18 个词得到 **16** 个 3-gram。
+- (b) 3-gram（18 个词得到 **16** 个）：tropical fish include, fish include fish, include fish found, fish found in, found in tropical, in tropical environments, tropical environments around, environments around the, around the world, the world including, world including both, including both freshwater, both freshwater and, freshwater and salt, and salt water, salt water species。
 - (c) 哈希值：`938 664 463 822 492 798 78 969 143 236 913 908 694 553 870 779`。
 - (d) 使用 **0 mod 4** 选出：`664 492 236 908`。
 

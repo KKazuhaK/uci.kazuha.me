@@ -143,17 +143,15 @@ $$R(Q, D) = \sum_i g_i(Q)\, f_i(D)$$
 
 $f_i$ 是**文档特征函数**，$g_i$ 是**查询特征函数**，$i$ 遍历各个特征。查询 *tropical fish* 有它自己的特征值：
 
-| 特征 $i$ | $f_i(D)$ | $g_i(Q)$ |
-|---|---|---|
-| fish | 9.7 | 5.2 |
-| tropical | 4.2 | 3.4 |
-| tropical fish | 22.1 | 9.9 |
-| seaweed | 8.2 | — |
-| surfboards | 4.2 | — |
-| chichlids | — | 1.2 |
-| barbs | — | 0.7 |
-| incoming links | 14 | 1.2 |
-| update count | 3 | 0.9 |
+| | $f_i$（文档） | | $g_i$（查询） |
+|---|--:|:-:|---|
+| **主题特征** | 9.7 fish | ⟷ | fish 5.2 |
+| | 4.2 tropical | ⟷ | tropical 3.4 |
+| | 22.1 tropical fish | ⟷ | tropical fish 9.9 |
+| | 8.2 seaweed | | chichlids 1.2 |
+| | 4.2 surfboards | | barbs 0.7 |
+| **质量特征** | 14 incoming links | ⟷ | incoming links 1.2 |
+| | 3 update count | ⟷ | update count 0.9 |
 
 只有在**两边**都出现的特征才有贡献，由此得到**文档分数 303.01**（在 [§2.3](#23-练习) 中计算）。
 
@@ -472,6 +470,15 @@ $$\cos(\vec q, \vec d) = \vec q \cdot \vec d = \sum_{i=1}^{|V|} q_i d_i \qquad \
 | jealous | 10 | 7 | 11 |
 | gossip | 2 | 0 | 6 |
 | wuthering | 0 | 0 | 38 |
+
+**对数词频加权**（左）与**长度归一化之后**（右）：
+
+| term | SaS | PaP | WH | | term | SaS | PaP | WH |
+|---|--:|--:|--:|---|---|--:|--:|--:|
+| affection | 3.06 | 2.76 | 2.30 | | affection | 0.789 | 0.832 | 0.524 |
+| jealous | 2.00 | 1.85 | 2.04 | | jealous | 0.515 | 0.557 | 0.465 |
+| gossip | 1.30 | 0 | 1.78 | | gossip | 0.335 | 0 | 0.405 |
+| wuthering | 0 | 0 | 2.58 | | wuthering | 0 | 0 | 0.588 |
 
 结果：$\cos(\text{SaS}, \text{PaP}) \approx 0.94$，$\cos(\text{SaS}, \text{WH}) \approx 0.79$，$\cos(\text{PaP}, \text{WH}) \approx 0.69$。两部奥斯汀的小说最为接近。逐步查看：
 

@@ -143,17 +143,15 @@ $$R(Q, D) = \sum_i g_i(Q)\, f_i(D)$$
 
 $f_i$ is a **document feature function**, $g_i$ is a **query feature function**, and $i$ runs over the features. The query *tropical fish* has its own feature values:
 
-| Feature $i$ | $f_i(D)$ | $g_i(Q)$ |
-|---|---|---|
-| fish | 9.7 | 5.2 |
-| tropical | 4.2 | 3.4 |
-| tropical fish | 22.1 | 9.9 |
-| seaweed | 8.2 | — |
-| surfboards | 4.2 | — |
-| chichlids | — | 1.2 |
-| barbs | — | 0.7 |
-| incoming links | 14 | 1.2 |
-| update count | 3 | 0.9 |
+| | $f_i$ (document) | | $g_i$ (query) |
+|---|--:|:-:|---|
+| **Topical features** | 9.7 fish | ⟷ | fish 5.2 |
+| | 4.2 tropical | ⟷ | tropical 3.4 |
+| | 22.1 tropical fish | ⟷ | tropical fish 9.9 |
+| | 8.2 seaweed | | chichlids 1.2 |
+| | 4.2 surfboards | | barbs 0.7 |
+| **Quality features** | 14 incoming links | ⟷ | incoming links 1.2 |
+| | 3 update count | ⟷ | update count 0.9 |
 
 Only features present on **both** sides contribute, giving a **document score of 303.01** (worked out in [§2.3](#23-practice)).
 
@@ -472,6 +470,15 @@ Picture axes RICH and POOR, the unit square, and a dashed quarter-circle of radi
 | jealous | 10 | 7 | 11 |
 | gossip | 2 | 0 | 6 |
 | wuthering | 0 | 0 | 38 |
+
+**Log frequency weighting** (left) and **after length normalization** (right):
+
+| term | SaS | PaP | WH | | term | SaS | PaP | WH |
+|---|--:|--:|--:|---|---|--:|--:|--:|
+| affection | 3.06 | 2.76 | 2.30 | | affection | 0.789 | 0.832 | 0.524 |
+| jealous | 2.00 | 1.85 | 2.04 | | jealous | 0.515 | 0.557 | 0.465 |
+| gossip | 1.30 | 0 | 1.78 | | gossip | 0.335 | 0 | 0.405 |
+| wuthering | 0 | 0 | 2.58 | | wuthering | 0 | 0 | 0.588 |
 
 Result: $\cos(\text{SaS}, \text{PaP}) \approx 0.94$, $\cos(\text{SaS}, \text{WH}) \approx 0.79$, $\cos(\text{PaP}, \text{WH}) \approx 0.69$. The two Austen novels are closest. Step through it:
 

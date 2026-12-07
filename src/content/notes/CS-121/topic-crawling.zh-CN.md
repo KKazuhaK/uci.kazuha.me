@@ -225,13 +225,13 @@ end procedure
 
 | 目标 | robots.txt |
 |---|---|
-| 禁止所有机器人访问整个服务器 | `User-agent: *` / `Disallow: /` |
-| 允许所有机器人完全访问 | `User-agent: *` / `Disallow:`（留空） |
-| 禁止所有机器人访问站点的一部分 | `User-agent: *` / `Disallow: /cgi-bin/` / `Disallow: /tmp/` / `Disallow: /junk/` |
-| 禁止单个机器人 | `User-agent: BadBot` / `Disallow: /` |
-| 允许单个机器人 | `User-agent: Google` / `Disallow:` — 空行 — `User-agent: *` / `Disallow: /` |
+| 禁止所有机器人访问整个服务器 | <code>User-agent: *<br>Disallow: /</code> |
+| 允许所有机器人完全访问 | <code>User-agent: *<br>Disallow:</code> |
+| 禁止所有机器人访问站点的一部分 | <code>User-agent: *<br>Disallow: /cgi-bin/<br>Disallow: /tmp/<br>Disallow: /junk/</code> |
+| 禁止单个机器人 | <code>User-agent: BadBot<br>Disallow: /</code> |
+| 允许单个机器人 | <code>User-agent: Google<br>Disallow:<br>&nbsp;<br>User-agent: *<br>Disallow: /</code> |
 
-（` / ` 用于分隔文件中的各行。）`Disallow:` 后面留空，表示不禁止任何内容，即“全部允许”。`Disallow: /` 禁止一切，因为每个路径都以 `/` 开头。
+`Disallow:` 后面留空，表示不禁止任何内容，即“全部允许”。`Disallow: /` 禁止一切，因为每个路径都以 `/` 开头。
 
 > 💡 **关键洞见**：**有一条优先级规则**：如果存在专门针对某个机器人的分组，那么对该机器人适用的规则**只有**该分组中的规则。在“允许单个机器人”的例子中，Google 只读取自己的分组（`Disallow:` 即全部允许），而永远看不到 `*` 分组中的 `Disallow: /`。
 

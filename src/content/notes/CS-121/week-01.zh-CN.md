@@ -265,17 +265,21 @@ flowchart LR
 
 ```mermaid
 flowchart BT
-  wp["网页"] --> ta["文本获取"]
-  ta --> ds[("本地文档库")]
-  ds --> tt["文本转换/处理"]
-  tt --> ic["索引创建"]
-  ic --> ix[("索引")]
-  ix <--> rk["排序"]
-  rk <--> ui["UI"]
-  ui <--> user["用户"]
-  ui --> ev["评估"]
-  ev --> lg[("日志")]
-  ev --> rk
+  subgraph qp["查询过程 Querying Process"]
+    user["用户"] <--> ui["UI"]
+    ui <--> rk["排序"]
+    ui --> ev["评估"]
+    ev --> rk
+    ev --> lg[("日志")]
+  end
+  subgraph pre["预处理步骤 Preprocessing Steps"]
+    wp["网页"] --> ta["文本获取"]
+    ta --> ds[("本地文档库")]
+    ds --> tt["文本转换/处理"]
+    tt --> ic["索引创建"]
+    ic --> ix[("索引")]
+  end
+  ix <--> rk
 ```
 
 各模块的作用（L3 p17–27）：
