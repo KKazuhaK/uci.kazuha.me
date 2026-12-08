@@ -265,6 +265,25 @@
    }
   },
   {
+   "id": "pq-left",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "True or False? \"The left side of the architecture pertains to processes that are done well before any query is issued.\"",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "why": {
+    "en-US": "**True.** The course's search-engine architecture has two halves:\n\n- **Left side: indexing process** (text acquisition → text transformation → index creation). It runs **offline, before any query**: pages are crawled, processed and indexed ahead of time.\n- **Right side: query process** (user interaction → ranking → evaluation). It runs **when a query arrives**.\n\n2026 Quiz 1 asked the same statement about the **right** side, and there the answer was False.",
+    "zh-CN": "**正确。** 课程中的搜索引擎架构分两半：\n\n- **左边：索引过程**（文本获取 → 文本转换 → 索引创建）。在**任何查询之前离线**运行：网页事先被抓取、处理并建好索引。\n- **右边：查询过程**（用户交互 → 排序 → 评估）。在**查询到来时**运行。\n\n2026 年 Quiz 1 对**右边**问了同一句话，那里答案是“错误”。"
+   }
+  },
+  {
    "id": "q1-6",
    "topic": "web",
    "kind": "real",
@@ -544,8 +563,34 @@
     4
    ],
    "why": {
-    "en-US": "Web queries are typically:\n\n- ✓ **Short**: about **80% have fewer than 3 words** (\"weather irvine\").\n- ✓ Often **misspelled** (hence spell correction, \"did you mean…\").\n- ✗ Not long and specific, and they rarely use **precise terminology**: users often don't know the right terms.\n- ✗ Users almost never use **Boolean/logical operators** (AND, OR, quotes).\n\nThis is why engines must guess intent from very little input.",
-    "zh-CN": "Web 查询通常：\n\n- ✓ **很短**：约 **80% 少于 3 个词**（“weather irvine”）。\n- ✓ 经常有**拼写错误**（所以要拼写纠正，“您是不是要找…”）。\n- ✗ 不是又长又具体，也很少用**精确术语**：用户常常不知道该用什么词。\n- ✗ 用户几乎从不用**布尔/逻辑运算符**（AND、OR、引号）。\n\n所以搜索引擎必须从极少的输入中猜出意图。"
+    "en-US": "Web queries are typically:\n\n- ✓ **Short**: about **80% have fewer than 3 words** (\"weather irvine\").\n- ✓ Often **misspelled** (hence spell correction, \"did you mean…\").\n- ✗ Not long and specific, and they rarely use **precise terminology**: users often don't know the right terms.\n- ✗ Users almost never use **Boolean/logical operators** (AND, OR, NOT).\n\nThis is why engines must guess intent from very little input.",
+    "zh-CN": "Web 查询通常：\n\n- ✓ **很短**：约 **80% 少于 3 个词**（“weather irvine”）。\n- ✓ 经常有**拼写错误**（所以要拼写纠正，“您是不是要找…”）。\n- ✗ 不是又长又具体，也很少用**精确术语**：用户常常不知道该用什么词。\n- ✗ 用户几乎从不用**布尔/逻辑运算符**（AND、OR、NOT）。\n\n所以搜索引擎必须从极少的输入中猜出意图。"
+   }
+  },
+  {
+   "id": "pq-qchar",
+   "topic": "web",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "multi",
+   "q": "What characterizes most queries on Web search engines?",
+   "options": [
+    "Short (just a few words)",
+    "Use of special characters and tokens with specific meaning (e.g. 5+3, \"quiz 1\")",
+    "Spelling mistakes",
+    "Precise terms",
+    "Use of logical operators"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "why": {
+    "en-US": "Typical web queries are:\n\n- ✓ **Short**: most have fewer than 3 words.\n- ✓ Often contain **special characters and tokens with a specific meaning**: `5+3` is a calculation, `\"quiz 1\"` in quotes is a phrase, so the engine can't simply throw punctuation away when it parses the query.\n- ✓ Often **misspelled** (low effort), hence \"did you mean…\".\n- ✗ Not **precise terms**: users often don't know the right vocabulary.\n- ✗ Users almost never write **logical operators** (AND, OR, NOT).\n\nLast year's final asked a variant of this question without the special-characters option.",
+    "zh-CN": "典型的网页查询：\n\n- ✓ **很短**：大多不到 3 个词。\n- ✓ 常带**有特定含义的特殊字符和记号**：`5+3` 是要计算，加引号的 `\"quiz 1\"` 是短语，所以解析查询时不能简单把标点丢掉。\n- ✓ 常有**拼写错误**（用户不愿多花力气），所以才有“您是不是要找……”。\n- ✗ 不是**精确的术语**：用户往往不知道该用哪个词。\n- ✗ 用户几乎从不写**逻辑运算符**（AND、OR、NOT）。\n\n去年期末考过这道题的一个变体，选项里没有“特殊字符”。"
    }
   },
   {
@@ -1329,6 +1374,26 @@
    "why": {
     "en-US": "**2xx = success**: the request worked and the page was retrieved, most commonly **200 OK**. (3xx = redirect, 4xx = client error such as 404, 5xx = server error such as 500 Internal Server Error.)\n\nOnly a 2xx response has content the crawler should parse and index.",
     "zh-CN": "**2xx = 成功**：请求成功、页面已取回，最常见的是 **200 OK**。（3xx = 重定向，4xx = 客户端错误如 404，5xx = 服务器错误如 500 Internal Server Error。）\n\n只有 2xx 响应的内容才是爬虫应该解析并建索引的。"
+   }
+  },
+  {
+   "id": "pq-4xx-class",
+   "topic": "crawl",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What are HTTP status codes 4xx?",
+   "options": [
+    "Client error -- something wrong with the request",
+    "Redirects",
+    "Page retrieved successfully"
+   ],
+   "answer": 0,
+   "why": {
+    "en-US": "**4xx = client error**: the server says the **request** was at fault, e.g. **404 Not Found** (no such page), **403 Forbidden** (not allowed), 400 Bad Request.\n\n(2xx = success, 3xx = redirect, 5xx = server error.) A crawler should not keep retrying such a URL (except 408 and 429, which mean \"try again later\"); for a 404 it drops the page from its index.",
+    "zh-CN": "**4xx = 客户端错误**：服务器表示是**请求本身**有问题，例如 **404 Not Found**（没有这个页面）、**403 Forbidden**（不允许访问）、400 Bad Request。\n\n（2xx = 成功，3xx = 重定向，5xx = 服务器错误。）爬虫不应反复重试这类 URL（408 和 429 例外，它们表示“稍后再试”）；遇到 404 应把该页从索引中删掉。"
    }
   },
   {
@@ -2420,6 +2485,26 @@
    "why": {
     "en-US": "An **inverted index** is a map from each **term** (the key) to its **postings list**: the list of documents that contain the term, usually sorted by document ID, optionally with counts and positions.\n\nIt is \"inverted\" because a document naturally lists its words (document → words, the forward index); the inverted index flips that to word → documents, which is what a search needs. It replaces the sparse term-document matrix by storing only the non-zero entries.",
     "zh-CN": "**倒排索引**是从每个**词**（键）到它的**倒排记录表**的映射：包含该词的文档列表，通常按文档 ID 排序，还可以附带词频和位置。\n\n叫“倒排”是因为文档本来是列出自己包含的词（文档 → 词，即正排索引）；倒排索引把它反过来变成词 → 文档，这正是搜索所需要的。它只存非零项，取代了稀疏的词项-文档矩阵。"
+   }
+  },
+  {
+   "id": "pq-inverted",
+   "topic": "index",
+   "kind": "real",
+   "src": [
+    "Past quizzes"
+   ],
+   "type": "single",
+   "q": "What's \"inverted\" in an inverted index?",
+   "options": [
+    "It \"inverts\" the order of the terms",
+    "It \"inverts\" the order of the documents",
+    "It \"inverts\" from docs->terms to terms->docs"
+   ],
+   "answer": 2,
+   "why": {
+    "en-US": "A document naturally gives you **document → terms** (the words it contains; a *forward index*). The inverted index flips that mapping to **term → documents**: for each term, the postings list of documents containing it, which is what a search needs.\n\nNothing about the order of terms or documents is reversed; postings are still sorted by increasing docID.",
+    "zh-CN": "一篇文档天然给出的是**文档 → 词**（它包含哪些词；即*正排索引*）。倒排索引把这个映射反过来，变成**词 → 文档**：每个词对应包含它的文档的倒排记录表，这正是搜索需要的。\n\n“倒排”不是把词或文档的顺序倒过来；倒排记录表仍按 docID 递增排序。"
    }
   },
   {

@@ -931,6 +931,11 @@ Small changes the old quizzes made to questions you've seen in [§10](#10-the-qu
 | Near-duplicate discovery over a collection needs $O(N^2)$ comparisons? | **True** | Every pair; fingerprints/simhash make each comparison cheap |
 | Count A1 tokens in "Can't i-corp APPle OvO Bear apple2 m33 bearS>.< m 33 apples bear ovo" | **15**; most frequent: ***bear*** and ***ovo*** (2 each; only *bear* was an option) | `can t i corp apple ovo bear apple2 m33 bears m 33 apples bear ovo` |
 | Is "analysi … revea … featur … easili visibl" stemming or lemmatization? | **Stemming** | Non-words: suffixes chopped; lemmatization gives dictionary forms |
+| "The **left** side of the architecture pertains to processes done well before any query" | **True** | Left = indexing (offline); Quiz 1 asked it about the **right** side: False |
+| What characterizes most web queries? | **Short, special characters and tokens with a meaning (`5+3`, `"quiz 1"`), spelling mistakes** | Not precise terms, not logical operators |
+| What's "inverted" in an inverted index? | **docs → terms becomes terms → docs** | Not the order of terms or documents |
+
+⚠️ A classmate's shared summary of this year's quizzes has three wrong answers: it marks *Document slope curve* as a near-duplicate method (Quiz 2 Q15: only **Fingerprint** and **Simhash**; the slope curve finds a page's main content), picks the two separate options in Quiz 3 Q10 (the answer is the combined **"Important Announcement Do not bypass the cache"**), and picks large temporary indexes on disk in Quiz 3 Q20 (the answer is **small temporary indexes in memory**, merged before memory is full). The graded quizzes confirm the answers in [§10.2](#102-quiz-2-web-crawling-duplicates-tokens) and [§10.3](#103-quiz-3-index-construction-and-boolean-retrieval).
 
 ### 11.4 Older sets: what still applies
 

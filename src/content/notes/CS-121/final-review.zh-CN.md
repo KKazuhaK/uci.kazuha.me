@@ -931,6 +931,11 @@ print(tokenize("O’Connor has a Ph.D., and works for IBM, a top 500 company."))
 | 在集合中发现近似重复需要 $O(N^2)$ 次比较？ | **对** | 每一对都要比较；指纹/simhash 使每次比较代价很低 |
 | 统计 "Can't i-corp APPle OvO Bear apple2 m33 bearS>.< m 33 apples bear ovo" 中的 A1 词元数 | **15**；最频繁：***bear*** 和 ***ovo***（各 2 次；选项中只有 *bear*） | `can t i corp apple ovo bear apple2 m33 bears m 33 apples bear ovo` |
 | "analysi … revea … featur … easili visibl" 是词干提取还是词形还原？ | **词干提取** | 非词：后缀被截掉；词形还原得到词典形式 |
+| "架构的**左**侧对应在任何查询之前很久就完成的处理" | **对** | 左侧 = 索引过程（离线）；第 1 次测验问的是**右**侧：错 |
+| 大多数网页查询有什么特点？ | **短、带有特定含义的特殊字符和记号（`5+3`、`"quiz 1"`）、拼写错误** | 不是精确术语，也不用逻辑运算符 |
+| 倒排索引“倒”的是什么？ | **把 文档 → 词 变成 词 → 文档** | 不是词或文档的顺序 |
+
+⚠️ 一份同学分享的今年测验总结里有三个错误答案：它把 *Document slope curve* 算作近似重复检测方法（第 2 次测验 Q15：只有 **Fingerprint** 和 **Simhash**；slope curve 是用来找网页正文的），在第 3 次测验 Q10 选了两个分开的选项（答案是合并的 **"Important Announcement Do not bypass the cache"**），在第 3 次测验 Q20 选了磁盘上的大型临时索引（答案是**内存中的小型临时索引**，在内存满之前合并）。已评分的测验证实了 [§10.2](#102-第-2-次测验web-爬取重复词元) 和 [§10.3](#103-第-3-次测验索引构建与布尔检索) 中的答案。
 
 ### 11.4 较早的资料集：仍然适用的内容
 
