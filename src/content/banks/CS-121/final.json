@@ -3141,8 +3141,8 @@
    ],
    "answer": 0,
    "why": {
-    "en-US": "`f.seek(offset)` moves the file's **current position** to `offset` bytes (in binary mode) (from the start by default; from the current position or the end with a second argument). The next `read()` starts there.\n\nThat's how an **index of the index** is used: look up the term's **byte offset** in a small in-memory table, `seek()` to it in the big postings file, and read only that term's postings instead of the whole file. On a hard disk each seek moves the read head, which is why you want as few as possible.",
-    "zh-CN": "`f.seek(offset)` 把文件的**当前位置**移到第 `offset` 个字节（二进制模式下）（默认从开头算；第二个参数可以改成从当前位置或文件末尾算）。下一次 `read()` 就从那里开始读。\n\n**索引的索引**就是这样用的：在内存里的小表中查到词的**字节偏移量**，在大的倒排文件里 `seek()` 过去，只读这个词的倒排记录，不用读整个文件。在机械硬盘上每次 seek 都要移动磁头，所以次数越少越好。"
+    "en-US": "`f.seek(offset)` moves the file's **current position** to `offset` bytes in binary mode (from the start by default; from the current position or the end with a second argument). The next `read()` starts there.\n\nThat's how an **index of the index** is used: look up the term's **byte offset** in a small in-memory table, `seek()` to it in the big postings file, and read only that term's postings instead of the whole file. On a hard disk each seek moves the read head, which is why you want as few as possible.",
+    "zh-CN": "`f.seek(offset)` 把文件的**当前位置**移到第 `offset` 个字节（二进制模式下；默认从开头算，第二个参数可以改成从当前位置或文件末尾算）。下一次 `read()` 就从那里开始读。\n\n**索引的索引**就是这样用的：在内存里的小表中查到词的**字节偏移量**，在大的倒排文件里 `seek()` 过去，只读这个词的倒排记录，不用读整个文件。在机械硬盘上每次 seek 都要移动磁头，所以次数越少越好。"
    }
   },
   {
