@@ -1607,7 +1607,7 @@
     {
      "id": "k",
      "type": "short",
-     "q": "In the chaining table from (i), delete 3, then search for 16. Is there a problem? How would you resolve it?",
+     "q": "In the separate chaining table (size 5, h(k) = k mod 5) built from these keys, delete 3, then search for 16. Is there a problem? How would you resolve it?",
      "answer": {
       "model": "No problem: 3 is unlinked from chain 3, and 16 is still found in chain 1. Chaining needs no tombstones — deleting from a list doesn't break any other search.",
       "keywords": [
@@ -2305,7 +2305,7 @@
     {
      "id": "c",
      "type": "single",
-     "q": "… edgeTo[] is guaranteed to be the same (positive weights).",
+     "q": "Running different shortest-path algorithms from the same start vertex on the same digraph (positive weights), the resulting edgeTo[] arrays are guaranteed to be the same.",
      "options": [
       "True",
       "False"
@@ -2319,7 +2319,7 @@
     {
      "id": "d",
      "type": "single",
-     "q": "… on a digraph with distinct edge weights, edgeTo[] is guaranteed to be the same.",
+     "q": "Running different shortest-path algorithms from the same start vertex on the same digraph with **distinct** edge weights (positive weights), the resulting edgeTo[] arrays are guaranteed to be the same.",
      "options": [
       "True",
       "False"

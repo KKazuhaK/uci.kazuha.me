@@ -297,6 +297,7 @@ const S = {
   .bk-card .bk-stem > :last-child { margin-bottom: 0; }
   /* A part opened from the answer sheet lands below the sticky filter bar. */
   .bk-card .bk-pt { scroll-margin-top: calc(var(--bk-top, 90px) + 10px); }
+  .bk-card { scroll-margin-top: calc(var(--bk-top, 90px) + 10px); }
   .bk-card .bk-pt-g + .bk-pt-g { margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--hairline); }
   .bk-card .bk-phead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
   .bk-card .bk-phead .bk-part { margin: 0; }
@@ -357,6 +358,8 @@ const S = {
   .bk-card .bk-scorebox input { width: 72px; min-height: 36px; font: inherit; font-size: 16px; text-align: center; color: var(--ink); background: var(--card-2); border: 1px solid var(--hairline); border-radius: 10px; }
   .bk-card .bk-total { margin-left: auto; align-self: center; font-weight: 700; font-variant-numeric: tabular-nums; }
   .bk-card .bk-fb.no { background: var(--bk-no-bg); }
+  /* The answer was changed after grading: the old grade fades until Resubmit. */
+  .bk-card .bk-fb.bk-stale { opacity: .45; }
   .bk-card .bk-fb h3 { margin: 0 0 6px; font-size: 15.5px; color: inherit; }
   .bk-card .bk-fb > :last-child { margin-bottom: 0; }
   .bk-card .bk-fb a { font-weight: 600; }
