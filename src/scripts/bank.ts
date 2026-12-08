@@ -104,7 +104,7 @@ const T = {
     part: (label: string, i: number, n: number) => `(${label}) Part ${i} of ${n}`,
     none: "No question matches these filters.", cell: (i: number) => `Question ${i}`,
     tblHint: (hist: boolean) => `Type in the cells (Tab / Enter to move).${hist ? " Several values in one cell = its history, oldest first, separated by spaces: 16 7 means 16 crossed out, then 7." : ""} ∞ can be inf, an edge 1->4 or 1→4, an empty cell blank or –.`,
-    tblCells: (a: number, b: number) => `Cells right: ${a} / ${b}`, tblEmpty: "(empty)",
+    tblCells: (a: number, b: number) => `Cells right: ${a} / ${b}`, tblEmpty: "(empty)", stemLabel: "Question",
     exportT: "Copy progress", exportP: "Copied. Paste it into Import progress on another device.", exportManual: "Select and copy the text below.",
     importT: "Import progress", importP: "Paste copied progress. It is merged with this browser's: each question keeps the newer record, and stars are added.", importBad: "That text isn't progress data for this bank.",
     resetT: "Reset progress?", resetP: "Every answer record and star in this bank is deleted. This can't be undone.",
@@ -121,7 +121,7 @@ const T = {
     part: (label: string, i: number, n: number) => `(${label}) 第 ${i} / ${n} 小题`,
     none: "没有符合筛选条件的题目。", cell: (i: number) => `第 ${i} 题`,
     tblHint: (hist: boolean) => `直接在格子里填（Tab / Enter 换格）。${hist ? "一格里写多个值 = 这一格的修改历史，按先后用空格隔开：16 7 表示 16 被划掉、改成 7。" : ""}∞ 可写 inf，边写 1->4 或 1→4，空格子留空或写 –。`,
-    tblCells: (a: number, b: number) => `答对的格子：${a} / ${b}`, tblEmpty: "（空）",
+    tblCells: (a: number, b: number) => `答对的格子：${a} / ${b}`, tblEmpty: "（空）", stemLabel: "大题题干",
     exportT: "复制进度", exportP: "已复制。到另一台设备的「导入进度」里粘贴即可。", exportManual: "请全选并复制下面的文本。",
     importT: "导入进度", importP: "粘贴复制的进度，会与本浏览器的进度合并（每题保留较新的记录，星标会加上）。", importBad: "这段文本不是这个题库的进度数据。",
     resetT: "清空进度？", resetP: "这个题库的所有作答记录和星标都会删除，且无法撤销。",
@@ -139,7 +139,7 @@ const langName = (l: string) => LANG_NAMES[l.toLowerCase()] ?? l;
 // inf / ∞, T / true, – / null / blank (no value) are equal. In a list table (a hash chain) arrows
 // separate values too. A leading ∞ or F (the printed start value, crossed out) is dropped, and a
 // value written twice in a row counts once (an edgeTo rewritten with the same edge).
-const LAYOUT_KEY = "kzh-bank-layout"; // "split" (side by side, default) | "stack"
+const LAYOUT_KEY = "kzh-bank-layout"; // "stack" (default) | "split" (side by side)
 function canonTok(x: string): string {
   x = x.replace(/^[([{]+|[)\]}.。]+$/g, "");
   if (/^(?:inf|infinity|∞|\+∞|max|int_max)$/.test(x)) return "∞";
@@ -188,6 +188,8 @@ export function startBank(): void {
   // Sticky panels sit below the sticky filter bar, whose height changes as it wraps.
   const bar = document.querySelector<HTMLElement>(".bk-bar");
   if (bar) new ResizeObserver(() => html.style.setProperty("--bk-top", `${bar.offsetHeight + 22}px`)).observe(bar);
+  // The pinned stem's height (stacked layout), so a part scrolled to lands below it, not under it.
+  const stemRO = new ResizeObserver((es) => { for (const e of es) html.style.setProperty("--bk-stem-h", `${(e.target as HTMLElement).offsetHeight}px`); });
   const decorate = (el: HTMLElement) => {
     void applyMermaidRendering(el, ui());
     const d = document.querySelector<HTMLElement>("[data-card]")!.dataset;
@@ -214,7 +216,7 @@ export function startBank(): void {
   const fromSource = (x: ClientQuestion, id: string) => x.src.some((s) => sourceOf.get(id)!.match.some((m) => s.startsWith(m)));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
   // Layout of a multi-part question on a wide screen, for every bank: side by side or stacked.
-  const layout = (): "split" | "stack" => { try { return localStorage.getItem(LAYOUT_KEY) === "stack" ? "stack" : "split"; } catch { return "split"; } };
+  const layout = (): "split" | "stack" => { try { return localStorage.getItem(LAYOUT_KEY) === "split" ? "split" : "stack"; } catch { return "stack"; } };
 
   // ---- Ask AI sign-in (shared with the Ask AI page and the chat widget) ----
   // Sign in → the Ask AI page, which comes back here afterwards (?return=); sign out
@@ -625,7 +627,7 @@ export function startBank(): void {
     const stemKey = x0.group ? `${x0.group.id}|${ui()}` : "";
     const oldStem = card!.querySelector<HTMLElement>(":scope > .bk-stem");
     const keepStem = !!(x0.group && oldStem && oldStem.dataset["key"] === stemKey);
-    const stem = x0.group ? `<div class="bk-stem prose markdown-body" data-key="${esc(stemKey)}">${keepStem ? "" : h(x0.group.stem)}</div>` : "";
+    const stem = x0.group ? `<div class="bk-stem prose markdown-body" data-key="${esc(stemKey)}" data-label="${esc(L.stemLabel)}">${keepStem ? "" : h(x0.group.stem)}</div>` : "";
     const secs = parts.map((x) => {
       const head = x.group ? `<div class="bk-phead"><p class="bk-part">${esc(L.part(x.group.label, x.group.i + 1, x.group.n))}</p>${starBtn(x)}</div>` : "";
       return `<section class="bk-pt${x.group ? " bk-pt-g" : ""}" data-pid="${esc(x.id)}"><div class="bk-q prose markdown-body">${head}${h(x.q)}</div><div class="bk-pa">${partBody(x)}</div></section>`;
@@ -634,6 +636,12 @@ export function startBank(): void {
     meta();
     if (keepStem) card!.querySelector(":scope > .bk-stem")!.replaceWith(oldStem!);
     else if (x0.group) decorate(card!.querySelector<HTMLElement>(":scope > .bk-stem")!);
+    stemRO.disconnect();
+    const stemEl = card!.querySelector<HTMLElement>(":scope > .bk-stem");
+    // Set now too: a part opened from the answer sheet is scrolled to right after this render,
+    // before the observer's first callback.
+    if (stemEl) { stemRO.observe(stemEl); html.style.setProperty("--bk-stem-h", `${stemEl.offsetHeight}px`); }
+    else html.style.removeProperty("--bk-stem-h");
     card!.querySelectorAll<HTMLElement>(".bk-pt > .bk-q").forEach(decorate);
     grid();
     writeUrl();

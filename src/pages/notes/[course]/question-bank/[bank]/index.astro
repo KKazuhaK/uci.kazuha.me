@@ -94,8 +94,8 @@ const S = {
         </div>
       )}
       <div class="lang-switch bk-seg bk-layout" role="group" data-layout-seg aria-label={S["en-US"].layout} title={S["en-US"].layout}>
-        <button type="button" data-layout="split">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].split}</span>)}</button>
         <button type="button" data-layout="stack">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].stack}</span>)}</button>
+        <button type="button" data-layout="split">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].split}</span>)}</button>
       </div>
       <select class="bk-select" data-f="topic" aria-label={S["en-US"].topic}>
         <option value="all" data-en-US={S["en-US"].allTopics} data-zh-CN={S["zh-CN"].allTopics}>{S["en-US"].allTopics}</option>
@@ -200,7 +200,15 @@ const S = {
   /* Stacked: the stem pinned at the top (scrolls inside when long), the parts full width under it. */
   @media (min-width: 1150px) {
     .bk-card.bk-stack { overflow: visible; }
-    .bk-card.bk-stack > .bk-stem { position: sticky; top: var(--bk-top, 90px); z-index: 3; max-height: 42vh; overflow: auto; box-shadow: 0 6px 14px -10px rgba(0, 0, 0, .45); }
+    /* Opaque and set apart: a blue-tinted panel with a label, and a band of the card's colour above it so the parts scrolling under don't show between it and the filter bar. */
+    .bk-card.bk-stack > .bk-stem {
+      position: sticky; top: var(--bk-top, 90px); z-index: 3; max-height: 42vh; overflow: auto;
+      background: color-mix(in srgb, var(--uci-blue) 13%, var(--card)); border: 1px solid color-mix(in srgb, var(--uci-blue) 45%, transparent); border-left: 4px solid var(--uci-blue);
+      padding-top: 10px; margin-bottom: 18px;
+      box-shadow: 0 -16px 0 0 var(--card), 0 10px 20px -12px rgba(0, 0, 0, .55);
+    }
+    .bk-card.bk-stack .bk-pt { scroll-margin-top: calc(var(--bk-top, 90px) + var(--bk-stem-h, 0px) + 26px); }
+    .bk-card.bk-stack > .bk-stem::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--uci-blue); }
   }
   /* Tables to fill in (type "table"), and wide tables in answers: they scroll sideways in their box. */
   .bk-card .bk-fb table, .bk-card .bk-q table, .bk-card .bk-stem table { display: block; width: max-content; max-width: 100%; overflow-x: auto; }
@@ -274,6 +282,8 @@ const S = {
   .bk-card .bk-stem { margin: 14px 0 4px; padding: 12px 16px; border-radius: 14px; background: var(--card-2); font-size: 16px; }
   .bk-card .bk-stem > :first-child { margin-top: 0; }
   .bk-card .bk-stem > :last-child { margin-bottom: 0; }
+  /* A part opened from the answer sheet lands below the sticky filter bar. */
+  .bk-card .bk-pt { scroll-margin-top: calc(var(--bk-top, 90px) + 10px); }
   .bk-card .bk-pt-g + .bk-pt-g { margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--hairline); }
   .bk-card .bk-phead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
   .bk-card .bk-phead .bk-part { margin: 0; }
