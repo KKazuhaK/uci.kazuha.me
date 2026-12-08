@@ -274,7 +274,10 @@ const S = {
   .bk-card .bk-rv .bk-opt { cursor: default; }
   .bk-card .bk-rv .bk-opt .bk-mark { flex: none; width: 17px; text-align: center; color: var(--bk-ok); font-weight: 700; }
   .bk-card .bk-rv .bk-fb { margin-top: 10px; }
-  .bk-card .bk-rv.cur { box-shadow: -14px 0 0 -11px var(--uci-gold, #ffd200); }
+  /* Current question: a gold bar in the card's padding, clear of the content */
+  .bk-card .bk-rv { position: relative; }
+  .bk-card .bk-rv.cur::before { content: ""; position: absolute; left: -13px; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: var(--uci-gold, #ffd200); }
+  .bk-card .bk-rv.cur:first-of-type::before { top: 0; }
   .bk-card .bk-rvhead { margin: 0 0 6px; font-size: 13px; color: var(--subtle); }
   html[data-bank-mode="review"] [data-recall-wrap] { display: none; }
   .bk-card .bk-mrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
