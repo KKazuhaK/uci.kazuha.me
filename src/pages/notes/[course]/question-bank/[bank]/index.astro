@@ -213,7 +213,12 @@ const S = {
   .bk-signin { margin-left: auto; align-items: center; }
   .bk-signin a.bk-btn { display: inline-flex; align-items: center; text-decoration: none; }
   .bk-signed { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
-  .bk-grader { max-width: 14rem; text-overflow: ellipsis; cursor: pointer; }
+  /* Sized to the chosen option (where field-sizing is supported), own chevron with padding like the other pills */
+  .bk-btn.bk-grader {
+    appearance: none; -webkit-appearance: none; field-sizing: content; min-width: 6.5rem; max-width: 14rem;
+    padding-right: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;
+  }
   .bk-grader[hidden] { display: none; }
   .bk-signin[hidden], .bk-signed[hidden], .bk-signin a[hidden] { display: none; }
   .bk-acts { margin-top: 18px; }
