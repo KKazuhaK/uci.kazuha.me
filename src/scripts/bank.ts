@@ -104,6 +104,7 @@ const T = {
     part: (label: string, i: number, n: number) => `(${label}) Part ${i} of ${n}`,
     none: "No question matches these filters.", cell: (i: number) => `Question ${i}`,
     tblHint: (hist: boolean) => `Type in the cells (Tab / Enter to move).${hist ? " Several values in one cell = its history, oldest first, separated by spaces: 16 7 means 16 crossed out, then 7." : ""} ∞ can be inf, an edge 1->4 or 1→4, an empty cell blank or –.`,
+    editScore: "Change score", aiScored: "scored by AI, change it if you disagree",
     tblCells: (a: number, b: number) => `Cells right: ${a} / ${b}`, tblEmpty: "(empty)", stemLabel: "Question", stemFold: "Fold", stemOpen: "Show all",
     exportT: "Copy progress", exportP: "Copied. Paste it into Import progress on another device.", exportManual: "Select and copy the text below.",
     importT: "Import progress", importP: "Paste copied progress. It is merged with this browser's: each question keeps the newer record, and stars are added.", importBad: "That text isn't progress data for this bank.",
@@ -121,6 +122,7 @@ const T = {
     part: (label: string, i: number, n: number) => `(${label}) 第 ${i} / ${n} 小题`,
     none: "没有符合筛选条件的题目。", cell: (i: number) => `第 ${i} 题`,
     tblHint: (hist: boolean) => `直接在格子里填（Tab / Enter 换格）。${hist ? "一格里写多个值 = 这一格的修改历史，按先后用空格隔开：16 7 表示 16 被划掉、改成 7。" : ""}∞ 可写 inf，边写 1->4 或 1→4，空格子留空或写 –。`,
+    editScore: "修改分数", aiScored: "AI 打的分，不同意可以改",
     tblCells: (a: number, b: number) => `答对的格子：${a} / ${b}`, tblEmpty: "（空）", stemLabel: "大题题干", stemFold: "收起", stemOpen: "展开题干和图",
     exportT: "复制进度", exportP: "已复制。到另一台设备的「导入进度」里粘贴即可。", exportManual: "请全选并复制下面的文本。",
     importT: "导入进度", importP: "粘贴复制的进度，会与本浏览器的进度合并（每题保留较新的记录，星标会加上）。", importBad: "这段文本不是这个题库的进度数据。",
@@ -294,18 +296,18 @@ export function startBank(): void {
   // Practice mode shows one question at a time: a single question, or every part of a
   // multi-part question together, each part with its own answer box and its own grade.
   // State per part (by question id), reset when another question is opened.
-  type PS = { pick: Pick; submitted: boolean; revealed: boolean; aiNote: string; showModel: boolean; aiStart: number; aiBusy: boolean; marked: boolean; recallText: string; token: number; score: number | null; earned: number | null; items: number[] };
+  type PS = { pick: Pick; submitted: boolean; revealed: boolean; aiNote: string; showModel: boolean; aiStart: number; aiBusy: boolean; marked: boolean; recallText: string; token: number; score: number | null; earned: number | null; items: number[]; recorded: boolean; auto: boolean; recAt: number };
   let ps = new Map<string, PS>();
   let token = 0; // bumped on every new attempt anywhere, so a late grade for an old attempt is dropped
   const stOf = (id: string): PS => {
     let st = ps.get(id);
-    if (!st) { st = { pick: null, submitted: false, revealed: false, aiNote: "", showModel: false, aiStart: 0, aiBusy: false, marked: false, recallText: "", token: ++token, score: null, earned: null, items: [] }; ps.set(id, st); }
+    if (!st) { st = { pick: null, submitted: false, revealed: false, aiNote: "", showModel: false, aiStart: 0, aiBusy: false, marked: false, recallText: "", token: ++token, score: null, earned: null, items: [], recorded: false, auto: false, recAt: 0 }; ps.set(id, st); }
     return st;
   };
   const byId = new Map(B.questions.map((x) => [x.id, x]));
   // Grades already received this visit, by question id + answer + language: resubmitting
   // the same answer doesn't spend another request ("Check again" always re-sends).
-  const aiCache = new Map<string, string>();
+  const aiCache = new Map<string, { note: string; sug: number | null }>();
   // The parts shown together: view indexes [unitStart(i), unitEnd(i)).
   const sameGroup = (a?: ClientQuestion, b?: ClientQuestion) => !!(a?.group && b?.group && a.group.id === b.group.id);
   const unitStart = (i: number) => { while (i > 0 && sameGroup(view[i - 1], view[i])) i--; return i; };
@@ -561,7 +563,7 @@ export function startBank(): void {
             `<p><b>${esc(L.model)}:</b></p>${x.model ? h(x.model) : ""}${tail}`
           : `<div class="bk-acts"><button type="button" class="bk-btn" data-act="show-model">${esc(L.showModel)}</button></div>`) +
         (st.marked
-          ? `<h3>${esc(earned >= x.points ? L.right : earned > 0 ? L.partial : L.wrong)} · ${esc(L.pts(fmt(earned), fmt(x.points)))}</h3><div class="bk-acts">${retry}</div>`
+          ? `<h3>${esc(earned >= x.points ? L.right : earned > 0 ? L.partial : L.wrong)} · ${esc(L.pts(fmt(earned), fmt(x.points)))}${st.auto ? ` <span class="bk-muted bk-small">(${esc(L.aiScored)})</span>` : ""}</h3><div class="bk-acts"><button type="button" class="bk-btn" data-act="edit-score">${esc(L.editScore)}</button>${retry}</div>`
           : `<p><b>${esc(L.selfMark)}</b></p>` +
             (x.rubricItems.length ? `<div class="bk-rubric">${x.rubricItems.map((r, i) => `<label class="bk-ri"><input type="checkbox" data-ri="${i}"${st.items.includes(i) ? " checked" : ""}><span class="bk-rip">+${fmt(r.points)}</span><span>${h(r.text)}</span></label>`).join("")}</div>` : "") +
             `<div class="bk-acts bk-scorerow"><label class="bk-scorebox"><input type="number" class="bk-pts" data-score min="0" max="${x.points}" step="0.5" value="${st.score == null ? "" : fmt(st.score)}" placeholder="?"> / ${esc(fmt(x.points))}</label>` +
@@ -679,11 +681,12 @@ export function startBank(): void {
   const goPrev = () => go(cur - 1);
 
   // f: the score of this attempt, 0–1 (1 = full credit).
-  function record(x: ClientQuestion, f: number) {
+  // replace: a changed score for the attempt already recorded (no new attempt).
+  function record(x: ClientQuestion, f: number, replace = false) {
     const ok = f >= 1;
     const a = S.ans[x.id] ?? { n: 0, c: 0, ok, at: 0 };
     const sc = Math.max(0, Math.min(1, f));
-    S.ans[x.id] = { n: a.n + 1, c: a.c + sc, ok, at: Date.now(), s: sc };
+    S.ans[x.id] = replace && S.ans[x.id] ? { n: a.n, c: Math.max(0, a.c - (a.s ?? 0) + sc), ok, at: Date.now(), s: sc } : { n: a.n + 1, c: a.c + sc, ok, at: Date.now(), s: sc };
     save(); stats();
   }
   // Submit every answered part that isn't submitted yet; empty parts stay open.
@@ -725,7 +728,7 @@ export function startBank(): void {
     const own = answer.trim() ? ownGrader(B.grader.ai) : undefined; // a blank answer needs no AI
     const cacheKey = `${x.id}\u0000${ui()}\u0000${own ? `own:${own.id}` : JSON.stringify(aiModel ?? "")}\u0000${answer.trim()}`;
     const cached = aiCache.get(cacheKey);
-    if (cached && !again) { st.aiNote = cached; renderPart(x.id); return; }
+    if (cached && !again) { st.aiNote = cached.note; autoScore(x, st, cached.sug); renderPart(x.id); return; }
     const mine = st.token;
     st.aiBusy = true; st.aiStart = Date.now(); st.aiNote = "";
     renderPart(x.id);
@@ -738,11 +741,13 @@ export function startBank(): void {
     const askAiToken = readAskAiToken(B.grader.ai);
     if (askAiToken) req.token = askAiToken;
     let note = "";
+    let sugOut: number | null = null;
     const show = (data: GradeResponse) => {
       const sug = typeof data.score === "number" ? Math.round(Math.max(0, Math.min(1, data.score)) * x.points * 2) / 2 : null;
       note = `${t().verdict[data.verdict]}${sug != null ? ` · ${t().aiSuggest(t().pts(fmt(sug), fmt(x.points)))}` : ""}${typeof data.feedback === "string" && data.feedback ? `\n${data.feedback}` : ""}`;
       if (sug != null && st.score == null) st.score = sug;
-      aiCache.set(cacheKey, note);
+      sugOut = sug;
+      aiCache.set(cacheKey, { note, sug });
     };
     if (own) {
       // Own key: the worker writes the prompt (no AI call there), the provider grades.
@@ -784,7 +789,16 @@ export function startBank(): void {
     // Drop the grade when the reader moved on or reopened the answer.
     if (ps.get(x.id) !== st || st.token !== mine || !st.submitted) return;
     st.aiNote = note;
+    autoScore(x, st, sugOut);
     renderPart(x.id);
+  }
+  // The AI's score is recorded right away (the reader can change it): unless the reader
+  // already scored this attempt by hand.
+  function autoScore(x: ClientQuestion, st: PS, sug: number | null) {
+    if (sug == null || !st.submitted || st.marked || (st.recorded && !st.auto)) return;
+    st.marked = true; st.earned = sug; st.score = sug; st.auto = true;
+    record(x, sug / x.points, st.recorded && S.ans[x.id]?.at === st.recAt);
+    st.recorded = true; st.recAt = S.ans[x.id]?.at ?? 0;
   }
 
   // ---- Events ----
@@ -860,7 +874,7 @@ export function startBank(): void {
       const { x, st } = pt;
       if (act === "retry") {
         // Keep the answer, unlock it, and grade the next submit as a new attempt.
-        st.submitted = false; st.aiNote = ""; st.marked = false; st.showModel = false; st.aiBusy = false; st.score = null; st.earned = null; st.items = []; st.token = ++token;
+        st.submitted = false; st.aiNote = ""; st.marked = false; st.showModel = false; st.aiBusy = false; st.score = null; st.earned = null; st.items = []; st.recorded = false; st.auto = false; st.token = ++token;
         renderPart(x.id);
         card!.querySelector<HTMLElement>(`.bk-pt[data-pid="${CSS.escape(x.id)}"] :is(textarea[data-short], .bk-opts input, select[data-row], input[data-cell])`)?.focus();
       }
@@ -870,11 +884,13 @@ export function startBank(): void {
         const v = act === "score-full" ? x.points : act === "score-zero" ? 0 : st.score;
         if (v == null || !Number.isFinite(v)) { card!.querySelector<HTMLInputElement>(`.bk-pt[data-pid="${CSS.escape(x.id)}"] [data-score]`)?.focus(); return; }
         const pts = Math.max(0, Math.min(x.points, v));
-        st.marked = true; st.earned = pts; st.score = pts;
-        record(x, pts / x.points);
+        st.marked = true; st.earned = pts; st.score = pts; st.auto = false;
+        record(x, pts / x.points, st.recorded && S.ans[x.id]?.at === st.recAt);
+        st.recorded = true; st.recAt = S.ans[x.id]?.at ?? 0;
         renderPart(x.id);
       }
       else if (act === "ai") void aiGrade(x, true);
+      else if (act === "edit-score") { st.marked = false; renderPart(x.id); card!.querySelector<HTMLInputElement>(`.bk-pt[data-pid="${CSS.escape(x.id)}"] [data-score]`)?.focus(); }
       else if (act === "show-model") { st.showModel = true; renderPart(x.id); }
       else if (act === "code-reset") {
         const ta = card!.querySelector<HTMLTextAreaElement>(`.bk-pt[data-pid="${CSS.escape(x.id)}"] textarea.bk-code`);
