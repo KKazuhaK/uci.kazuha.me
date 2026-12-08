@@ -1,7 +1,7 @@
 // Question bank page (pages/notes/[course]/question-bank/[bank]/). Reads the rendered bank from
 // <script id="bank-data">, shows one question at a time and keeps progress in localStorage
 // (kzh-bank:<COURSE>/<slug>). Spec: docs/question-banks.md.
-import type { ClientBank, ClientQuestion, GradeModel, Html } from "../lib/banks";
+import type { ClientBank, ClientCell, ClientQuestion, GradeModel, Html } from "../lib/banks";
 import { bindCodeUi } from "./reader/code-ui";
 import { applyMermaidRendering } from "./reader/mermaid";
 import { applyVizRendering } from "./reader/viz";
@@ -12,7 +12,7 @@ type Lang = "en-US" | "zh-CN";
 type Rec = { n: number; c: number; ok: boolean; at: number; s?: number };
 type Settings = { mode: "practice" | "review"; kind: "real" | "pred" | "both"; topic: string; source: string; status: "all" | "fresh" | "wrong" | "star"; order: "seq" | "shuf"; recall: boolean; q: string };
 type Store = { v: 1; ans: Record<string, Rec>; star: Record<string, boolean>; set: Settings; seed: number };
-type Pick = number | number[] | (number | null)[] | string | null;
+type Pick = number | number[] | (number | null)[] | string | string[][] | null;
 
 /** What an AI grader endpoint receives (POST, JSON) and must answer. See docs/question-banks.md. */
 export interface GradeRequest { bank: string; id: string; lang: Lang; question: string; model: string; keywords: string[][]; answer: string; answerCode?: string; instructions?: string; rubric?: string; aiModel?: GradeModel /* a site model id (e.g. "glm-5.3-flash") or a Workers AI id, for everyone or per sign-in state; per state, the question's answer.aiModel, else the bank's grader.ai.model */; token?: string /* Ask AI sign-in (SSO or access code), only sent to ASK_AI_WORKER_ORIGIN */; pass?: string /* Turnstile pass from the page's chat widget, only sent to ASK_AI_WORKER_ORIGIN */ }
@@ -103,6 +103,8 @@ const T = {
     verdict: { correct: "AI: correct", partial: "AI: partly correct", incorrect: "AI: incorrect" },
     part: (label: string, i: number, n: number) => `(${label}) Part ${i} of ${n}`,
     none: "No question matches these filters.", cell: (i: number) => `Question ${i}`,
+    tblHint: (hist: boolean) => `Type in the cells (Tab / Enter to move).${hist ? " Several values in one cell = its history, oldest first, separated by spaces: 16 7 means 16 crossed out, then 7." : ""} ∞ can be inf, an edge 1->4 or 1→4, an empty cell blank or –.`,
+    tblCells: (a: number, b: number) => `Cells right: ${a} / ${b}`, tblEmpty: "(empty)",
     exportT: "Copy progress", exportP: "Copied. Paste it into Import progress on another device.", exportManual: "Select and copy the text below.",
     importT: "Import progress", importP: "Paste copied progress. It is merged with this browser's: each question keeps the newer record, and stars are added.", importBad: "That text isn't progress data for this bank.",
     resetT: "Reset progress?", resetP: "Every answer record and star in this bank is deleted. This can't be undone.",
@@ -118,6 +120,8 @@ const T = {
     verdict: { correct: "AI：正确", partial: "AI：部分正确", incorrect: "AI：不正确" },
     part: (label: string, i: number, n: number) => `(${label}) 第 ${i} / ${n} 小题`,
     none: "没有符合筛选条件的题目。", cell: (i: number) => `第 ${i} 题`,
+    tblHint: (hist: boolean) => `直接在格子里填（Tab / Enter 换格）。${hist ? "一格里写多个值 = 这一格的修改历史，按先后用空格隔开：16 7 表示 16 被划掉、改成 7。" : ""}∞ 可写 inf，边写 1->4 或 1→4，空格子留空或写 –。`,
+    tblCells: (a: number, b: number) => `答对的格子：${a} / ${b}`, tblEmpty: "（空）",
     exportT: "复制进度", exportP: "已复制。到另一台设备的「导入进度」里粘贴即可。", exportManual: "请全选并复制下面的文本。",
     importT: "导入进度", importP: "粘贴复制的进度，会与本浏览器的进度合并（每题保留较新的记录，星标会加上）。", importBad: "这段文本不是这个题库的进度数据。",
     resetT: "清空进度？", resetP: "这个题库的所有作答记录和星标都会删除，且无法撤销。",
@@ -128,6 +132,50 @@ const esc = (x: string) => x.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "
 
 const LANG_NAMES: Record<string, string> = { cpp: "C++", "c++": "C++", c: "C", python: "Python", py: "Python", java: "Java", js: "JavaScript", javascript: "JavaScript", ts: "TypeScript", typescript: "TypeScript", go: "Go", sql: "SQL" };
 const langName = (l: string) => LANG_NAMES[l.toLowerCase()] ?? l;
+
+// ---- Tables to fill in ----
+// A cell's text as a list of values, written the way people write on an exam sheet:
+// "~~16~~ 7", "16, 7" and "16 7" are the same history; "1 -> 4", "1→4" and "4←1" the same edge;
+// inf / ∞, T / true, – / null / blank (no value) are equal. In a list table (a hash chain) arrows
+// separate values too. A leading ∞ or F (the printed start value, crossed out) is dropped, and a
+// value written twice in a row counts once (an edgeTo rewritten with the same edge).
+const LAYOUT_KEY = "kzh-bank-layout"; // "split" (side by side, default) | "stack"
+function canonTok(x: string): string {
+  x = x.replace(/^[([{]+|[)\]}.。]+$/g, "");
+  if (/^(?:inf|infinity|∞|\+∞|max|int_max)$/.test(x)) return "∞";
+  if (/^(?:-|–|—|null|none|nil|nullptr|n\/a|empty|_)$/.test(x)) return "";
+  if (/^(?:t|true|✓|✔|yes)$/.test(x)) return "true";
+  if (/^(?:f|false|✗|no)$/.test(x)) return "false";
+  if (/^-?\d+\.0+$/.test(x)) x = x.replace(/\.0+$/, "");
+  const m = /^(.+)←(.+)$/.exec(x);
+  return m ? `${m[2]}→${m[1]}` : x;
+}
+export function cellToks(raw: string, list: boolean): string[] {
+  let s = raw.normalize("NFKC").toLowerCase().replace(/~~/g, " ").replace(/[−﹣－]/g, "-");
+  s = s.replace(/\s*(?:->|→|=>|⟶)\s*/g, "→").replace(/\s*(?:<-|←|⟵)\s*/g, "←");
+  if (list) s = s.replace(/[→←]/g, " ");
+  const t = s.split(/[\s,，、;；|]+/).map(canonTok).filter(Boolean);
+  while (t.length > 1 && (t[0] === "∞" || t[0] === "false")) t.shift();
+  return t.filter((x, i) => i === 0 || x !== t[i - 1]);
+}
+// Every accepted answer of a cell as a value list (spellings multiplied out).
+function wantToks(c: Extract<ClientCell, { want: unknown }>, list: boolean): string[][] {
+  const out: string[][] = [];
+  for (const seq of c.want) {
+    let combos: string[][] = [[]];
+    for (const spellings of seq) combos = combos.flatMap((pre) => spellings.map((sp) => [...pre, sp]));
+    for (const combo of combos) out.push(cellToks(combo.join(" "), list));
+  }
+  return out;
+}
+// 1 = right; ½ = a history cell whose last value is right (history missing or wrong); else 0.
+export function cellScore(c: ClientCell, raw: string, list: boolean): number {
+  if (!("want" in c)) return 1;
+  const u = cellToks(raw, list), w = wantToks(c, list);
+  if (w.some((a) => a.length === u.length && a.every((v, i) => v === u[i]))) return 1;
+  if (c.hist && u.length && w.some((a) => a.length && a[a.length - 1] === u[u.length - 1])) return 0.5;
+  return 0;
+}
 
 export function startBank(): void {
   const dataEl = document.getElementById("bank-data");
@@ -165,6 +213,8 @@ export function startBank(): void {
   if (!S.set.source || (S.set.source !== "all" && !sourceOf.has(S.set.source))) S.set.source = "all";
   const fromSource = (x: ClientQuestion, id: string) => x.src.some((s) => sourceOf.get(id)!.match.some((m) => s.startsWith(m)));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
+  // Layout of a multi-part question on a wide screen, for every bank: side by side or stacked.
+  const layout = (): "split" | "stack" => { try { return localStorage.getItem(LAYOUT_KEY) === "stack" ? "stack" : "split"; } catch { return "split"; } };
 
   // ---- Ask AI sign-in (shared with the Ask AI page and the chat widget) ----
   // Sign in → the Ask AI page, which comes back here afterwards (?return=); sign out
@@ -215,6 +265,7 @@ export function startBank(): void {
     a.href = u.toString();
   });
   window.addEventListener("storage", (e) => { if (e.key === "kazuha_chat_token" || e.key === null) syncSignIn(); });
+  window.addEventListener("storage", (e) => { if (e.key === LAYOUT_KEY) { syncControls(); if (S.set.mode === "practice") render(); } });
   window.addEventListener("pageshow", () => { syncSignIn(); syncGrader(); });
   window.addEventListener("storage", (e) => { if (e.key === "kzh-ask-ai-keys" || e.key === GRADER_KEY || e.key === null) syncGrader(); });
   const merge = (r: unknown) => {
@@ -298,6 +349,10 @@ export function startBank(): void {
       return Math.max(0, right / key.size - (wrongN ? wrong / wrongN : 0));
     }
     if (x.type === "match" && Array.isArray(p) && Array.isArray(x.key)) return x.key.filter((k, i) => p[i] === k).length / x.key.length;
+    if (x.type === "table" && x.table) {
+      const g = cellGrades(x, p);
+      return g.n ? g.sum / g.n : 0;
+    }
     return 0;
   }
   // A keyword matches at the start of a word ("dampen" matches "dampens", "low" not "below");
@@ -306,6 +361,36 @@ export function startBank(): void {
     const k = w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(/[\u3000-\u9fff\uac00-\ud7af]/.test(w) ? k : `(?:^|[^\\p{L}\\p{N}])${k}`, "iu").test(text);
   }));
+  // Each answered cell's score (rows × columns, null for a given cell), their sum and count.
+  function cellGrades(x: ClientQuestion, p: Pick) {
+    const rows = Array.isArray(p) ? (p as unknown[]) : [];
+    let sum = 0, n = 0, right = 0;
+    const each = x.table!.rows.map((row, r) => row.cells.map((c, j) => {
+      if (!("want" in c)) return null;
+      const v = (rows[r] as string[] | undefined)?.[j];
+      const raw = typeof v === "string" ? v : "";
+      // A cell that may stay empty earns nothing by being left blank (else a table of mostly
+      // empty slots would score by itself); filled in, it is graded like any other.
+      if (!cellToks(raw, x.table!.list).length && wantToks(c, x.table!.list).some((a) => !a.length)) return null;
+      const sc = cellScore(c, raw, x.table!.list);
+      sum += sc; n++; if (sc >= 1) right++;
+      return sc;
+    }));
+    return { each, sum, n, right };
+  }
+  // How an expected cell is shown: its first accepted answer, old values crossed out.
+  const wantHtml = (c: ClientCell) => {
+    if (!("want" in c)) return esc(c.given);
+    const seq = c.want[0]!.map((sp) => sp[0] ?? "");
+    if (!seq.some((v) => v.trim())) return `<span class="bk-muted">${esc(t().tblEmpty)}</span>`;
+    return seq.map((v, i) => (i < seq.length - 1 ? `<s>${esc(v)}</s>` : esc(v))).join("");
+  };
+  // The table with the answers filled in (review mode, and under a wrong answer).
+  const tableAnswer = (x: ClientQuestion) => {
+    const tb = x.table!;
+    return `<div class="bk-tblw"><table class="bk-tbl"><thead><tr>${tb.head.map((hd) => `<th scope="col">${esc(hd)}</th>`).join("")}</tr></thead><tbody>` +
+      tb.rows.map((row) => `<tr><th scope="row">${esc(row.label)}</th>${row.cells.map((c) => `<td class="${"want" in c ? "bk-ans" : "bk-given"}">${wantHtml(c)}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+  };
   const refOf = (x: ClientQuestion) => x.ref ?? topicOf.get(x.topic)?.ref ?? null;
 
   function stats() {
@@ -346,6 +431,7 @@ export function startBank(): void {
     if (x.type === "single" && typeof x.key === "number") return x.options[x.key] ? h(x.options[x.key]!) : "";
     if (x.type === "multi" && Array.isArray(x.key)) return x.key.map((k) => `• ${x.options[k] ? h(x.options[k]!) : ""}`).join("<br>");
     if (x.type === "match" && Array.isArray(x.key)) return x.key.map((k, i) => `${x.rows[i] ? h(x.rows[i]!) : ""} → ${x.options[k] ? h(x.options[k]!) : ""}`).join("<br>");
+    if (x.type === "table" && x.table) return tableAnswer(x);
     return "";
   }
 
@@ -368,6 +454,8 @@ export function startBank(): void {
         }).join("") + `</div>`;
       } else if (x.type === "match") {
         body = `<div class="bk-fb markdown-body"><p><b>${esc(L.answer)}:</b><br>${answerHtml(x)}</p></div>`;
+      } else if (x.type === "table") {
+        body = `<div class="bk-fb markdown-body"><p><b>${esc(L.answer)}:</b></p>${answerHtml(x)}</div>`;
       } else {
         body = `<div class="bk-fb markdown-body">` +
           (x.keywords.length ? `<div class="bk-kw">${x.keywords.map((g) => `<span class="hit">${esc(g[0] ?? "")}</span>`).join("")}</div>` : "") +
@@ -393,7 +481,7 @@ export function startBank(): void {
     const L = t();
     const st = stOf(x.id);
     const { submitted } = st;
-    const hide = S.set.recall && !st.revealed && !submitted && x.type !== "short";
+    const hide = S.set.recall && !st.revealed && !submitted && x.type !== "short" && x.type !== "table";
     let body = "";
     if (hide) {
       body = `<textarea data-recall placeholder="${esc(L.recallPh)}">${esc(st.recallText)}</textarea><div class="bk-acts"><button type="button" class="bk-btn" data-act="reveal">${esc(L.reveal)}</button></div>`;
@@ -404,6 +492,20 @@ export function startBank(): void {
         const cls = submitted ? (p[i] === k ? " right" : " miss") : "";
         return `<div class="bk-mrow${cls}"><div>${h(row)}</div><select class="bk-select" data-row="${i}"${submitted ? " disabled" : ""}><option value="">${esc(L.choose)}</option>${x.options.map((o, j) => `<option value="${j}"${p[i] === j ? " selected" : ""}>${esc(o[ui()].replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"))}</option>`).join("")}</select></div>`;
       }).join("");
+    } else if (x.type === "table" && x.table) {
+      const tb = x.table;
+      const p = (Array.isArray(st.pick) ? st.pick : []) as string[][];
+      const g = submitted ? cellGrades(x, p) : null;
+      const hist = tb.rows.some((row) => row.cells.some((c) => "want" in c && c.hist));
+      body = `<div class="bk-tblw"><table class="bk-tbl"><thead><tr>${tb.head.map((hd) => `<th scope="col">${esc(hd)}</th>`).join("")}</tr></thead><tbody>` +
+        tb.rows.map((row, r) => `<tr><th scope="row">${esc(row.label)}</th>${row.cells.map((c, j) => {
+          if (!("want" in c)) return `<td class="bk-given">${esc(c.given)}</td>`;
+          const v = p[r]?.[j] ?? "";
+          const sc = g?.each[r]?.[j];
+          const cls = sc == null ? "" : sc >= 1 ? "right" : sc > 0 ? "pt" : "miss";
+          return `<td class="${cls}"><input data-cell="${r}.${j}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(`${row.label}, ${tb.head[j + 1] ?? ""}`)}"${submitted ? " readonly" : ""}>${sc != null && sc < 1 ? `<span class="bk-want">${wantHtml(c)}</span>` : ""}</td>`;
+        }).join("")}</tr>`).join("") + `</tbody></table></div>` +
+        (submitted ? "" : `<p class="bk-legend">${esc(L.tblHint(hist))}</p>`);
     } else if (x.type === "short") {
       // A code answer starts from the question's starter code (Reset brings it back).
       if (x.answerCode && x.starter && st.pick == null) st.pick = x.starter;
@@ -428,7 +530,13 @@ export function startBank(): void {
     const ref = refOf(x);
     const tail = `${x.why ? h(x.why) : ""}${ref ? `<p><a href="${esc(ref[ui()])}" target="_blank" rel="noopener">${esc(L.review)}</a></p>` : ""}`;
     const retry = `<button type="button" class="bk-btn" data-act="retry">${esc(L.retry)}</button>`;
-    if (submitted && x.type !== "short") {
+    if (submitted && x.type === "table") {
+      // The cells are marked in place (with the right value under a wrong one).
+      const f = frac(x, st.pick);
+      const g = cellGrades(x, st.pick);
+      const ok = f >= 1;
+      fb = `<div class="bk-fb markdown-body ${ok ? "ok" : f > 0 ? "pt" : "no"}"><h3>${esc(ok ? L.right : f > 0 ? L.partial : L.wrong)} · ${esc(L.pts(fmt(f * x.points), fmt(x.points)))}</h3><p>${esc(L.tblCells(g.right, g.n))}</p>${tail}<div class="bk-acts">${retry}</div></div>`;
+    } else if (submitted && x.type !== "short") {
       const f = frac(x, st.pick);
       const ok = f >= 1;
       fb = `<div class="bk-fb markdown-body ${ok ? "ok" : f > 0 ? "pt" : "no"}"><h3>${esc(ok ? L.right : f > 0 ? L.partial : L.wrong)} · ${esc(L.pts(fmt(f * x.points), fmt(x.points)))}</h3>${ok ? "" : `<p><b>${esc(L.answer)}:</b><br>${answerHtml(x)}</p>`}${tail}<div class="bk-acts">${retry}</div></div>`;
@@ -502,12 +610,14 @@ export function startBank(): void {
   }
 
   function render() {
-    if (S.set.mode === "review") { card!.classList.remove("bk-split"); renderReview(); return; }
+    if (S.set.mode === "review") { card!.classList.remove("bk-split", "bk-stack"); renderReview(); return; }
     html.dataset["bankMode"] = "practice";
     card!.setAttribute("aria-live", "polite");
     const parts = unit();
     const x0 = parts[0];
-    card!.classList.toggle("bk-split", !!x0?.group);
+    const stack = layout() === "stack";
+    card!.classList.toggle("bk-split", !!x0?.group && !stack);
+    card!.classList.toggle("bk-stack", !!x0?.group && stack);
     if (!x0) { card!.innerHTML = `<p class="bk-empty">${esc(t().none)}</p>`; grid(); writeUrl(); return; }
     const L = t();
     // The stem block is kept while the same question stays open, so a drawn figure or
@@ -569,6 +679,13 @@ export function startBank(): void {
         if (typeof p !== "string" || !p.trim() || (x.starter != null && p === x.starter)) continue;
         st.submitted = true; st.token = ++token;
         if (B.grader.ai) void aiGrade(x);
+        renderPart(x.id);
+        continue;
+      }
+      if (x.type === "table") {
+        if (!Array.isArray(p) || !(p as string[][]).some((row) => Array.isArray(row) && row.some((v) => typeof v === "string" && v.trim()))) continue;
+        st.submitted = true; st.token = ++token;
+        record(x, frac(x, p));
         renderPart(x.id);
         continue;
       }
@@ -687,7 +804,13 @@ export function startBank(): void {
     const el = e.target as HTMLElement;
     const pt = partOf(el);
     if (!pt) return;
-    if (el.hasAttribute("data-short")) {
+    if (el.hasAttribute("data-cell")) {
+      const [r, j] = el.dataset["cell"]!.split(".").map(Number) as [number, number];
+      const rows = (Array.isArray(pt.st.pick) ? pt.st.pick : []) as string[][];
+      while (rows.length <= r) rows.push([]);
+      rows[r]![j] = (el as HTMLInputElement).value;
+      pt.st.pick = rows;
+    } else if (el.hasAttribute("data-short")) {
       pt.st.pick = (el as HTMLTextAreaElement).value;
       if (el.classList.contains("bk-code")) refresh(el as HTMLTextAreaElement);
     } else if (el.hasAttribute("data-recall")) pt.st.recallText = (el as HTMLTextAreaElement).value;
@@ -702,6 +825,7 @@ export function startBank(): void {
     else if (b.dataset["topic"] != null) { S.set.topic = S.set.topic === b.dataset["topic"] ? "all" : b.dataset["topic"]!; syncControls(); save(); cur = 0; rerender(); }
     else if (b.dataset["mode"] != null && b.closest("[data-mode-seg]")) { S.set.mode = b.dataset["mode"] === "review" ? "review" : "practice"; syncControls(); save(); card!.innerHTML = ""; rerender(); if (S.set.mode === "review") go(cur); }
     else if (b.dataset["starId"] != null) { const id = b.dataset["starId"]!; S.star[id] = !S.star[id]; save(); stats(); b.setAttribute("aria-pressed", String(!!S.star[id])); grid(); }
+    else if (b.dataset["layout"] != null && b.closest("[data-layout-seg]")) { try { localStorage.setItem(LAYOUT_KEY, b.dataset["layout"] === "stack" ? "stack" : "split"); } catch { /* storage blocked */ } syncControls(); if (S.set.mode === "practice") render(); }
     else if (b.dataset["kind"] != null && b.closest("[data-kind-seg]")) { S.set.kind = b.dataset["kind"] as Settings["kind"]; syncControls(); save(); cur = 0; rerender(); }
     else if (act === "submit") submit();
     else if (act === "next" || act === "skip") goNext();
@@ -716,7 +840,7 @@ export function startBank(): void {
         // Keep the answer, unlock it, and grade the next submit as a new attempt.
         st.submitted = false; st.aiNote = ""; st.marked = false; st.showModel = false; st.aiBusy = false; st.score = null; st.earned = null; st.items = []; st.token = ++token;
         renderPart(x.id);
-        card!.querySelector<HTMLElement>(`.bk-pt[data-pid="${CSS.escape(x.id)}"] :is(textarea[data-short], .bk-opts input, select[data-row])`)?.focus();
+        card!.querySelector<HTMLElement>(`.bk-pt[data-pid="${CSS.escape(x.id)}"] :is(textarea[data-short], .bk-opts input, select[data-row], input[data-cell])`)?.focus();
       }
       else if (act === "reveal") { st.revealed = true; renderPart(x.id); }
       else if (act === "star") { S.star[x.id] = !S.star[x.id]; save(); stats(); b.setAttribute("aria-pressed", String(!!S.star[x.id])); grid(); }
@@ -735,6 +859,19 @@ export function startBank(): void {
         if (ta && !ta.readOnly) { ta.value = x.starter ?? ""; st.pick = ta.value; refresh(ta); ta.focus(); }
       }
     }
+  });
+  // Table cells: Enter moves down the column (then to the top of the next column).
+  card!.addEventListener("keydown", (e) => {
+    const inp = e.target as HTMLInputElement;
+    if (e.key !== "Enter" || !inp.dataset?.["cell"] || e.isComposing) return;
+    e.preventDefault();
+    const all = [...inp.closest("table")!.querySelectorAll<HTMLInputElement>("input[data-cell]")];
+    const pos = (el: HTMLInputElement) => el.dataset["cell"]!.split(".").map(Number) as [number, number];
+    const [r, j] = pos(inp);
+    const order = all.slice().sort((a, b) => { const [ra, ja] = pos(a), [rb, jb] = pos(b); return ja - jb || ra - rb; });
+    const i = order.findIndex((el) => { const [ra, ja] = pos(el); return ra === r && ja === j; });
+    // Enter on the last cell submits, like Enter anywhere else on the card.
+    if (order[i + 1]) order[i + 1]!.focus(); else submit();
   });
   // Code answers: VS Code keys (brackets, Tab indent, Esc leaves the box).
   card!.addEventListener("keydown", (e) => {
@@ -784,6 +921,11 @@ export function startBank(): void {
     });
     document.querySelectorAll<HTMLButtonElement>("[data-kind-seg] [data-kind]").forEach((b) => {
       const on = b.dataset["kind"] === S.set.kind;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-layout-seg] [data-layout]").forEach((b) => {
+      const on = b.dataset["layout"] === layout();
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", String(on));
     });

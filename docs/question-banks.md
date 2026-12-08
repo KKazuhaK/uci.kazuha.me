@@ -72,7 +72,7 @@ Every question must stand on its own: questions are shuffled, filtered and shown
 | `topic` | A topic id of this bank |
 | `kind` | `real` (from a past exam or quiz) or `pred` (written for practice, predicted) |
 | `src` | Where it came from; a question that appeared on several exams lists them all (shown on the card, searchable) |
-| `type` | `single`, `multi`, `match` or `short` |
+| `type` | `single`, `multi`, `match`, `short` or `table` |
 | `q` | The question (Markdown) |
 | `code`, `codeLang` | A code block shown under the question (Shiki; `codeLang` default `text`) |
 | `options` | `single` / `multi`: the choices. `match`: the right-hand choices every row picks from |
@@ -83,7 +83,25 @@ Every question must stand on its own: questions are shuffled, filtered and shown
 
 Every text field (`q`, `options`, rows, `model`, `why`) is Markdown, rendered at build time with the note renderer (inline code, `$…$` math, links, tables, code fences, ` ```mermaid ` figures and ` ```viz ` demos — validated at build time like a note's, and played in the page's UI language; a demo that steps through the solution gives the answer away, so in a question draw only the figure: add `"figure": true` (first frame's picture only, e.g. `binary-tree` with `*` for unlabeled nodes, `llrb` with `tree`, `bst` with `keys`, `graph-search` / `shortest-path` with `edges`); never describe a given structure as a child table or an edge list in prose), either one string or `{ "en-US": …, "zh-CN": … }`. A one-paragraph option or row renders inline. Since it is Markdown: escape a literal `<`, `_`, `*` or a `#` at line start (`&lt;`, `\_`, `\*`, `\#`), and end a line with two spaces to keep a line break.
 
-The build fails on a broken bank: unknown topic, duplicate id, an answer index out of range, a `short` question with options, or a `ref` to a note that doesn't exist.
+The build fails on a broken bank: unknown topic, duplicate id, an answer index out of range, a `short` or `table` question with options, a table row whose length differs from `head`, or a `ref` to a note that doesn't exist.
+
+### Tables
+
+For exam questions that are a table to fill in (a hash table's slots, BFS / DFS `edgeTo` / `distTo`, Dijkstra and Bellman-Ford traces), `"type": "table"`: the page draws the grid with an input in every cell to answer, and grades each cell itself on submit (no AI, no self-marking).
+
+```json
+{ "id": "b", "type": "table", "q": "Run Dijkstra from 0. Fill in distTo[] and edgeTo[] with every update …",
+  "answer": { "head": ["v", "distTo", "edgeTo"],
+    "rows": [["0", { "given": "0" }, { "given": "–" }],
+             ["4", "4", "1→4 | 1"],
+             ["5", ["16", "7"], ["1→5 | 1", "4→5 | 4"]]] } }
+```
+
+- `head`: the column titles, the first one over the row labels. `rows`: each row is its label, then one entry per column.
+- A cell is a **string** (the expected value; `" | "` separates accepted answers, e.g. an edge or its parent vertex; `""` = must stay empty, and `"50 | "` = 50 or empty), an **array** (the cell's history in order, old values crossed out on paper: `["16", "7"]`; each entry may have `" | "` alternatives; leave a printed start value like ∞ out of it), or `{ "given": "…" }` (printed on the sheet, not answered).
+- `"list": true`: every cell is a list (a hash chain), so arrows separate values too (`11 → 16` = `11 16`); give both orders as alternatives when either is fine.
+- What the reader types is compared value by value, the way it is written on paper: values separated by spaces or commas, `~~16~~ 7` = `16 7`; `1->4`, `1 → 4` and `4←1` are the same edge; `inf` = `∞`; `T` / `true`; a blank, `–` or `null` is no value; numbers `7.0` = `7`; letters ignore case. A leading `∞` or `F` (the printed start value, crossed out) is dropped, and a value repeated right after itself counts once.
+- Scoring: each cell to answer 1 when right; a history cell ½ when only its last value is right; the part's score is the average over those cells × `points`. A cell that may stay empty (`""`, or an alternative like `"50 | "`) counts only when filled in, so blank slots earn nothing by themselves. Enter moves down a column; on the last cell it submits. After submit the cells are coloured and a wrong cell shows the right value under it; review mode shows the filled-in table.
 
 ### Short answers
 

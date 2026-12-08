@@ -66,7 +66,7 @@ export interface ClientQuestion {
   topic: string;
   kind: "real" | "pred";
   src: string[];
-  type: "single" | "multi" | "match" | "short";
+  type: "single" | "multi" | "match" | "short" | "table";
   q: Html;
   /** Plain text of the question, for search and the AI grader. */
   plain: string;
@@ -90,9 +90,19 @@ export interface ClientQuestion {
   rubric: string | null;
   why: Html | null;
   ref: Record<Lang, string> | null;
+  /** table: the grid (head, and per row its label and cells), else null. */
+  table: ClientTable | null;
   /** A part of a multi-part question: its question's id, the shared stem, and the part's label and place. */
   group: { id: string; stem: Html; label: string; i: number; n: number } | null;
 }
+
+/**
+ * A table to fill in. A cell is printed on the sheet ({ given }) or answered: `want` lists the accepted
+ * answers, each a sequence of values (several values = the cell's history, old ones crossed out), each
+ * value a set of accepted spellings. `hist`: the cell asks for its history (partial credit for the last value).
+ */
+export type ClientCell = { given: string } | { want: string[][][]; hist: boolean };
+export interface ClientTable { head: string[]; rows: { label: string; cells: ClientCell[] }[]; list: boolean }
 
 export interface ClientBank {
   v: 1;
@@ -154,7 +164,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
   };
 
   type Data = (typeof bank.data.questions)[number];
-  type Single = Extract<Data, { type: "single" | "multi" | "match" | "short" }>;
+  type Single = Extract<Data, { type: "single" | "multi" | "match" | "short" | "table" }>;
   type Part = Extract<Data, { type: "group" }>["parts"][number];
 
   // Question text with its code block. Exam-style "#1  def …" labels: highlight the code
@@ -189,6 +199,19 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
     const items = short?.rubricItems ?? [];
     const points = (q as { points?: number }).points ?? (items.length ? items.reduce((t, i) => t + i.points, 0) : 1);
     const pairs = q.type === "match" ? (a as [Text, number][]) : [];
+    const tbl = q.type === "table" ? (a as { head: string[]; rows: (string | string[] | { given: string })[][]; list?: boolean }) : null;
+    // "a | b" = either; a value's spellings are compared after the page's normalisation (scripts/bank.ts).
+    const alts = (v: string) => v.split(" | ").map((x) => x.trim());
+    const table: ClientTable | null = tbl && {
+      head: tbl.head,
+      list: !!tbl.list,
+      rows: tbl.rows.map((r) => ({
+        label: r[0] as string,
+        cells: r.slice(1).map((c): ClientCell => typeof c === "object" && !Array.isArray(c) ? { given: c.given }
+          // A string: whole-cell alternatives. An array: the history, one value per entry.
+          : Array.isArray(c) ? { want: [c.map(alts)], hist: c.length > 1 } : { want: alts(c).map((x) => [[x]]), hist: false }),
+      })),
+    };
     return {
       id: head.id,
       topic: head.topic,
@@ -198,7 +221,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       q: await withCodeHtml(q.q, q.code, q.codeLang),
       // Searched by the page (both languages) and sent to the AI grader as the question
       // (a part carries its question's stem first).
-      plain: [head.stemPlain, allOf(q.q), q.code ?? "", ...pairs.map((p) => allOf(p[0])), ...(q.options ?? []).map(allOf)].filter(Boolean).join("\n"),
+      plain: [head.stemPlain, allOf(q.q), q.code ?? "", ...pairs.map((p) => allOf(p[0])), ...(q.options ?? []).map(allOf), tbl ? [tbl.head.join(" | "), ...tbl.rows.map((r) => r.map((c) => (typeof c === "object" && !Array.isArray(c) ? c.given : "")).join(" | "))].join("\n") : ""].filter(Boolean).join("\n"),
       options: await each(q.options ?? [], inline),
       key: q.type === "single" ? (a as number) : q.type === "multi" ? (a as number[]) : q.type === "match" ? pairs.map((p) => p[1]) : null,
       rows: await each(pairs.map((p) => p[0]), inline),
@@ -214,6 +237,7 @@ export async function bankPayload(bank: BankEntry): Promise<ClientBank> {
       rubricItems: await Promise.all(items.map(async (i) => ({ points: i.points, text: await inline(i.text) }))),
       why: q.why ? await md(q.why) : null,
       ref: ref(q.ref ?? head.ref),
+      table,
       group: head.group,
     };
   }

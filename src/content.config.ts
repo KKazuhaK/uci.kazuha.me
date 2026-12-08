@@ -97,13 +97,19 @@ const bankAnswer = z.union([
   z.array(z.tuple([bankText, z.number().int().min(0)])).min(1),
   // `rubric`: grading notes for the AI grader on this question only (what earns partial credit, common mistakes).
   // `code`: the answer is code in that language (a code editor box; the AI grader judges it as code).
+  // table: a grid to fill in (docs/question-banks.md, "Tables"). head = column titles, the first
+  // being the row labels' column; each row = [label, ...cells]. A cell is the expected value (a string;
+  // " | " separates accepted alternatives), the values in the order written, old ones crossed out
+  // (an array, for "show every update"), or { given } (printed on the sheet, not answered).
+  // list: a cell is a list (a hash chain), so arrows separate values ("11 → 16" = "11 16").
+  z.object({ head: z.array(z.string()).min(2), rows: z.array(z.array(z.union([z.string(), z.array(z.string()).min(1), z.object({ given: z.string() }).strict()])).min(2)).min(1), list: z.boolean().optional() }).strict(),
   z.object({ model: bankText, keywords: z.array(z.array(z.string().min(1)).min(1)).default([]), code: z.string().min(1).optional(), starter: z.string().optional(), aiModel: gradeModel.optional(), rubric: z.string().min(1).max(1000).optional(),
     // Gradescope-style rubric: what earns the points; the reader ticks the items earned, the AI grader sees them.
     rubricItems: z.array(z.object({ points: z.number().positive(), text: bankText }).strict()).optional() }).strict(),
 ]);
 // What one answerable question (or one part of a multi-part question) has.
 const bankAsk = {
-  type: z.enum(["single", "multi", "match", "short"]),
+  type: z.enum(["single", "multi", "match", "short", "table"]),
   q: bankText,
   // A code block shown under the question.
   code: z.string().optional(),
@@ -125,8 +131,19 @@ function checkAsk(x: Ask, ctx: z.RefinementCtx<unknown>) {
   const fail = (message: string) => ctx.addIssue({ code: "custom", message: `${x.id}: ${message}` });
   const n = x.options?.length ?? 0;
   const a = x.answer;
+  if (x.type === "table") {
+    const t = a as { head?: unknown[]; rows?: unknown[][] };
+    if (typeof a !== "object" || Array.isArray(a) || !Array.isArray(t.head) || !Array.isArray(t.rows)) { fail("a table question's answer is { head, rows }"); return; }
+    if (n) fail("a table question has no options");
+    for (const [i, r] of t.rows.entries()) {
+      if (r.length !== t.head.length) fail(`table row ${i + 1} has ${r.length} cells, the head has ${t.head.length}`);
+      if (typeof r[0] !== "string") fail(`table row ${i + 1}: the first cell is the row's label (a string)`);
+    }
+    if (!t.rows.some((r) => r.slice(1).some((c) => typeof c === "string" || Array.isArray(c)))) fail("a table needs at least one cell to fill in");
+    return;
+  }
   if (x.type === "short") {
-    if (typeof a !== "object" || Array.isArray(a)) fail("a short question's answer is { model, keywords }");
+    if (typeof a !== "object" || Array.isArray(a) || !("model" in (a as object))) fail("a short question's answer is { model, keywords }");
     if (n) fail("a short question has no options");
     return;
   }

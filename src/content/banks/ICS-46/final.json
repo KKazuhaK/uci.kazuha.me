@@ -11,7 +11,7 @@
  "grader": {
   "ai": {
    "endpoint": "https://ask-ai.uci.kazuha.me/grade",
-   "instructions": "ICS 46 Data Structure Implementation and Analysis (UCI, Prof. Tom Yeh), C++. Traces follow the lecture code and the course's conventions: adjacency lists in increasing order unless stated; edgeTo may be written as the parent vertex (4) or as an edge (4→1); ∞, INF and – all mean unreached; crossing out old values is optional unless asked. A table answer needs every entry right; one wrong entry caused by an earlier slip is partial. Big-O: accept equivalent forms (O(E log V) = O((E + V) log V) for connected graphs). Code: judge correctness, base cases and efficiency, not style; small C++ syntax slips are fine. A yes/no answer without the reason asked for is partial."
+   "instructions": "ICS 46 Data Structure Implementation and Analysis (UCI, Prof. Tom Yeh), C++. Traces follow the lecture code and the course's conventions: adjacency lists in increasing order unless stated; edgeTo may be written as the parent vertex (4) or as an edge (4→1); ∞, INF and – all mean unreached; crossing out old values is optional unless asked. A table answer needs every entry right; one wrong entry caused by an earlier slip is partial. Big-O: accept equivalent forms (O(E log V) = O((E + V) log V) for connected graphs). Code: judge correctness, base cases and efficiency, not style; small C++ syntax slips are fine. A yes/no answer without the reason asked for is partial. Grade like the course's TAs on the exam, not against every detail of the model answer: model answers often add extras the question doesn't ask for (an example, a Big-O, a term such as \"rehash\", \"tombstone\" or \"primary clustering\"). Give full credit when the answer reaches the right conclusion with a correct reason that answers what was asked, however briefly or informally worded (e.g. \"no, the slot depends on m, so every key must be placed again\" is the rehash idea). Take points off only for a statement that is wrong, or for leaving out something the question explicitly asks for; never for a missing name, example or extra detail. When in doubt between correct and partial, choose correct."
   }
  },
  "topics": [
@@ -625,14 +625,33 @@
    "parts": [
     {
      "id": "a",
-     "type": "short",
-     "q": "Show the max-heap built with the optimized (bottom-up) construction, as an array.",
+     "type": "table",
+     "q": "Show the max-heap built with the optimized (bottom-up) construction: fill in the array.",
      "answer": {
-      "model": "**50 36 28 30 0 3 17 2 1** (k = 4: 2 ↔ 30; k = 3: 17 ↔ 28; k = 2, 1: no change).",
-      "keywords": [
+      "head": [
+       "position",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9"
+      ],
+      "rows": [
        [
-        "50 36 28 30 0 3 17 2 1",
-        "50, 36, 28, 30, 0, 3, 17, 2, 1"
+        "key",
+        "50",
+        "36",
+        "28",
+        "30",
+        "0",
+        "3",
+        "17",
+        "2",
+        "1"
        ]
       ]
      },
@@ -643,24 +662,51 @@
     },
     {
      "id": "b",
-     "type": "short",
-     "q": "The max-heap is 50 36 28 30 0 3 17 2 1. Call delete max: give the array after the initial exchange, then the final heap.",
+     "type": "table",
+     "q": "The max-heap is 50 36 28 30 0 3 17 2 1. Call delete max: fill in the array after the initial exchange, then the final heap (position 9 may be left blank once 50 is removed).",
      "answer": {
-      "model": "Exchange a[1] ↔ a[9]: 1 36 28 30 0 3 17 2 | 50. Sink 1 (swap with 36, 30, 2): **36 30 28 2 0 3 17 1**.",
-      "keywords": [
+      "head": [
+       "position",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9"
+      ],
+      "rows": [
        [
-        "1 36 28 30 0 3 17 2",
-        "1, 36, 28, 30, 0, 3, 17, 2"
+        "after exchange",
+        "1",
+        "36",
+        "28",
+        "30",
+        "0",
+        "3",
+        "17",
+        "2",
+        "50 | "
        ],
        [
-        "36 30 28 2 0 3 17 1",
-        "36, 30, 28, 2, 0, 3, 17, 1"
+        "final heap",
+        "36",
+        "30",
+        "28",
+        "2",
+        "0",
+        "3",
+        "17",
+        "1",
+        "50 | "
        ]
       ]
      },
      "why": {
-      "en-US": "delMax: swap the root with the last element, shrink n to 8, sink the new root: 1 → swaps with the larger child 36, then 30, then 2. (The official solution accepts drawing the removed 50 at index 9 or not.)",
-      "zh-CN": "delMax：将根与最后一个元素交换，把 n 缩减为 8，然后对新的根执行下沉：1 先与较大的孩子 36 交换，然后与 30 交换，再与 2 交换。（官方解答接受画出被移除的 50 位于索引 9，或不画。）"
+      "en-US": "Exchange a[1] ↔ a[9], then sink 1: it swaps with 36, 30 and 2.\n\ndelMax: swap the root with the last element, shrink n to 8, sink the new root: 1 → swaps with the larger child 36, then 30, then 2. (The official solution accepts drawing the removed 50 at index 9 or not.)",
+      "zh-CN": "交换 a[1] ↔ a[9]，然后让 1 下沉：依次与 36、30、2 交换。\n\ndelMax：将根与最后一个元素交换，把 n 缩减为 8，然后对新的根执行下沉：1 先与较大的孩子 36 交换，然后与 30 交换，再与 2 交换。（官方解答接受画出被移除的 50 位于索引 9，或不画。）"
      }
     }
    ]
@@ -1053,19 +1099,45 @@
    "parts": [
     {
      "id": "a",
-     "type": "short",
-     "q": "Insert the keys into a **linear probing** table of size 7 and a **quadratic probing** table of size 7 (h(x, i) = h(x) + i²). Give both tables (slots 0–6).",
+     "type": "table",
+     "q": "Insert the keys into a **linear probing** table of size 7 and a **quadratic probing** table of size 7 (h(x, i) = h(x) + i²). Fill in both tables (slots 0–6).",
      "answer": {
-      "model": "Both end as | 0 M | 1 A | 2 N | 3 S | 4 X | 5 D | 6 L |. Linear: N 1 → 2; S 6, 0, 1, 2 → 3. Quadratic: N 1 → 2; S 6, (6+1)%7 = 0, (6+4)%7 = 3.",
-      "keywords": [
+      "head": [
+       "slot",
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "rows": [
        [
-        "M A N S X D L",
-        "m, a, n, s, x, d, l"
+        "linear",
+        "M",
+        "A",
+        "N",
+        "S",
+        "X",
+        "D",
+        "L"
        ],
        [
-        "3"
+        "quadratic",
+        "M",
+        "A",
+        "N",
+        "S",
+        "X",
+        "D",
+        "L"
        ]
       ]
+     },
+     "why": {
+      "en-US": "Both end the same. Linear: N 1 → 2; S 6, 0, 1, 2 → 3. Quadratic: N 1 → 2; S 6, (6 + 1) % 7 = 0, (6 + 4) % 7 = 3.",
+      "zh-CN": "两张表结果相同。线性：N 1 → 2；S 6, 0, 1, 2 → 3。二次：N 1 → 2；S 6, (6 + 1) % 7 = 0, (6 + 4) % 7 = 3。"
      }
     },
     {
@@ -1221,31 +1293,65 @@
    "src": [
     "HW 8"
    ],
-   "type": "short",
-   "q": "Run Dijkstra's algorithm on this weighted digraph starting at vertex A. Give distTo[] and edgeTo[] (cross out values that are replaced).\n\n```viz shortest-path\n{\"edges\": \"0->1:2, 0->2:7, 0->4:12, 1->3:2, 2->1:3, 2->3:1, 2->4:2, 3->5:2, 4->0:4, 4->6:7, 5->6:2, 6->3:1\", \"names\": \"A B C D E F G\", \"layout\": \"0:0,1 1:1,0 2:1.6,1.2 3:3,1.2 4:1.6,2.3 5:3,2.3 6:2.3,3.2\", \"figure\": true}\n```",
+   "type": "table",
+   "q": "Run Dijkstra's algorithm on this weighted digraph starting at vertex A. Fill in distTo[] and edgeTo[] with every update: write a cell's values in order, old ones first (12 9 = 12 crossed out, then 9).\n\n```viz shortest-path\n{\"edges\": \"0->1:2, 0->2:7, 0->4:12, 1->3:2, 2->1:3, 2->3:1, 2->4:2, 3->5:2, 4->0:4, 4->6:7, 5->6:2, 6->3:1\", \"names\": \"A B C D E F G\", \"layout\": \"0:0,1 1:1,0 2:1.6,1.2 3:3,1.2 4:1.6,2.3 5:3,2.3 6:2.3,3.2\", \"figure\": true}\n```",
    "answer": {
-    "model": "Delete order: A 0, B 2, D 4, F 6, C 7, G 8, E 9.\n\n| v | distTo | edgeTo |\n|---|---|---|\n| A | 0 | – |\n| B | 2 | A→B |\n| C | 7 | A→C |\n| D | 4 | B→D |\n| E | ~~12~~ 9 | ~~A→E~~ C→E |\n| F | 6 | D→F |\n| G | 8 | F→G |",
-    "keywords": [
-     [
-      "e 9",
-      "e = 9",
-      "9"
-     ],
-     [
-      "c→e",
-      "c->e",
-      "ce"
-     ],
-     [
-      "g 8",
-      "8"
-     ]
+    "head": [
+     "v",
+     "distTo",
+     "edgeTo"
     ],
-    "rubric": "All seven rows must match. Crossing out E's old value 12 / A→E is expected but optional."
+    "rows": [
+     [
+      "A",
+      {
+       "given": "0"
+      },
+      {
+       "given": "–"
+      }
+     ],
+     [
+      "B",
+      "2",
+      "A→B | A"
+     ],
+     [
+      "C",
+      "7",
+      "A→C | A"
+     ],
+     [
+      "D",
+      "4",
+      "B→D | B"
+     ],
+     [
+      "E",
+      [
+       "12",
+       "9"
+      ],
+      [
+       "A→E | A",
+       "C→E | C"
+      ]
+     ],
+     [
+      "F",
+      "6",
+      "D→F | D"
+     ],
+     [
+      "G",
+      "8",
+      "F→G | F"
+     ]
+    ]
    },
    "why": {
-    "en-US": "Only E is ever improved: A→E sets 12, then C (deleted at 7) relaxes C→E to 9. C→B (10) and C→D (8) don't beat 2 and 4; G→D (9) doesn't beat 4; E's edges come too late to matter.",
-    "zh-CN": "只有 E 被改进过：A→E 将其设为 12，然后 C（在 7 时被删除）将 C→E 松弛为 9。C→B（10）和 C→D（8）都不比 2 和 4 更优；G→D（9）不比 4 更优；E 的出边出现得太晚，不起作用。"
+    "en-US": "Delete order: A 0, B 2, D 4, F 6, C 7, G 8, E 9.\n\nOnly E is ever improved: A→E sets 12, then C (deleted at 7) relaxes C→E to 9. C→B (10) and C→D (8) don't beat 2 and 4; G→D (9) doesn't beat 4; E's edges come too late to matter.",
+    "zh-CN": "出队顺序：A 0, B 2, D 4, F 6, C 7, G 8, E 9。\n\n只有 E 被改进过：A→E 将其设为 12，然后 C（在 7 时被删除）将 C→E 松弛为 9。C→B（10）和 C→D（8）都不比 2 和 4 更优；G→D（9）不比 4 更优；E 的出边出现得太晚，不起作用。"
    }
   },
   {
@@ -1260,22 +1366,47 @@
    "parts": [
     {
      "id": "a",
-     "type": "short",
-     "q": "Insert the keys into the linear probing table (m = 13). Give the table, slots 0–12.",
+     "type": "table",
+     "q": "Insert the keys into the linear probing table (m = 13). Fill in the table (leave empty slots blank).",
      "answer": {
-      "model": "| slot | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| key | 13 | | 15 | 3 | 4 | 16 | | | | 9 | | 11 | 12 |\n\nOnly 16 collides: 3, 4 taken → slot 5.",
-      "keywords": [
-       [
-        "16"
-       ],
-       [
-        "5"
-       ],
-       [
-        "15"
-       ]
+      "head": [
+       "slot",
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12"
       ],
-      "rubric": "13 at 0, 15 at 2, 3 at 3, 4 at 4, 16 at 5, 9 at 9, 11 at 11, 12 at 12; the rest empty."
+      "rows": [
+       [
+        "key",
+        "13",
+        "",
+        "15",
+        "3",
+        "4",
+        "16",
+        "",
+        "",
+        "",
+        "9",
+        "",
+        "11",
+        "12"
+       ]
+      ]
+     },
+     "why": {
+      "en-US": "Only 16 collides: slots 3 and 4 are taken, so it goes to slot 5.",
+      "zh-CN": "只有 16 发生冲突：3、4 号槽已被占，于是放进 5 号槽。"
      }
     },
     {
@@ -1418,28 +1549,40 @@
     },
     {
      "id": "i",
-     "type": "short",
-     "q": "Insert the same keys into a separate chaining table of size 5, h(k) = k mod 5. Give each chain.",
+     "type": "table",
+     "q": "Insert the same keys into a separate chaining table of size 5, h(k) = k mod 5. Fill in each chain, front to back (e.g. 11 → 16).",
      "answer": {
-      "model": "0: 15 · 1: 11 → 16 · 2: 12 · 3: 13 → 3 · 4: 4 → 9 (appended at the tail, the TA convention; with `add` at the head each chain is reversed: 16 → 11, 3 → 13, 9 → 4).",
-      "keywords": [
+      "head": [
+       "index",
+       "chain"
+      ],
+      "rows": [
        [
+        "0",
         "15"
        ],
        [
-        "11"
+        "1",
+        "11 16 | 16 11"
        ],
        [
-        "16"
+        "2",
+        "12"
        ],
        [
-        "13"
+        "3",
+        "13 3 | 3 13"
        ],
        [
-        "9"
+        "4",
+        "4 9 | 9 4"
        ]
       ],
-      "rubric": "Either chain order is fine if consistent."
+      "list": true
+     },
+     "why": {
+      "en-US": "Appended at the tail (the TA convention): 1: 11 → 16, 3: 13 → 3, 4: 4 → 9. With `add` at the head each chain is reversed; either order is accepted.",
+      "zh-CN": "按助教的约定接在链尾：1: 11 → 16，3: 13 → 3，4: 4 → 9。若在链头插入，每条链顺序相反；两种顺序都算对。"
      }
     },
     {
@@ -1533,18 +1676,47 @@
    "parts": [
     {
      "id": "a",
-     "type": "short",
-     "q": "Insert the keys with **quadratic probing**, h(k, i) = (h(k) + i²) mod 13. Give the table.",
+     "type": "table",
+     "q": "Insert the keys with **quadratic probing**, h(k, i) = (h(k) + i²) mod 13. Fill in the table.",
      "answer": {
-      "model": "Same as linear probing except 16: 3 taken, 3 + 1 = 4 taken, 3 + 4 = **7**. Table: 0: 13, 2: 15, 3: 3, 4: 4, 7: 16, 9: 9, 11: 11, 12: 12.",
-      "keywords": [
+      "head": [
+       "slot",
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12"
+      ],
+      "rows": [
        [
-        "7"
-       ],
-       [
-        "16"
+        "key",
+        "13",
+        "",
+        "15",
+        "3",
+        "4",
+        "",
+        "",
+        "16",
+        "",
+        "9",
+        "",
+        "11",
+        "12"
        ]
       ]
+     },
+     "why": {
+      "en-US": "Same as linear probing except 16: slot 3 taken, 3 + 1 = 4 taken, 3 + 4 = **7**.",
+      "zh-CN": "与线性探测相同，只有 16 不同：3 号槽已占，3 + 1 = 4 已占，3 + 4 = **7**。"
      }
     },
     {
@@ -1658,40 +1830,104 @@
     },
     {
      "id": "d",
-     "type": "short",
-     "q": "Run BFS from 0: give edgeTo and distTo for every vertex.",
+     "type": "table",
+     "q": "Run BFS from 0. Fill in edgeTo and distTo for every vertex (distTo starts at INF).",
      "answer": {
-      "model": "| v | edgeTo | distTo |\n|---|---|---|\n| 0 | – | 0 |\n| 1 | 0→1 | 1 |\n| 2 | 4→2 | 3 |\n| 3 | 1→3 | 2 |\n| 4 | 1→4 | 2 |\n| 5 | 0→5 | 1 |",
-      "keywords": [
+      "head": [
+       "v",
+       "edgeTo",
+       "distTo"
+      ],
+      "rows": [
        [
-        "4→2",
-        "4->2",
-        "4"
+        "0",
+        {
+         "given": "–"
+        },
+        {
+         "given": "0"
+        }
        ],
        [
+        "1",
+        "0→1 | 0",
+        "1"
+       ],
+       [
+        "2",
+        "4→2 | 4",
         "3"
+       ],
+       [
+        "3",
+        "1→3 | 1",
+        "2"
+       ],
+       [
+        "4",
+        "1→4 | 1",
+        "2"
+       ],
+       [
+        "5",
+        "0→5 | 0",
+        "1"
        ]
-      ],
-      "rubric": "edgeTo may be written as the parent vertex. In the TA table each distTo starts at INF and is crossed out once."
+      ]
+     },
+     "why": {
+      "en-US": "Visit order 0, 1, 5, 3, 4, 2. edgeTo can be written as the edge (1→4) or the parent vertex (1).",
+      "zh-CN": "访问顺序 0, 1, 5, 3, 4, 2。edgeTo 可以写成边（1→4），也可以只写父顶点（1）。"
      }
     },
     {
      "id": "e",
-     "type": "short",
-     "q": "Run DFS from 0: give marked and edgeTo for every vertex, and the visit order.",
+     "type": "table",
+     "q": "Run DFS from 0. Fill in marked and edgeTo for every vertex.",
      "answer": {
-      "model": "Visit order 0, 1, 3, 4, 2, 5. edgeTo: 1 ← 0, 3 ← 1, 4 ← 3, 2 ← 4, 5 ← 4; all marked.",
-      "keywords": [
+      "head": [
+       "v",
+       "marked",
+       "edgeTo"
+      ],
+      "rows": [
        [
-        "0, 1, 3, 4, 2, 5",
-        "0 1 3 4 2 5"
+        "0",
+        "T | 1",
+        {
+         "given": "–"
+        }
        ],
        [
-        "3→4",
-        "3->4",
-        "4 ← 3"
+        "1",
+        "T | 1",
+        "0→1 | 0"
+       ],
+       [
+        "2",
+        "T | 1",
+        "4→2 | 4"
+       ],
+       [
+        "3",
+        "T | 1",
+        "1→3 | 1"
+       ],
+       [
+        "4",
+        "T | 1",
+        "3→4 | 3"
+       ],
+       [
+        "5",
+        "T | 1",
+        "4→5 | 4"
        ]
       ]
+     },
+     "why": {
+      "en-US": "Visit order 0, 1, 3, 4, 2, 5: 0 → 1 → 3 → 4 → 2, back to 4 → 5.",
+      "zh-CN": "访问顺序 0, 1, 3, 4, 2, 5：0 → 1 → 3 → 4 → 2，回到 4 → 5。"
      }
     },
     {
@@ -1772,22 +2008,60 @@
     },
     {
      "id": "b",
-     "type": "short",
-     "q": "Run Dijkstra from 0: give distTo[] and edgeTo[] with every update (cross out old values).",
+     "type": "table",
+     "q": "Run Dijkstra from 0. Fill in distTo[] and edgeTo[] with every update: write a cell's values in order, old ones first (16 7 = 16 crossed out, then 7).",
      "answer": {
-      "model": "| v | distTo | edgeTo |\n|---|---|---|\n| 0 | 0 | – |\n| 1 | 1 | 0→1 |\n| 2 | 7 | 0→2 |\n| 3 | 10 | 1→3 |\n| 4 | 4 | 1→4 |\n| 5 | ~~16~~ 7 | ~~1→5~~ 4→5 |\n\nDelete order 0, 1, 4, 2/5 (tie at 7), 3.",
-      "keywords": [
+      "head": [
+       "v",
+       "distTo",
+       "edgeTo"
+      ],
+      "rows": [
        [
-        "16"
+        "0",
+        {
+         "given": "0"
+        },
+        {
+         "given": "–"
+        }
        ],
        [
-        "4→5",
-        "4->5"
+        "1",
+        "1",
+        "0→1 | 0"
        ],
        [
-        "10"
+        "2",
+        "7",
+        "0→2 | 0"
+       ],
+       [
+        "3",
+        "10",
+        "1→3 | 1"
+       ],
+       [
+        "4",
+        "4",
+        "1→4 | 1"
+       ],
+       [
+        "5",
+        [
+         "16",
+         "7"
+        ],
+        [
+         "1→5 | 1",
+         "4→5 | 4"
+        ]
        ]
       ]
+     },
+     "why": {
+      "en-US": "Delete order 0, 1, 4, 2/5 (tie at 7), 3. Only vertex 5 is ever improved: 1→5 sets 16, then 4→5 gives 7.",
+      "zh-CN": "出队顺序 0, 1, 4, 2/5（7 并列）, 3。只有顶点 5 被改进过：1→5 先设为 16，之后 4→5 改成 7。"
      }
     },
     {
@@ -1891,6 +2165,101 @@
         "never"
        ]
       ]
+     }
+    },
+    {
+     "id": "h",
+     "type": "table",
+     "q": "Change the weight of 1→3 to −3 and make every edge undirected (each undirected edge u-v is two directed edges u→v and v→u). Run Bellman-Ford from 0 for V − 1 = 5 passes, relaxing in every pass in this order (vertex 0 to 5, neighbors in increasing order): 0→1 (1) · 0→2 (7) · 1→0 (1) · 1→3 (−3) · 1→4 (3) · 1→5 (15) · 2→0 (7) · 2→4 (4) · 3→1 (−3) · 3→4 (10) · 3→5 (5) · 4→1 (3) · 4→2 (4) · 4→3 (10) · 4→5 (3) · 5→1 (15) · 5→3 (5) · 5→4 (3).\n\nFill in distTo[] and edgeTo[] with every update: write a cell's values in order, old ones first, starting with vertex 0's 0 (a leading ∞ may be left out).",
+     "answer": {
+      "head": [
+       "v",
+       "distTo",
+       "edgeTo"
+      ],
+      "rows": [
+       [
+        "0",
+        [
+         "0",
+         "−4",
+         "−10",
+         "−16",
+         "−22"
+        ],
+        "1→0 | 1"
+       ],
+       [
+        "1",
+        [
+         "1",
+         "−5",
+         "−11",
+         "−17",
+         "−23",
+         "−29"
+        ],
+        [
+         "0→1 | 0",
+         "3→1 | 3"
+        ]
+       ],
+       [
+        "2",
+        [
+         "7",
+         "2",
+         "−4",
+         "−10",
+         "−16"
+        ],
+        [
+         "0→2 | 0",
+         "4→2 | 4"
+        ]
+       ],
+       [
+        "3",
+        [
+         "−2",
+         "−8",
+         "−14",
+         "−20",
+         "−26"
+        ],
+        "1→3 | 1"
+       ],
+       [
+        "4",
+        [
+         "4",
+         "−2",
+         "−8",
+         "−14",
+         "−20"
+        ],
+        "1→4 | 1"
+       ],
+       [
+        "5",
+        [
+         "16",
+         "3",
+         "−3",
+         "−9",
+         "−15",
+         "−21"
+        ],
+        [
+         "1→5 | 1",
+         "3→5 | 3"
+        ]
+       ]
+      ]
+     },
+     "why": {
+      "en-US": "The undirected edge 1-3 of weight −3 is a **negative cycle** (1 → 3 → 1 = −6): pass 1 already lowers 1 from 1 to −5 through it, and from pass 2 on every vertex drops by 6 in each pass. A 6th (V-th) pass would still change every value, so Bellman-Ford reports a negative cycle and no shortest paths exist. (The TA review slides keep vertex 0 at 0, but 1→0 relaxes it: −5 + 1 = −4 in pass 2.)",
+      "zh-CN": "权重为 −3 的无向边 1-3 构成**负环**（1 → 3 → 1 = −6）：第 1 轮就经由它把 1 从 1 降到 −5，从第 2 轮起每一轮所有顶点都再减 6。第 6 轮（第 V 轮）仍会改变每个值，所以 Bellman-Ford 报告存在负环，最短路径不存在。（助教复习课件里顶点 0 一直是 0，但 1→0 会松弛它：第 2 轮 −5 + 1 = −4。）"
      }
     }
    ]
@@ -2363,30 +2732,53 @@
    "src": [
     "Lecture 17 activity"
    ],
-   "type": "short",
-   "q": "Given the adjacency lists of a digraph — 0: 3 · 1: 6 · 2: 4 · 3: 1 → 5 · 4: 2 → 7 · 5: 6 → 7 · 6: 2 → 7 · 7: (empty) — run DFS from vertex 0 and give edgeTo[].",
+   "type": "table",
+   "q": "Given the adjacency lists of a digraph — 0: 3 · 1: 6 · 2: 4 · 3: 1 → 5 · 4: 2 → 7 · 5: 6 → 7 · 6: 2 → 7 · 7: (empty) — run DFS from vertex 0 and fill in edgeTo[].",
    "answer": {
-    "model": "Visit order 0, 3, 1, 6, 2, 4, 7, 5. edgeTo: 1 ← 3, 2 ← 6, 3 ← 0, 4 ← 2, 5 ← 3, 6 ← 1, 7 ← 4.",
-    "keywords": [
+    "head": [
+     "v",
+     "edgeTo"
+    ],
+    "rows": [
      [
-      "0, 3, 1, 6, 2, 4, 7, 5",
-      "0 3 1 6 2 4 7 5"
+      "0",
+      {
+       "given": "–"
+      }
      ],
      [
-      "7 ← 4",
-      "4->7",
-      "4→7"
+      "1",
+      "3→1 | 3"
      ],
      [
-      "5 ← 3",
-      "3->5",
-      "3→5"
+      "2",
+      "6→2 | 6"
+     ],
+     [
+      "3",
+      "0→3 | 0"
+     ],
+     [
+      "4",
+      "2→4 | 2"
+     ],
+     [
+      "5",
+      "3→5 | 3"
+     ],
+     [
+      "6",
+      "1→6 | 1"
+     ],
+     [
+      "7",
+      "4→7 | 4"
      ]
     ]
    },
    "why": {
-    "en-US": "Follow each list in order: 0 → 3 → 1 → 6 → 2 → 4 (2 already marked) → 7 (no edges); back up to 6 (7 marked), to 3 → 5 (6, 7 marked).",
-    "zh-CN": "按照每个链表的顺序遍历：0 → 3 → 1 → 6 → 2 → 4（2 已标记）→ 7（无边）；回溯到 6（7 已标记），再回到 3 → 5（6、7 已标记）。"
+    "en-US": "Visit order 0, 3, 1, 6, 2, 4, 7, 5.\n\nFollow each list in order: 0 → 3 → 1 → 6 → 2 → 4 (2 already marked) → 7 (no edges); back up to 6 (7 marked), to 3 → 5 (6, 7 marked).",
+    "zh-CN": "访问顺序 0, 3, 1, 6, 2, 4, 7, 5。\n\n按照每个链表的顺序遍历：0 → 3 → 1 → 6 → 2 → 4（2 已标记）→ 7（无边）；回溯到 6（7 已标记），再回到 3 → 5（6、7 已标记）。"
    }
   },
   {
@@ -2449,28 +2841,84 @@
    "src": [
     "Lecture 18 activity"
    ],
-   "type": "short",
-   "q": "Run Dijkstra's algorithm on this graph with 0 as the starting vertex. Fill in distTo[] and edgeTo[].\n\n```viz shortest-path\n{\"edges\": \"0->1:8, 0->3:5, 0->2:2, 1->5:13, 3->1:2, 3->5:6, 2->3:2, 2->4:5, 3->4:1, 3->6:3, 4->6:1, 5->7:3, 5->6:2, 6->7:6\", \"layout\": \"0:0,1.2 1:1.5,0 3:2.5,1.2 2:1.5,2.4 5:3.6,0 4:3.6,2.4 7:5,0.6 6:5,1.8\", \"figure\": true}\n```",
+   "type": "table",
+   "q": "Run Dijkstra's algorithm on this graph with 0 as the starting vertex. Fill in distTo[] and edgeTo[] with every update: write a cell's values in order, old ones first (8 6 = 8 crossed out, then 6).\n\n```viz shortest-path\n{\"edges\": \"0->1:8, 0->3:5, 0->2:2, 1->5:13, 3->1:2, 3->5:6, 2->3:2, 2->4:5, 3->4:1, 3->6:3, 4->6:1, 5->7:3, 5->6:2, 6->7:6\", \"layout\": \"0:0,1.2 1:1.5,0 3:2.5,1.2 2:1.5,2.4 5:3.6,0 4:3.6,2.4 7:5,0.6 6:5,1.8\", \"figure\": true}\n```",
    "answer": {
-    "model": "| v | distTo | edgeTo |\n|---|---|---|\n| 0 | 0 | – |\n| 1 | ~~8~~ 6 | 3→1 |\n| 2 | 2 | 0→2 |\n| 3 | ~~5~~ 4 | 2→3 |\n| 4 | ~~7~~ 5 | 3→4 |\n| 5 | 10 | 3→5 |\n| 6 | ~~7~~ 6 | 4→6 |\n| 7 | 12 | 6→7 |",
-    "keywords": [
-     [
-      "3→1",
-      "3->1"
-     ],
-     [
-      "2→3",
-      "2->3"
-     ],
-     [
-      "4→6",
-      "4->6"
-     ],
-     [
-      "12"
-     ]
+    "head": [
+     "v",
+     "distTo",
+     "edgeTo"
     ],
-    "rubric": "Final values must match: 1=6 (3→1), 2=2, 3=4 (2→3), 4=5 (3→4), 5=10 (3→5), 6=6 (4→6), 7=12 (6→7). Crossed-out history optional."
+    "rows": [
+     [
+      "0",
+      {
+       "given": "0"
+      },
+      {
+       "given": "–"
+      }
+     ],
+     [
+      "1",
+      [
+       "8",
+       "6"
+      ],
+      [
+       "0→1 | 0",
+       "3→1 | 3"
+      ]
+     ],
+     [
+      "2",
+      "2",
+      "0→2 | 0"
+     ],
+     [
+      "3",
+      [
+       "5",
+       "4"
+      ],
+      [
+       "0→3 | 0",
+       "2→3 | 2"
+      ]
+     ],
+     [
+      "4",
+      [
+       "7",
+       "5"
+      ],
+      [
+       "2→4 | 2",
+       "3→4 | 3"
+      ]
+     ],
+     [
+      "5",
+      "10",
+      "3→5 | 3"
+     ],
+     [
+      "6",
+      [
+       "7",
+       "6"
+      ],
+      [
+       "3→6 | 3",
+       "4→6 | 4"
+      ]
+     ],
+     [
+      "7",
+      "12",
+      "6→7 | 6"
+     ]
+    ]
    },
    "why": {
     "en-US": "Delete order: 0, 2 (2), 3 (4), 4 (5), 1 and 6 (6, a tie), 5 (10), 7 (12). The shortcut 0 → 2 → 3 (4) beats 0 → 3 (5), and 3 then improves 1, 4 and 6; 4→6 improves 6 once more.",
@@ -2537,32 +2985,101 @@
    "src": [
     "Lecture 18 activity"
    ],
-   "type": "short",
-   "q": "Run Bellman-Ford with **1** as the starting vertex, relaxing the edges in the order listed in every pass. Give distTo[] after each pass until it stops, and the final edgeTo[].\n\nEdges in the order given (`from to weight`): 1 2 10 · 3 2 1 · 3 4 1 · 4 5 3 · 5 6 −1 · 7 6 −1 · 8 7 1 · 1 8 8 · 7 2 −4 · 2 6 2 · 6 3 −2 · 9 5 −10 · 9 4 7.\n\n```mermaid\ngraph LR\n  1 -->|10| 2\n  3 -->|1| 2\n  3 -->|1| 4\n  4 -->|3| 5\n  5 -->|-1| 6\n  7 -->|-1| 6\n  8 -->|1| 7\n  1 -->|8| 8\n  7 -->|-4| 2\n  2 -->|2| 6\n  6 -->|-2| 3\n  9 -->|-10| 5\n  9 -->|7| 4\n```",
+   "type": "table",
+   "q": "Run Bellman-Ford with **1** as the starting vertex, relaxing the edges in the order listed in every pass. Fill in distTo[] after each pass until it stops (pass 4 changes nothing), and the final edgeTo[].\n\nEdges in the order given (`from to weight`): 1 2 10 · 3 2 1 · 3 4 1 · 4 5 3 · 5 6 −1 · 7 6 −1 · 8 7 1 · 1 8 8 · 7 2 −4 · 2 6 2 · 6 3 −2 · 9 5 −10 · 9 4 7.\n\n```mermaid\ngraph LR\n  1 -->|10| 2\n  3 -->|1| 2\n  3 -->|1| 4\n  4 -->|3| 5\n  5 -->|-1| 6\n  7 -->|-1| 6\n  8 -->|1| 7\n  1 -->|8| 8\n  7 -->|-4| 2\n  2 -->|2| 6\n  6 -->|-2| 3\n  9 -->|-10| 5\n  9 -->|7| 4\n```",
    "answer": {
-    "model": "| v | pass 1 | pass 2 | pass 3 | pass 4 |\n|---|---|---|---|---|\n| 1 | 0 | 0 | 0 | 0 |\n| 2 | 10 | 5 | 5 | 5 |\n| 3 | 10 | 5 | 5 | 5 |\n| 4 | ∞ | 11 | 6 | 6 |\n| 5 | ∞ | 14 | 9 | 9 |\n| 6 | 12 | 7 | 7 | 7 |\n| 7 | ∞ | 9 | 9 | 9 |\n| 8 | 8 | 8 | 8 | 8 |\n| 9 | ∞ | ∞ | ∞ | ∞ |\n\nPass 4 changes nothing → stop. edgeTo: 2: 7→2, 3: 6→3, 4: 3→4, 5: 4→5, 6: 2→6, 7: 8→7, 8: 1→8.",
-    "keywords": [
-     [
-      "7→2",
-      "7->2"
-     ],
-     [
-      "6→3",
-      "6->3"
-     ],
-     [
-      "9 ∞",
-      "∞",
-      "inf",
-      "unreachable"
-     ],
-     [
-      "stop",
-      "no change",
-      "pass 4"
-     ]
+    "head": [
+     "v",
+     "pass 1",
+     "pass 2",
+     "pass 3",
+     "pass 4",
+     "edgeTo"
     ],
-    "rubric": "Final distances 2=5, 3=5, 4=6, 5=9, 6=7, 7=9, 8=8, 9=∞ are essential. Intermediate passes must follow the listed edge order (pass 1: 2=10, 3=10, 6=12, 8=8; 7 still ∞)."
+    "rows": [
+     [
+      "1",
+      {
+       "given": "0"
+      },
+      {
+       "given": "0"
+      },
+      {
+       "given": "0"
+      },
+      {
+       "given": "0"
+      },
+      {
+       "given": "–"
+      }
+     ],
+     [
+      "2",
+      "10",
+      "5",
+      "5",
+      "5",
+      "7→2 | 7"
+     ],
+     [
+      "3",
+      "10",
+      "5",
+      "5",
+      "5",
+      "6→3 | 6"
+     ],
+     [
+      "4",
+      "∞",
+      "11",
+      "6",
+      "6",
+      "3→4 | 3"
+     ],
+     [
+      "5",
+      "∞",
+      "14",
+      "9",
+      "9",
+      "4→5 | 4"
+     ],
+     [
+      "6",
+      "12",
+      "7",
+      "7",
+      "7",
+      "2→6 | 2"
+     ],
+     [
+      "7",
+      "∞",
+      "9",
+      "9",
+      "9",
+      "8→7 | 8"
+     ],
+     [
+      "8",
+      "8",
+      "8",
+      "8",
+      "8",
+      "1→8 | 1"
+     ],
+     [
+      "9",
+      "∞",
+      "∞",
+      "∞",
+      "∞",
+      ""
+     ]
+    ]
    },
    "why": {
     "en-US": "The order matters inside a pass: in pass 1, 8→7 comes *before* 1→8, so 7 is still ∞ and is set only in pass 2, while 1→2, 2→6, 6→3 come in that order, so 2, 6 and 3 are all set in pass 1. No negative cycle exists (2 → 6 → 3 → 2 costs +1), and 9 has no incoming edge, so its −10 never matters.",
@@ -2610,54 +3127,92 @@
    "parts": [
     {
      "id": "a",
-     "type": "short",
-     "q": "Insert them with **linear probing**. Give the table.",
+     "type": "table",
+     "q": "Insert them with **linear probing**. Fill in the table.",
      "answer": {
-      "model": "Home slots: 22, 9, 35, 48, 61 → 9; 14, 27 → 1; 3 → 3. Table: 0: 61 · 1: 14 · 2: 27 · 3: 3 · 9: 22 · 10: 9 · 11: 35 · 12: 48 (61 wraps around to 0).",
-      "keywords": [
+      "head": [
+       "slot",
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12"
+      ],
+      "rows": [
        [
-        "61"
-       ],
-       [
-        "0"
-       ],
-       [
+        "key",
+        "61",
+        "14",
+        "27",
+        "3",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "22",
+        "9",
+        "35",
         "48"
-       ],
-       [
-        "12"
        ]
       ]
      },
      "why": {
-      "en-US": "Five keys share home slot 9, so linear probing builds one cluster of 8 slots (9 … 3 wrapping) — primary clustering. Quadratic probing spreads them out, but keys with the same home slot still follow the same sequence (secondary clustering).",
-      "zh-CN": "五个键共享同一个初始槽 9，因此线性探测会形成一个由 8 个槽组成的聚集（9 … 3，回绕）——一次聚集。二次探测能分散这些键，但初始槽相同的键仍遵循同样的探测序列（二次聚集）。"
+      "en-US": "Home slots: 22, 9, 35, 48, 61 → 9; 14, 27 → 1; 3 → 3. 61 wraps around to slot 0.\n\nFive keys share home slot 9, so linear probing builds one cluster of 8 slots (9 … 3 wrapping) — primary clustering. Quadratic probing spreads them out, but keys with the same home slot still follow the same sequence (secondary clustering).",
+      "zh-CN": "初始槽：22, 9, 35, 48, 61 → 9；14, 27 → 1；3 → 3。61 绕回到 0 号槽。\n\n五个键共享同一个初始槽 9，因此线性探测会形成一个由 8 个槽组成的聚集（9 … 3，回绕）——一次聚集。二次探测能分散这些键，但初始槽相同的键仍遵循同样的探测序列（二次聚集）。"
      }
     },
     {
      "id": "b",
-     "type": "short",
-     "q": "Insert them with **quadratic probing**, (h(k) + i²) mod 13. Give the table.",
+     "type": "table",
+     "q": "Insert them with **quadratic probing**, (h(k) + i²) mod 13. Fill in the table.",
      "answer": {
-      "model": "35 → 9, 10, **0**; 48 → 9, 10, 0, **5**; 61 → 9, 10, 0, 5, **12**. Table: 0: 35 · 1: 14 · 2: 27 · 3: 3 · 5: 48 · 9: 22 · 10: 9 · 12: 61.",
-      "keywords": [
+      "head": [
+       "slot",
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12"
+      ],
+      "rows": [
        [
-        "35"
-       ],
-       [
-        "48"
-       ],
-       [
-        "5"
-       ],
-       [
-        "12"
+        "key",
+        "35",
+        "14",
+        "27",
+        "3",
+        "",
+        "48",
+        "",
+        "",
+        "",
+        "22",
+        "9",
+        "",
+        "61"
        ]
       ]
      },
      "why": {
-      "en-US": "Five keys share home slot 9, so linear probing builds one cluster of 8 slots (9 … 3 wrapping) — primary clustering. Quadratic probing spreads them out, but keys with the same home slot still follow the same sequence (secondary clustering).",
-      "zh-CN": "五个键共享同一个初始槽 9，因此线性探测会形成一个由 8 个槽组成的聚集（9 … 3，回绕）——一次聚集。二次探测能分散这些键，但初始槽相同的键仍遵循同样的探测序列（二次聚集）。"
+      "en-US": "35 → 9, 10, **0**; 48 → 9, 10, 0, **5**; 61 → 9, 10, 0, 5, **12**.\n\nFive keys share home slot 9, so linear probing builds one cluster of 8 slots (9 … 3 wrapping) — primary clustering. Quadratic probing spreads them out, but keys with the same home slot still follow the same sequence (secondary clustering).",
+      "zh-CN": "35 → 9, 10, **0**；48 → 9, 10, 0, **5**；61 → 9, 10, 0, 5, **12**。\n\n五个键共享同一个初始槽 9，因此线性探测会形成一个由 8 个槽组成的聚集（9 … 3，回绕）——一次聚集。二次探测能分散这些键，但初始槽相同的键仍遵循同样的探测序列（二次聚集）。"
      }
     },
     {
@@ -2716,45 +3271,97 @@
     },
     {
      "id": "b",
-     "type": "short",
-     "q": "Run DFS from 0 (lists as built at the head: 0: 2, 1 · 1: 3 · 2: 3 · 3: 4 · 4: 5, 1 · 5: 2). Give edgeTo.",
+     "type": "table",
+     "q": "Run DFS from 0 (lists as built at the head: 0: 2, 1 · 1: 3 · 2: 3 · 3: 4 · 4: 5, 1 · 5: 2). Fill in edgeTo.",
      "answer": {
-      "model": "0 → 2 → 3 → 4 → 5 (2 marked), back to 4 → 1 (3 marked). edgeTo: 1 ← 4, 2 ← 0, 3 ← 2, 4 ← 3, 5 ← 4.",
-      "keywords": [
+      "head": [
+       "v",
+       "edgeTo"
+      ],
+      "rows": [
        [
-        "1 ← 4",
-        "4→1",
-        "4->1"
+        "0",
+        {
+         "given": "–"
+        }
        ],
        [
-        "5 ← 4",
-        "4→5",
-        "4->5"
+        "1",
+        "4→1 | 4"
+       ],
+       [
+        "2",
+        "0→2 | 0"
+       ],
+       [
+        "3",
+        "2→3 | 2"
+       ],
+       [
+        "4",
+        "3→4 | 3"
+       ],
+       [
+        "5",
+        "4→5 | 4"
        ]
       ]
+     },
+     "why": {
+      "en-US": "0 → 2 → 3 → 4 → 5 (2 marked), back to 4 → 1 (3 marked).",
+      "zh-CN": "0 → 2 → 3 → 4 → 5（2 已标记），回到 4 → 1（3 已标记）。"
      }
     },
     {
      "id": "c",
-     "type": "short",
-     "q": "Run BFS from 0 (same lists). Give edgeTo and distTo.",
+     "type": "table",
+     "q": "Run BFS from 0 (same lists). Fill in edgeTo and distTo.",
      "answer": {
-      "model": "edgeTo: 1 ← 0, 2 ← 0, 3 ← 2, 4 ← 3, 5 ← 4; distTo: 0, 1, 1, 2, 3, 4 for vertices 0–5.",
-      "keywords": [
+      "head": [
+       "v",
+       "edgeTo",
+       "distTo"
+      ],
+      "rows": [
        [
-        "1 ← 0",
-        "0→1",
-        "0->1"
+        "0",
+        {
+         "given": "–"
+        },
+        {
+         "given": "0"
+        }
        ],
        [
-        "3 ← 2",
-        "2→3",
-        "2->3"
+        "1",
+        "0→1 | 0",
+        "1"
        ],
        [
+        "2",
+        "0→2 | 0",
+        "1"
+       ],
+       [
+        "3",
+        "2→3 | 2",
+        "2"
+       ],
+       [
+        "4",
+        "3→4 | 3",
+        "3"
+       ],
+       [
+        "5",
+        "4→5 | 4",
         "4"
        ]
       ]
+     },
+     "why": {
+      "en-US": "Visit order 0, 2, 1, 3, 4, 5.",
+      "zh-CN": "访问顺序 0, 2, 1, 3, 4, 5。"
      }
     },
     {
@@ -2810,20 +3417,37 @@
     },
     {
      "id": "b",
-     "type": "short",
-     "q": "Run Bellman-Ford from 0, relaxing the edges in the order listed. Give the final distTo.",
+     "type": "table",
+     "q": "Run Bellman-Ford from 0, relaxing the edges in the order listed. Fill in the final distTo.",
      "answer": {
-      "model": "Pass 1: 1 = 2, 2 = 5, then 2→1 gives 1 = 1, then 1→3 gives 3 = 4. Pass 2: no change → stop. distTo = 0, 1, 5, **4**; path 0 → 2 → 1 → 3.",
-      "keywords": [
+      "head": [
+       "v",
+       "distTo"
+      ],
+      "rows": [
        [
-        "4"
+        "0",
+        {
+         "given": "0"
+        }
        ],
        [
-        "0 → 2 → 1 → 3",
-        "0->2->1->3",
-        "0 2 1 3"
+        "1",
+        "1"
+       ],
+       [
+        "2",
+        "5"
+       ],
+       [
+        "3",
+        "4"
        ]
       ]
+     },
+     "why": {
+      "en-US": "Pass 1: 1 = 2, 2 = 5, then 2→1 gives 1 = 1, then 1→3 gives 3 = 4. Pass 2: no change → stop. Path to 3: 0 → 2 → 1 → 3.",
+      "zh-CN": "第 1 轮：1 = 2，2 = 5，接着 2→1 使 1 = 1，再 1→3 使 3 = 4。第 2 轮：没有变化 → 停止。到 3 的路径：0 → 2 → 1 → 3。"
      }
     },
     {
@@ -2999,16 +3623,33 @@
    "parts": [
     {
      "id": "a",
-     "type": "short",
-     "q": "Build a max-heap bottom-up from 3, 9, 2, 7, 5, 8.",
+     "type": "table",
+     "q": "Build a max-heap bottom-up from 3, 9, 2, 7, 5, 8: fill in the array.",
      "answer": {
-      "model": "Sink k = 3: 2 ↔ 8. k = 2: 9 stays. k = 1: 3 ↔ 9, then 3 ↔ 7. Heap **9 7 8 3 5 2**.",
-      "keywords": [
+      "head": [
+       "position",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "rows": [
        [
-        "9 7 8 3 5 2",
-        "9, 7, 8, 3, 5, 2"
+        "key",
+        "9",
+        "7",
+        "8",
+        "3",
+        "5",
+        "2"
        ]
       ]
+     },
+     "why": {
+      "en-US": "Sink k = 3: 2 ↔ 8. k = 2: 9 stays. k = 1: 3 ↔ 9, then 3 ↔ 7.",
+      "zh-CN": "下沉 k = 3：2 ↔ 8。k = 2：9 不动。k = 1：3 ↔ 9，再 3 ↔ 7。"
      }
     },
     {
