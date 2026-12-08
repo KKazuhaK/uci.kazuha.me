@@ -126,6 +126,7 @@
 
   function getPageContext() {
     var el =
+      document.querySelector("[data-ai-context]") ||
       document.querySelector(".markdown-body") ||
       document.getElementById("main") ||
       document.querySelector("main") ||
@@ -134,7 +135,11 @@
     // would skip them: open them for the read and close them before the next paint.
     var closed = Array.prototype.slice.call(el.querySelectorAll("details:not([open])"));
     closed.forEach(function (d) { d.open = true; });
+    // A question bank's folded stem (bk-stem-min) hides its figure and lines: unfold it for the read too.
+    var folded = el.classList.contains("bk-stem-min");
+    if (folded) el.classList.remove("bk-stem-min");
     var text = (el.innerText || el.textContent || "").trim();
+    if (folded) el.classList.add("bk-stem-min");
     closed.forEach(function (d) { d.open = false; });
     text = text.replace(/\n{3,}/g, "\n\n").replace(/[ \t]{2,}/g, " ");
     pageContextTruncated = text.length > 32000;

@@ -116,7 +116,7 @@ const S = {
     </div>
 
     <div class="bk-main">
-      <section class="card bk-card" data-card aria-live="polite" data-viz-base={url("assets/viz/")} data-viz-version={String(Math.floor(Date.now() / 1000))}>
+      <section class="card bk-card" data-card data-ai-context aria-live="polite" data-viz-base={url("assets/viz/")} data-viz-version={String(Math.floor(Date.now() / 1000))}>
         <p class="bk-empty">{LANGS.map((l) => <span data-pane={l} lang={l}>{S[l].loading}</span>)}</p>
       </section>
       <aside class="bk-side">
@@ -208,6 +208,14 @@ const S = {
       box-shadow: 0 -16px 0 0 var(--card), 0 10px 20px -12px rgba(0, 0, 0, .55);
     }
     .bk-card.bk-stack .bk-pt { scroll-margin-top: calc(var(--bk-top, 90px) + var(--bk-stem-h, 0px) + 26px); }
+    /* Fold: two lines of text, no figure or code, so the parts get the screen. */
+    .bk-card.bk-stack > .bk-stem .bk-stem-tog { display: inline-flex; float: right; margin: -4px -4px 4px 12px; }
+    .bk-card.bk-stack .bk-stem-tog::after { content: attr(data-fold); }
+    .bk-card.bk-stack.bk-stem-min .bk-stem-tog::after { content: attr(data-open); }
+    /* Tables stay (the parts need their data); figures and code fold away. */
+    .bk-card.bk-stack.bk-stem-min > .bk-stem > :not(p, table, .bk-stem-tog) { display: none; }
+    .bk-card.bk-stack.bk-stem-min > .bk-stem > p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0; }
+    .bk-card.bk-stack.bk-stem-min > .bk-stem > p ~ p { display: none; }
     .bk-card.bk-stack > .bk-stem::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--uci-blue); }
   }
   /* Tables to fill in (type "table"), and wide tables in answers: they scroll sideways in their box. */
@@ -281,6 +289,11 @@ const S = {
   /* Multi-part questions: the shared stem, then the part's label */
   .bk-card .bk-stem { margin: 14px 0 4px; padding: 12px 16px; border-radius: 14px; background: var(--card-2); font-size: 16px; }
   .bk-card .bk-stem > :first-child { margin-top: 0; }
+  .bk-card .bk-stem-tog { display: none; }
+  /* Figures in a stem stay compact: the expand button floats over the drawing instead of taking a row. */
+  .bk-card .bk-stem .viz-block.is-figure { position: relative; margin: 8px 0 0; padding-top: 4px; padding-bottom: 4px; }
+  .bk-card .bk-stem .viz-block.is-figure .viz-head { position: absolute; top: 6px; right: 6px; z-index: 1; margin: 0; }
+  .bk-card .bk-stem .viz-block.is-figure .viz-stage svg { max-height: 200px; }
   .bk-card .bk-stem > :last-child { margin-bottom: 0; }
   /* A part opened from the answer sheet lands below the sticky filter bar. */
   .bk-card .bk-pt { scroll-margin-top: calc(var(--bk-top, 90px) + 10px); }

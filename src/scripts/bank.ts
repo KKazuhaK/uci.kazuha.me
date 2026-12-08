@@ -104,7 +104,7 @@ const T = {
     part: (label: string, i: number, n: number) => `(${label}) Part ${i} of ${n}`,
     none: "No question matches these filters.", cell: (i: number) => `Question ${i}`,
     tblHint: (hist: boolean) => `Type in the cells (Tab / Enter to move).${hist ? " Several values in one cell = its history, oldest first, separated by spaces: 16 7 means 16 crossed out, then 7." : ""} ∞ can be inf, an edge 1->4 or 1→4, an empty cell blank or –.`,
-    tblCells: (a: number, b: number) => `Cells right: ${a} / ${b}`, tblEmpty: "(empty)", stemLabel: "Question",
+    tblCells: (a: number, b: number) => `Cells right: ${a} / ${b}`, tblEmpty: "(empty)", stemLabel: "Question", stemFold: "Fold", stemOpen: "Show all",
     exportT: "Copy progress", exportP: "Copied. Paste it into Import progress on another device.", exportManual: "Select and copy the text below.",
     importT: "Import progress", importP: "Paste copied progress. It is merged with this browser's: each question keeps the newer record, and stars are added.", importBad: "That text isn't progress data for this bank.",
     resetT: "Reset progress?", resetP: "Every answer record and star in this bank is deleted. This can't be undone.",
@@ -121,7 +121,7 @@ const T = {
     part: (label: string, i: number, n: number) => `(${label}) 第 ${i} / ${n} 小题`,
     none: "没有符合筛选条件的题目。", cell: (i: number) => `第 ${i} 题`,
     tblHint: (hist: boolean) => `直接在格子里填（Tab / Enter 换格）。${hist ? "一格里写多个值 = 这一格的修改历史，按先后用空格隔开：16 7 表示 16 被划掉、改成 7。" : ""}∞ 可写 inf，边写 1->4 或 1→4，空格子留空或写 –。`,
-    tblCells: (a: number, b: number) => `答对的格子：${a} / ${b}`, tblEmpty: "（空）", stemLabel: "大题题干",
+    tblCells: (a: number, b: number) => `答对的格子：${a} / ${b}`, tblEmpty: "（空）", stemLabel: "大题题干", stemFold: "收起", stemOpen: "展开题干和图",
     exportT: "复制进度", exportP: "已复制。到另一台设备的「导入进度」里粘贴即可。", exportManual: "请全选并复制下面的文本。",
     importT: "导入进度", importP: "粘贴复制的进度，会与本浏览器的进度合并（每题保留较新的记录，星标会加上）。", importBad: "这段文本不是这个题库的进度数据。",
     resetT: "清空进度？", resetP: "这个题库的所有作答记录和星标都会删除，且无法撤销。",
@@ -140,6 +140,7 @@ const langName = (l: string) => LANG_NAMES[l.toLowerCase()] ?? l;
 // separate values too. A leading ∞ or F (the printed start value, crossed out) is dropped, and a
 // value written twice in a row counts once (an edgeTo rewritten with the same edge).
 const LAYOUT_KEY = "kzh-bank-layout"; // "stack" (default) | "split" (side by side)
+const STEM_KEY = "kzh-bank-stem"; // "min": the pinned stem folded to two lines, figures hidden
 function canonTok(x: string): string {
   x = x.replace(/^[([{]+|[)\]}.。]+$/g, "");
   if (/^(?:inf|infinity|∞|\+∞|max|int_max)$/.test(x)) return "∞";
@@ -216,6 +217,7 @@ export function startBank(): void {
   const fromSource = (x: ClientQuestion, id: string) => x.src.some((s) => sourceOf.get(id)!.match.some((m) => s.startsWith(m)));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
   // Layout of a multi-part question on a wide screen, for every bank: side by side or stacked.
+  const stemMin = () => { try { return localStorage.getItem(STEM_KEY) === "min"; } catch { return false; } };
   const layout = (): "split" | "stack" => { try { return localStorage.getItem(LAYOUT_KEY) === "split" ? "split" : "stack"; } catch { return "stack"; } };
 
   // ---- Ask AI sign-in (shared with the Ask AI page and the chat widget) ----
@@ -620,6 +622,7 @@ export function startBank(): void {
     const stack = layout() === "stack";
     card!.classList.toggle("bk-split", !!x0?.group && !stack);
     card!.classList.toggle("bk-stack", !!x0?.group && stack);
+    card!.classList.toggle("bk-stem-min", stemMin());
     if (!x0) { card!.innerHTML = `<p class="bk-empty">${esc(t().none)}</p>`; grid(); writeUrl(); return; }
     const L = t();
     // The stem block is kept while the same question stays open, so a drawn figure or
@@ -627,7 +630,13 @@ export function startBank(): void {
     const stemKey = x0.group ? `${x0.group.id}|${ui()}` : "";
     const oldStem = card!.querySelector<HTMLElement>(":scope > .bk-stem");
     const keepStem = !!(x0.group && oldStem && oldStem.dataset["key"] === stemKey);
-    const stem = x0.group ? `<div class="bk-stem prose markdown-body" data-key="${esc(stemKey)}" data-label="${esc(L.stemLabel)}">${keepStem ? "" : h(x0.group.stem)}</div>` : "";
+    // The fold button only shows in the stacked layout, where the stem stays pinned.
+    // Its words are drawn by CSS (data-fold / data-open), so they stay out of the page text the Ask AI widget reads.
+    // Only for a stem with something to fold away (a figure, code, or more than one paragraph).
+    const stemHtml = x0.group ? h(x0.group.stem) : "";
+    const foldable = /<(?:pre|div)\b/.test(stemHtml) || (stemHtml.match(/<p\b/g) ?? []).length > 1;
+    const fold = foldable ? `<button type="button" class="bk-btn bk-sm bk-stem-tog" data-act="stem-toggle" data-fold="${esc(L.stemFold)}" data-open="${esc(L.stemOpen)}" aria-label="${esc(`${L.stemFold} / ${L.stemOpen}`)}"></button>` : "";
+    const stem = x0.group ? `<div class="bk-stem prose markdown-body" data-key="${esc(stemKey)}" data-label="${esc(L.stemLabel)}">${keepStem ? "" : fold + stemHtml}</div>` : "";
     const secs = parts.map((x) => {
       const head = x.group ? `<div class="bk-phead"><p class="bk-part">${esc(L.part(x.group.label, x.group.i + 1, x.group.n))}</p>${starBtn(x)}</div>` : "";
       return `<section class="bk-pt${x.group ? " bk-pt-g" : ""}" data-pid="${esc(x.id)}"><div class="bk-q prose markdown-body">${head}${h(x.q)}</div><div class="bk-pa">${partBody(x)}</div></section>`;
@@ -835,6 +844,11 @@ export function startBank(): void {
     else if (b.dataset["starId"] != null) { const id = b.dataset["starId"]!; S.star[id] = !S.star[id]; save(); stats(); b.setAttribute("aria-pressed", String(!!S.star[id])); grid(); }
     else if (b.dataset["layout"] != null && b.closest("[data-layout-seg]")) { try { localStorage.setItem(LAYOUT_KEY, b.dataset["layout"] === "stack" ? "stack" : "split"); } catch { /* storage blocked */ } syncControls(); if (S.set.mode === "practice") render(); }
     else if (b.dataset["kind"] != null && b.closest("[data-kind-seg]")) { S.set.kind = b.dataset["kind"] as Settings["kind"]; syncControls(); save(); cur = 0; rerender(); }
+    else if (act === "stem-toggle") {
+      const min = !card!.classList.contains("bk-stem-min");
+      try { if (min) localStorage.setItem(STEM_KEY, "min"); else localStorage.removeItem(STEM_KEY); } catch { /* storage blocked */ }
+      card!.classList.toggle("bk-stem-min", min);
+    }
     else if (act === "submit") submit();
     else if (act === "next" || act === "skip") goNext();
     else if (act === "prev") goPrev();
