@@ -101,7 +101,7 @@ export function refresh(ta: HTMLTextAreaElement): void {
 }
 
 /** Keys inside the editor, as in VS Code: brackets and quotes close themselves, Tab / Shift+Tab indent,
- *  Enter keeps the indentation (one more level after an opening bracket or ":"), Esc leaves. */
+ *  Backspace in the indentation removes a level, Enter keeps the indentation (one more level after an opening bracket or ":"), Esc leaves. */
 export function editorKey(e: KeyboardEvent, ta: HTMLTextAreaElement): void {
   if (ta.readOnly || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
   const v = ta.value, s = ta.selectionStart, end = ta.selectionEnd;
@@ -146,9 +146,17 @@ export function editorKey(e: KeyboardEvent, ta: HTMLTextAreaElement): void {
     put("", s - 1, s + 1);
     return;
   }
+  // Backspace in the indentation removes one level (back to the previous tab stop), like VS Code.
+  if (e.key === "Backspace" && s === end && s > lineStart && / $/.test(prev) && /^ +$/.test(v.slice(lineStart, s))) {
+    e.preventDefault();
+    const col = s - lineStart;
+    put("", s - (col % 4 || 4), s);
+    return;
+  }
   if (e.key === "Tab") {
     e.preventDefault();
-    if (s === end && !e.shiftKey) { put("    ", s, end); return; }
+    // Up to the next tab stop.
+    if (s === end && !e.shiftKey) { put(" ".repeat(4 - ((s - lineStart) % 4)), s, end); return; }
     // Indent or outdent every selected line.
     const a = lineStart, b = end;
     const block = v.slice(a, b).split("\n").map((l) => (e.shiftKey ? l.replace(/^ {1,4}|^\t/, "") : "    " + l)).join("\n");
