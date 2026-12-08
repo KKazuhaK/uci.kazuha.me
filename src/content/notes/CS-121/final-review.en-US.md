@@ -934,6 +934,15 @@ Small changes the old quizzes made to questions you've seen in [§10](#10-the-qu
 | "The **left** side of the architecture pertains to processes done well before any query" | **True** | Left = indexing (offline); Quiz 1 asked it about the **right** side: False |
 | What characterizes most web queries? | **Short, special characters and tokens with a meaning (`5+3`, `"quiz 1"`), spelling mistakes** | Not precise terms, not logical operators |
 | What's "inverted" in an inverted index? | **docs → terms becomes terms → docs** | Not the order of terms or documents |
+| Desired characteristics of a large-scale crawler? | **Distributed, scalable, quality pages first, fully uses CPU and bandwidth** | Plus robust and polite; never "as fast as possible" |
+| How many terms in the inverted index of the three *Champions* sentences? | **24** | *champion* ≠ *champions*; repeated words count once |
+| Role of a positional index in Boolean retrieval? / True about positional indexes? | **Stores term positions so phrase queries are exact** / **much bigger postings, yet standardly used** | About 2–4× a docID-only index |
+| A 2-gram (biword) index can decrease retrieval performance on a large corpus? | **True** | Every adjacent pair is a term: the index blows up |
+| Tokenization is always done after removing HTML tags? | **False** | Tags carry weight, anchor text and links |
+| True about Boolean retrieval? | **Effectiveness depends entirely on the user; complex queries are hard to write** | Unranked; simple queries don't work well |
+| Distributed query processing? | **Director sends the query to index servers, each handles its part, director merges and answers** | Index servers never reply to the user |
+| MapReduce components? / What does `seek()` do? | **Mapper → Shuffler → Reducer** / **moves the file position to an offset** | `seek()` is how an index of the index jumps to a term's postings |
+| Vector space model: the axes are? | **The terms** (documents are the points) | Closer = smaller angle = larger cosine |
 
 ⚠️ A classmate's shared summary of this year's quizzes has three wrong answers: it marks *Document slope curve* as a near-duplicate method (Quiz 2 Q15: only **Fingerprint** and **Simhash**; the slope curve finds a page's main content), picks the two separate options in Quiz 3 Q10 (the answer is the combined **"Important Announcement Do not bypass the cache"**), and picks large temporary indexes on disk in Quiz 3 Q20 (the answer is **small temporary indexes in memory**, merged before memory is full). The graded quizzes confirm the answers in [§10.2](#102-quiz-2-web-crawling-duplicates-tokens) and [§10.3](#103-quiz-3-index-construction-and-boolean-retrieval).
 
