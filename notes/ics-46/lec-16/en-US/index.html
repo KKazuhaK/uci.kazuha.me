@@ -1,0 +1,1194 @@
+<!DOCTYPE html><html lang="en-US"><head><title>ICS 46 Cuckoo Hashing &amp; Graphs | Kazuha Mo — UC Irvine</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Dictionary cost summary, cuckoo hashing (two tables, kick-outs, cycles and rehashing, the one-table variation), hashing composite keys with 31x + y, then undirected graphs: terminology, vertex numbering, the Graph API, density, adjacency matrix vs adjacency lists."><link rel="canonical" href="https://ics.uci.edu/~kazuhak/notes/ics-46/lec-16/en-US/"><link rel="icon" href="/~kazuhak/favicon.ico" type="image/x-icon"><link rel="stylesheet" href="/~kazuhak/assets/css/bento.css"><script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("kzh-theme");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+        } catch (e) {}
+      })();
+    </script><link rel="expect" href="#rb-dock-ready" blocking="render"><link rel="alternate" hreflang="en-US" href="https://ics.uci.edu/~kazuhak/notes/ics-46/lec-16/en-US/"><link rel="alternate" hreflang="zh-CN" href="https://ics.uci.edu/~kazuhak/notes/ics-46/lec-16/zh-CN/"><link rel="stylesheet" href="/~kazuhak/_astro/BaseLayout.D6FvEM2t.css"><link rel="stylesheet" href="/~kazuhak/_astro/reader.Bh7cYRcq.css"><link rel="stylesheet" href="/~kazuhak/_astro/katex.D1M0OS0E.css"><link rel="stylesheet" href="/~kazuhak/_astro/index.BWdCFSBs.css"></head><body data-nav-path="/~kazuhak/notes/"><div class="app"><nav class="nav" aria-label="Primary"><div class="nav-brand"><a href="/~kazuhak/" class="nav-logo" aria-label="Home">K</a><span class="nav-name">Kazuha Mo</span></div><div class="nav-links"><a href="/~kazuhak/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Home</a><a href="/~kazuhak/notes/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><rect width="16" height="20" x="4" y="2" rx="2"></rect><path d="M9.5 8h5"></path><path d="M9.5 12h5"></path><path d="M9.5 16H14"></path></svg>Notes</a><a href="/~kazuhak/tools/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Tools</a><a href="/~kazuhak/about.html" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>About</a></div><div class="nav-actions"><button class="theme-btn" aria-label="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button></div></nav><main id="main" class="alt" data-note-reader data-lang="en-US" data-viz-base="/~kazuhak/assets/viz/" data-viz-version="1796803343" data-source-url="/~kazuhak/notes/ics-46/lec-16/en-US/source.md" data-editor-url="/~kazuhak/tools/md-editor/" data-alt-url="/~kazuhak/notes/ics-46/lec-16/zh-CN/" data-prev-url="/~kazuhak/notes/ics-46/lec-15/en-US/" data-next-url="/~kazuhak/notes/ics-46/lec-17/en-US/" data-astro-cid-gxyjxt6l><section id="one" data-astro-cid-gxyjxt6l><div class="inner notes-shell" data-astro-cid-gxyjxt6l><nav class="reading-bar" data-reading-bar aria-label="Previous / next note" data-astro-cid-gxyjxt6l><a class="rb-btn rb-prev rb-side-prev" href="/~kazuhak/notes/ics-46/lec-15/en-US/" title="Previous: Hash Tables ([)" aria-label="Previous: Lecture 15" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="rb-text" data-astro-cid-gxyjxt6l>Lecture 15</span></a><label class="rb-title" title="Jump to another note" data-astro-cid-gxyjxt6l><span class="rb-course" data-astro-cid-gxyjxt6l>ICS 46</span><span class="rb-dot" data-astro-cid-gxyjxt6l>·</span><span class="rb-label" data-astro-cid-gxyjxt6l>Lecture 16</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg><select class="rb-jump" data-rb-jump aria-label="Jump to another note" autocomplete="off" data-astro-cid-gxyjxt6l><option value="/~kazuhak/notes/ics-46/lec-00/en-US/" data-astro-cid-gxyjxt6l>Lecture 0 — Course Intro, Unit Tests &amp; Templates</option><option value="/~kazuhak/notes/ics-46/lec-01/en-US/" data-astro-cid-gxyjxt6l>Lecture 1 — Randomness, References &amp; Pointers</option><option value="/~kazuhak/notes/ics-46/lec-02/en-US/" data-astro-cid-gxyjxt6l>Lecture 2 — Smart Pointers, Arrays &amp; Empirical Analysis</option><option value="/~kazuhak/notes/ics-46/lec-03/en-US/" data-astro-cid-gxyjxt6l>Lecture 3 — Algorithm Analysis &amp; ArrayList</option><option value="/~kazuhak/notes/ics-46/lec-04/en-US/" data-astro-cid-gxyjxt6l>Lecture 4 — Linked Lists &amp; Stacks</option><option value="/~kazuhak/notes/ics-46/lec-05/en-US/" data-astro-cid-gxyjxt6l>Lecture 5 — Queues, Deques &amp; Stack Applications</option><option value="/~kazuhak/notes/ics-46/lec-06/en-US/" data-astro-cid-gxyjxt6l>Lecture 6 — Analysis of Recursion</option><option value="/~kazuhak/notes/ics-46/lec-07/en-US/" data-astro-cid-gxyjxt6l>Lecture 7 — Sorting</option><option value="/~kazuhak/notes/ics-46/lec-08/en-US/" data-astro-cid-gxyjxt6l>Lecture 8 — Merge Sort, Quick Sort</option><option value="/~kazuhak/notes/ics-46/lec-09/en-US/" data-astro-cid-gxyjxt6l>Lecture 9 — Quick Sort</option><option value="/~kazuhak/notes/ics-46/lec-10/en-US/" data-astro-cid-gxyjxt6l>Lecture 10 — Trees</option><option value="/~kazuhak/notes/ics-46/lec-11/en-US/" data-astro-cid-gxyjxt6l>Lecture 11 — Heaps &amp; Priority Queues</option><option value="/~kazuhak/notes/ics-46/lec-12/en-US/" data-astro-cid-gxyjxt6l>Lecture 12 — Heap Sort &amp; BSTs</option><option value="/~kazuhak/notes/ics-46/lec-14/en-US/" data-astro-cid-gxyjxt6l>Lecture 14 — 2-3 Trees &amp; Red-Black BSTs</option><option value="/~kazuhak/notes/ics-46/lec-15/en-US/" data-astro-cid-gxyjxt6l>Lecture 15 — Hash Tables</option><option value="/~kazuhak/notes/ics-46/lec-16/en-US/" selected data-astro-cid-gxyjxt6l>Lecture 16 — Cuckoo Hashing &amp; Graphs</option><option value="/~kazuhak/notes/ics-46/lec-17/en-US/" data-astro-cid-gxyjxt6l>Lecture 17 — Graph Search: DFS &amp; BFS</option><option value="/~kazuhak/notes/ics-46/lec-18/en-US/" data-astro-cid-gxyjxt6l>Lecture 18 — Shortest Paths: Dijkstra &amp; Bellman-Ford</option><option value="/~kazuhak/notes/ics-46/topic-cpp/en-US/" data-astro-cid-gxyjxt6l>Topic · C++ Foundations — C++ Foundations</option><option value="/~kazuhak/notes/ics-46/topic-analysis/en-US/" data-astro-cid-gxyjxt6l>Topic · Algorithm Analysis — Algorithm Analysis</option><option value="/~kazuhak/notes/ics-46/topic-linear/en-US/" data-astro-cid-gxyjxt6l>Topic · Lists, Stacks &amp; Queues — Lists, Stacks &amp; Queues</option><option value="/~kazuhak/notes/ics-46/topic-sorting/en-US/" data-astro-cid-gxyjxt6l>Topic · Sorting — Sorting</option><option value="/~kazuhak/notes/ics-46/topic-trees/en-US/" data-astro-cid-gxyjxt6l>Topic · Trees &amp; Traversals — Trees &amp; Traversals</option><option value="/~kazuhak/notes/ics-46/topic-heaps/en-US/" data-astro-cid-gxyjxt6l>Topic · Heaps &amp; Priority Queues — Heaps &amp; Priority Queues</option><option value="/~kazuhak/notes/ics-46/topic-search-trees/en-US/" data-astro-cid-gxyjxt6l>Topic · Search Trees — Search Trees</option><option value="/~kazuhak/notes/ics-46/topic-hashing/en-US/" data-astro-cid-gxyjxt6l>Topic · Hash Tables — Hash Tables</option><option value="/~kazuhak/notes/ics-46/topic-graphs/en-US/" data-astro-cid-gxyjxt6l>Topic · Graphs — Graphs</option><option value="/~kazuhak/notes/ics-46/final-review/en-US/" data-astro-cid-gxyjxt6l>Review — Final Review</option><option value="/~kazuhak/notes/ics-46/midterm-review/en-US/" data-astro-cid-gxyjxt6l>Review — Midterm Review</option></select></label><a class="rb-btn rb-lang" href="/~kazuhak/notes/ics-46/lec-16/zh-CN/" data-lang-switch hreflang="zh-CN" lang="zh-CN" title="Switch to 中文 (L)" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg><span data-astro-cid-gxyjxt6l>中</span></a><a class="rb-btn rb-next rb-side-next" href="/~kazuhak/notes/ics-46/lec-17/en-US/" title="Next: Graph Search: DFS &amp; BFS (])" aria-label="Next: Lecture 17" data-astro-cid-gxyjxt6l><span class="rb-text" data-astro-cid-gxyjxt6l>Lecture 17</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a><span class="rb-progress" data-reading-progress data-astro-cid-gxyjxt6l></span></nav><div class="notes-intro" id="notes-intro" data-astro-cid-gxyjxt6l><nav class="crumbs notes-breadcrumb" aria-label="Breadcrumb" data-astro-cid-gxyjxt6l><a href="/~kazuhak/notes/" class="crumb" data-astro-cid-gxyjxt6l>Notes</a><span class="crumb-sep" data-astro-cid-gxyjxt6l>›</span><a href="/~kazuhak/notes/ics-46/" class="crumb" data-hub-link data-astro-cid-gxyjxt6l>ICS 46</a><span class="crumb-sep" data-astro-cid-gxyjxt6l>›</span><span class="crumb crumb-current" data-astro-cid-gxyjxt6l>Lecture 16</span><div class="intro-actions" data-astro-cid-gxyjxt6l><a class="intro-pill pill-blue" href="/~kazuhak/notes/ics-46/lec-16/zh-CN/" data-lang-switch hreflang="zh-CN" lang="zh-CN" title="Switch to 中文 (L)" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>中文</a><button type="button" class="viewer-goto-btn" id="goto-heading-viewer" title="Go to heading… (Ctrl/Cmd+Shift+O)" aria-label="Go to heading" hidden data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-gxyjxt6l><path d="M15 6h6" data-astro-cid-gxyjxt6l></path><path d="M15 12h6" data-astro-cid-gxyjxt6l></path><path d="M15 18h6" data-astro-cid-gxyjxt6l></path><circle cx="6" cy="9" r="3" data-astro-cid-gxyjxt6l></circle><path d="m11 14-2.5-2.5" data-astro-cid-gxyjxt6l></path></svg><span data-astro-cid-gxyjxt6l>Headings</span></button><button type="button" class="intro-pill pill-green" data-open-editor data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>Open in Editor</button></div></nav><h2 id="reader-heading" data-astro-cid-gxyjxt6l>Lecture 16 · Data Structures Reading Notes</h2><p id="reader-description" data-astro-cid-gxyjxt6l>This page presents ICS 46 Lecture 16 notes in a structured reading format so you can review C++ templates, pointers and ownership, algorithm analysis, and data structure implementations lecture by lecture. The path below takes you back to Notes, Course Notes, the course page, or this note file. Hover over the ≡ icon on the right side to open the Table of Contents.</p><p class="notes-date" id="notes-date" data-astro-cid-gxyjxt6l>Last edited on December 6, 2026</p></div><script>
+        // Place the reading bar (just above, in the flow of .notes-shell, sticky at the top
+        // of the screen) over the intro card: centred in the breadcrumb row when it fits
+        // there, otherwise over a row made for it at the top of the card. Its margins
+        // cancel its height, so the card doesn't move. Also called by reading-bar.ts on
+        // resize and load. After a jump with its ‹ › (or [ ]; reading-bar.ts saves the
+        // target and where the bar was on screen), the page opens scrolled so the bar is
+        // back under the pointer. Runs before first paint (render-blocking via rel="expect"
+        // on #rb-dock-ready in the page head), so nothing shifts and the page transition
+        // sees the bar in place.
+        (function () {
+          var bar = document.querySelector("[data-reading-bar]");
+          var intro = document.getElementById("notes-intro");
+          if (!bar || !intro) return;
+          bar.classList.add("rb-ready");
+          // Run fn with every transition in the bar off, so state set on arrival or while
+          // measuring snaps into place instead of animating (shared with reading-bar.ts).
+          var instantDepth = 0;
+          function instant(fn) {
+            instantDepth++;
+            bar.classList.add("rb-instant");
+            try { fn(); } finally {
+              if (--instantDepth === 0) {
+                void bar.offsetWidth;
+                bar.classList.remove("rb-instant");
+              }
+            }
+          }
+          window.__kzhRbInstant = instant;
+          function layout() {
+            // Measure the in-card form (the floating pill is wider, and sits elsewhere).
+            var wasFloating = bar.classList.contains("is-floating");
+            var w = 0, h = 0;
+            instant(function () {
+              bar.classList.remove("is-floating");
+              w = bar.offsetWidth;
+              h = bar.offsetHeight;
+              if (wasFloating) bar.classList.add("is-floating");
+            });
+            var shell = bar.parentElement.getBoundingClientRect();
+            var cx = shell.left + shell.width / 2;
+            var crumbs = intro.querySelector(".notes-breadcrumb");
+            var cur = intro.querySelector(".crumb-current");
+            var acts = intro.querySelector(".intro-actions");
+            var room = intro.querySelector(".rb-room");
+            var fits = false;
+            if (crumbs && cur && acts) {
+              // Measure with the Headings button shown: goto.ts reveals it later.
+              var gotoBtn = document.getElementById("goto-heading-viewer");
+              var wasHidden = !!gotoBtn && gotoBtn.hidden;
+              if (gotoBtn) gotoBtn.hidden = false;
+              var a = cur.getBoundingClientRect(), b = acts.getBoundingClientRect();
+              if (gotoBtn) gotoBtn.hidden = wasHidden;
+              fits = a.top < b.bottom && b.top < a.bottom && a.right + 16 <= cx - w / 2 && cx + w / 2 <= b.left - 16;
+            }
+            // The spacer row only comes and goes when that choice changes.
+            var spot;
+            if (fits) {
+              if (room) room.remove();
+              var r = crumbs.getBoundingClientRect();
+              spot = r.top + r.height / 2 - h / 2;
+            } else {
+              if (!room) {
+                room = document.createElement("div");
+                room.className = "rb-room";
+                intro.insertBefore(room, intro.firstChild);
+              }
+              room.style.height = h + 10 + "px";
+              spot = room.getBoundingClientRect().top;
+            }
+            var x = spot - intro.getBoundingClientRect().top;
+            bar.style.marginTop = x + "px";
+            bar.style.marginBottom = -(x + h) + "px";
+          }
+          window.__kzhRbLayout = layout;
+          layout();
+
+          var jump = null;
+          try { jump = JSON.parse(sessionStorage.getItem("kzh-rb-jump") || "null"); sessionStorage.removeItem("kzh-rb-jump"); } catch (e) {}
+          var same = function (p) { return String(p).replace(/index\.html$/, ""); };
+          // A jump older than a minute was abandoned (navigation stopped): ignore it.
+          if (!jump || same(jump.to) !== same(location.pathname) || Date.now() - (jump.at || 0) >= 60000) return;
+          var at = typeof jump.top === "number" ? Math.max(12, jump.top) : 12;
+          var target = Math.max(0, bar.getBoundingClientRect().top + window.scrollY - at);
+          // The rest of the page isn't parsed yet, so it may be too short to scroll that
+          // far: hold the height until it is.
+          var root = document.documentElement;
+          root.style.minHeight = target + window.innerHeight + "px";
+          document.addEventListener("DOMContentLoaded", function () { root.style.minHeight = ""; });
+          window.scrollTo({ top: target, behavior: "instant" });
+          // Already at the top of the screen: show it as the floating pill from the first
+          // paint, as on the page before (reading-bar.ts keeps this up to date).
+          if (window.scrollY > 0 && bar.getBoundingClientRect().top <= 12.5) instant(function () { bar.classList.add("is-floating"); });
+        })();
+      </script><span id="rb-dock-ready" hidden data-astro-cid-gxyjxt6l></span><div class="viewer-card" id="viewer-card" data-astro-cid-gxyjxt6l><article class="markdown-body" id="content" data-pagefind-body data-pagefind-filter="course:ics-46" data-astro-cid-gxyjxt6l><h1 id="information-and-computer-science-46--lecture-16-cuckoo-hashing--graphs">Information and Computer Science 46 — Lecture 16: Cuckoo Hashing &amp; Graphs</h1>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#1-dictionary-operations-where-we-stand">1. Dictionary Operations: Where We Stand</a></li>
+<li><a href="#2-cuckoo-hashing-two-tables-two-nests">2. Cuckoo Hashing: Two Tables, Two Nests</a></li>
+<li><a href="#3-search-and-delete-in-two-probes">3. Search and Delete in Two Probes</a></li>
+<li><a href="#4-insert-kick-out-and-bounce">4. Insert: Kick Out and Bounce</a></li>
+<li><a href="#5-cycles-and-rehashing">5. Cycles and Rehashing</a></li>
+<li><a href="#6-the-one-table-variation">6. The One-Table Variation</a></li>
+<li><a href="#7-cuckoo-hashing-cost-summary">7. Cuckoo Hashing Cost Summary</a></li>
+<li><a href="#8-hash-functions-for-composite-keys">8. Hash Functions for Composite Keys</a></li>
+<li><a href="#9-graphs-vertices-and-edges">9. Graphs: Vertices and Edges</a></li>
+<li><a href="#10-graph-terminology-and-classic-problems">10. Graph Terminology and Classic Problems</a></li>
+<li><a href="#11-vertices-as-integers-0--v1">11. Vertices as Integers 0 … V−1</a></li>
+<li><a href="#12-the-graph-api">12. The Graph API</a></li>
+<li><a href="#13-graph-density">13. Graph Density</a></li>
+<li><a href="#14-adjacency-matrix">14. Adjacency Matrix</a></li>
+<li><a href="#15-adjacency-lists">15. Adjacency Lists</a></li>
+<li><a href="#16-complete-implementation">16. Complete Implementation</a></li>
+<li><a href="#17-in-class-activities-with-solutions">17. In-class Activities (with Solutions)</a></li>
+<li><a href="#18-quick-reference--top-5-things-to-remember">18. Quick Reference &amp; Top 5 Things to Remember</a></li>
+</ul>
+<blockquote>
+<p>UCI ICS 46: Data Structure Implementation and Analysis — Prof. Tom Yeh, Fall 2026, 11/24/26<br>Built from the Lecture 16 slides (its depth-first search part, slides 37–46 with &quot;Activity 4&quot;, is repeated in the Lecture 17 deck and covered there; its Activity 3 on performance comes back in Lecture 17 with the answers, so it is solved there), with algs4 §3.4 Hash Tables, algs4 §4.1 Undirected Graphs and Thornton&#39;s ICS 46 Hash Tables and Graphs notes as supplements. Organized by concept, not by source.</p>
+</blockquote>
+<blockquote>
+<p>📅 <strong>Class logistics</strong>: Midterm grades released (max 109, avg 78); regrade requests open for 7 days, explain them to the TAs in office hours<br>HW 7 &amp; Lab 6 due moved to 11/30 (Thanksgiving)<br>ICS 46 course evaluation via UCI email, closes 12/4/26 — submitting it earns 0.5% extra credit</p>
+</blockquote>
+<hr>
+<h2 id="1-dictionary-operations-where-we-stand">1. Dictionary Operations: Where We Stand</h2>
+<p>Slide 4 (repeated with a new row on slide 21) sums up every symbol table so far:</p>
+<table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>Search (worst)</th>
+<th>Insert (worst)</th>
+<th>Delete (worst)</th>
+<th>Search (avg)</th>
+<th>Insert (avg)</th>
+<th>Delete (avg)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BST</td>
+<td>n</td>
+<td>n</td>
+<td>n</td>
+<td>log n</td>
+<td>log n</td>
+<td>log n</td>
+</tr>
+<tr>
+<td>2-3 search tree (red-black BST)</td>
+<td>log n</td>
+<td>log n</td>
+<td>log n</td>
+<td>log n</td>
+<td>log n</td>
+<td>log n</td>
+</tr>
+<tr>
+<td>Separate chaining</td>
+<td>n</td>
+<td>n</td>
+<td>n</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Open addressing (linear / quadratic probing)</td>
+<td>n</td>
+<td>n</td>
+<td>n</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>Cuckoo hashing</strong></td>
+<td><strong>1</strong></td>
+<td><strong>N</strong></td>
+<td><strong>1</strong></td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>Hash tables win on average, but every hashing scheme so far has an <strong>O(n) worst case</strong> (all keys in one chain or one cluster). Cuckoo hashing attacks the worst-case column for search and delete.</p>
+<h2 id="2-cuckoo-hashing-two-tables-two-nests">2. Cuckoo Hashing: Two Tables, Two Nests</h2>
+<p>The third way to resolve a collision (from <a href="/~kazuhak/notes/ics-46/lec-15/en-US/#1-hashing-recap-and-collision-handling">Lecture 15</a>): besides holding several elements per bucket (chaining) and overflowing to other buckets (probing), <strong>kick out the existing entry</strong> (slide 5). Goal: <strong>O(1) worst-case</strong> search.</p>
+<p>Key structure and rules (slide 6):</p>
+<ol>
+<li><strong>Dual table setup</strong>: two hash tables T₁ and T₂, each with m slots.</li>
+<li><strong>Dual hash functions</strong>: two independent functions h₁ and h₂.</li>
+<li><strong>Strict placement rule</strong>: every element x is always stored at either <strong>h₁(x) in T₁</strong> or <strong>h₂(x) in T₂</strong> — nowhere else.</li>
+</ol>
+<p>Those two slots are x&#39;s two possible &quot;nests&quot;. The name comes from the cuckoo bird, which lays its egg in another bird&#39;s nest and pushes the owner&#39;s egg out.</p>
+<h2 id="3-search-and-delete-in-two-probes">3. Search and Delete in Two Probes</h2>
+<p>Slides 7–8 ask for the worst case of <strong>search</strong> and <strong>delete</strong>. Because of the placement rule, x can only be in T₁[h₁(x)] or T₂[h₂(x)]: look at those two slots and you are done.</p>
+<ul>
+<li><strong>Search</strong>: check T₁[h₁(x)], then T₂[h₂(x)] — <strong>at most two probes, O(1) worst case</strong>. If x is in neither, it is not in the table.</li>
+<li><strong>Delete</strong>: find x in one of the two slots and empty it — <strong>O(1) worst case</strong>. No tombstones are needed: unlike linear probing, no search ever walks <em>past</em> a slot.</li>
+</ul>
+<p>Slide 7&#39;s picture searches for 46: the two highlighted cells are T₁ row 1 (holding 32) and T₂ row 5 (empty) — neither holds 46, so 46 is not in the table after two probes.</p>
+<h2 id="4-insert-kick-out-and-bounce">4. Insert: Kick Out and Bounce</h2>
+<p>To insert x (slides 9–14):</p>
+<ol>
+<li><strong>Check both hash locations</strong> first; if x already exists, stop.</li>
+<li>If T₁[h₁(x)] is <strong>empty</strong>, place x there (slides 9–10: 28 goes into an empty slot of T₁).</li>
+<li><strong>Otherwise</strong>, place x there anyway and <strong>evict the existing element y</strong>; insert y into T₂ using h₂(y) (slides 11–13: 62 lands on 93&#39;s slot in T₁, and 93 moves to T₂).</li>
+<li>If that slot in T₂ is occupied too, evict its occupant back to T₁ with h₁, and so on — <strong>repeat, bouncing between the tables, until all elements are inserted</strong> (slide 14).</li>
+</ol>
+<p>Activity 1 (slide 19) uses two tables of size 11 with h₁(k) = k mod 11 and h₂(k) = ⌊k / 11⌋ mod 11 (the slide names them h₀, h₁). Inserting 12, 26, 92, 23, 28: 92 kicks 26 into T₂[2], and 23 kicks 12 into T₂[1]. Step through it, flip the layout to one table, or try your own keys (← / → keys work when the demo is focused):</p>
+<pre data-language="viz" data-viz="cuckoo-hash"><code>{&quot;title&quot;: &quot;Slide 19 (Activity 1&#39;s keys): inserts with kick-outs&quot;, &quot;m&quot;: 11, &quot;hashes&quot;: &quot;12:1/1, 26:4/2, 92:4/8, 23:1/2, 28:6/2, 94:6/8, 15:4/1, 17:6/1&quot;, &quot;ops&quot;: &quot;insert(12); insert(26); insert(92); insert(23); insert(28)&quot;, &quot;interactive&quot;: true}</code></pre><p>Each kick-out moves one key to its <em>other</em> nest, so it never breaks the placement rule. <strong>Insert is O(1) amortized</strong> with high probability when the load factor is low (slide 18) — but a single insert can trigger a long chain of evictions.</p>
+<blockquote>
+<p>📝 <strong>Practice</strong>: <a href="#171-activity-1-cuckoo-hash-slide-19">Activity 1</a> — the full sequence of inserts, a delete, a search, and the insert that breaks the table.</p>
+</blockquote>
+<h2 id="5-cycles-and-rehashing">5. Cycles and Rehashing</h2>
+<p>Insertions can <strong>run into an infinite loop</strong> (slide 15): 37 kicks 28 out of T₁, 28 kicks 26 out of T₂, and the evictions go round and round between the same slots. If an infinite loop occurs, <strong>rehash</strong>: choose new hash functions h₁ and h₂ and insert all elements back.</p>
+<p>When to rehash (slide 16): when an <strong>unresolvable eviction cycle</strong> is detected, or a <strong>long chain of evictions</strong> occurs. A rehash costs <strong>O(n)</strong>. How to detect a cycle:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>(1) Eviction count threshold</td>
+<td>Set a maximum number of evictions per insert, e.g. O(log n); stop past it.</td>
+</tr>
+<tr>
+<td>(2) Track evictions</td>
+<td>If any element is evicted <strong>3 times</strong>, a cycle exists (1× and 2× are still safe). Needs an eviction history.</td>
+</tr>
+<tr>
+<td>(3) Graph algorithm</td>
+<td>Model the table as a graph (slots = vertices, each key = an edge between its two nests): <strong>one cycle is manageable, two connected cycles will fail</strong>. (&quot;Revisit after going over graphs.&quot;)</td>
+</tr>
+</tbody></table>
+<p>Activity 1&#39;s last insert, 17, shows a real cycle. Seven keys (12, 23, 92, 15, 28, 94, 17) all have both nests among only <strong>six</strong> slots (T₁[1], T₁[4], T₁[6], T₂[1], T₂[2], T₂[8]), so no arrangement exists; the evictions cycle until 94 is evicted a third time:</p>
+<pre data-language="viz" data-viz="cuckoo-hash"><code>{&quot;title&quot;: &quot;Slide 19: insert(17) cycles → rehash&quot;, &quot;m&quot;: 11, &quot;hashes&quot;: &quot;12:1/1, 26:4/2, 92:4/8, 23:1/2, 28:6/2, 94:6/8, 15:4/1, 17:6/1&quot;, &quot;ops&quot;: &quot;insert(12); insert(26); insert(92); insert(23); insert(28); delete(26); insert(94); insert(15); search(92); insert(17)&quot;, &quot;start&quot;: 23}</code></pre><blockquote>
+<p>📘 <strong>Beyond the lecture</strong>: The slides&#39; third method has a clean form: think of each slot as a vertex and each key as an edge joining its two nests. A connected piece of that graph can hold its keys only if it has no more edges than vertices — at most one cycle. Activity 1&#39;s seven keys on six slots are exactly the &quot;two cycles&quot; case. (algs4 §3.4&#39;s web exercises also note that cuckoo hashing gives constant worst-case search and rehashes when a relocation cycle appears.)</p>
+</blockquote>
+<p>Slide 17 links an interactive visualization: <a href="https://www.lkozma.net/cuckoo_hashing_visualization/">https://www.lkozma.net/cuckoo_hashing_visualization/</a></p>
+<h2 id="6-the-one-table-variation">6. The One-Table Variation</h2>
+<p>Slide 20: use <strong>one table with two hash functions</strong> instead of two tables. Each key may sit at h₁(x) or h₂(x) of the same table; an evicted key moves to whichever of its two positions it is <em>not</em> in (the slide draws 5 arriving at h₁(5), which holds 93, so 93 moves to h₂(93)). Search and delete still check two slots. Lab 7&#39;s <code>CuckooHash</code> is allowed to use either layout. Flip the demo in <a href="#4-insert-kick-out-and-bounce">§4</a> to &quot;One table&quot; to see it.</p>
+<h2 id="7-cuckoo-hashing-cost-summary">7. Cuckoo Hashing Cost Summary</h2>
+<p>Slide 18:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Cost</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Lookup</td>
+<td><strong>O(1) worst case</strong></td>
+<td>always checks at most two locations</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td><strong>O(1) worst case</strong></td>
+<td>direct removal from a known slot</td>
+</tr>
+<tr>
+<td>Insert</td>
+<td><strong>O(1) amortized</strong></td>
+<td>with high probability under a low load factor</td>
+</tr>
+<tr>
+<td>Rehash</td>
+<td><strong>O(n) worst case</strong></td>
+<td>when an eviction cycle is detected</td>
+</tr>
+</tbody></table>
+<p>That is the new row in slide 21&#39;s table: worst case search 1, insert N, delete 1; average 1, 1, 1.</p>
+<blockquote>
+<p>⚠️ <strong>Pitfall</strong>: &quot;O(1) worst case&quot; is for search and delete only. Insert&#39;s worst case is O(n) (a rehash), and a cuckoo table must keep a low load factor — even a half-empty table can fail an insert when a few keys share their nests.</p>
+</blockquote>
+<h3 id="71-practice">7.1 Practice</h3>
+<h4 id="homework-8-problem-1">Homework 8, problem 1</h4>
+<p>Can a linear probing hash table always find a place for insertion without resizing? Why or why not? Can a separate chaining hash table always find a place for insertion? Why or why not? Can a cuckoo hash table always find a place for insertion without resizing? Why or why not? Describe the load factors for separate chaining, linear probing, and cuckoo hashing in terms of &gt; or &lt; 1. Under what condition would hash tables using separate chaining, linear probing, and cuckoo hashing be rehashed? Why? Can a rehashed entry go to the same location as the original location? Why or why not?</p>
+<details>
+<summary>Solution</summary>
+
+<ul>
+<li><strong>Linear probing</strong>: only while an empty slot exists. The probe sequence (h + i) % m visits every slot, so any free slot is found, but a full table (n = m) has none — and long before that, clusters make inserts slow.</li>
+<li><strong>Separate chaining</strong>: yes. A chain is a linked list and can always grow; the table just gets slower as chains lengthen.</li>
+<li><strong>Cuckoo hashing</strong>: no. Each key has only two nests, so even with free slots elsewhere the evictions can cycle (three keys whose nests are the same two slots can never fit) — the table must rehash.</li>
+<li><strong>Load factors</strong> α = n/m: chaining may have <strong>α &gt; 1</strong> (several keys per chain); linear probing needs <strong>α &lt; 1</strong> (one key per slot; kept ≤ ½ in practice); cuckoo hashing also has <strong>α &lt; 1</strong> — at most one key per slot, and it is kept well below full (about half) so inserts rarely cycle.</li>
+<li><strong>When to rehash</strong>: chaining when α passes a threshold (long chains → slow search); linear probing when α ≥ ½ (probe counts blow up near a full table; rehashing also clears tombstones), halving at ≤ ⅛; cuckoo hashing when an eviction cycle or a too-long eviction chain is detected (or α gets too high).</li>
+<li><strong>Same location after a rehash?</strong> It can happen by coincidence, but it is not guaranteed: the index depends on the table size or on the new hash functions (k = 3: 3 % 7 = 3 and 3 % 14 = 3, but k = 10: 10 % 7 = 3, 10 % 14 = 10). That is why a rehash must recompute every key&#39;s index instead of copying slots.</li>
+</ul>
+</details>
+
+<h4 id="homework-8-problem-2">Homework 8, problem 2</h4>
+<p>Given the following keys and their corresponding hash value, insert the keys into a linear probing hash table and a quadratic probing hash table. Both tables are of size 7. For the quadratic probing, use this hash function: h(x, i) = h(x) + i².</p>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>A</th>
+<th>D</th>
+<th>L</th>
+<th>M</th>
+<th>N</th>
+<th>S</th>
+<th>X</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>hash</td>
+<td>1</td>
+<td>5</td>
+<td>6</td>
+<td>0</td>
+<td>1</td>
+<td>6</td>
+<td>4</td>
+</tr>
+</tbody></table>
+<p>Insert the keys into a cuckoo hash table with 2 tables of size 4 each. Assume that the hash function is used as the h₁(x). h₂(x) = h₁(x)². The hash index will need to be in the range of [0, 3].</p>
+<details>
+<summary>Solution</summary>
+
+<p>Insert in the order A, D, L, M, N, S, X.</p>
+<p><strong>Linear probing</strong> (m = 7): A→1, D→5, L→6, M→0; N: 1 taken → 2; S: 6, 0, 1, 2 taken → 3; X→4.</p>
+<p><strong>Quadratic probing</strong> (m = 7): A→1, D→5, L→6, M→0; N: 1 taken, (1 + 1) % 7 = 2; S: 6 taken, (6 + 1) % 7 = 0 taken, (6 + 4) % 7 = 3; X→4.</p>
+<table>
+<thead>
+<tr>
+<th>slot</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>linear</td>
+<td>M</td>
+<td>A</td>
+<td>N</td>
+<td>S</td>
+<td>X</td>
+<td>D</td>
+<td>L</td>
+</tr>
+<tr>
+<td>quadratic</td>
+<td>M</td>
+<td>A</td>
+<td>N</td>
+<td>S</td>
+<td>X</td>
+<td>D</td>
+<td>L</td>
+</tr>
+</tbody></table>
+<p>Both end the same here, but S got to slot 3 differently: 5 probes (6, 0, 1, 2, 3) vs 3 probes (6, 0, 3).</p>
+<p><strong>Cuckoo</strong> (h₁ = hash % 4, h₂ = hash² % 4): A 1/1, D 1/1, L 2/0, M 0/0, N 1/1, S 2/0, X 0/0.</p>
+<p>A → T₁[1]; D kicks A to T₂[1]; L → T₁[2]; M → T₁[0]. Then <strong>N fails</strong>: A, D and N all have nests T₁[1] and T₂[1] — three keys, two slots — so the evictions cycle (D is evicted a third time) and the table must <strong>rehash</strong> with new functions or a bigger table. S and X would fail too: L, M, S, X all live in T₁[0], T₁[2], T₂[0] — four keys, three slots. These hash functions can&#39;t hold the keys at any table state.</p>
+<pre data-language="viz" data-viz="cuckoo-hash"><code>{&quot;title&quot;: &quot;HW 8 problem 2: cuckoo, 2 tables of 4&quot;, &quot;m&quot;: 4, &quot;hashes&quot;: &quot;A:1/1, D:1/1, L:2/0, M:0/0, N:1/1, S:2/0, X:0/0&quot;, &quot;ops&quot;: &quot;insert(A); insert(D); insert(L); insert(M); insert(N); insert(S); insert(X)&quot;}</code></pre></details>
+
+<h2 id="8-hash-functions-for-composite-keys">8. Hash Functions for Composite Keys</h2>
+<p>Slide 22, general C++ approach:</p>
+<ul>
+<li>Use <strong><code>std::hash&lt;T&gt;</code></strong> to hash each member field; it is <strong>pre-implemented out of the box for primitive types</strong> (and <code>std::string</code>).</li>
+<li>For <strong>keys with multiple components</strong>, combine the individual field hash codes into a single result.</li>
+<li><strong>The 31x + y rule</strong>: multiplying the accumulated hash by a prime (like 31) before adding the next field spreads values evenly across the hash space and minimizes collisions.</li>
+</ul>
+<p>The slide&#39;s composite <code>Date</code> key — start with an accumulator <code>hash = 1</code>, then for month, day and year multiply by 31 and add <code>std::hash&lt;int&gt;{}(field)</code>:</p>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> hashCode</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4">{</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> hash</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">    hash</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">31</span><span style="color:#D4D4D4">*</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4"> + </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>{}(</span><span style="color:#9CDCFE">month</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">    hash</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">31</span><span style="color:#D4D4D4">*</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4"> + </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>{}(</span><span style="color:#9CDCFE">day</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">    hash</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">31</span><span style="color:#D4D4D4">*</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4"> + </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>{}(</span><span style="color:#9CDCFE">year</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#9CDCFE"> hash</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre></div>
+<p>Example (<code>std::hash&lt;int&gt;</code> returns the int itself in GCC): <code>Date{12, 3, 2026}</code> → 31·1 + 12 = 43 → 31·43 + 3 = 1336 → 31·1336 + 2026 = <strong>43442</strong>. The multiplier makes order matter, so 12/3 and 3/12 hash differently — plain addition would collide them.</p>
+<blockquote>
+<p>📘 <strong>Beyond the lecture</strong>: Two equal keys must produce the same hash code (hash only the fields that <code>==</code> compares), and in C++ <code>31*hash</code> on a signed <code>int</code> can overflow, which is undefined behavior — accumulate in <code>std::size_t</code> (unsigned arithmetic wraps around safely and never yields a negative index for <code>% m</code>). Java&#39;s <code>String</code> hash uses the same 31: it is odd, so it shares no factor with power-of-two table sizes. (algs4 §3.4 Q + A)</p>
+</blockquote>
+<h2 id="9-graphs-vertices-and-edges">9. Graphs: Vertices and Edges</h2>
+<p>An <strong>undirected graph</strong> (slide 24) is <strong>a set of vertices (V) connected pairwise by edges (E)</strong>. It is a <strong>more generic model than a tree</strong>: graphs can have <strong>cycles</strong> (and several paths between two vertices).</p>
+<p>The slide asks what the vertices and edges are in two examples:</p>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Vertices</th>
+<th>Edges</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Metrolink map</td>
+<td>stations</td>
+<td>track segments between adjacent stations</td>
+</tr>
+<tr>
+<td>Social media</td>
+<td>people (accounts)</td>
+<td>friendships</td>
+</tr>
+</tbody></table>
+<p>Undirected means edges are bidirectional (slide 27: &quot;Graphs where edges are bidirectional&quot;); the plan is the Graph API, depth-first search and breadth-first search (algs4 §4.1).</p>
+<h2 id="10-graph-terminology-and-classic-problems">10. Graph Terminology and Classic Problems</h2>
+<p>Slide 25:</p>
+<ul>
+<li><strong>Path</strong>: a sequence of vertices connected by edges.</li>
+<li><strong>Cycle</strong>: a path whose first and last vertices are the same.</li>
+<li>Two vertices are <strong>connected</strong> if there is a path between them.</li>
+</ul>
+<p>The slide&#39;s &quot;anatomy of a graph&quot; also labels a <strong>vertex of degree 3</strong> (degree = number of edges at the vertex), a <strong>cycle of length 5</strong> and a <strong>path of length 4</strong> (length = number of edges), and <strong>connected components</strong> (the separate pieces, each connected inside). Its second picture is <strong>a tree</strong>: acyclic and connected, here with 19 vertices and 18 edges — a tree on V vertices always has V − 1 edges.</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;Anatomy of a graph&quot;, &quot;edges&quot;: &quot;0-1, 1-2, 2-3, 3-4, 4-0, 4-5, 5-6, 6-7, 7-8, 9-10, 10-11, 11-9&quot;, &quot;layout&quot;: &quot;0:1,0 1:0,0.8 2:0.4,2 3:1.6,2 4:2,0.8 5:3,0.8 6:4,0.2 7:5,0.8 8:6,0.2 9:4,1.9 10:5,2.4 11:6,1.9&quot;, &quot;figure&quot;: true, &quot;mark&quot;: &quot;cycle of length 5 | 长度为 5 的环: 0-1, 1-2, 2-3, 3-4, 4-0; path of length 4 | 长度为 4 的路径: 4-5, 5-6, 6-7, 7-8; vertex of degree 3 | 度为 3 的顶点: 4; another connected component | 另一个连通分量: 9, 10, 11&quot;}</code></pre><pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;A tree: 8 vertices, 7 edges&quot;, &quot;edges&quot;: &quot;0-1, 0-2, 1-3, 1-4, 2-5, 2-6, 6-7&quot;, &quot;layout&quot;: &quot;0:2,0 1:1,1 2:3,1 3:0.5,2 4:1.5,2 5:2.5,2 6:3.5,2 7:3.5,3&quot;, &quot;figure&quot;: true}</code></pre><p>Example graph-processing problems (slide 26):</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>s-t path</td>
+<td>Is there a path between s and t?</td>
+</tr>
+<tr>
+<td>Shortest s-t path</td>
+<td>What is the shortest path between s and t?</td>
+</tr>
+<tr>
+<td>Cycle</td>
+<td>Is there a cycle in the graph?</td>
+</tr>
+<tr>
+<td>Connectivity</td>
+<td>Is there a path between every pair of vertices?</td>
+</tr>
+<tr>
+<td>Euler cycle</td>
+<td>Is there a cycle that uses each <strong>edge</strong> exactly once?</td>
+</tr>
+<tr>
+<td>Hamilton cycle</td>
+<td>Is there a cycle that uses each <strong>vertex</strong> exactly once?</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>📘 <strong>Beyond the lecture</strong>: A tree&#39;s subtrees never share nodes, but a graph allows &quot;splits and joins&quot; (two different paths to the same vertex) and cycles — which is exactly why graph traversals (Lecture 17) must remember which vertices they have already visited. (Thornton, Graphs)</p>
+</blockquote>
+<h2 id="11-vertices-as-integers-0--v1">11. Vertices as Integers 0 … V−1</h2>
+<p>Slide 28: represent vertices as <strong>integers between 0 and V − 1</strong>, so they can index arrays. When the data has names (cities, strings), keep a <strong>symbol table</strong> — a hash table — mapping each name to its vertex id:</p>
+<table>
+<thead>
+<tr>
+<th>Key (data name)</th>
+<th>Value (vertex id)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&quot;Seattle&quot;</td>
+<td>0</td>
+</tr>
+<tr>
+<td>&quot;San Francisco&quot;</td>
+<td>1</td>
+</tr>
+<tr>
+<td>&quot;Los Angeles&quot;</td>
+<td>2</td>
+</tr>
+<tr>
+<td>&quot;Chicago&quot;</td>
+<td>3</td>
+</tr>
+<tr>
+<td>&quot;Phoenix&quot;</td>
+<td>4</td>
+</tr>
+<tr>
+<td>&quot;Houston&quot;</td>
+<td>5</td>
+</tr>
+</tbody></table>
+<p>The slide&#39;s example graph has 13 vertices given as an edge list (the input format: one edge <code>v w</code> per line): 0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3. It has three connected components: {0, 1, 2, 3, 4, 5, 6}, {7, 8} and {9, 10, 11, 12}.</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;The 13-vertex graph&quot;, &quot;edges&quot;: &quot;0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3&quot;, &quot;layout&quot;: &quot;0:0,0 1:0.7,0.9 2:1.6,0.9 6:2.6,0.4 3:0.6,1.8 4:1.6,2.1 5:0,2.5 7:4,0.4 8:5,0.4 9:4,1.4 10:5,1.4 11:4,2.4 12:5,2.4&quot;, &quot;figure&quot;: true}</code></pre><h2 id="12-the-graph-api">12. The Graph API</h2>
+<p><code>class Graph</code> (slide 29):</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Graph(int v)</code></td>
+<td>create an empty graph with v vertices</td>
+</tr>
+<tr>
+<td><code>addEdge(int v, int w)</code></td>
+<td>add an edge v-w</td>
+</tr>
+<tr>
+<td><code>adj(int v)</code></td>
+<td>the list of vertices adjacent to v (its <strong>neighbors</strong>)</td>
+</tr>
+<tr>
+<td><code>int V()</code></td>
+<td>number of vertices</td>
+</tr>
+<tr>
+<td><code>int E()</code></td>
+<td>number of edges</td>
+</tr>
+</tbody></table>
+<p>Graph algorithms are written against this API — mostly against <code>adj(v)</code>. Slide 30&#39;s example computes the degree of v:</p>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> degree</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Graph</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> g</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> count</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        count</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#9CDCFE"> count</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre></div>
+<p>With the edges A-B, A-C, A-D, B-D, <code>degree(g, A)</code> walks A&#39;s list (B, C, D) and returns 3:</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;degree(g, A) = 3&quot;, &quot;edges&quot;: &quot;0-1, 0-2, 0-3, 1-3&quot;, &quot;names&quot;: &quot;0:A 1:B 2:C 3:D&quot;, &quot;layout&quot;: &quot;0:0,0 1:2,0 2:0,1.4 3:2,1.4&quot;, &quot;figure&quot;: true, &quot;mark&quot;: &quot;A and its edges: count = 3 | A 和它的边：count = 3: 0, 0-1, 0-2, 0-3&quot;}</code></pre><h2 id="13-graph-density">13. Graph Density</h2>
+<p>Slide 31: in a <strong>simple graph</strong> (no parallel edges or loops) with n vertices, the number of edges ranges from a minimum to a maximum:</p>
+<ul>
+<li><strong>minimum 0</strong> (no edges at all);</li>
+<li><strong>maximum n(n − 1)/2</strong> — every pair of distinct vertices joined once (each of n vertices connects to the n − 1 others, and each edge is counted twice).</li>
+</ul>
+<p>A <strong>dense</strong> graph has a number of edges close to the maximum (<del>|V|²); a <strong>sparse</strong> graph is close to the minimum (</del>|V|). Density decides the representation.</p>
+<h2 id="14-adjacency-matrix">14. Adjacency Matrix</h2>
+<p>Slide 32: maintain a <strong>|V|-by-|V| boolean 2D array</strong>; for each edge v-w set <code>adj[v][w] = adj[w][v] = true</code> (1). The slide&#39;s example has edges A-B, A-C, A-D, B-D:</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;Edges A-B, A-C, A-D, B-D&quot;, &quot;edges&quot;: &quot;0-1, 0-2, 0-3, 1-3&quot;, &quot;names&quot;: &quot;0:A 1:B 2:C 3:D&quot;, &quot;layout&quot;: &quot;0:0,0 1:2,0 2:0,1.4 3:2,1.4&quot;, &quot;figure&quot;: true}</code></pre><table>
+<thead>
+<tr>
+<th></th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Good for dense graphs</strong> (~|V|² edges).</li>
+<li><strong>O(1)</strong> to look up an edge, <strong>O(1)</strong> to add an edge.</li>
+<li><strong>O(V)</strong> to iterate over the vertices adjacent to v (scan the whole row).</li>
+<li><strong>Symmetric</strong>, so it wastes space in undirected graphs; |V|² space whatever E is.</li>
+<li><strong>Not widely used in practice.</strong> The slide asks: how can we represent the data more efficiently? → adjacency lists.</li>
+</ul>
+<h2 id="15-adjacency-lists">15. Adjacency Lists</h2>
+<p>Slide 33: maintain a <strong>vertex-indexed array of lists</strong> — <code>adj[v]</code> lists v&#39;s neighbors.</p>
+<ul>
+<li><strong>Good for sparse graphs</strong> (~|V| edges) — <strong>much more common in the real world</strong>.</li>
+<li>Algorithms are based on <strong>iterating over the vertices adjacent to v</strong>.</li>
+<li><strong>Space</strong>: |V| + 2|E| list entries in an undirected graph (each edge appears in both lists) → <strong>O(V + E)</strong>.</li>
+<li><strong>Adding an edge</strong>: O(1) (add to the front of two lists).</li>
+<li><strong>Looking up an edge</strong> or <strong>iterating over the vertices adjacent to v</strong> takes <strong>degree(v)</strong>.</li>
+</ul>
+<p>The slide&#39;s picture is the adjacency lists of the §11 graph, built by adding each edge at the front of both lists (so each list is in reverse edge order; &quot;representations of the same edge&quot; appear twice):</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>adj[v]</th>
+<th>v</th>
+<th>adj[v]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>6 2 1 5</td>
+<td>7</td>
+<td>8</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>8</td>
+<td>7</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>9</td>
+<td>11 10 12</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5 4</td>
+<td>10</td>
+<td>9</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5 6 3</td>
+<td>11</td>
+<td>9 12</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3 4 0</td>
+<td>12</td>
+<td>11 9</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0 4</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>Slide 34&#39;s C++ representation — a <code>std::vector</code> of Lecture 4&#39;s <code>SinglyLinkedList&lt;int&gt;</code>, whose <code>add</code> puts the new item at the head:</p>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;vector></span></span>
+<span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> Graph</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    Graph</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">) : </span><span style="color:#DCDCAA">V</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">E</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">) { }</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">         E</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#9CDCFE">         adj</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">add</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">         adj</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">add</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">     }</span></span>
+<span class="line"><span style="color:#569CD6">     const</span><span style="color:#4EC9B0"> SinglyLinkedList</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">></span><span style="color:#569CD6">&#x26;</span><span style="color:#DCDCAA"> getAdj</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#C586C0">         return</span><span style="color:#9CDCFE"> adj</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">];</span></span>
+<span class="line"><span style="color:#D4D4D4">     }</span></span>
+<span class="line"><span style="color:#569CD6">     int</span><span style="color:#DCDCAA"> getV</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">;}</span></span>
+<span class="line"><span style="color:#569CD6">     int</span><span style="color:#DCDCAA"> getE</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">;}</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">     int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#569CD6">     int</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">     std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">SinglyLinkedList</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>> </span><span style="color:#9CDCFE">adj</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span></code></pre></div>
+<blockquote>
+<p>⚠️ <strong>Pitfall</strong>: Slide bug: the member function is <code>getAdj(v)</code>, but the API (slide 29) and the search code in <a href="/~kazuhak/notes/ics-46/lec-17/en-US/">Lecture 17</a> call <code>G.adj(v)</code> — and <code>adj</code> is already the data member&#39;s name, so a member function <code>adj</code> can&#39;t coexist with it. Rename one (§16.2 names the data member <code>adjList</code>). Also, range-<code>for</code> over the list needs <code>SinglyLinkedList</code> to provide <code>begin()</code> / <code>end()</code>.</p>
+</blockquote>
+<p>Which representation wins for each operation (Activity 3, slide 36) is solved in <a href="/~kazuhak/notes/ics-46/lec-17/en-US/#1-graph-representation-efficiency">Lecture 17 §1</a>, where the slide comes back with the answers.</p>
+<blockquote>
+<p>📝 <strong>Practice</strong>: <a href="#172-activity-2-create-adjacency-list-and-adjacency-matrix-slide-35">Activity 2</a> — build both representations for a 7-vertex graph.</p>
+</blockquote>
+<blockquote>
+<p>➡️ <strong>Continued in <a href="/~kazuhak/notes/ics-46/lec-17/en-US/">Lecture 17</a></strong>: graph representation efficiency (Activity 3), then graph processing — depth-first search (slides 37–46, including Activity 4) and breadth-first search.</p>
+</blockquote>
+<h2 id="16-complete-implementation">16. Complete Implementation</h2>
+<h3 id="161-cuckoohash">16.1 CuckooHash</h3>
+<p>The slides give no cuckoo code. This follows the lecture&#39;s version (two tables, the &quot;evicted 3 times&quot; cycle rule) in Lab 7&#39;s style (<code>Slot</code>, <code>insert</code> / <code>find</code> / <code>remove</code> / <code>rehash</code>; the lab itself uses one table and gives up after <code>maxKick_</code> evictions), with integer keys and Activity 1&#39;s hash functions. The rehash grows the tables to 2m + 1, which also changes both hash functions, since they depend on m.</p>
+<div class="code-collapse is-collapsed has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;iostream></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;optional></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;string></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;unordered_map></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;utility></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;vector></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A9955">// Two tables as in the lecture (T1 with h1, T2 with h2), written like Lab 7's</span></span>
+<span class="line"><span style="color:#6A9955">// CuckooHash (Slot / insert / find / remove / rehash). Integer keys, with the</span></span>
+<span class="line"><span style="color:#6A9955">// example's h1(k) = k % m and h2(k) = (k / m) % m.</span></span>
+<span class="line"><span style="color:#569CD6">template</span><span style="color:#D4D4D4"> &#x3C;</span><span style="color:#569CD6">typename</span><span style="color:#4EC9B0"> Key</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">typename</span><span style="color:#4EC9B0"> Value</span><span style="color:#D4D4D4">></span></span>
+<span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> CuckooHash</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">  CuckooHash</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">size_t</span><span style="color:#9CDCFE"> initialCapacity</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">11</span><span style="color:#D4D4D4">)</span></span>
+<span class="line"><span style="color:#D4D4D4">      : </span><span style="color:#DCDCAA">table1_</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">initialCapacity</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">table2_</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">initialCapacity</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">count_</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">capacity_</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">initialCapacity</span><span style="color:#D4D4D4">) {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">  void</span><span style="color:#DCDCAA"> insert</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Key</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Value</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> value</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">Value</span><span style="color:#D4D4D4">* </span><span style="color:#9CDCFE">ptr</span><span style="color:#D4D4D4"> = </span><span style="color:#DCDCAA">find</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">)) {</span><span style="color:#6A9955">                // check both nests first</span></span>
+<span class="line"><span style="color:#D4D4D4">      *</span><span style="color:#9CDCFE">ptr</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">      return</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#4EC9B0">    Key</span><span style="color:#9CDCFE"> currentKey</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    Value</span><span style="color:#9CDCFE"> currentValue</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">unordered_map</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Key</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">evicted</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">        // times each key was kicked out</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> t</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">; ; </span><span style="color:#9CDCFE">t</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">3</span><span style="color:#D4D4D4"> - </span><span style="color:#9CDCFE">t</span><span style="color:#D4D4D4">) {</span><span style="color:#6A9955">               // T1, T2, T1, ...</span></span>
+<span class="line"><span style="color:#4EC9B0">      Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot</span><span style="color:#D4D4D4"> = (</span><span style="color:#9CDCFE">t</span><span style="color:#D4D4D4"> == </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">) ? </span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash1</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">)] : </span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash2</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">)];</span></span>
+<span class="line"><span style="color:#C586C0">      if</span><span style="color:#D4D4D4"> (!</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">currentValue</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> = </span><span style="color:#569CD6">true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">        ++</span><span style="color:#9CDCFE">count_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">        return</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">      }</span></span>
+<span class="line"><span style="color:#4EC9B0">      std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">swap</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">, *</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">          // kick out the occupant ...</span></span>
+<span class="line"><span style="color:#4EC9B0">      std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">swap</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">currentValue</span><span style="color:#D4D4D4">, *</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">      // ... it goes to its nest in the other table</span></span>
+<span class="line"><span style="color:#C586C0">      if</span><span style="color:#D4D4D4"> (++</span><span style="color:#9CDCFE">evicted</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">] == </span><span style="color:#B5CEA8">3</span><span style="color:#D4D4D4">) {</span><span style="color:#6A9955">          // evicted 3 times: a cycle</span></span>
+<span class="line"><span style="color:#DCDCAA">        rehash</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"><span style="color:#DCDCAA">        insert</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">currentValue</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">        return</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">      }</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">  bool</span><span style="color:#DCDCAA"> remove</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Key</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4">) {</span><span style="color:#6A9955">                  // no tombstones needed</span></span>
+<span class="line"><span style="color:#4EC9B0">    Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot1</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash1</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">)];</span></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> &#x26;&#x26; *</span><span style="color:#9CDCFE">slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> == </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">      slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> = </span><span style="color:#569CD6">false</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">      --</span><span style="color:#9CDCFE">count_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">      return</span><span style="color:#569CD6"> true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#4EC9B0">    Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot2</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash2</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">)];</span></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> &#x26;&#x26; *</span><span style="color:#9CDCFE">slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> == </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">      slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> = </span><span style="color:#569CD6">false</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">      --</span><span style="color:#9CDCFE">count_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">      return</span><span style="color:#569CD6"> true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#569CD6"> false</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#4EC9B0">  Value</span><span style="color:#569CD6">*</span><span style="color:#DCDCAA"> find</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Key</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4">) {</span><span style="color:#6A9955">                  // at most 2 probes</span></span>
+<span class="line"><span style="color:#4EC9B0">    Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot1</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash1</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">)];</span></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> &#x26;&#x26; *</span><span style="color:#9CDCFE">slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> == </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">) </span><span style="color:#C586C0">return</span><span style="color:#D4D4D4"> &#x26;*</span><span style="color:#9CDCFE">slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot2</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash2</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">)];</span></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> &#x26;&#x26; *</span><span style="color:#9CDCFE">slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> == </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">) </span><span style="color:#C586C0">return</span><span style="color:#D4D4D4"> &#x26;*</span><span style="color:#9CDCFE">slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#569CD6"> nullptr</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#DCDCAA"> size</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> count_</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#DCDCAA"> capacity</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> capacity_</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">  void</span><span style="color:#DCDCAA"> print</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"m = "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">", n = "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">count_</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">const</span><span style="color:#569CD6"> auto*</span><span style="color:#9CDCFE"> table</span><span style="color:#D4D4D4"> : {&#x26;</span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">, &#x26;</span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">}) {</span></span>
+<span class="line"><span style="color:#4EC9B0">      std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; (</span><span style="color:#9CDCFE">table</span><span style="color:#D4D4D4"> == &#x26;</span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4"> ? </span><span style="color:#CE9178">"T1:"</span><span style="color:#D4D4D4"> : </span><span style="color:#CE9178">"T2:"</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">      for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot</span><span style="color:#D4D4D4"> : *</span><span style="color:#9CDCFE">table</span><span style="color:#D4D4D4">)</span></span>
+<span class="line"><span style="color:#4EC9B0">        std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">' '</span><span style="color:#D4D4D4"> &#x3C;&#x3C; (</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> ? </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">to_string</span><span style="color:#D4D4D4">(*</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">) : </span><span style="color:#CE9178">"."</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#4EC9B0">      std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">  struct</span><span style="color:#4EC9B0"> Slot</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">optional</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Key</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">optional</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Value</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#569CD6">    bool</span><span style="color:#9CDCFE"> occupied</span><span style="color:#D4D4D4"> = </span><span style="color:#569CD6">false</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">  };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#4EC9B0">  std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Slot</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#9CDCFE"> count_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#9CDCFE"> capacity_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#DCDCAA"> hash1</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Key</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4"> % </span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#DCDCAA"> hash2</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Key</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> / </span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4">) % </span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A9955">  // New table size 2m + 1, which also changes both hash functions; reinsert all: O(n).</span></span>
+<span class="line"><span style="color:#569CD6">  void</span><span style="color:#DCDCAA"> rehash</span><span style="color:#D4D4D4">() {</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Slot</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">old1</span><span style="color:#D4D4D4"> = </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">move</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">), </span><span style="color:#9CDCFE">old2</span><span style="color:#D4D4D4"> = </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">move</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">    capacity_</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4"> * </span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4"> + </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">    table1_</span><span style="color:#D4D4D4"> = </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Slot</span><span style="color:#D4D4D4">>(</span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">    table2_</span><span style="color:#D4D4D4"> = </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Slot</span><span style="color:#D4D4D4">>(</span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">    count_</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">const</span><span style="color:#569CD6"> auto*</span><span style="color:#9CDCFE"> old</span><span style="color:#D4D4D4"> : {&#x26;</span><span style="color:#9CDCFE">old1</span><span style="color:#D4D4D4">, &#x26;</span><span style="color:#9CDCFE">old2</span><span style="color:#D4D4D4">})</span></span>
+<span class="line"><span style="color:#C586C0">      for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot</span><span style="color:#D4D4D4"> : *</span><span style="color:#9CDCFE">old</span><span style="color:#D4D4D4">)</span></span>
+<span class="line"><span style="color:#C586C0">        if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4">) </span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(*</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">, *</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">  }</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> main</span><span style="color:#D4D4D4">() {</span></span>
+<span class="line"><span style="color:#4EC9B0">  CuckooHash</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#DCDCAA">h</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">11</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">  for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> k</span><span style="color:#D4D4D4"> : {</span><span style="color:#B5CEA8">12</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">26</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">92</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">23</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">28</span><span style="color:#D4D4D4">}) </span><span style="color:#9CDCFE">h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">k</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">remove</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">26</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">94</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">15</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#4EC9B0">  std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">boolalpha</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"find(92): "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; (</span><span style="color:#9CDCFE">h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">find</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">92</span><span style="color:#D4D4D4">) != </span><span style="color:#569CD6">nullptr</span><span style="color:#D4D4D4">) &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">print</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">17</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">                               // cycle -> rehash to m = 23</span></span>
+<span class="line"><span style="color:#4EC9B0">  std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"after insert(17):</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">"</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">print</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre><button type="button" class="code-collapse-btn" aria-expanded="false" data-lines="119"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>Show all 119 lines</span></button></div>
+<p>Output (compiled with <code>g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined</code>):</p>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">Text</span><button type="button" class="code-copy-btn is-text" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span></button></div><pre data-language="text"><code class="language-text">find(92): true
+m = 11, n = 6
+T1: . 23 . . 15 . 94 . . . .
+T2: . 12 28 . . . . . 92 . .
+after insert(17):
+m = 23, n = 7
+T1: 92 . 94 . . 28 . . . . . . 12 . . 15 . 17 . . . . .
+T2: . 23 . . . . . . . . . . . . . . . . . . . . .</code></pre></div>
+<h3 id="162-graph">16.2 Graph</h3>
+<p>Slide 34 with the <code>adj</code> name clash fixed; <code>std::forward_list</code> stands in for Lecture 4&#39;s <code>SinglyLinkedList</code> (<code>push_front</code> = <code>add</code>, and it has the iterators range-<code>for</code> needs). Slide 30&#39;s <code>degree</code> unchanged.</p>
+<div class="code-collapse is-collapsed has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;forward_list></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;iostream></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;vector></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> Graph</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    Graph</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">) : </span><span style="color:#DCDCAA">V</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">E</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">adjList</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">) { }</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        E</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#9CDCFE">        adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">push_front</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">        adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">push_front</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#569CD6">    const</span><span style="color:#4EC9B0"> std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">forward_list</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">></span><span style="color:#569CD6">&#x26;</span><span style="color:#DCDCAA"> adj</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">]; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> getV</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> getE</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">forward_list</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>> </span><span style="color:#9CDCFE">adjList</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> degree</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Graph</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> g</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> count</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) {</span></span>
+<span class="line"><span style="color:#D4D4D4">        (</span><span style="color:#569CD6">void</span><span style="color:#D4D4D4">)</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        count</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#9CDCFE"> count</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> main</span><span style="color:#D4D4D4">() {</span></span>
+<span class="line"><span style="color:#4EC9B0">    Graph</span><span style="color:#DCDCAA"> g</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">7</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">                              // Activity 2's graph</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> es</span><span style="color:#D4D4D4">[][</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">] = {{</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">3</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">3</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">5</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">5</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">6</span><span style="color:#D4D4D4">}};</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">auto&#x26;</span><span style="color:#9CDCFE"> e</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">es</span><span style="color:#D4D4D4">) </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">e</span><span style="color:#D4D4D4">[</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">], </span><span style="color:#9CDCFE">e</span><span style="color:#D4D4D4">[</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">]);</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"V = "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">() &#x3C;&#x3C; </span><span style="color:#CE9178">", E = "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getE</span><span style="color:#D4D4D4">() &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4"> &#x3C; </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(); </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">++) {</span></span>
+<span class="line"><span style="color:#4EC9B0">        std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"adj["</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"]:"</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">        for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">' '</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">        std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"   degree "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#DCDCAA">degree</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">) &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre><button type="button" class="code-collapse-btn" aria-expanded="false" data-lines="41"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>Show all 41 lines</span></button></div>
+<p>Output:</p>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">Text</span><button type="button" class="code-copy-btn is-text" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span></button></div><pre data-language="text"><code class="language-text">V = 7, E = 8
+adj[0]: 2 1   degree 2
+adj[1]: 3 2 0   degree 3
+adj[2]: 4 1 0   degree 3
+adj[3]: 4 1   degree 2
+adj[4]: 5 3 2   degree 3
+adj[5]: 6 4   degree 2
+adj[6]: 5   degree 1</code></pre></div>
+<h2 id="17-in-class-activities-with-solutions">17. In-class Activities (with Solutions)</h2>
+<h3 id="171-activity-1-cuckoo-hash-slide-19">17.1 Activity 1: Cuckoo Hash (slide 19)</h3>
+<p>Configuration: <strong>2 tables of size 11</strong>. Hash functions: h₀(k) = k mod 11, h₁(k) = (k / 11) mod 11.</p>
+<table>
+<thead>
+<tr>
+<th>k</th>
+<th>h₀(k)</th>
+<th>h₁(k)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>12</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>26</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>92</td>
+<td>4</td>
+<td>8</td>
+</tr>
+<tr>
+<td>23</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>28</td>
+<td>6</td>
+<td>2</td>
+</tr>
+<tr>
+<td>94</td>
+<td>6</td>
+<td>8</td>
+</tr>
+<tr>
+<td>15</td>
+<td>4</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>Sequence of operations:</p>
+<ol>
+<li>Insert: 12, 26, 92, 23, 28</li>
+<li>Delete: 26</li>
+<li>Insert: 94, 15</li>
+<li>Search: 92</li>
+<li>Insert: 17</li>
+</ol>
+<details>
+<summary>Solution</summary>
+
+<p>Table 0 uses h₀, table 1 uses h₁ (T1 and T2 in the demo). h₀(17) = 6 and h₁(17) = ⌊17/11⌋ mod 11 = 1.</p>
+<ol>
+<li>12 → T0[1]; 26 → T0[4]; 92 → T0[4], kicking 26 to T1[2]; 23 → T0[1], kicking 12 to T1[1]; 28 → T0[6].</li>
+<li>Delete 26: T0[4] holds 92, T1[2] holds 26 → empty T1[2].</li>
+<li>94 → T0[6], kicking 28 to T1[2] (free again); 15 → T0[4], kicking 92 to T1[8].</li>
+<li>Search 92: T0[4] = 15, T1[8] = 92 → <strong>found in 2 probes</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T0</td>
+<td></td>
+<td>23</td>
+<td></td>
+<td></td>
+<td>15</td>
+<td></td>
+<td>94</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>T1</td>
+<td></td>
+<td>12</td>
+<td>28</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>92</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<ol start="5">
+<li>Insert 17 → <strong>cycle</strong>. 17 kicks 94 (to T1[8]), which kicks 92 (to T0[4]), which kicks 15 (T1[1]), 12 (T0[1]), 23 (T1[2]), 28 (T0[6]), 17 (T1[1]) … and the same keys go round again. The seven keys 12, 23, 92, 15, 28, 94, 17 have their nests among just six slots, so no placement exists: when a key is evicted a third time, stop and <strong>rehash</strong> (new hash functions / bigger table, O(n)). <a href="#161-cuckoohash">§16.1</a> rehashes to m = 23, where all seven fit.</li>
+</ol>
+<p>Step through it in <a href="#5-cycles-and-rehashing">§5</a>.</p>
+</details>
+
+<h3 id="172-activity-2-create-adjacency-list-and-adjacency-matrix-slide-35">17.2 Activity 2: Create adjacency-list and adjacency matrix (slide 35)</h3>
+<p>Create the adjacency list and the adjacency matrix of this graph (as drawn on the slide):</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;edges&quot;: &quot;3-4, 4-5, 3-1, 4-2, 1-2, 5-6, 1-0, 2-0&quot;, &quot;layout&quot;: &quot;3:0,0 4:1,0 5:2,0 1:0,1 2:1,1 6:2,1 0:0.5,2&quot;, &quot;figure&quot;: true}</code></pre><details>
+<summary>Solution</summary>
+
+<p>Adjacency lists (shown in increasing order — with <code>addEdge</code> at the head, each list comes out in reverse insertion order, as in the §16.2 output):</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>adj[v]</th>
+<th>degree</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>1, 2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0, 2, 3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0, 1, 4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1, 4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2, 3, 5</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4, 6</td>
+<td>2</td>
+</tr>
+<tr>
+<td>6</td>
+<td>5</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>Adjacency matrix (symmetric, zero diagonal):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>0</strong></td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>Check: 8 edges → the list entries (and the 1s in the matrix) total 2E = 16, and the degrees sum to 16.</p>
+</details>
+
+<h2 id="18-quick-reference--top-5-things-to-remember">18. Quick Reference &amp; Top 5 Things to Remember</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Separate chaining</th>
+<th>Linear probing</th>
+<th>Cuckoo hashing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Where can key x be?</td>
+<td>anywhere in chain h(x)</td>
+<td>h(x), h(x)+1, …</td>
+<td>only T₁[h₁(x)] or T₂[h₂(x)]</td>
+</tr>
+<tr>
+<td>Search worst case</td>
+<td>O(n)</td>
+<td>O(n)</td>
+<td><strong>O(1)</strong> (2 probes)</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>unlink the node</td>
+<td>tombstone</td>
+<td>empty the slot, O(1)</td>
+</tr>
+<tr>
+<td>Insert</td>
+<td>O(1) avg</td>
+<td>O(1) avg</td>
+<td>O(1) amortized; cycle → rehash O(n)</td>
+</tr>
+<tr>
+<td>Load factor</td>
+<td>may exceed 1</td>
+<td>&lt; 1 (≤ ½)</td>
+<td>&lt; 1 (kept low)</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Graph representation</th>
+<th>Space</th>
+<th>Edge lookup</th>
+<th>Iterate adj(v)</th>
+<th>Add edge</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Adjacency matrix</td>
+<td>V²</td>
+<td>O(1)</td>
+<td>O(V)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>Adjacency lists</td>
+<td>V + E</td>
+<td>degree(v)</td>
+<td>degree(v)</td>
+<td>O(1)</td>
+</tr>
+</tbody></table>
+<p><strong>Top 5 things to remember</strong></p>
+<ol>
+<li>Cuckoo hashing stores x only at h₁(x) in T₁ or h₂(x) in T₂, so search and delete check two slots — O(1) worst case, no tombstones.</li>
+<li>Insert goes into T₁; an occupant is kicked to its other nest, bouncing between tables until a slot is free.</li>
+<li>A cycle (e.g. a key evicted 3 times, or more keys than their shared nests) means rehash: new hash functions, reinsert everything, O(n).</li>
+<li>Composite keys: hash = 31·hash + <code>std::hash</code> of each field, starting from 1 — the prime multiplier keeps field order significant.</li>
+<li>A simple graph on n vertices has 0 to n(n − 1)/2 edges; adjacency lists (V + E space, iterate in degree(v)) suit sparse graphs, the matrix (V², O(1) edge lookup) suits dense ones.</li>
+</ol>
+</article><span hidden data-pagefind-meta="title[data-v]" data-v="Cuckoo Hashing &amp; Graphs" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-meta="label[data-v]" data-v="Lecture 16" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="lang[data-v]" data-v="en-US" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="kind[data-v]" data-v="unit" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="unit[data-v]" data-v="16" data-astro-cid-gxyjxt6l></span></div><nav class="note-pager" aria-label="Note navigation" data-astro-cid-gxyjxt6l><a class="card interactive pager-card pager-prev" href="/~kazuhak/notes/ics-46/lec-15/en-US/" rel="prev" data-astro-cid-gxyjxt6l><span class="pager-dir" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Previous · Lecture 15</span><span class="pager-title" data-astro-cid-gxyjxt6l>Hash Tables</span></a><a class="card interactive pager-card pager-next" href="/~kazuhak/notes/ics-46/lec-17/en-US/" rel="next" data-astro-cid-gxyjxt6l><span class="pager-dir" data-astro-cid-gxyjxt6l>Lecture 17 · Next<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span><span class="pager-title" data-astro-cid-gxyjxt6l>Graph Search: DFS &amp; BFS</span></a></nav><p class="pager-hint" data-astro-cid-gxyjxt6l>Shortcuts<span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>[</kbd> Previous</span><span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>]</kbd> Next</span><span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>L</kbd> Switch language</span></p></div></section></main><div id="toc-sidebar" hidden data-astro-cid-gxyjxt6l><div class="toc-marks" id="toc-marks" data-astro-cid-gxyjxt6l><div class="toc-marks-icon" title="Table of Contents" data-astro-cid-gxyjxt6l>≡</div><div class="toc-marks-track" id="toc-marks-track" data-astro-cid-gxyjxt6l></div></div><div class="toc-panel" id="toc-panel" data-astro-cid-gxyjxt6l></div></div><button id="back-to-top" aria-label="Back to top" data-astro-cid-gxyjxt6l><svg viewBox="0 0 24 24" data-astro-cid-gxyjxt6l><polyline points="18 15 12 9 6 15" data-astro-cid-gxyjxt6l></polyline></svg>Top</button><script type="module" src="/~kazuhak/_astro/NoteReader.astro_astro_type_script_index_0_lang.dw7-aSK7.js"></script><footer class="foot"><span>© 2026 Kazuha Hub · Kazuha Mo</span><span>Email: <a href="mailto:kazuhak@uci.edu">kazuhak@uci.edu</a> · <a href="https://github.com/KKazuhaK" target="_blank" rel="noopener">GitHub</a></span></footer></div><script src="/~kazuhak/assets/js/bento.js" defer></script><script src="/~kazuhak/assets/js/chat-widget.js" defer></script></body></html>
