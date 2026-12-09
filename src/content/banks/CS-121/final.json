@@ -4478,50 +4478,8 @@
     1
    ],
    "why": {
-    "en-US": "**MAP** (mean of each query's average precision) looks at the rank of **every** relevant document, so:\n\n- it assumes the user **wants many relevant documents** (a recall-oriented task, like research), not just one;\n- it needs **relevance judgments for many documents** per query, since every relevant document must be known to compute AP.\n\nIt uses **binary** relevance (relevant or not); graded relevance is what **NDCG** uses. For a task with only one right answer, **MRR** fits better.",
-    "zh-CN": "**MAP**（每个查询平均准确率的均值）会看**每一篇**相关文档的排名，所以：\n\n- 它假设用户**想要很多篇相关文档**（偏重召回的任务，比如做研究），而不只是一篇；\n- 它需要每个查询有**大量文档的相关性判断**，因为计算 AP 必须知道所有相关文档。\n\n它用的是**二元**相关性（相关/不相关）；分级相关性是 **NDCG** 用的。只有一个正确答案的任务，用 **MRR** 更合适。"
-   }
-  },
-  {
-   "id": "p-interp",
-   "topic": "eval",
-   "kind": "pred",
-   "src": [
-    "Slides L26"
-   ],
-   "type": "single",
-   "q": "Interpolated precision at recall level R is:",
-   "options": [
-    "The precision at exactly R",
-    "The maximum precision at any recall ≥ R",
-    "The average precision up to R",
-    "The minimum precision at any recall ≤ R"
-   ],
-   "answer": 1,
-   "why": {
-    "en-US": "Precision and recall are measured at each rank of a result list, giving a jagged **precision-recall curve**. To compare systems at standard recall levels (0.0, 0.1, …, 1.0), we **interpolate**:\n\n**interpolated precision at recall R = the maximum precision at any recall level ≥ R.**\n\nThe idea: a user willing to read further to reach recall R would accept the best precision available from there on. This turns the curve into a non-increasing **step function**.",
-    "zh-CN": "在结果列表的每个排名处都可以算出准确率和召回率，得到一条锯齿状的**准确率-召回率曲线**。为了在标准召回率水平（0.0, 0.1, …, 1.0）上比较系统，要做**插值**：\n\n**召回率 R 处的插值准确率 = 所有召回率 ≥ R 的位置上的最大准确率。**\n\n思路是：愿意继续往下看以达到召回率 R 的用户，会接受从那以后能得到的最好准确率。这样曲线就变成单调不增的**阶梯函数**。"
-   }
-  },
-  {
-   "id": "p-mrr",
-   "topic": "eval",
-   "kind": "pred",
-   "src": [
-    "Slides L26"
-   ],
-   "type": "single",
-   "q": "First relevant document at ranks 1, 3 and 2 for three queries. MRR = ?",
-   "options": [
-    "0.611",
-    "0.5",
-    "2",
-    "0.333"
-   ],
-   "answer": 0,
-   "why": {
-    "en-US": "**Reciprocal rank (RR)** of a query = 1 / (rank of the **first** relevant result). **MRR** (mean reciprocal rank) averages it over queries.\n\n- Query 1: first relevant at rank 1 → 1/1 = 1\n- Query 2: rank 3 → 1/3 ≈ 0.333\n- Query 3: rank 2 → 1/2 = 0.5\n\nMRR = (1 + 0.333 + 0.5) / 3 = 1.833 / 3 ≈ **0.611**.\n\n2 is the average rank, not the average reciprocal rank.",
-    "zh-CN": "一个查询的**倒数排名（RR）** = 1 /（**第一个**相关结果的排名）。**MRR**（平均倒数排名）是对所有查询求平均。\n\n- 查询 1：第一个相关结果在第 1 名 → 1/1 = 1\n- 查询 2：第 3 名 → 1/3 ≈ 0.333\n- 查询 3：第 2 名 → 1/2 = 0.5\n\nMRR = (1 + 0.333 + 0.5) / 3 = 1.833 / 3 ≈ **0.611**。\n\n2 是平均排名，不是平均倒数排名。"
+    "en-US": "**MAP** (mean of each query's average precision) looks at the rank of **every** relevant document, so:\n\n- it assumes the user **wants many relevant documents** (a recall-oriented task, like research), not just one;\n- it needs **relevance judgments for many documents** per query, since every relevant document must be known to compute AP.\n\nIt uses **binary** relevance (relevant or not); it doesn't need graded relevance, and it doesn't assume only one relevant document.",
+    "zh-CN": "**MAP**（每个查询平均准确率的均值）会看**每一篇**相关文档的排名，所以：\n\n- 它假设用户**想要很多篇相关文档**（偏重召回的任务，比如做研究），而不只是一篇；\n- 它需要每个查询有**大量文档的相关性判断**，因为计算 AP 必须知道所有相关文档。\n\n它用的是**二元**相关性（相关/不相关）；不需要分级相关性，也不假设每个查询只有一篇相关文档。"
    }
   },
   {
@@ -4541,69 +4499,8 @@
    ],
    "answer": 1,
    "why": {
-    "en-US": "**P@R** (precision at a fixed rank R, e.g. P@10) only counts **how many** of the top R results are relevant. A ranking with relevant documents at positions 1–3 scores the same P@10 as one with them at positions 8–10, although the first is clearly better for the user.\n\nIt is easy to compute and needs only binary judgments. The measure that is **very** sensitive to the first relevant position is **MRR** (1/rank of the first relevant result).",
-    "zh-CN": "**P@R**（固定排名 R 处的准确率，比如 P@10）只统计前 R 个结果里**有几篇**相关。相关文档排在第 1–3 名和排在第 8–10 名，P@10 一样，尽管前者对用户明显更好。\n\n它很好算，只需要二元判断。对第一个相关结果位置**非常**敏感的指标是 **MRR**（第一个相关结果排名的倒数）。"
-   }
-  },
-  {
-   "id": "p-dcg",
-   "topic": "eval",
-   "kind": "pred",
-   "src": [
-    "Slides L26"
-   ],
-   "type": "single",
-   "q": "Graded relevance 3, 2, 3 at ranks 1–3. DCG@3 with DCG = rel1 + Σ rel\\_i / log2 i?",
-   "options": [
-    "8",
-    "6.89",
-    "5.89",
-    "7.5"
-   ],
-   "answer": 1,
-   "why": {
-    "en-US": "**DCG (discounted cumulative gain)** adds up the **graded relevance** of each result (here on a 0–3 scale), dividing results further down by a **log discount** because users are less likely to see them. In this formula, rank 1 is not discounted:\n\nDCG = rel₁ + Σ_{i≥2} relᵢ / log₂ i\n\n| rank i | relᵢ | log₂ i | relᵢ / log₂ i |\n|---|---|---|---|\n| 1 | 3 | — | 3 |\n| 2 | 2 | 1 | 2 |\n| 3 | 3 | 1.585 | 1.893 |\n\nDCG@3 = 3 + 2 + 1.893 ≈ **6.89**.\n\n8 is the sum with no discount; 5.89 forgets that log₂ 2 = 1.",
-    "zh-CN": "**DCG（折损累计增益）**把每个结果的**分级相关度**（这里是 0–3 分）加起来，排得越靠后的结果除以一个**对数折损**，因为用户越不容易看到它们。这个公式里第 1 名不打折：\n\nDCG = rel₁ + Σ_{i≥2} relᵢ / log₂ i\n\n| 排名 i | relᵢ | log₂ i | relᵢ / log₂ i |\n|---|---|---|---|\n| 1 | 3 | — | 3 |\n| 2 | 2 | 1 | 2 |\n| 3 | 3 | 1.585 | 1.893 |\n\nDCG@3 = 3 + 2 + 1.893 ≈ **6.89**。\n\n8 是不打折直接相加；5.89 是忘了 log₂ 2 = 1。"
-   }
-  },
-  {
-   "id": "p-ndcg",
-   "topic": "eval",
-   "kind": "pred",
-   "src": [],
-   "type": "single",
-   "q": "Judgments 2, 0, 3 at ranks 1–3. NDCG@3 = ?",
-   "options": [
-    "0.779",
-    "0.6",
-    "1.0",
-    "0.65"
-   ],
-   "answer": 0,
-   "why": {
-    "en-US": "**NDCG = DCG / ideal DCG.** DCG (discounted cumulative gain) adds graded relevance with a log discount: DCG = rel₁ + Σ_{i≥2} relᵢ / log₂ i. The **ideal DCG** is the DCG of the best possible ordering (relevance sorted high to low), so NDCG is between 0 and 1.\n\n**Actual ranking 2, 0, 3:** 2 + 0/log₂2 + 3/log₂3 = 2 + 0 + 3/1.585 = **3.893**\n\n**Ideal ranking 3, 2, 0:** 3 + 2/1 + 0/1.585 = **5**\n\nNDCG@3 = 3.893 / 5 ≈ **0.779**.",
-    "zh-CN": "**NDCG = DCG / 理想 DCG。** DCG（折损累计增益）把分级相关度按对数折损相加：DCG = rel₁ + Σ_{i≥2} relᵢ / log₂ i。**理想 DCG** 是最佳排序（相关度从高到低排）的 DCG，所以 NDCG 在 0 到 1 之间。\n\n**实际排序 2, 0, 3：** 2 + 0/log₂2 + 3/log₂3 = 2 + 0 + 3/1.585 = **3.893**\n\n**理想排序 3, 2, 0：** 3 + 2/1 + 0/1.585 = **5**\n\nNDCG@3 = 3.893 / 5 ≈ **0.779**。"
-   }
-  },
-  {
-   "id": "p-ndcgle1",
-   "topic": "eval",
-   "kind": "pred",
-   "src": [
-    "Slides L26"
-   ],
-   "type": "single",
-   "q": "Why normalize DCG (NDCG)?",
-   "options": [
-    "To make it ≤ 1 and comparable across queries with different numbers of relevant documents",
-    "To remove the log discount",
-    "To make it binary",
-    "To make it query-independent"
-   ],
-   "answer": 0,
-   "why": {
-    "en-US": "**DCG** (discounted cumulative gain) grows with the number and grade of relevant documents a query has, so a query with many highly relevant documents gets a large DCG and an easy query a small one. Averaging raw DCG across queries would let some queries dominate.\n\n**NDCG** divides by the **ideal DCG** (the DCG of a perfect ordering), so every query's score is in **[0, 1]**, with 1 = perfect ranking, and queries can be averaged fairly.\n\nThe log discount stays, relevance stays graded, and the score still depends on the query.",
-    "zh-CN": "**DCG**（折损累计增益）会随查询的相关文档数量和等级增大：相关文档多且等级高的查询 DCG 很大，简单的查询 DCG 很小。直接对各查询的 DCG 求平均，会让某些查询占主导。\n\n**NDCG** 除以**理想 DCG**（完美排序的 DCG），让每个查询的分数都在 **[0, 1]** 之间，1 表示完美排序，这样不同查询才能公平地平均。\n\n对数折损仍然保留，相关度仍是分级的，分数也仍然依赖查询。"
+    "en-US": "**P@R** (precision at a fixed rank R, e.g. P@10) only counts **how many** of the top R results are relevant. A ranking with relevant documents at positions 1–3 scores the same P@10 as one with them at positions 8–10, although the first is clearly better for the user.\n\nIt is easy to compute and needs only binary judgments. It is not especially sensitive to the first result either: moving the top hit around within the top R doesn't change P@R.",
+    "zh-CN": "**P@R**（固定排名 R 处的准确率，比如 P@10）只统计前 R 个结果里**有几篇**相关。相关文档排在第 1–3 名和排在第 8–10 名，P@10 一样，尽管前者对用户明显更好。\n\n它很好算，只需要二元判断。它对第一个结果的位置也不特别敏感：最靠前的相关结果在前 R 名里怎么挪，P@R 都不变。"
    }
   },
   {
@@ -4661,27 +4558,6 @@
    "why": {
     "en-US": "Click-based **preference** rules turn clicks into pairwise judgments \"A is more relevant than B\":\n\n- **Skip Above**: a clicked result is preferred over **every unclicked result ranked above it** (the user saw them and skipped them).\n- **Skip Next**: a clicked result is preferred over the **unclicked result right below it**.\n\nThe user clicked only d3, after skipping d1 and d2, so Skip Above gives **d3 > d1** and **d3 > d2**. (Skip Next would add d3 > d4.)",
     "zh-CN": "基于点击的**偏好**规则把点击转换成成对判断“A 比 B 更相关”：\n\n- **Skip Above**：被点击的结果优于**排在它上面所有未被点击的结果**（用户看到了却跳过了）；\n- **Skip Next**：被点击的结果优于**紧挨在它下面的那个未被点击结果**。\n\n用户跳过 d1、d2，只点了 d3，所以 Skip Above 得到 **d3 > d1** 和 **d3 > d2**。（Skip Next 还会加上 d3 > d4。）"
-   }
-  },
-  {
-   "id": "p-measure",
-   "topic": "eval",
-   "kind": "pred",
-   "src": [
-    "Slides L26"
-   ],
-   "type": "single",
-   "q": "Navigational search (one right answer). Most appropriate measure?",
-   "options": [
-    "Recall",
-    "MAP",
-    "MRR",
-    "Fallout"
-   ],
-   "answer": 2,
-   "why": {
-    "en-US": "In a **navigational** search the user wants one specific page (e.g. \"ucla homepage\"). What matters is **how high the one right answer is ranked**.\n\n**MRR** (mean reciprocal rank, 1 / rank of the first relevant result) measures exactly that: 1.0 if it's first, 0.5 if second, and so on.\n\nRecall and MAP assume many relevant documents; fallout measures non-relevant documents let through.",
-    "zh-CN": "**导航型**搜索中，用户要找一个特定的页面（比如“ucla homepage”），关键是**那唯一的正确答案排得有多靠前**。\n\n**MRR**（平均倒数排名，1 / 第一个相关结果的排名）正好衡量这一点：排第一得 1.0，排第二得 0.5，以此类推。\n\n召回率和 MAP 假设有很多相关文档；误检率衡量的是放进来的不相关文档。"
    }
   },
   {
