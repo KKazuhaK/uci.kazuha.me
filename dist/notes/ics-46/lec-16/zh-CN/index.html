@@ -1,0 +1,1194 @@
+<!DOCTYPE html><html lang="zh-CN"><head><title>ICS 46 布谷鸟哈希与图 | Kazuha Mo — UC Irvine</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="字典操作成本总结；布谷鸟哈希（两张表、踢出、循环与重新哈希、单表变体）；用 31x + y 对复合键做哈希；然后是无向图：术语、顶点编号、Graph API、稠密度、邻接矩阵与邻接表。"><link rel="canonical" href="https://ics.uci.edu/~kazuhak/notes/ics-46/lec-16/zh-CN/"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="stylesheet" href="/assets/css/bento.css"><script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("kzh-theme");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+        } catch (e) {}
+      })();
+    </script><link rel="expect" href="#rb-dock-ready" blocking="render"><link rel="alternate" hreflang="en-US" href="https://ics.uci.edu/~kazuhak/notes/ics-46/lec-16/en-US/"><link rel="alternate" hreflang="zh-CN" href="https://ics.uci.edu/~kazuhak/notes/ics-46/lec-16/zh-CN/"><link rel="stylesheet" href="/_astro/BaseLayout.CnlNRG6h.css"><link rel="stylesheet" href="/_astro/reader.Bh7cYRcq.css"><link rel="stylesheet" href="/_astro/katex.mPfuf26R.css"><link rel="stylesheet" href="/_astro/index.BWdCFSBs.css"></head><body data-nav-path="/notes/"><div class="app"><nav class="nav" aria-label="Primary"><div class="nav-brand"><a href="/" class="nav-logo" aria-label="Home">K</a><span class="nav-name">Kazuha Mo</span></div><div class="nav-links"><a href="/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Home</a><a href="/notes/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><rect width="16" height="20" x="4" y="2" rx="2"></rect><path d="M9.5 8h5"></path><path d="M9.5 12h5"></path><path d="M9.5 16H14"></path></svg>Notes</a><a href="/tools/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Tools</a><a href="/about.html" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>About</a></div><div class="nav-actions"><button class="theme-btn" aria-label="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button></div></nav><main id="main" class="alt" data-note-reader data-lang="zh-CN" data-viz-base="/assets/viz/" data-viz-version="1796803405" data-source-url="/notes/ics-46/lec-16/zh-CN/source.md" data-editor-url="/tools/md-editor/" data-alt-url="/notes/ics-46/lec-16/en-US/" data-prev-url="/notes/ics-46/lec-15/zh-CN/" data-next-url="/notes/ics-46/lec-17/zh-CN/" data-astro-cid-gxyjxt6l><section id="one" data-astro-cid-gxyjxt6l><div class="inner notes-shell" data-astro-cid-gxyjxt6l><nav class="reading-bar" data-reading-bar aria-label="上一篇 / 下一篇" data-astro-cid-gxyjxt6l><a class="rb-btn rb-prev rb-side-prev" href="/notes/ics-46/lec-15/zh-CN/" title="上一篇: 哈希表 ([)" aria-label="上一篇: 第 15 讲" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="rb-text" data-astro-cid-gxyjxt6l>第 15 讲</span></a><label class="rb-title" title="跳到其他讲" data-astro-cid-gxyjxt6l><span class="rb-course" data-astro-cid-gxyjxt6l>ICS 46</span><span class="rb-dot" data-astro-cid-gxyjxt6l>·</span><span class="rb-label" data-astro-cid-gxyjxt6l>第 16 讲</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg><select class="rb-jump" data-rb-jump aria-label="跳到其他讲" autocomplete="off" data-astro-cid-gxyjxt6l><option value="/notes/ics-46/lec-00/zh-CN/" data-astro-cid-gxyjxt6l>第 0 讲 — 课程介绍、单元测试与模板</option><option value="/notes/ics-46/lec-01/zh-CN/" data-astro-cid-gxyjxt6l>第 1 讲 — 随机数、引用与指针</option><option value="/notes/ics-46/lec-02/zh-CN/" data-astro-cid-gxyjxt6l>第 2 讲 — 智能指针、多维数组与经验分析</option><option value="/notes/ics-46/lec-03/zh-CN/" data-astro-cid-gxyjxt6l>第 3 讲 — 算法分析与 ArrayList</option><option value="/notes/ics-46/lec-04/zh-CN/" data-astro-cid-gxyjxt6l>第 4 讲 — 链表与栈</option><option value="/notes/ics-46/lec-05/zh-CN/" data-astro-cid-gxyjxt6l>第 5 讲 — 队列、双端队列与栈的应用</option><option value="/notes/ics-46/lec-06/zh-CN/" data-astro-cid-gxyjxt6l>第 6 讲 — 递归的复杂度分析</option><option value="/notes/ics-46/lec-07/zh-CN/" data-astro-cid-gxyjxt6l>第 7 讲 — 排序</option><option value="/notes/ics-46/lec-08/zh-CN/" data-astro-cid-gxyjxt6l>第 8 讲 — 归并排序与快速排序</option><option value="/notes/ics-46/lec-09/zh-CN/" data-astro-cid-gxyjxt6l>第 9 讲 — 快速排序</option><option value="/notes/ics-46/lec-10/zh-CN/" data-astro-cid-gxyjxt6l>第 10 讲 — 树</option><option value="/notes/ics-46/lec-11/zh-CN/" data-astro-cid-gxyjxt6l>第 11 讲 — 堆与优先队列</option><option value="/notes/ics-46/lec-12/zh-CN/" data-astro-cid-gxyjxt6l>第 12 讲 — 堆排序与二叉搜索树</option><option value="/notes/ics-46/lec-14/zh-CN/" data-astro-cid-gxyjxt6l>第 14 讲 — 2-3 树与红黑 BST</option><option value="/notes/ics-46/lec-15/zh-CN/" data-astro-cid-gxyjxt6l>第 15 讲 — 哈希表</option><option value="/notes/ics-46/lec-16/zh-CN/" selected data-astro-cid-gxyjxt6l>第 16 讲 — 布谷鸟哈希与图</option><option value="/notes/ics-46/lec-17/zh-CN/" data-astro-cid-gxyjxt6l>第 17 讲 — 图的搜索：DFS 与 BFS</option><option value="/notes/ics-46/lec-18/zh-CN/" data-astro-cid-gxyjxt6l>第 18 讲 — 最短路径：Dijkstra 与 Bellman-Ford</option><option value="/notes/ics-46/topic-cpp/zh-CN/" data-astro-cid-gxyjxt6l>话题 · C++ 基础 — C++ 基础</option><option value="/notes/ics-46/topic-analysis/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 算法分析 — 算法分析</option><option value="/notes/ics-46/topic-linear/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 列表、栈与队列 — 列表、栈与队列</option><option value="/notes/ics-46/topic-sorting/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 排序 — 排序</option><option value="/notes/ics-46/topic-trees/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 树与遍历 — 树与遍历</option><option value="/notes/ics-46/topic-heaps/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 堆与优先队列 — 堆与优先队列</option><option value="/notes/ics-46/topic-search-trees/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 搜索树 — 搜索树</option><option value="/notes/ics-46/topic-hashing/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 哈希表 — 哈希表</option><option value="/notes/ics-46/topic-graphs/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 图 — 图</option><option value="/notes/ics-46/final-review/zh-CN/" data-astro-cid-gxyjxt6l>复习 — 期末复习</option><option value="/notes/ics-46/midterm-review/zh-CN/" data-astro-cid-gxyjxt6l>复习 — 期中复习</option></select></label><a class="rb-btn rb-lang" href="/notes/ics-46/lec-16/en-US/" data-lang-switch hreflang="en-US" lang="en-US" title="切换到 English (L)" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg><span data-astro-cid-gxyjxt6l>EN</span></a><a class="rb-btn rb-next rb-side-next" href="/notes/ics-46/lec-17/zh-CN/" title="下一篇: 图的搜索：DFS 与 BFS (])" aria-label="下一篇: 第 17 讲" data-astro-cid-gxyjxt6l><span class="rb-text" data-astro-cid-gxyjxt6l>第 17 讲</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a><span class="rb-progress" data-reading-progress data-astro-cid-gxyjxt6l></span></nav><div class="notes-intro" id="notes-intro" data-astro-cid-gxyjxt6l><nav class="crumbs notes-breadcrumb" aria-label="Breadcrumb" data-astro-cid-gxyjxt6l><a href="/notes/" class="crumb" data-astro-cid-gxyjxt6l>Notes</a><span class="crumb-sep" data-astro-cid-gxyjxt6l>›</span><a href="/notes/ics-46/" class="crumb" data-hub-link data-astro-cid-gxyjxt6l>ICS 46</a><span class="crumb-sep" data-astro-cid-gxyjxt6l>›</span><span class="crumb crumb-current" data-astro-cid-gxyjxt6l>第 16 讲</span><div class="intro-actions" data-astro-cid-gxyjxt6l><a class="intro-pill pill-blue" href="/notes/ics-46/lec-16/en-US/" data-lang-switch hreflang="en-US" lang="en-US" title="切换到 English (L)" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>English</a><button type="button" class="viewer-goto-btn" id="goto-heading-viewer" title="Go to heading… (Ctrl/Cmd+Shift+O)" aria-label="Go to heading" hidden data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-gxyjxt6l><path d="M15 6h6" data-astro-cid-gxyjxt6l></path><path d="M15 12h6" data-astro-cid-gxyjxt6l></path><path d="M15 18h6" data-astro-cid-gxyjxt6l></path><circle cx="6" cy="9" r="3" data-astro-cid-gxyjxt6l></circle><path d="m11 14-2.5-2.5" data-astro-cid-gxyjxt6l></path></svg><span data-astro-cid-gxyjxt6l>目录</span></button><button type="button" class="intro-pill pill-green" data-open-editor data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>在编辑器中打开</button></div></nav><h2 id="reader-heading" data-astro-cid-gxyjxt6l>第 16 讲 · 数据结构课程阅读笔记</h2><p id="reader-description" data-astro-cid-gxyjxt6l>这页整理的是 ICS 46 第 16 讲 的课程笔记，适合按讲复习 C++ 模板、指针与所有权、算法分析和各类数据结构的实现。下面这条路径可以带你回到 Notes、Course Notes、课程主页，或定位到当前笔记。将鼠标悬停在右侧的 ≡ 图标上可以打开目录。</p><p class="notes-date" id="notes-date" data-astro-cid-gxyjxt6l>最后编辑于 2026 年 12 月 6 日</p></div><script>
+        // Place the reading bar (just above, in the flow of .notes-shell, sticky at the top
+        // of the screen) over the intro card: centred in the breadcrumb row when it fits
+        // there, otherwise over a row made for it at the top of the card. Its margins
+        // cancel its height, so the card doesn't move. Also called by reading-bar.ts on
+        // resize and load. After a jump with its ‹ › (or [ ]; reading-bar.ts saves the
+        // target and where the bar was on screen), the page opens scrolled so the bar is
+        // back under the pointer. Runs before first paint (render-blocking via rel="expect"
+        // on #rb-dock-ready in the page head), so nothing shifts and the page transition
+        // sees the bar in place.
+        (function () {
+          var bar = document.querySelector("[data-reading-bar]");
+          var intro = document.getElementById("notes-intro");
+          if (!bar || !intro) return;
+          bar.classList.add("rb-ready");
+          // Run fn with every transition in the bar off, so state set on arrival or while
+          // measuring snaps into place instead of animating (shared with reading-bar.ts).
+          var instantDepth = 0;
+          function instant(fn) {
+            instantDepth++;
+            bar.classList.add("rb-instant");
+            try { fn(); } finally {
+              if (--instantDepth === 0) {
+                void bar.offsetWidth;
+                bar.classList.remove("rb-instant");
+              }
+            }
+          }
+          window.__kzhRbInstant = instant;
+          function layout() {
+            // Measure the in-card form (the floating pill is wider, and sits elsewhere).
+            var wasFloating = bar.classList.contains("is-floating");
+            var w = 0, h = 0;
+            instant(function () {
+              bar.classList.remove("is-floating");
+              w = bar.offsetWidth;
+              h = bar.offsetHeight;
+              if (wasFloating) bar.classList.add("is-floating");
+            });
+            var shell = bar.parentElement.getBoundingClientRect();
+            var cx = shell.left + shell.width / 2;
+            var crumbs = intro.querySelector(".notes-breadcrumb");
+            var cur = intro.querySelector(".crumb-current");
+            var acts = intro.querySelector(".intro-actions");
+            var room = intro.querySelector(".rb-room");
+            var fits = false;
+            if (crumbs && cur && acts) {
+              // Measure with the Headings button shown: goto.ts reveals it later.
+              var gotoBtn = document.getElementById("goto-heading-viewer");
+              var wasHidden = !!gotoBtn && gotoBtn.hidden;
+              if (gotoBtn) gotoBtn.hidden = false;
+              var a = cur.getBoundingClientRect(), b = acts.getBoundingClientRect();
+              if (gotoBtn) gotoBtn.hidden = wasHidden;
+              fits = a.top < b.bottom && b.top < a.bottom && a.right + 16 <= cx - w / 2 && cx + w / 2 <= b.left - 16;
+            }
+            // The spacer row only comes and goes when that choice changes.
+            var spot;
+            if (fits) {
+              if (room) room.remove();
+              var r = crumbs.getBoundingClientRect();
+              spot = r.top + r.height / 2 - h / 2;
+            } else {
+              if (!room) {
+                room = document.createElement("div");
+                room.className = "rb-room";
+                intro.insertBefore(room, intro.firstChild);
+              }
+              room.style.height = h + 10 + "px";
+              spot = room.getBoundingClientRect().top;
+            }
+            var x = spot - intro.getBoundingClientRect().top;
+            bar.style.marginTop = x + "px";
+            bar.style.marginBottom = -(x + h) + "px";
+          }
+          window.__kzhRbLayout = layout;
+          layout();
+
+          var jump = null;
+          try { jump = JSON.parse(sessionStorage.getItem("kzh-rb-jump") || "null"); sessionStorage.removeItem("kzh-rb-jump"); } catch (e) {}
+          var same = function (p) { return String(p).replace(/index\.html$/, ""); };
+          // A jump older than a minute was abandoned (navigation stopped): ignore it.
+          if (!jump || same(jump.to) !== same(location.pathname) || Date.now() - (jump.at || 0) >= 60000) return;
+          var at = typeof jump.top === "number" ? Math.max(12, jump.top) : 12;
+          var target = Math.max(0, bar.getBoundingClientRect().top + window.scrollY - at);
+          // The rest of the page isn't parsed yet, so it may be too short to scroll that
+          // far: hold the height until it is.
+          var root = document.documentElement;
+          root.style.minHeight = target + window.innerHeight + "px";
+          document.addEventListener("DOMContentLoaded", function () { root.style.minHeight = ""; });
+          window.scrollTo({ top: target, behavior: "instant" });
+          // Already at the top of the screen: show it as the floating pill from the first
+          // paint, as on the page before (reading-bar.ts keeps this up to date).
+          if (window.scrollY > 0 && bar.getBoundingClientRect().top <= 12.5) instant(function () { bar.classList.add("is-floating"); });
+        })();
+      </script><span id="rb-dock-ready" hidden data-astro-cid-gxyjxt6l></span><div class="viewer-card" id="viewer-card" data-astro-cid-gxyjxt6l><article class="markdown-body" id="content" data-pagefind-body data-pagefind-filter="course:ics-46" data-astro-cid-gxyjxt6l><h1 id="information-and-computer-science-46--lecture-16布谷鸟哈希与图">Information and Computer Science 46 — Lecture 16：布谷鸟哈希与图</h1>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#1-%E5%AD%97%E5%85%B8%E6%93%8D%E4%BD%9C%E7%8E%B0%E7%8A%B6">1. 字典操作：现状</a></li>
+<li><a href="#2-%E5%B8%83%E8%B0%B7%E9%B8%9F%E5%93%88%E5%B8%8C%E4%B8%A4%E5%BC%A0%E8%A1%A8%E4%B8%A4%E4%B8%AA%E5%B7%A2">2. 布谷鸟哈希：两张表，两个巢</a></li>
+<li><a href="#3-%E4%B8%A4%E6%AC%A1%E6%8E%A2%E6%B5%8B%E5%AE%8C%E6%88%90%E6%9F%A5%E6%89%BE%E4%B8%8E%E5%88%A0%E9%99%A4">3. 两次探测完成查找与删除</a></li>
+<li><a href="#4-%E6%8F%92%E5%85%A5%E8%B8%A2%E5%87%BA%E4%B8%8E%E5%BC%B9%E8%B7%B3">4. 插入：踢出与弹跳</a></li>
+<li><a href="#5-%E5%BE%AA%E7%8E%AF%E4%B8%8E%E9%87%8D%E6%96%B0%E5%93%88%E5%B8%8C">5. 循环与重新哈希</a></li>
+<li><a href="#6-%E5%8D%95%E8%A1%A8%E5%8F%98%E4%BD%93">6. 单表变体</a></li>
+<li><a href="#7-%E5%B8%83%E8%B0%B7%E9%B8%9F%E5%93%88%E5%B8%8C%E4%BB%A3%E4%BB%B7%E6%80%BB%E7%BB%93">7. 布谷鸟哈希代价总结</a></li>
+<li><a href="#8-%E5%A4%8D%E5%90%88%E9%94%AE%E7%9A%84%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0">8. 复合键的哈希函数</a></li>
+<li><a href="#9-%E5%9B%BE%E9%A1%B6%E7%82%B9%E4%B8%8E%E8%BE%B9">9. 图：顶点与边</a></li>
+<li><a href="#10-%E5%9B%BE%E7%9A%84%E6%9C%AF%E8%AF%AD%E4%B8%8E%E7%BB%8F%E5%85%B8%E9%97%AE%E9%A2%98">10. 图的术语与经典问题</a></li>
+<li><a href="#11-%E9%A1%B6%E7%82%B9%E7%BC%96%E5%8F%B7%E4%B8%BA%E6%95%B4%E6%95%B0-0--v1">11. 顶点编号为整数 0 … V−1</a></li>
+<li><a href="#12-%E5%9B%BE%E7%9A%84-api">12. 图的 API</a></li>
+<li><a href="#13-%E5%9B%BE%E7%9A%84%E7%A8%A0%E5%AF%86%E5%BA%A6">13. 图的稠密度</a></li>
+<li><a href="#14-%E9%82%BB%E6%8E%A5%E7%9F%A9%E9%98%B5">14. 邻接矩阵</a></li>
+<li><a href="#15-%E9%82%BB%E6%8E%A5%E8%A1%A8">15. 邻接表</a></li>
+<li><a href="#16-%E5%AE%8C%E6%95%B4%E5%AE%9E%E7%8E%B0">16. 完整实现</a></li>
+<li><a href="#17-%E8%AF%BE%E5%A0%82%E6%B4%BB%E5%8A%A8%E9%99%84%E8%A7%A3%E7%AD%94">17. 课堂活动（附解答）</a></li>
+<li><a href="#18-%E5%BF%AB%E9%80%9F%E5%8F%82%E8%80%83%E4%B8%8E%E5%BF%85%E8%AE%B0%E7%9A%84%E4%BA%94%E7%82%B9">18. 快速参考与必记的五点</a></li>
+</ul>
+<blockquote>
+<p>UCI ICS 46：数据结构的实现与分析 — Prof. Tom Yeh，2026 年秋季，11/24/26<br>本文依据第 16 讲幻灯片编写（其深度优先搜索部分，即幻灯片 37–46 及&quot;活动 4&quot;，在第 17 讲的幻灯片中重复出现，并在那里讲解；其活动 3 关于性能的部分在第 17 讲给出答案，因此在那里一并解答），补充材料包括 algs4 §3.4 Hash Tables、algs4 §4.1 Undirected Graphs 以及 Thornton 的 ICS 46 Hash Tables and Graphs 笔记。按概念组织，而非按来源。</p>
+</blockquote>
+<blockquote>
+<p>📅 <strong>课程安排</strong>：期中成绩已发布（满分 109，平均 78）；成绩复议申请开放 7 天，请到答疑时间当面向助教说明<br>HW 7 与 Lab 6 的截止日期改为 11/30（感恩节）<br>ICS 46 课程评估通过 UCI 邮箱进行，12/4/26 截止——提交即可获得 0.5% 额外学分</p>
+</blockquote>
+<hr>
+<h2 id="1-字典操作现状">1. 字典操作：现状</h2>
+<p>幻灯片 4（在幻灯片 21 中新增了一行后再次出现）总结了目前为止的每一种符号表：</p>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>查找（最坏）</th>
+<th>插入（最坏）</th>
+<th>删除（最坏）</th>
+<th>查找（平均）</th>
+<th>插入（平均）</th>
+<th>删除（平均）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BST</td>
+<td>n</td>
+<td>n</td>
+<td>n</td>
+<td>log n</td>
+<td>log n</td>
+<td>log n</td>
+</tr>
+<tr>
+<td>2-3 查找树（红黑 BST）</td>
+<td>log n</td>
+<td>log n</td>
+<td>log n</td>
+<td>log n</td>
+<td>log n</td>
+<td>log n</td>
+</tr>
+<tr>
+<td>拉链法</td>
+<td>n</td>
+<td>n</td>
+<td>n</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>开放寻址（线性 / 二次探测）</td>
+<td>n</td>
+<td>n</td>
+<td>n</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>布谷鸟哈希</strong></td>
+<td><strong>1</strong></td>
+<td><strong>N</strong></td>
+<td><strong>1</strong></td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>哈希表在平均情况下表现最好，但目前每一种哈希方案都有 <strong>O(n) 的最坏情况</strong>（所有键都落在同一条链或同一个聚集里）。布谷鸟哈希针对的正是查找与删除的最坏情况那一列。</p>
+<h2 id="2-布谷鸟哈希两张表两个巢">2. 布谷鸟哈希：两张表，两个巢</h2>
+<p>解决冲突的第三种方式（来自 <a href="/notes/ics-46/lec-15/zh-CN/#1-%E5%93%88%E5%B8%8C%E5%9B%9E%E9%A1%BE%E4%B8%8E%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86">Lecture 15</a>）：除了在每个桶里存放多个元素（链法）以及溢出到其他桶（探测）之外，<strong>踢出已有的条目</strong>（幻灯片 5）。目标是 <strong>O(1) 最坏情况</strong>的查找。</p>
+<p>关键结构与规则（幻灯片 6）：</p>
+<ol>
+<li><strong>双表结构</strong>：两张哈希表 T₁ 和 T₂，每张有 m 个槽位。</li>
+<li><strong>双哈希函数</strong>：两个相互独立的函数 h₁ 和 h₂。</li>
+<li><strong>严格的放置规则</strong>：每个元素 x 总是存放在 <strong>T₁ 中的 h₁(x)</strong> 或 <strong>T₂ 中的 h₂(x)</strong> 处——别无其他位置。</li>
+</ol>
+<p>这两个槽位就是 x 可能的两个&quot;巢&quot;。这个名字取自布谷鸟：它会把蛋产在别的鸟的巢里，并把巢主人的蛋挤出去。</p>
+<h2 id="3-两次探测完成查找与删除">3. 两次探测完成查找与删除</h2>
+<p>幻灯片 7–8 要求给出<strong>查找</strong>和<strong>删除</strong>的最坏情况。由于放置规则，x 只可能位于 T₁[h₁(x)] 或 T₂[h₂(x)]：只需检查这两个槽位即可。</p>
+<ul>
+<li><strong>查找</strong>：先检查 T₁[h₁(x)]，再检查 T₂[h₂(x)]——<strong>最多两次探测，O(1) 最坏情况</strong>。若 x 两处都不在，则它不在表中。</li>
+<li><strong>删除</strong>：找到位于两个槽位之一的 x 并将其清空——<strong>O(1) 最坏情况</strong>。无需墓碑：与线性探测不同，任何查找都不会<em>越过</em>某个槽位继续向后搜索。</li>
+</ul>
+<p>幻灯片 7 的示意图查找 46：两个高亮单元格分别是 T₁ 第 1 行（存放 32）和 T₂ 第 5 行（空）——都不是 46，因此经过两次探测后可知 46 不在表中。</p>
+<h2 id="4-插入踢出与弹跳">4. 插入：踢出与弹跳</h2>
+<p>要插入 x（幻灯片 9–14）：</p>
+<ol>
+<li><strong>先检查两个哈希位置</strong>；若 x 已存在，则停止。</li>
+<li>若 T₁[h₁(x)] <strong>为空</strong>，就把 x 放在那里（幻灯片 9–10：28 放入 T₁ 中的一个空槽位）。</li>
+<li><strong>否则</strong>，仍把 x 放在那里，并<strong>踢出已有元素 y</strong>；再用 h₂(y) 把 y 插入 T₂（幻灯片 11–13：62 落在 T₁ 中 93 的槽位上，93 被移到 T₂）。</li>
+<li>如果 T₂ 中对应的槽位也被占用，就把其中的占用者用 h₁ 踢回 T₁，依此类推——<strong>在两张表之间反复弹跳，直到所有元素都插入完成</strong>（幻灯片 14）。</li>
+</ol>
+<p>活动 1（幻灯片 19）使用两张大小为 11 的表，h₁(k) = k mod 11，h₂(k) = ⌊k / 11⌋ mod 11（幻灯片中将它们命名为 h₀、h₁）。依次插入 12、26、92、23、28：92 把 26 踢到 T₂[2]，23 把 12 踢到 T₂[1]。可以逐步演示，也可以切换为单表布局，或输入你自己的键（演示获得焦点时，← / → 键有效）：</p>
+<pre data-language="viz" data-viz="cuckoo-hash"><code>{&quot;title&quot;: &quot;幻灯片 19（活动 1 的键）：带踢出的插入&quot;, &quot;m&quot;: 11, &quot;hashes&quot;: &quot;12:1/1, 26:4/2, 92:4/8, 23:1/2, 28:6/2, 94:6/8, 15:4/1, 17:6/1&quot;, &quot;ops&quot;: &quot;insert(12); insert(26); insert(92); insert(23); insert(28)&quot;, &quot;interactive&quot;: true}</code></pre><p>每次踢出都会把一个键移到它的<em>另一个</em>巢里，因此永远不会破坏放置规则。当负载因子较低时（幻灯片 18），<strong>插入的均摊代价是 O(1)</strong>（高概率成立）——但单次插入可能引发一长串踢出。</p>
+<blockquote>
+<p>📝 <strong>练习</strong>：<a href="#171-%E6%B4%BB%E5%8A%A8-1cuckoo-hash%E5%B9%BB%E7%81%AF%E7%89%87-19">活动 1</a>——完整的插入序列、一次删除、一次查找，以及使表无法容纳的那次插入。</p>
+</blockquote>
+<h2 id="5-循环与重新哈希">5. 循环与重新哈希</h2>
+<p>插入可能会<strong>陷入无限循环</strong>（幻灯片 15）：37 把 28 从 T₁ 中踢出，28 把 26 从 T₂ 中踢出，踢出过程在相同的槽位之间来回打转。若出现无限循环，就<strong>重新哈希</strong>：选择新的哈希函数 h₁ 和 h₂，并把所有元素重新插入。</p>
+<p>何时重新哈希（幻灯片 16）：当检测到<strong>无法解决的踢出循环</strong>，或出现<strong>很长的踢出链</strong>时。重新哈希的代价是 <strong>O(n)</strong>。检测循环的方法如下：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>思路</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>(1) 踢出次数阈值</td>
+<td>为每次插入设定最大踢出次数，例如 O(log n)；超过即停止。</td>
+</tr>
+<tr>
+<td>(2) 跟踪踢出</td>
+<td>若某个元素被踢出 <strong>3 次</strong>，则存在循环（1 次和 2 次仍然安全）。需要保存踢出历史。</td>
+</tr>
+<tr>
+<td>(3) 图算法</td>
+<td>把表建模为图（槽位为顶点，每个键为连接其两个巢的边）：<strong>一个环可以处理，两个相连的环必定失败</strong>。（&quot;学完图之后再回来看。&quot;）</td>
+</tr>
+</tbody></table>
+<p>活动 1 的最后一次插入 17 展示了一个真正的循环。七个键（12、23、92、15、28、94、17）的两个巢只涉及<strong>六个</strong>槽位（T₁[1]、T₁[4]、T₁[6]、T₂[1]、T₂[2]、T₂[8]），因此不存在任何安排方式；踢出不断循环，直到 94 第三次被踢出：</p>
+<pre data-language="viz" data-viz="cuckoo-hash"><code>{&quot;title&quot;: &quot;幻灯片 19：insert(17) 出现循环 → 重新哈希&quot;, &quot;m&quot;: 11, &quot;hashes&quot;: &quot;12:1/1, 26:4/2, 92:4/8, 23:1/2, 28:6/2, 94:6/8, 15:4/1, 17:6/1&quot;, &quot;ops&quot;: &quot;insert(12); insert(26); insert(92); insert(23); insert(28); delete(26); insert(94); insert(15); search(92); insert(17)&quot;, &quot;start&quot;: 23}</code></pre><blockquote>
+<p>📘 <strong>课外补充</strong>：幻灯片中的第三种方法可以表达得很简洁：把每个槽位看作一个顶点，把每个键看作连接其两个巢的一条边。图中一个连通部分只有在边数不超过顶点数（即至多一个环）时，才能容纳它的键。活动 1 中七个键占六个槽位，恰好是&quot;两个环&quot;的情形。（algs4 §3.4 的网络练习也指出，布谷鸟哈希给出恒定的最坏情况查找，并在出现搬移环时重新哈希。）</p>
+</blockquote>
+<p>幻灯片 17 附有一个交互式可视化的链接：<a href="https://www.lkozma.net/cuckoo_hashing_visualization/">https://www.lkozma.net/cuckoo_hashing_visualization/</a></p>
+<h2 id="6-单表变体">6. 单表变体</h2>
+<p>幻灯片 20：使用<strong>一张表加两个哈希函数</strong>，代替两张表。每个键可以位于同一张表中的 h₁(x) 或 h₂(x)；被踢出的键会移动到它<strong>不在其中</strong>的那个位置（幻灯片画的是 5 到达 h₁(5)，而 h₁(5) 处原有 93，于是 93 移动到 h₂(93)）。查找和删除仍然检查两个槽位。Lab 7 中的 <code>CuckooHash</code> 两种布局都可以用。将 <a href="#4-%E6%8F%92%E5%85%A5%E8%B8%A2%E5%87%BA%E4%B8%8E%E5%BC%B9%E8%B7%B3">§4</a> 中的演示切换为&quot;单表&quot;即可看到效果。</p>
+<h2 id="7-布谷鸟哈希代价总结">7. 布谷鸟哈希代价总结</h2>
+<p>幻灯片 18：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>代价</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查找</td>
+<td><strong>O(1) 最坏情况</strong></td>
+<td>总是最多检查两个位置</td>
+</tr>
+<tr>
+<td>删除</td>
+<td><strong>O(1) 最坏情况</strong></td>
+<td>直接从已知槽位中移除</td>
+</tr>
+<tr>
+<td>插入</td>
+<td><strong>O(1) 均摊</strong></td>
+<td>在低负载因子下高概率成立</td>
+</tr>
+<tr>
+<td>重新哈希</td>
+<td><strong>O(n) 最坏情况</strong></td>
+<td>检测到踢出循环时</td>
+</tr>
+</tbody></table>
+<p>这就是幻灯片 21 表格中新增的那一行：最坏情况下查找为 1、插入为 N、删除为 1；平均情况下均为 1。</p>
+<blockquote>
+<p>⚠️ <strong>易错点</strong>：&quot;O(1) 最坏情况&quot;只适用于查找和删除。插入的最坏情况是 O(n)（重新哈希），而且布谷鸟表必须保持较低的负载因子——即使表只有一半满，当少数键共享它们的两个巢时，插入也可能失败。</p>
+</blockquote>
+<h3 id="71-练习">7.1 练习</h3>
+<h4 id="作业-8第-1-题">作业 8，第 1 题</h4>
+<p>线性探测哈希表是否总能在不扩容的情况下找到插入位置？为什么？拉链法哈希表是否总能找到插入位置？为什么？布谷鸟哈希表是否总能在不扩容的情况下找到插入位置？为什么？请用大于或小于 1 来描述拉链法、线性探测和布谷鸟哈希的负载因子。在什么条件下，使用拉链法、线性探测和布谷鸟哈希的哈希表需要重新哈希？为什么？重新哈希后的条目能否落回原来的位置？为什么或为什么不能？</p>
+<details>
+<summary>解答</summary>
+
+<ul>
+<li><strong>线性探测</strong>：只有在存在空槽位时才能插入。探测序列 (h + i) % m 会访问每个槽位，因此总能找到任意一个空位；但表满时（n = m）就没有空位了，而且远在那之前，聚集就会让插入变慢。</li>
+<li><strong>拉链法</strong>：可以。链就是链表，可以一直增长；只是链越长，表就越慢。</li>
+<li><strong>布谷鸟哈希</strong>：不能。每个键只有两个巢，因此即使别处还有空槽位，踢出也可能循环（三个巢都是同样两个槽位的键永远无法都放下）——表必须重新哈希。</li>
+<li><strong>负载因子</strong>：α = n/m：拉链法可能有 <strong>α &gt; 1</strong>（一条链上有多个键）；线性探测需要 <strong>α &lt; 1</strong>（每个槽位一个键；实践中保持 ≤ ½）；布谷鸟哈希同样 <strong>α &lt; 1</strong>——每个槽位最多一个键，并且通常保持远未满（约一半），使插入很少出现循环。</li>
+<li><strong>何时重新哈希</strong>：拉链法在 α 超过某个阈值时（链太长 → 查找变慢）；线性探测在 α ≥ ½ 时（接近满表时探测次数急剧增加；重新哈希还会清除墓碑），在 ≤ ⅛ 时减半；布谷鸟哈希在检测到踢出循环或踢出链过长时（或 α 过高时）。</li>
+<li><strong>重新哈希后会落在同一位置吗？</strong> 偶然可能会，但不能保证——下标取决于表的大小或新的哈希函数（k = 3：3 % 7 = 3 且 3 % 14 = 3；但 k = 10：10 % 7 = 3，10 % 14 = 10）。这就是为什么重新哈希必须重新计算每个键的下标，而不能直接复制槽位。</li>
+</ul>
+</details>
+
+<h4 id="作业-8第-2-题">作业 8，第 2 题</h4>
+<p>依照下列键及其对应的哈希值，把这些键插入线性探测哈希表和二次探测哈希表。两张表的大小都为 7。对于二次探测，使用此哈希函数：h(x, i) = h(x) + i²。</p>
+<table>
+<thead>
+<tr>
+<th>键</th>
+<th>A</th>
+<th>D</th>
+<th>L</th>
+<th>M</th>
+<th>N</th>
+<th>S</th>
+<th>X</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>哈希值</td>
+<td>1</td>
+<td>5</td>
+<td>6</td>
+<td>0</td>
+<td>1</td>
+<td>6</td>
+<td>4</td>
+</tr>
+</tbody></table>
+<p>把这些键插入由两张大小各为 4 的表组成的布谷鸟哈希表。假设该哈希函数用作 h₁(x)。h₂(x) = h₁(x)²。哈希下标需要落在 [0, 3] 范围内。</p>
+<details>
+<summary>解答</summary>
+
+<p>按 A, D, L, M, N, S, X 的顺序插入。</p>
+<p><strong>线性探测</strong>（m = 7）：A→1，D→5，L→6，M→0；N：1 已占用 → 2；S：6、0、1、2 均已占用 → 3；X→4。</p>
+<p><strong>二次探测</strong>（m = 7）：A→1，D→5，L→6，M→0；N：1 已占用，(1 + 1) % 7 = 2；S：6 已占用，(6 + 1) % 7 = 0 已占用，(6 + 4) % 7 = 3；X→4。</p>
+<table>
+<thead>
+<tr>
+<th>槽位</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>线性</td>
+<td>M</td>
+<td>A</td>
+<td>N</td>
+<td>S</td>
+<td>X</td>
+<td>D</td>
+<td>L</td>
+</tr>
+<tr>
+<td>二次</td>
+<td>M</td>
+<td>A</td>
+<td>N</td>
+<td>S</td>
+<td>X</td>
+<td>D</td>
+<td>L</td>
+</tr>
+</tbody></table>
+<p>两者在这里的最终结果相同，但 S 到达槽位 3 的方式不同：5 次探测（6、0、1、2、3）对比 3 次探测（6、0、3）。</p>
+<p><strong>布谷鸟</strong>（h₁ = hash % 4，h₂ = hash² % 4）：A 1/1，D 1/1，L 2/0，M 0/0，N 1/1，S 2/0，X 0/0。</p>
+<p>A → T₁[1]；D 把 A 踢到 T₂[1]；L → T₁[2]；M → T₁[0]。然后 <strong>N 插入失败</strong>：A、D 和 N 的两个巢都是 T₁[1] 和 T₂[1]——三个键，两个槽位——因此踢出循环（D 第三次被踢出），表必须使用新的函数或更大的表重新哈希。S 和 X 也会失败：L、M、S、X 只能位于 T₁[0]、T₁[2]、T₂[0] 之中——四个键，三个槽位。这些哈希函数在任何表状态下都无法容纳这些键。</p>
+<pre data-language="viz" data-viz="cuckoo-hash"><code>{&quot;title&quot;: &quot;作业 8 第 2 题：布谷鸟哈希，两张大小为 4 的表&quot;, &quot;m&quot;: 4, &quot;hashes&quot;: &quot;A:1/1, D:1/1, L:2/0, M:0/0, N:1/1, S:2/0, X:0/0&quot;, &quot;ops&quot;: &quot;insert(A); insert(D); insert(L); insert(M); insert(N); insert(S); insert(X)&quot;}</code></pre></details>
+
+<h2 id="8-复合键的哈希函数">8. 复合键的哈希函数</h2>
+<p>幻灯片 22，通用的 C++ 做法：</p>
+<ul>
+<li>对每个成员字段使用 <strong><code>std::hash&lt;T&gt;</code></strong>；它对基本类型（以及 <code>std::string</code>）是<strong>开箱即用</strong>、预先实现好的。</li>
+<li>对于<strong>由多个部分组成的键</strong>，把各个字段的哈希码合并为单个结果。</li>
+<li><strong>31x + y 规则</strong>：在加入下一个字段之前，先把累积的哈希值乘以一个素数（如 31），可以让数值在哈希空间中均匀分布，并减少冲突。</li>
+</ul>
+<p>幻灯片中的复合 <code>Date</code> 键——从累加器 <code>hash = 1</code> 开始，然后对月、日、年依次乘以 31 并加上 <code>std::hash&lt;int&gt;{}(字段)</code>：</p>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> hashCode</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4">{</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> hash</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">    hash</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">31</span><span style="color:#D4D4D4">*</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4"> + </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>{}(</span><span style="color:#9CDCFE">month</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">    hash</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">31</span><span style="color:#D4D4D4">*</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4"> + </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>{}(</span><span style="color:#9CDCFE">day</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">    hash</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">31</span><span style="color:#D4D4D4">*</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4"> + </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">hash</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>{}(</span><span style="color:#9CDCFE">year</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#9CDCFE"> hash</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre></div>
+<p>示例（在 GCC 中 <code>std::hash&lt;int&gt;</code> 直接返回该整数本身）：<code>Date{12, 3, 2026}</code> → 31·1 + 12 = 43 → 31·43 + 3 = 1336 → 31·1336 + 2026 = <strong>43442</strong>。乘数使顺序变得重要，因此 12/3 与 3/12 的哈希值不同——若只做加法，二者就会冲突。</p>
+<blockquote>
+<p>📘 <strong>课外补充</strong>：两个相等的键必须产生相同的哈希码（只哈希 <code>==</code> 所比较的字段），而且在 C++ 中对有符号 <code>int</code> 计算 <code>31*hash</code> 可能溢出，这是未定义行为——应改用 <code>std::size_t</code> 累加（无符号运算会安全地回绕，<code>% m</code> 也绝不会得到负下标）。Java 的 <code>String</code> 哈希同样使用 31：它是奇数，因此与 2 的幂大小的表没有公因子。（algs4 §3.4 Q + A）</p>
+</blockquote>
+<h2 id="9-图顶点与边">9. 图：顶点与边</h2>
+<p><strong>无向图</strong>（幻灯片 24）是<strong>由边（E）两两相连的顶点（V）构成的集合</strong>。它是比树更<strong>泛化的模型</strong>：图可以有<strong>环</strong>（并且两个顶点之间可以有多条路径）。</p>
+<p>幻灯片在两个例子中提出：顶点和边分别是什么：</p>
+<table>
+<thead>
+<tr>
+<th>例子</th>
+<th>顶点</th>
+<th>边</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Metrolink 线路图</td>
+<td>车站</td>
+<td>相邻车站之间的轨道区段</td>
+</tr>
+<tr>
+<td>社交媒体</td>
+<td>人（账号）</td>
+<td>好友关系</td>
+</tr>
+</tbody></table>
+<p>无向意味着边是双向的（幻灯片 27：&quot;边为双向的图&quot;）；接下来的计划是 Graph API、深度优先搜索和广度优先搜索（algs4 §4.1）。</p>
+<h2 id="10-图的术语与经典问题">10. 图的术语与经典问题</h2>
+<p>幻灯片 25：</p>
+<ul>
+<li><strong>路径</strong>：由边相连的一串顶点序列。</li>
+<li><strong>环</strong>：首尾顶点相同的路径。</li>
+<li>若两个顶点之间存在路径，则称它们<strong>连通</strong>。</li>
+</ul>
+<p>幻灯片的&quot;图的解剖&quot;还标出了一个<strong>度为 3 的顶点</strong>（度 = 与顶点相连的边数）、一个<strong>长度为 5 的环</strong>和一条<strong>长度为 4 的路径</strong>（长度 = 边的数目），以及<strong>连通分量</strong>（彼此分开、各自内部连通的部分）。它的第二张图是<strong>一棵树</strong>：无环且连通，这里有 19 个顶点和 18 条边——含 V 个顶点的树总是有 V − 1 条边。</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;图的组成&quot;, &quot;edges&quot;: &quot;0-1, 1-2, 2-3, 3-4, 4-0, 4-5, 5-6, 6-7, 7-8, 9-10, 10-11, 11-9&quot;, &quot;layout&quot;: &quot;0:1,0 1:0,0.8 2:0.4,2 3:1.6,2 4:2,0.8 5:3,0.8 6:4,0.2 7:5,0.8 8:6,0.2 9:4,1.9 10:5,2.4 11:6,1.9&quot;, &quot;figure&quot;: true, &quot;mark&quot;: &quot;cycle of length 5 | 长度为 5 的环: 0-1, 1-2, 2-3, 3-4, 4-0; path of length 4 | 长度为 4 的路径: 4-5, 5-6, 6-7, 7-8; vertex of degree 3 | 度为 3 的顶点: 4; another connected component | 另一个连通分量: 9, 10, 11&quot;}</code></pre><pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;一棵树：8 个顶点、7 条边&quot;, &quot;edges&quot;: &quot;0-1, 0-2, 1-3, 1-4, 2-5, 2-6, 6-7&quot;, &quot;layout&quot;: &quot;0:2,0 1:1,1 2:3,1 3:0.5,2 4:1.5,2 5:2.5,2 6:3.5,2 7:3.5,3&quot;, &quot;figure&quot;: true}</code></pre><p>幻灯片 26 给出的图处理问题示例：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>s-t 路径</td>
+<td>s 与 t 之间是否存在路径？</td>
+</tr>
+<tr>
+<td>最短 s-t 路径</td>
+<td>s 与 t 之间的最短路径是什么？</td>
+</tr>
+<tr>
+<td>环</td>
+<td>图中是否存在环？</td>
+</tr>
+<tr>
+<td>连通性</td>
+<td>任意两个顶点之间是否都存在路径？</td>
+</tr>
+<tr>
+<td>欧拉回路</td>
+<td>是否存在一个环，恰好经过每条<strong>边</strong>一次？</td>
+</tr>
+<tr>
+<td>哈密顿回路</td>
+<td>是否存在一个环，恰好经过每个<strong>顶点</strong>一次？</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>📘 <strong>课外补充</strong>：树的子树之间从不共享节点，但图允许&quot;分叉与汇合&quot;（到达同一顶点有两条不同的路径）以及环——这正是图的遍历（<a href="/notes/ics-46/lec-17/zh-CN/">Lecture 17</a>）必须记住哪些顶点已被访问过的原因。（Thornton, Graphs）</p>
+</blockquote>
+<h2 id="11-顶点编号为整数-0--v1">11. 顶点编号为整数 0 … V−1</h2>
+<p>幻灯片 28：把顶点表示为 <strong>0 到 V − 1 之间的整数</strong>，这样它们就可以用作数组下标。当数据带有名称（城市、字符串）时，保留一张<strong>符号表</strong>——也就是一张哈希表——把每个名称映射到其顶点编号：</p>
+<table>
+<thead>
+<tr>
+<th>键（数据名称）</th>
+<th>值（顶点编号）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&quot;西雅图&quot;</td>
+<td>0</td>
+</tr>
+<tr>
+<td>&quot;旧金山&quot;</td>
+<td>1</td>
+</tr>
+<tr>
+<td>&quot;洛杉矶&quot;</td>
+<td>2</td>
+</tr>
+<tr>
+<td>&quot;芝加哥&quot;</td>
+<td>3</td>
+</tr>
+<tr>
+<td>&quot;凤凰城&quot;</td>
+<td>4</td>
+</tr>
+<tr>
+<td>&quot;休斯顿&quot;</td>
+<td>5</td>
+</tr>
+</tbody></table>
+<p>幻灯片中的示例图以边列表的形式给出（输入格式：每行一条边 <code>v w</code>），共 13 个顶点：0-5、4-3、0-1、9-12、6-4、5-4、0-2、11-12、9-10、0-6、7-8、9-11、5-3。它有三个连通分量：{0, 1, 2, 3, 4, 5, 6}、{7, 8} 和 {9, 10, 11, 12}。</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;13 个顶点的图&quot;, &quot;edges&quot;: &quot;0-5, 4-3, 0-1, 9-12, 6-4, 5-4, 0-2, 11-12, 9-10, 0-6, 7-8, 9-11, 5-3&quot;, &quot;layout&quot;: &quot;0:0,0 1:0.7,0.9 2:1.6,0.9 6:2.6,0.4 3:0.6,1.8 4:1.6,2.1 5:0,2.5 7:4,0.4 8:5,0.4 9:4,1.4 10:5,1.4 11:4,2.4 12:5,2.4&quot;, &quot;figure&quot;: true}</code></pre><h2 id="12-图的-api">12. 图的 API</h2>
+<p><code>class Graph</code>（幻灯片 29）：</p>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Graph(int v)</code></td>
+<td>创建一个有 v 个顶点的空图</td>
+</tr>
+<tr>
+<td><code>addEdge(int v, int w)</code></td>
+<td>添加边 v-w</td>
+</tr>
+<tr>
+<td><code>adj(int v)</code></td>
+<td>与 v 相邻的顶点列表（即其<strong>邻居</strong>）</td>
+</tr>
+<tr>
+<td><code>int V()</code></td>
+<td>顶点数</td>
+</tr>
+<tr>
+<td><code>int E()</code></td>
+<td>边数</td>
+</tr>
+</tbody></table>
+<p>图算法基本都是针对这套 API 编写的，主要是针对 <code>adj(v)</code>。幻灯片 30 的示例计算 v 的度：</p>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> degree</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Graph</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> g</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> count</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        count</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#9CDCFE"> count</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre></div>
+<p>给定边 A-B、A-C、A-D、B-D，<code>degree(g, A)</code> 遍历 A 的邻接表（B、C、D），返回 3：</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;degree(g, A) = 3&quot;, &quot;edges&quot;: &quot;0-1, 0-2, 0-3, 1-3&quot;, &quot;names&quot;: &quot;0:A 1:B 2:C 3:D&quot;, &quot;layout&quot;: &quot;0:0,0 1:2,0 2:0,1.4 3:2,1.4&quot;, &quot;figure&quot;: true, &quot;mark&quot;: &quot;A and its edges: count = 3 | A 和它的边：count = 3: 0, 0-1, 0-2, 0-3&quot;}</code></pre><h2 id="13-图的稠密度">13. 图的稠密度</h2>
+<p>幻灯片 31：在<strong>简单图</strong>（无平行边、无自环）中，n 个顶点的边数范围是从最小值到最大值：</p>
+<ul>
+<li><strong>最小值 0</strong>（完全没有边）；</li>
+<li><strong>最大值 n(n − 1)/2</strong>——每一对不同的顶点都恰好相连一次（n 个顶点各自连向其余的 n − 1 个，而每条边会被计算两次）。</li>
+</ul>
+<p><strong>稠密图</strong>的边数接近最大值（<del>|V|²）；<strong>稀疏图</strong>的边数接近最小值（</del>|V|）。稠密程度决定了采用哪种表示方法。</p>
+<h2 id="14-邻接矩阵">14. 邻接矩阵</h2>
+<p>幻灯片 32：维护一个 <strong>|V| × |V| 的布尔二维数组</strong>；对于每条边 v-w，设置 <code>adj[v][w] = adj[w][v] = true</code>（即 1）。幻灯片的示例包含边 A-B、A-C、A-D、B-D：</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;title&quot;: &quot;边 A-B、A-C、A-D、B-D&quot;, &quot;edges&quot;: &quot;0-1, 0-2, 0-3, 1-3&quot;, &quot;names&quot;: &quot;0:A 1:B 2:C 3:D&quot;, &quot;layout&quot;: &quot;0:0,0 1:2,0 2:0,1.4 3:2,1.4&quot;, &quot;figure&quot;: true}</code></pre><table>
+<thead>
+<tr>
+<th></th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>适合稠密图</strong>（边数约为 |V|²）。</li>
+<li>查找一条边为 <strong>O(1)</strong>，添加一条边也是 <strong>O(1)</strong>。</li>
+<li>遍历与 v 相邻的顶点需要 <strong>O(V)</strong>（扫描整行）。</li>
+<li>矩阵是<strong>对称的</strong>，因此在无向图中会浪费空间；无论 E 为多少，空间都是 |V|²。</li>
+<li><strong>在实践中并不常用。</strong>幻灯片提出的问题是：如何更高效地表示这些数据？→ 邻接表。</li>
+</ul>
+<h2 id="15-邻接表">15. 邻接表</h2>
+<p>幻灯片 33：维护一个<strong>以顶点为下标的链表数组</strong>——<code>adj[v]</code> 列出 v 的邻居。</p>
+<ul>
+<li><strong>适合稀疏图</strong>（边数约为 |V|）——在现实世界中<strong>更为常见</strong>。</li>
+<li>算法基于<strong>遍历与 v 相邻的顶点</strong>。</li>
+<li><strong>空间</strong>：无向图中有 |V| + 2|E| 个链表项（每条边在两个表中各出现一次）→ <strong>O(V + E)</strong>。</li>
+<li><strong>添加一条边</strong>：O(1)（在两个链表的表头各插入一项）。</li>
+<li><strong>查找一条边</strong>或<strong>遍历与 v 相邻的顶点</strong>都需要 <strong>degree(v)</strong>。</li>
+</ul>
+<p>幻灯片的示意图是 §11 图的邻接表，通过把每条边添加到两个表的表头来构建（因此每个列表都按与插入顺序相反的次序排列；同一条边的两种表示各出现一次）：</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>adj[v]</th>
+<th>v</th>
+<th>adj[v]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>6 2 1 5</td>
+<td>7</td>
+<td>8</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>8</td>
+<td>7</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>9</td>
+<td>11 10 12</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5 4</td>
+<td>10</td>
+<td>9</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5 6 3</td>
+<td>11</td>
+<td>9 12</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3 4 0</td>
+<td>12</td>
+<td>11 9</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0 4</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>幻灯片 34 的 C++ 表示：一个 <code>std::vector</code>，其元素是第 4 讲的 <code>SinglyLinkedList&lt;int&gt;</code>，而它的 <code>add</code> 会把新元素放在表头：</p>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;vector></span></span>
+<span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> Graph</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    Graph</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">) : </span><span style="color:#DCDCAA">V</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">E</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">) { }</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">         E</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#9CDCFE">         adj</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">add</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">         adj</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">add</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">     }</span></span>
+<span class="line"><span style="color:#569CD6">     const</span><span style="color:#4EC9B0"> SinglyLinkedList</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">></span><span style="color:#569CD6">&#x26;</span><span style="color:#DCDCAA"> getAdj</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#C586C0">         return</span><span style="color:#9CDCFE"> adj</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">];</span></span>
+<span class="line"><span style="color:#D4D4D4">     }</span></span>
+<span class="line"><span style="color:#569CD6">     int</span><span style="color:#DCDCAA"> getV</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">;}</span></span>
+<span class="line"><span style="color:#569CD6">     int</span><span style="color:#DCDCAA"> getE</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">;}</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">     int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#569CD6">     int</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">     std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">SinglyLinkedList</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>> </span><span style="color:#9CDCFE">adj</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span></code></pre></div>
+<blockquote>
+<p>⚠️ <strong>易错点</strong>：幻灯片中的错误：成员函数名为 <code>getAdj(v)</code>，但 API（幻灯片 29）以及第 17 讲的搜索代码都调用 <code>G.adj(v)</code>——而 <code>adj</code> 已经是数据成员的名字，因此成员函数 <code>adj</code> 无法与之共存。请重命名其中一个（§16.2 将数据成员命名为 <code>adjList</code>）。另外，对链表使用范围 <code>for</code> 需要 <code>SinglyLinkedList</code> 提供 <code>begin()</code> / <code>end()</code>。</p>
+</blockquote>
+<p>每种操作中哪种表示更优（活动 3，幻灯片 36）的解答见 <a href="/notes/ics-46/lec-17/zh-CN/#1-%E5%9B%BE%E8%A1%A8%E7%A4%BA%E7%9A%84%E6%95%88%E7%8E%87">Lecture 17 §1</a>，那里幻灯片给出了答案。</p>
+<blockquote>
+<p>📝 <strong>练习</strong>：<a href="#172-%E6%B4%BB%E5%8A%A8-2%E5%88%9B%E5%BB%BA%E9%82%BB%E6%8E%A5%E8%A1%A8%E4%B8%8E%E9%82%BB%E6%8E%A5%E7%9F%A9%E9%98%B5%E5%B9%BB%E7%81%AF%E7%89%87-35">活动 2</a>——为一个 7 顶点的图构建两种表示。</p>
+</blockquote>
+<blockquote>
+<p>➡️ <strong>续见 <a href="/notes/ics-46/lec-17/zh-CN/">Lecture 17</a></strong>：图表示的效率（活动 3），然后是图的处理——深度优先搜索（幻灯片 37–46，包括活动 4）以及广度优先搜索。</p>
+</blockquote>
+<h2 id="16-完整实现">16. 完整实现</h2>
+<h3 id="161-cuckoohash">16.1 CuckooHash</h3>
+<p>幻灯片没有布谷鸟的代码。这里遵循讲义的版本（两张表，“被踢出 3 次”的环规则），采用 Lab 7 的风格（<code>Slot</code>、<code>insert</code> / <code>find</code> / <code>remove</code> / <code>rehash</code>；实验本身只用一张表，并在 <code>maxKick_</code> 次踢出后放弃），键为整数，并使用活动 1 的哈希函数。重新哈希把两张表扩大到 2m + 1，这也会改变两个哈希函数，因为它们都依赖 m。</p>
+<div class="code-collapse is-collapsed has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;iostream></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;optional></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;string></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;unordered_map></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;utility></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;vector></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A9955">// Two tables as in the lecture (T1 with h1, T2 with h2), written like Lab 7's</span></span>
+<span class="line"><span style="color:#6A9955">// CuckooHash (Slot / insert / find / remove / rehash). Integer keys, with the</span></span>
+<span class="line"><span style="color:#6A9955">// example's h1(k) = k % m and h2(k) = (k / m) % m.</span></span>
+<span class="line"><span style="color:#569CD6">template</span><span style="color:#D4D4D4"> &#x3C;</span><span style="color:#569CD6">typename</span><span style="color:#4EC9B0"> Key</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">typename</span><span style="color:#4EC9B0"> Value</span><span style="color:#D4D4D4">></span></span>
+<span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> CuckooHash</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">  CuckooHash</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">size_t</span><span style="color:#9CDCFE"> initialCapacity</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">11</span><span style="color:#D4D4D4">)</span></span>
+<span class="line"><span style="color:#D4D4D4">      : </span><span style="color:#DCDCAA">table1_</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">initialCapacity</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">table2_</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">initialCapacity</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">count_</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">capacity_</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">initialCapacity</span><span style="color:#D4D4D4">) {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">  void</span><span style="color:#DCDCAA"> insert</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Key</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Value</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> value</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">Value</span><span style="color:#D4D4D4">* </span><span style="color:#9CDCFE">ptr</span><span style="color:#D4D4D4"> = </span><span style="color:#DCDCAA">find</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">)) {</span><span style="color:#6A9955">                // check both nests first</span></span>
+<span class="line"><span style="color:#D4D4D4">      *</span><span style="color:#9CDCFE">ptr</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">      return</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#4EC9B0">    Key</span><span style="color:#9CDCFE"> currentKey</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    Value</span><span style="color:#9CDCFE"> currentValue</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">unordered_map</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Key</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">evicted</span><span style="color:#D4D4D4">;</span><span style="color:#6A9955">        // times each key was kicked out</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> t</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">; ; </span><span style="color:#9CDCFE">t</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">3</span><span style="color:#D4D4D4"> - </span><span style="color:#9CDCFE">t</span><span style="color:#D4D4D4">) {</span><span style="color:#6A9955">               // T1, T2, T1, ...</span></span>
+<span class="line"><span style="color:#4EC9B0">      Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot</span><span style="color:#D4D4D4"> = (</span><span style="color:#9CDCFE">t</span><span style="color:#D4D4D4"> == </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">) ? </span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash1</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">)] : </span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash2</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">)];</span></span>
+<span class="line"><span style="color:#C586C0">      if</span><span style="color:#D4D4D4"> (!</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">currentValue</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> = </span><span style="color:#569CD6">true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">        ++</span><span style="color:#9CDCFE">count_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">        return</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">      }</span></span>
+<span class="line"><span style="color:#4EC9B0">      std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">swap</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">, *</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">          // kick out the occupant ...</span></span>
+<span class="line"><span style="color:#4EC9B0">      std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">swap</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">currentValue</span><span style="color:#D4D4D4">, *</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">      // ... it goes to its nest in the other table</span></span>
+<span class="line"><span style="color:#C586C0">      if</span><span style="color:#D4D4D4"> (++</span><span style="color:#9CDCFE">evicted</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">] == </span><span style="color:#B5CEA8">3</span><span style="color:#D4D4D4">) {</span><span style="color:#6A9955">          // evicted 3 times: a cycle</span></span>
+<span class="line"><span style="color:#DCDCAA">        rehash</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"><span style="color:#DCDCAA">        insert</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">currentKey</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">currentValue</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">        return</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">      }</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">  bool</span><span style="color:#DCDCAA"> remove</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Key</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4">) {</span><span style="color:#6A9955">                  // no tombstones needed</span></span>
+<span class="line"><span style="color:#4EC9B0">    Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot1</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash1</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">)];</span></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> &#x26;&#x26; *</span><span style="color:#9CDCFE">slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> == </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">      slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> = </span><span style="color:#569CD6">false</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">      --</span><span style="color:#9CDCFE">count_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">      return</span><span style="color:#569CD6"> true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#4EC9B0">    Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot2</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash2</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">)];</span></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> &#x26;&#x26; *</span><span style="color:#9CDCFE">slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> == </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">      slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> = </span><span style="color:#569CD6">false</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">      --</span><span style="color:#9CDCFE">count_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">      return</span><span style="color:#569CD6"> true</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#569CD6"> false</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#4EC9B0">  Value</span><span style="color:#569CD6">*</span><span style="color:#DCDCAA"> find</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Key</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4">) {</span><span style="color:#6A9955">                  // at most 2 probes</span></span>
+<span class="line"><span style="color:#4EC9B0">    Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot1</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash1</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">)];</span></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> &#x26;&#x26; *</span><span style="color:#9CDCFE">slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> == </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">) </span><span style="color:#C586C0">return</span><span style="color:#D4D4D4"> &#x26;*</span><span style="color:#9CDCFE">slot1</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot2</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">[</span><span style="color:#DCDCAA">hash2</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">)];</span></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> &#x26;&#x26; *</span><span style="color:#9CDCFE">slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> == </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">) </span><span style="color:#C586C0">return</span><span style="color:#D4D4D4"> &#x26;*</span><span style="color:#9CDCFE">slot2</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#569CD6"> nullptr</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#DCDCAA"> size</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> count_</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#DCDCAA"> capacity</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> capacity_</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">  void</span><span style="color:#DCDCAA"> print</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"m = "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">", n = "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">count_</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">const</span><span style="color:#569CD6"> auto*</span><span style="color:#9CDCFE"> table</span><span style="color:#D4D4D4"> : {&#x26;</span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">, &#x26;</span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">}) {</span></span>
+<span class="line"><span style="color:#4EC9B0">      std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; (</span><span style="color:#9CDCFE">table</span><span style="color:#D4D4D4"> == &#x26;</span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4"> ? </span><span style="color:#CE9178">"T1:"</span><span style="color:#D4D4D4"> : </span><span style="color:#CE9178">"T2:"</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">      for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot</span><span style="color:#D4D4D4"> : *</span><span style="color:#9CDCFE">table</span><span style="color:#D4D4D4">)</span></span>
+<span class="line"><span style="color:#4EC9B0">        std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">' '</span><span style="color:#D4D4D4"> &#x3C;&#x3C; (</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4"> ? </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">to_string</span><span style="color:#D4D4D4">(*</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">) : </span><span style="color:#CE9178">"."</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#4EC9B0">      std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">  struct</span><span style="color:#4EC9B0"> Slot</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">optional</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Key</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">optional</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Value</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#569CD6">    bool</span><span style="color:#9CDCFE"> occupied</span><span style="color:#D4D4D4"> = </span><span style="color:#569CD6">false</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">  };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#4EC9B0">  std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Slot</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#9CDCFE"> count_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#9CDCFE"> capacity_</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#DCDCAA"> hash1</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Key</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4"> % </span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">  size_t</span><span style="color:#DCDCAA"> hash2</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Key</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> key</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4"> / </span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4">) % </span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A9955">  // New table size 2m + 1, which also changes both hash functions; reinsert all: O(n).</span></span>
+<span class="line"><span style="color:#569CD6">  void</span><span style="color:#DCDCAA"> rehash</span><span style="color:#D4D4D4">() {</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Slot</span><span style="color:#D4D4D4">> </span><span style="color:#9CDCFE">old1</span><span style="color:#D4D4D4"> = </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">move</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">table1_</span><span style="color:#D4D4D4">), </span><span style="color:#9CDCFE">old2</span><span style="color:#D4D4D4"> = </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">move</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">table2_</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">    capacity_</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4"> * </span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4"> + </span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">    table1_</span><span style="color:#D4D4D4"> = </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Slot</span><span style="color:#D4D4D4">>(</span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">    table2_</span><span style="color:#D4D4D4"> = </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#DCDCAA">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">Slot</span><span style="color:#D4D4D4">>(</span><span style="color:#9CDCFE">capacity_</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">    count_</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">const</span><span style="color:#569CD6"> auto*</span><span style="color:#9CDCFE"> old</span><span style="color:#D4D4D4"> : {&#x26;</span><span style="color:#9CDCFE">old1</span><span style="color:#D4D4D4">, &#x26;</span><span style="color:#9CDCFE">old2</span><span style="color:#D4D4D4">})</span></span>
+<span class="line"><span style="color:#C586C0">      for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Slot</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> slot</span><span style="color:#D4D4D4"> : *</span><span style="color:#9CDCFE">old</span><span style="color:#D4D4D4">)</span></span>
+<span class="line"><span style="color:#C586C0">        if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">occupied</span><span style="color:#D4D4D4">) </span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(*</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">key</span><span style="color:#D4D4D4">, *</span><span style="color:#9CDCFE">slot</span><span style="color:#D4D4D4">.</span><span style="color:#9CDCFE">value</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">  }</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> main</span><span style="color:#D4D4D4">() {</span></span>
+<span class="line"><span style="color:#4EC9B0">  CuckooHash</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">> </span><span style="color:#DCDCAA">h</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">11</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#C586C0">  for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> k</span><span style="color:#D4D4D4"> : {</span><span style="color:#B5CEA8">12</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">26</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">92</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">23</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">28</span><span style="color:#D4D4D4">}) </span><span style="color:#9CDCFE">h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">k</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">remove</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">26</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">94</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">15</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#4EC9B0">  std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">boolalpha</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"find(92): "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; (</span><span style="color:#9CDCFE">h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">find</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">92</span><span style="color:#D4D4D4">) != </span><span style="color:#569CD6">nullptr</span><span style="color:#D4D4D4">) &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">print</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">insert</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">17</span><span style="color:#D4D4D4">, </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">                               // cycle -> rehash to m = 23</span></span>
+<span class="line"><span style="color:#4EC9B0">  std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"after insert(17):</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">"</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">  h</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">print</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre><button type="button" class="code-collapse-btn" aria-expanded="false" data-lines="119"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>展开全部（119 行）</span></button></div>
+<p>输出（使用 <code>g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined</code> 编译）：</p>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">Text</span><button type="button" class="code-copy-btn is-text" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制</span></button></div><pre data-language="text"><code class="language-text">find(92): true
+m = 11, n = 6
+T1: . 23 . . 15 . 94 . . . .
+T2: . 12 28 . . . . . 92 . .
+after insert(17):
+m = 23, n = 7
+T1: 92 . 94 . . 28 . . . . . . 12 . . 15 . 17 . . . . .
+T2: . 23 . . . . . . . . . . . . . . . . . . . . .</code></pre></div>
+<h3 id="162-graph">16.2 Graph</h3>
+<p>幻灯片 34 修正了 <code>adj</code> 名称冲突后的版本；<code>std::forward_list</code> 代替第 4 讲的 <code>SinglyLinkedList</code>（<code>push_front</code> 相当于 <code>add</code>，并且它提供范围 <code>for</code> 所需的迭代器）。幻灯片 30 的 <code>degree</code> 保持不变。</p>
+<div class="code-collapse is-collapsed has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;forward_list></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;iostream></span></span>
+<span class="line"><span style="color:#C586C0">#include</span><span style="color:#CE9178"> &#x3C;vector></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">class</span><span style="color:#4EC9B0"> Graph</span><span style="color:#D4D4D4"> {</span></span>
+<span class="line"><span style="color:#569CD6">public:</span></span>
+<span class="line"><span style="color:#DCDCAA">    Graph</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">) : </span><span style="color:#DCDCAA">V</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">E</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">), </span><span style="color:#DCDCAA">adjList</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">V</span><span style="color:#D4D4D4">) { }</span></span>
+<span class="line"><span style="color:#569CD6">    void</span><span style="color:#DCDCAA"> addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        E</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#9CDCFE">        adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">push_front</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#9CDCFE">        adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">].</span><span style="color:#DCDCAA">push_front</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">);</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#569CD6">    const</span><span style="color:#4EC9B0"> std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">forward_list</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">></span><span style="color:#569CD6">&#x26;</span><span style="color:#DCDCAA"> adj</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> adjList</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">]; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> getV</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#DCDCAA"> getE</span><span style="color:#D4D4D4">() </span><span style="color:#569CD6">const</span><span style="color:#D4D4D4"> { </span><span style="color:#C586C0">return</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">; }</span></span>
+<span class="line"><span style="color:#569CD6">private:</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> V</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> E</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">vector</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#4EC9B0">forward_list</span><span style="color:#D4D4D4">&#x3C;</span><span style="color:#569CD6">int</span><span style="color:#D4D4D4">>> </span><span style="color:#9CDCFE">adjList</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> degree</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> Graph</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> g</span><span style="color:#D4D4D4">, </span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> count</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) {</span></span>
+<span class="line"><span style="color:#D4D4D4">        (</span><span style="color:#569CD6">void</span><span style="color:#D4D4D4">)</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        count</span><span style="color:#D4D4D4">++;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#C586C0">    return</span><span style="color:#9CDCFE"> count</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#569CD6">int</span><span style="color:#DCDCAA"> main</span><span style="color:#D4D4D4">() {</span></span>
+<span class="line"><span style="color:#4EC9B0">    Graph</span><span style="color:#DCDCAA"> g</span><span style="color:#D4D4D4">(</span><span style="color:#B5CEA8">7</span><span style="color:#D4D4D4">);</span><span style="color:#6A9955">                              // Activity 2's graph</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> es</span><span style="color:#D4D4D4">[][</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">] = {{</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">3</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">2</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">3</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">4</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">5</span><span style="color:#D4D4D4">},{</span><span style="color:#B5CEA8">5</span><span style="color:#D4D4D4">,</span><span style="color:#B5CEA8">6</span><span style="color:#D4D4D4">}};</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">auto&#x26;</span><span style="color:#9CDCFE"> e</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">es</span><span style="color:#D4D4D4">) </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">addEdge</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">e</span><span style="color:#D4D4D4">[</span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">], </span><span style="color:#9CDCFE">e</span><span style="color:#D4D4D4">[</span><span style="color:#B5CEA8">1</span><span style="color:#D4D4D4">]);</span></span>
+<span class="line"><span style="color:#4EC9B0">    std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"V = "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">() &#x3C;&#x3C; </span><span style="color:#CE9178">", E = "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getE</span><span style="color:#D4D4D4">() &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">    for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4"> = </span><span style="color:#B5CEA8">0</span><span style="color:#D4D4D4">; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4"> &#x3C; </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">getV</span><span style="color:#D4D4D4">(); </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">++) {</span></span>
+<span class="line"><span style="color:#4EC9B0">        std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"adj["</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"]:"</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#C586C0">        for</span><span style="color:#D4D4D4"> (</span><span style="color:#569CD6">int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> : </span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">adj</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">)) </span><span style="color:#4EC9B0">std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">' '</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#4EC9B0">        std</span><span style="color:#D4D4D4">::</span><span style="color:#9CDCFE">cout</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#CE9178">"   degree "</span><span style="color:#D4D4D4"> &#x3C;&#x3C; </span><span style="color:#DCDCAA">degree</span><span style="color:#D4D4D4">(</span><span style="color:#9CDCFE">g</span><span style="color:#D4D4D4">, </span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">) &#x3C;&#x3C; </span><span style="color:#CE9178">'</span><span style="color:#D7BA7D">\n</span><span style="color:#CE9178">'</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre><button type="button" class="code-collapse-btn" aria-expanded="false" data-lines="41"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>展开全部（41 行）</span></button></div>
+<p>输出：</p>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">Text</span><button type="button" class="code-copy-btn is-text" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制</span></button></div><pre data-language="text"><code class="language-text">V = 7, E = 8
+adj[0]: 2 1   degree 2
+adj[1]: 3 2 0   degree 3
+adj[2]: 4 1 0   degree 3
+adj[3]: 4 1   degree 2
+adj[4]: 5 3 2   degree 3
+adj[5]: 6 4   degree 2
+adj[6]: 5   degree 1</code></pre></div>
+<h2 id="17-课堂活动附解答">17. 课堂活动（附解答）</h2>
+<h3 id="171-活动-1cuckoo-hash幻灯片-19">17.1 活动 1：Cuckoo Hash（幻灯片 19）</h3>
+<p>配置：<strong>两张大小为 11 的表</strong>。哈希函数：h₀(k) = k mod 11，h₁(k) = (k / 11) mod 11。</p>
+<table>
+<thead>
+<tr>
+<th>k</th>
+<th>h₀(k)</th>
+<th>h₁(k)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>12</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>26</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>92</td>
+<td>4</td>
+<td>8</td>
+</tr>
+<tr>
+<td>23</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>28</td>
+<td>6</td>
+<td>2</td>
+</tr>
+<tr>
+<td>94</td>
+<td>6</td>
+<td>8</td>
+</tr>
+<tr>
+<td>15</td>
+<td>4</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>操作序列：</p>
+<ol>
+<li>插入：12、26、92、23、28</li>
+<li>删除：26</li>
+<li>插入：94、15</li>
+<li>查找：92</li>
+<li>插入：17</li>
+</ol>
+<details>
+<summary>解答</summary>
+
+<p>表 0 使用 h₀，表 1 使用 h₁（在演示中即 T1 和 T2）。h₀(17) = 6，h₁(17) = ⌊17/11⌋ mod 11 = 1。</p>
+<ol>
+<li>12 → T0[1]；26 → T0[4]；92 → T0[4]，把 26 踢到 T1[2]；23 → T0[1]，把 12 踢到 T1[1]；28 → T0[6]。</li>
+<li>删除 26：T0[4] 中是 92，T1[2] 中是 26 → 清空 T1[2]。</li>
+<li>94 → T0[6]，把 28 踢到 T1[2]（它再次空出）；15 → T0[4]，把 92 踢到 T1[8]。</li>
+<li>查找 92：T0[4] = 15，T1[8] = 92 → <strong>两次探测即找到</strong>。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T0</td>
+<td></td>
+<td>23</td>
+<td></td>
+<td></td>
+<td>15</td>
+<td></td>
+<td>94</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>T1</td>
+<td></td>
+<td>12</td>
+<td>28</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>92</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<ol start="5">
+<li>插入 17 → <strong>出现循环</strong>。17 踢出 94（到 T1[8]），94 踢出 92（到 T0[4]），92 踢出 15（到 T1[1]）、12（到 T0[1]）、23（到 T1[2]）、28（到 T0[6]）、17（到 T1[1]）……然后相同的键再次绕行。七个键 12、23、92、15、28、94、17 的巢只涵盖六个槽位，因此不存在任何放置方案：当某个键第三次被踢出时，停止并<strong>重新哈希</strong>（新的哈希函数或更大的表，O(n)）。<a href="#161-cuckoohash">§16.1</a> 重新哈希到 m = 23，此时七个键全部能放下。</li>
+</ol>
+<p>可在 <a href="#5-%E5%BE%AA%E7%8E%AF%E4%B8%8E%E9%87%8D%E6%96%B0%E5%93%88%E5%B8%8C">§5</a> 中逐步演示。</p>
+</details>
+
+<h3 id="172-活动-2创建邻接表与邻接矩阵幻灯片-35">17.2 活动 2：创建邻接表与邻接矩阵（幻灯片 35）</h3>
+<p>请按幻灯片所画，创建此图的邻接表和邻接矩阵：</p>
+<pre data-language="viz" data-viz="graph-search"><code>{&quot;edges&quot;: &quot;3-4, 4-5, 3-1, 4-2, 1-2, 5-6, 1-0, 2-0&quot;, &quot;layout&quot;: &quot;3:0,0 4:1,0 5:2,0 1:0,1 2:1,1 6:2,1 0:0.5,2&quot;, &quot;figure&quot;: true}</code></pre><details>
+<summary>解答</summary>
+
+<p>邻接表（按递增顺序显示——若 <code>addEdge</code> 从表头插入，则每个表会按插入的逆序排列，如 §16.2 的输出所示）：</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>adj[v]</th>
+<th>度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>1, 2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0, 2, 3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0, 1, 4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1, 4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2, 3, 5</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4, 6</td>
+<td>2</td>
+</tr>
+<tr>
+<td>6</td>
+<td>5</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>邻接矩阵（对称，对角线为零）：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>0</strong></td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>核对：共 8 条边 → 邻接表项（以及矩阵中的 1）总数为 2E = 16，各顶点的度之和也是 16。</p>
+</details>
+
+<h2 id="18-快速参考与必记的五点">18. 快速参考与必记的五点</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>拉链法</th>
+<th>线性探测</th>
+<th>布谷鸟哈希</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>键 x 可能位于何处？</td>
+<td>链 h(x) 中的任意位置</td>
+<td>h(x)、h(x)+1、…</td>
+<td>只能是 T₁[h₁(x)] 或 T₂[h₂(x)]</td>
+</tr>
+<tr>
+<td>查找最坏情况</td>
+<td>O(n)</td>
+<td>O(n)</td>
+<td><strong>O(1)</strong>（2 次探测）</td>
+</tr>
+<tr>
+<td>删除</td>
+<td>断开节点的链接</td>
+<td>墓碑</td>
+<td>清空槽位，O(1)</td>
+</tr>
+<tr>
+<td>插入</td>
+<td>平均 O(1)</td>
+<td>平均 O(1)</td>
+<td>O(1) 均摊；出现循环 → 重新哈希 O(n)</td>
+</tr>
+<tr>
+<td>负载因子</td>
+<td>可能超过 1</td>
+<td>&lt; 1（≤ ½）</td>
+<td>&lt; 1（保持较低）</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>图的表示</th>
+<th>空间</th>
+<th>查找边</th>
+<th>遍历 adj(v)</th>
+<th>添加边</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>邻接矩阵</td>
+<td>V²</td>
+<td>O(1)</td>
+<td>O(V)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>邻接表</td>
+<td>V + E</td>
+<td>degree(v)</td>
+<td>degree(v)</td>
+<td>O(1)</td>
+</tr>
+</tbody></table>
+<p><strong>必记的五点</strong></p>
+<ol>
+<li>布谷鸟哈希只把 x 存放在 T₁ 中的 h₁(x) 或 T₂ 中的 h₂(x)，因此查找和删除只检查两个槽位——最坏情况 O(1)，无需墓碑。</li>
+<li>插入先放入 T₁；被占用的元素会被踢到它的另一个巢，并在两张表之间弹跳，直到找到空槽位。</li>
+<li>出现循环（例如某个键被踢出 3 次，或键的数量超过它们共享的巢所能容纳的数量）意味着需要重新哈希：使用新的哈希函数，重新插入所有元素，代价为 O(n)。</li>
+<li>复合键：hash = 31·hash + 每个字段的 <code>std::hash</code>，从 1 开始——素数乘数使字段的顺序保持有意义。</li>
+<li>含 n 个顶点的简单图有 0 到 n(n − 1)/2 条边；邻接表（空间 V + E，遍历 degree(v)）适合稀疏图，邻接矩阵（空间 V²，边查找 O(1)）适合稠密图。</li>
+</ol>
+</article><span hidden data-pagefind-meta="title[data-v]" data-v="布谷鸟哈希与图" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-meta="label[data-v]" data-v="第 16 讲" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="lang[data-v]" data-v="zh-CN" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="kind[data-v]" data-v="unit" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="unit[data-v]" data-v="16" data-astro-cid-gxyjxt6l></span></div><nav class="note-pager" aria-label="笔记翻页" data-astro-cid-gxyjxt6l><a class="card interactive pager-card pager-prev" href="/notes/ics-46/lec-15/zh-CN/" rel="prev" data-astro-cid-gxyjxt6l><span class="pager-dir" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>上一篇 · 第 15 讲</span><span class="pager-title" data-astro-cid-gxyjxt6l>哈希表</span></a><a class="card interactive pager-card pager-next" href="/notes/ics-46/lec-17/zh-CN/" rel="next" data-astro-cid-gxyjxt6l><span class="pager-dir" data-astro-cid-gxyjxt6l>第 17 讲 · 下一篇<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span><span class="pager-title" data-astro-cid-gxyjxt6l>图的搜索：DFS 与 BFS</span></a></nav><p class="pager-hint" data-astro-cid-gxyjxt6l>快捷键<span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>[</kbd> 上一篇</span><span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>]</kbd> 下一篇</span><span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>L</kbd> 切换语言</span></p></div></section></main><div id="toc-sidebar" hidden data-astro-cid-gxyjxt6l><div class="toc-marks" id="toc-marks" data-astro-cid-gxyjxt6l><div class="toc-marks-icon" title="目录" data-astro-cid-gxyjxt6l>≡</div><div class="toc-marks-track" id="toc-marks-track" data-astro-cid-gxyjxt6l></div></div><div class="toc-panel" id="toc-panel" data-astro-cid-gxyjxt6l></div></div><button id="back-to-top" aria-label="Back to top" data-astro-cid-gxyjxt6l><svg viewBox="0 0 24 24" data-astro-cid-gxyjxt6l><polyline points="18 15 12 9 6 15" data-astro-cid-gxyjxt6l></polyline></svg>顶部</button><script type="module" src="/_astro/NoteReader.astro_astro_type_script_index_0_lang.Bwdc0EPG.js"></script><footer class="foot"><span>© 2026 Kazuha Hub · Kazuha Mo</span><span>Email: <a href="mailto:kazuhak@uci.edu">kazuhak@uci.edu</a> · <a href="https://github.com/KKazuhaK" target="_blank" rel="noopener">GitHub</a></span></footer></div><script src="/assets/js/bento.js" defer></script><script src="/assets/js/chat-widget.js" defer></script></body></html>

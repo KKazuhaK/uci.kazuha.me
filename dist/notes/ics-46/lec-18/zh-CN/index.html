@@ -1,0 +1,839 @@
+<!DOCTYPE html><html lang="zh-CN"><head><title>ICS 46 最短路径：Dijkstra 与 Bellman-Ford | Kazuha Mo — UC Irvine</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="带权有向图、最短路径的变体与假设、DirectedEdge 与单源最短路径 API、最短路径树（distTo / edgeTo）、边松弛、基于索引最小堆的 Dijkstra 算法（O(E log V)，不允许负权边），以及 Bellman-Ford 算法（V − 1 轮、提前停止、负权环检测，O(EV)）。"><link rel="canonical" href="https://ics.uci.edu/~kazuhak/notes/ics-46/lec-18/zh-CN/"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="stylesheet" href="/assets/css/bento.css"><script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("kzh-theme");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+        } catch (e) {}
+      })();
+    </script><link rel="expect" href="#rb-dock-ready" blocking="render"><link rel="alternate" hreflang="en-US" href="https://ics.uci.edu/~kazuhak/notes/ics-46/lec-18/en-US/"><link rel="alternate" hreflang="zh-CN" href="https://ics.uci.edu/~kazuhak/notes/ics-46/lec-18/zh-CN/"><link rel="stylesheet" href="/_astro/BaseLayout.CnlNRG6h.css"><link rel="stylesheet" href="/_astro/reader.Bh7cYRcq.css"><link rel="stylesheet" href="/_astro/katex.mPfuf26R.css"><link rel="stylesheet" href="/_astro/index.BWdCFSBs.css"></head><body data-nav-path="/notes/"><div class="app"><nav class="nav" aria-label="Primary"><div class="nav-brand"><a href="/" class="nav-logo" aria-label="Home">K</a><span class="nav-name">Kazuha Mo</span></div><div class="nav-links"><a href="/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Home</a><a href="/notes/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><rect width="16" height="20" x="4" y="2" rx="2"></rect><path d="M9.5 8h5"></path><path d="M9.5 12h5"></path><path d="M9.5 16H14"></path></svg>Notes</a><a href="/tools/" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Tools</a><a href="/about.html" class="nav-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>About</a></div><div class="nav-actions"><button class="theme-btn" aria-label="Toggle theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button></div></nav><main id="main" class="alt" data-note-reader data-lang="zh-CN" data-viz-base="/assets/viz/" data-viz-version="1796803406" data-source-url="/notes/ics-46/lec-18/zh-CN/source.md" data-editor-url="/tools/md-editor/" data-alt-url="/notes/ics-46/lec-18/en-US/" data-prev-url="/notes/ics-46/lec-17/zh-CN/" data-astro-cid-gxyjxt6l><section id="one" data-astro-cid-gxyjxt6l><div class="inner notes-shell" data-astro-cid-gxyjxt6l><nav class="reading-bar" data-reading-bar aria-label="上一篇 / 下一篇" data-astro-cid-gxyjxt6l><a class="rb-btn rb-prev rb-side-prev" href="/notes/ics-46/lec-17/zh-CN/" title="上一篇: 图的搜索：DFS 与 BFS ([)" aria-label="上一篇: 第 17 讲" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="rb-text" data-astro-cid-gxyjxt6l>第 17 讲</span></a><label class="rb-title" title="跳到其他讲" data-astro-cid-gxyjxt6l><span class="rb-course" data-astro-cid-gxyjxt6l>ICS 46</span><span class="rb-dot" data-astro-cid-gxyjxt6l>·</span><span class="rb-label" data-astro-cid-gxyjxt6l>第 18 讲</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg><select class="rb-jump" data-rb-jump aria-label="跳到其他讲" autocomplete="off" data-astro-cid-gxyjxt6l><option value="/notes/ics-46/lec-00/zh-CN/" data-astro-cid-gxyjxt6l>第 0 讲 — 课程介绍、单元测试与模板</option><option value="/notes/ics-46/lec-01/zh-CN/" data-astro-cid-gxyjxt6l>第 1 讲 — 随机数、引用与指针</option><option value="/notes/ics-46/lec-02/zh-CN/" data-astro-cid-gxyjxt6l>第 2 讲 — 智能指针、多维数组与经验分析</option><option value="/notes/ics-46/lec-03/zh-CN/" data-astro-cid-gxyjxt6l>第 3 讲 — 算法分析与 ArrayList</option><option value="/notes/ics-46/lec-04/zh-CN/" data-astro-cid-gxyjxt6l>第 4 讲 — 链表与栈</option><option value="/notes/ics-46/lec-05/zh-CN/" data-astro-cid-gxyjxt6l>第 5 讲 — 队列、双端队列与栈的应用</option><option value="/notes/ics-46/lec-06/zh-CN/" data-astro-cid-gxyjxt6l>第 6 讲 — 递归的复杂度分析</option><option value="/notes/ics-46/lec-07/zh-CN/" data-astro-cid-gxyjxt6l>第 7 讲 — 排序</option><option value="/notes/ics-46/lec-08/zh-CN/" data-astro-cid-gxyjxt6l>第 8 讲 — 归并排序与快速排序</option><option value="/notes/ics-46/lec-09/zh-CN/" data-astro-cid-gxyjxt6l>第 9 讲 — 快速排序</option><option value="/notes/ics-46/lec-10/zh-CN/" data-astro-cid-gxyjxt6l>第 10 讲 — 树</option><option value="/notes/ics-46/lec-11/zh-CN/" data-astro-cid-gxyjxt6l>第 11 讲 — 堆与优先队列</option><option value="/notes/ics-46/lec-12/zh-CN/" data-astro-cid-gxyjxt6l>第 12 讲 — 堆排序与二叉搜索树</option><option value="/notes/ics-46/lec-14/zh-CN/" data-astro-cid-gxyjxt6l>第 14 讲 — 2-3 树与红黑 BST</option><option value="/notes/ics-46/lec-15/zh-CN/" data-astro-cid-gxyjxt6l>第 15 讲 — 哈希表</option><option value="/notes/ics-46/lec-16/zh-CN/" data-astro-cid-gxyjxt6l>第 16 讲 — 布谷鸟哈希与图</option><option value="/notes/ics-46/lec-17/zh-CN/" data-astro-cid-gxyjxt6l>第 17 讲 — 图的搜索：DFS 与 BFS</option><option value="/notes/ics-46/lec-18/zh-CN/" selected data-astro-cid-gxyjxt6l>第 18 讲 — 最短路径：Dijkstra 与 Bellman-Ford</option><option value="/notes/ics-46/topic-cpp/zh-CN/" data-astro-cid-gxyjxt6l>话题 · C++ 基础 — C++ 基础</option><option value="/notes/ics-46/topic-analysis/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 算法分析 — 算法分析</option><option value="/notes/ics-46/topic-linear/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 列表、栈与队列 — 列表、栈与队列</option><option value="/notes/ics-46/topic-sorting/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 排序 — 排序</option><option value="/notes/ics-46/topic-trees/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 树与遍历 — 树与遍历</option><option value="/notes/ics-46/topic-heaps/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 堆与优先队列 — 堆与优先队列</option><option value="/notes/ics-46/topic-search-trees/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 搜索树 — 搜索树</option><option value="/notes/ics-46/topic-hashing/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 哈希表 — 哈希表</option><option value="/notes/ics-46/topic-graphs/zh-CN/" data-astro-cid-gxyjxt6l>话题 · 图 — 图</option><option value="/notes/ics-46/final-review/zh-CN/" data-astro-cid-gxyjxt6l>复习 — 期末复习</option><option value="/notes/ics-46/midterm-review/zh-CN/" data-astro-cid-gxyjxt6l>复习 — 期中复习</option></select></label><a class="rb-btn rb-lang" href="/notes/ics-46/lec-18/en-US/" data-lang-switch hreflang="en-US" lang="en-US" title="切换到 English (L)" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg><span data-astro-cid-gxyjxt6l>EN</span></a><a class="rb-btn rb-hub rb-side-next" href="/notes/ics-46/" title="课程主页" data-astro-cid-gxyjxt6l><span class="rb-text" data-astro-cid-gxyjxt6l>课程主页</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></a><span class="rb-progress" data-reading-progress data-astro-cid-gxyjxt6l></span></nav><div class="notes-intro" id="notes-intro" data-astro-cid-gxyjxt6l><nav class="crumbs notes-breadcrumb" aria-label="Breadcrumb" data-astro-cid-gxyjxt6l><a href="/notes/" class="crumb" data-astro-cid-gxyjxt6l>Notes</a><span class="crumb-sep" data-astro-cid-gxyjxt6l>›</span><a href="/notes/ics-46/" class="crumb" data-hub-link data-astro-cid-gxyjxt6l>ICS 46</a><span class="crumb-sep" data-astro-cid-gxyjxt6l>›</span><span class="crumb crumb-current" data-astro-cid-gxyjxt6l>第 18 讲</span><div class="intro-actions" data-astro-cid-gxyjxt6l><a class="intro-pill pill-blue" href="/notes/ics-46/lec-18/en-US/" data-lang-switch hreflang="en-US" lang="en-US" title="切换到 English (L)" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>English</a><button type="button" class="viewer-goto-btn" id="goto-heading-viewer" title="Go to heading… (Ctrl/Cmd+Shift+O)" aria-label="Go to heading" hidden data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-gxyjxt6l><path d="M15 6h6" data-astro-cid-gxyjxt6l></path><path d="M15 12h6" data-astro-cid-gxyjxt6l></path><path d="M15 18h6" data-astro-cid-gxyjxt6l></path><circle cx="6" cy="9" r="3" data-astro-cid-gxyjxt6l></circle><path d="m11 14-2.5-2.5" data-astro-cid-gxyjxt6l></path></svg><span data-astro-cid-gxyjxt6l>目录</span></button><button type="button" class="intro-pill pill-green" data-open-editor data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>在编辑器中打开</button></div></nav><h2 id="reader-heading" data-astro-cid-gxyjxt6l>第 18 讲 · 数据结构课程阅读笔记</h2><p id="reader-description" data-astro-cid-gxyjxt6l>这页整理的是 ICS 46 第 18 讲 的课程笔记，适合按讲复习 C++ 模板、指针与所有权、算法分析和各类数据结构的实现。下面这条路径可以带你回到 Notes、Course Notes、课程主页，或定位到当前笔记。将鼠标悬停在右侧的 ≡ 图标上可以打开目录。</p><p class="notes-date" id="notes-date" data-astro-cid-gxyjxt6l>最后编辑于 2026 年 12 月 6 日</p></div><script>
+        // Place the reading bar (just above, in the flow of .notes-shell, sticky at the top
+        // of the screen) over the intro card: centred in the breadcrumb row when it fits
+        // there, otherwise over a row made for it at the top of the card. Its margins
+        // cancel its height, so the card doesn't move. Also called by reading-bar.ts on
+        // resize and load. After a jump with its ‹ › (or [ ]; reading-bar.ts saves the
+        // target and where the bar was on screen), the page opens scrolled so the bar is
+        // back under the pointer. Runs before first paint (render-blocking via rel="expect"
+        // on #rb-dock-ready in the page head), so nothing shifts and the page transition
+        // sees the bar in place.
+        (function () {
+          var bar = document.querySelector("[data-reading-bar]");
+          var intro = document.getElementById("notes-intro");
+          if (!bar || !intro) return;
+          bar.classList.add("rb-ready");
+          // Run fn with every transition in the bar off, so state set on arrival or while
+          // measuring snaps into place instead of animating (shared with reading-bar.ts).
+          var instantDepth = 0;
+          function instant(fn) {
+            instantDepth++;
+            bar.classList.add("rb-instant");
+            try { fn(); } finally {
+              if (--instantDepth === 0) {
+                void bar.offsetWidth;
+                bar.classList.remove("rb-instant");
+              }
+            }
+          }
+          window.__kzhRbInstant = instant;
+          function layout() {
+            // Measure the in-card form (the floating pill is wider, and sits elsewhere).
+            var wasFloating = bar.classList.contains("is-floating");
+            var w = 0, h = 0;
+            instant(function () {
+              bar.classList.remove("is-floating");
+              w = bar.offsetWidth;
+              h = bar.offsetHeight;
+              if (wasFloating) bar.classList.add("is-floating");
+            });
+            var shell = bar.parentElement.getBoundingClientRect();
+            var cx = shell.left + shell.width / 2;
+            var crumbs = intro.querySelector(".notes-breadcrumb");
+            var cur = intro.querySelector(".crumb-current");
+            var acts = intro.querySelector(".intro-actions");
+            var room = intro.querySelector(".rb-room");
+            var fits = false;
+            if (crumbs && cur && acts) {
+              // Measure with the Headings button shown: goto.ts reveals it later.
+              var gotoBtn = document.getElementById("goto-heading-viewer");
+              var wasHidden = !!gotoBtn && gotoBtn.hidden;
+              if (gotoBtn) gotoBtn.hidden = false;
+              var a = cur.getBoundingClientRect(), b = acts.getBoundingClientRect();
+              if (gotoBtn) gotoBtn.hidden = wasHidden;
+              fits = a.top < b.bottom && b.top < a.bottom && a.right + 16 <= cx - w / 2 && cx + w / 2 <= b.left - 16;
+            }
+            // The spacer row only comes and goes when that choice changes.
+            var spot;
+            if (fits) {
+              if (room) room.remove();
+              var r = crumbs.getBoundingClientRect();
+              spot = r.top + r.height / 2 - h / 2;
+            } else {
+              if (!room) {
+                room = document.createElement("div");
+                room.className = "rb-room";
+                intro.insertBefore(room, intro.firstChild);
+              }
+              room.style.height = h + 10 + "px";
+              spot = room.getBoundingClientRect().top;
+            }
+            var x = spot - intro.getBoundingClientRect().top;
+            bar.style.marginTop = x + "px";
+            bar.style.marginBottom = -(x + h) + "px";
+          }
+          window.__kzhRbLayout = layout;
+          layout();
+
+          var jump = null;
+          try { jump = JSON.parse(sessionStorage.getItem("kzh-rb-jump") || "null"); sessionStorage.removeItem("kzh-rb-jump"); } catch (e) {}
+          var same = function (p) { return String(p).replace(/index\.html$/, ""); };
+          // A jump older than a minute was abandoned (navigation stopped): ignore it.
+          if (!jump || same(jump.to) !== same(location.pathname) || Date.now() - (jump.at || 0) >= 60000) return;
+          var at = typeof jump.top === "number" ? Math.max(12, jump.top) : 12;
+          var target = Math.max(0, bar.getBoundingClientRect().top + window.scrollY - at);
+          // The rest of the page isn't parsed yet, so it may be too short to scroll that
+          // far: hold the height until it is.
+          var root = document.documentElement;
+          root.style.minHeight = target + window.innerHeight + "px";
+          document.addEventListener("DOMContentLoaded", function () { root.style.minHeight = ""; });
+          window.scrollTo({ top: target, behavior: "instant" });
+          // Already at the top of the screen: show it as the floating pill from the first
+          // paint, as on the page before (reading-bar.ts keeps this up to date).
+          if (window.scrollY > 0 && bar.getBoundingClientRect().top <= 12.5) instant(function () { bar.classList.add("is-floating"); });
+        })();
+      </script><span id="rb-dock-ready" hidden data-astro-cid-gxyjxt6l></span><div class="viewer-card" id="viewer-card" data-astro-cid-gxyjxt6l><article class="markdown-body" id="content" data-pagefind-body data-pagefind-filter="course:ics-46" data-astro-cid-gxyjxt6l><h1 id="information-and-computer-science-46--lecture-18图-2">Information and Computer Science 46 — Lecture 18：图 2</h1>
+<h2 id="目录">目录</h2>
+<ul>
+<li><a href="#1-%E5%B8%A6%E6%9D%83%E6%9C%89%E5%90%91%E5%9B%BE%E4%B8%8E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84">1. 带权有向图与最短路径</a></li>
+<li><a href="#2-api-%E4%B8%8E%E9%82%BB%E6%8E%A5%E8%A1%A8">2. API 与邻接表</a></li>
+<li><a href="#3-%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84%E6%A0%91distto-%E4%B8%8E-edgeto">3. 最短路径树：distTo 与 edgeTo</a></li>
+<li><a href="#4-%E8%BE%B9%E6%9D%BE%E5%BC%9B">4. 边松弛</a></li>
+<li><a href="#5-dijkstra-%E7%AE%97%E6%B3%95">5. Dijkstra 算法</a></li>
+<li><a href="#6-bellman-ford-%E7%AE%97%E6%B3%95">6. Bellman-Ford 算法</a></li>
+<li><a href="#7-%E8%AF%BE%E5%A0%82%E6%B4%BB%E5%8A%A8%E5%90%AB%E8%A7%A3%E7%AD%94">7. 课堂活动（含解答）</a></li>
+<li><a href="#8-%E9%80%9F%E6%9F%A5%E8%A1%A8%E4%B8%8E%E4%BA%94%E6%9D%A1%E5%BF%85%E8%AE%B0%E8%A6%81%E7%82%B9">8. 速查表与五条必记要点</a></li>
+</ul>
+<blockquote>
+<p>UCI ICS 46：数据结构的实现与分析 — Tom Yeh 教授，2026 年秋季，12/3/26<br>本笔记基于第 18 讲幻灯片编写（已附解答的讲义版本），并以 algs4 §4.4 最短路径，以及 Thornton 的 ICS 46 最短路径笔记作为补充。按概念组织，而非按来源组织。</p>
+</blockquote>
+<blockquote>
+<p>📅 <strong>课程安排</strong>：期末考试 周二 12/8，下午 4:00–6:00；期末复习安排在周五的讨论课上<br>作业 8 与实验 7 的截止日期改为周一 12/7 · 今天的活动无需提交 · 课程评估于 12/4/26 关闭（额外学分 0.5%）</p>
+</blockquote>
+<hr>
+<h2 id="1-带权有向图与最短路径">1. 带权有向图与最短路径</h2>
+<p><strong>带权有向图</strong>（edge-weighted digraph）是每条边上都带有权值（代价）的有向图。从 s 到 t 的<strong>最短路径</strong>是一条从 s 到 t 的有向路径，且不存在总权值更小的其他此类路径（总权值指路径上各边权值之和）。幻灯片的例子是 algs4 的 tinyEWD：8 个顶点、15 条边，例如 4→5 0.35、5→4 0.35、0→2 0.26——注意 4→5 和 5→4 是两条不同的边，各自有自己的权值。</p>
+<p>变体（幻灯片 6）：</p>
+<table>
+<thead>
+<tr>
+<th>变体</th>
+<th>最短路径 ……</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单源</td>
+<td>从一个顶点 s 到其他每个顶点（本讲计算的就是这种）</td>
+</tr>
+<tr>
+<td>单汇</td>
+<td>从每个顶点到一个顶点 t</td>
+</tr>
+<tr>
+<td>源-汇</td>
+<td>从一个顶点 s 到另一个顶点 t</td>
+</tr>
+<tr>
+<td>全源对</td>
+<td>从每个顶点到其他每个顶点</td>
+</tr>
+</tbody></table>
+<p>导航软件回答的是源-汇查询（<a href="#71-%E9%97%AE%E9%A2%98%E5%AF%BC%E8%88%AA%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E5%93%AA%E7%A7%8D%E5%8F%98%E4%BD%93%E5%B9%BB%E7%81%AF%E7%89%87-6">幻灯片问题</a>）。</p>
+<p>假设（幻灯片 7）：</p>
+<ol>
+<li><strong>可达性</strong>：并非每个顶点都需要能从 s 到达（其距离保持为 ∞）。</li>
+<li><strong>由边权决定算法</strong>：只有非负权 → <strong>Dijkstra</strong>；允许负权 → <strong>Bellman-Ford</strong>。</li>
+<li><strong>唯一性与简单性</strong>：最短路径不一定唯一，但一定是<strong>简单路径</strong>（不重复经过顶点），因此最短路径至多有 V − 1 条边。</li>
+</ol>
+<blockquote>
+<p>📘 <strong>课外补充</strong>：权值不必是距离，它可以是时间、费用，任何可以相加的量。另外，&quot;最短&quot;指的是总权值，而不是边数：一条边数更多的路径可能更短（Thornton 的例子：a→b→d→f→g 代价为 29，胜过边数更少的 a→c→e→g，后者代价为 32）。</p>
+</blockquote>
+<h2 id="2-api-与邻接表">2. API 与邻接表</h2>
+<p>带权有向边（幻灯片 8）：</p>
+<table>
+<thead>
+<tr>
+<th><code>DirectedEdge</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DirectedEdge(int v, int w, double weight)</code></td>
+<td>构造一条从 v 到 w、权值为 weight 的带权边</td>
+</tr>
+<tr>
+<td><code>int from()</code></td>
+<td>边的源顶点（v）</td>
+</tr>
+<tr>
+<td><code>int to()</code></td>
+<td>目标顶点（w）</td>
+</tr>
+<tr>
+<td><code>double weight()</code></td>
+<td>边的权值</td>
+</tr>
+</tbody></table>
+<p>带权有向图就是 <a href="/notes/ics-46/lec-17/zh-CN/#2-%E6%9C%89%E5%90%91%E5%9B%BE">Lecture 17</a> 中的有向图，只是邻接表里存放的是 <code>DirectedEdge</code> 对象：<code>addEdge(e)</code> 只把 e 放入 <code>adj[e.from()]</code> 的表头。因此每个链表中边的顺序与读入顺序<strong>相反</strong>。幻灯片中 tinyEWD 的链表如下（每个结点都是指向 <code>DirectedEdge</code> 对象的引用）：</p>
+<table>
+<thead>
+<tr>
+<th>adj</th>
+<th>链表（表头在前）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>0→2 .26, 0→4 .38</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1→3 .29</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2→7 .34</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3→6 .52</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4→7 .37, 4→5 .35</td>
+</tr>
+<tr>
+<td>5</td>
+<td>5→1 .32, 5→7 .28, 5→4 .35</td>
+</tr>
+<tr>
+<td>6</td>
+<td>6→4 .93, 6→0 .58, 6→2 .40</td>
+</tr>
+<tr>
+<td>7</td>
+<td>7→3 .39, 7→5 .28</td>
+</tr>
+</tbody></table>
+<p>单源最短路径 API（幻灯片 10）。目标：求出从 s 到其他每个顶点的最短路径。</p>
+<table>
+<thead>
+<tr>
+<th><code>SP</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SP(const EdgeWeightedDigraph&amp; G, int s)</code></td>
+<td>在带权有向图 G 中求出从 s 出发的最短路径</td>
+</tr>
+<tr>
+<td><code>double distTo(int v)</code></td>
+<td>从 s 到 v 的最短路径长度</td>
+</tr>
+<tr>
+<td><code>SinglyLinkedList&lt;DirectedEdge&gt; pathTo(int v)</code></td>
+<td>从 s 到 v 的最短路径上的各条边</td>
+</tr>
+<tr>
+<td><code>bool hasPathTo(int v)</code></td>
+<td>是否存在从 s 到 v 的路径？</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>易错点</strong>：幻灯片中的构造函数写作 <code>SP(const EdgeWeightedDigraph&amp; G, in s)</code>，其中 <code>in</code> 是 <code>int</code> 的笔误。</p>
+</blockquote>
+<h2 id="3-最短路径树distto-与-edgeto">3. 最短路径树：distTo 与 edgeTo</h2>
+<p><strong>最短路径树</strong>（SPT）是以 s 为根的有向树形子图，包含从 s 可达的所有顶点，且树中每条树路径都是有向图中的最短路径。它存放在两个按顶点索引的数组中（幻灯片 11）：</p>
+<ul>
+<li><strong><code>edgeTo[v]</code></strong>——从 s 到 v 的最短路径上的最后一条边；</li>
+<li><strong><code>distTo[v]</code></strong>——从 s 到 v 的最短路径长度。</li>
+</ul>
+<p><code>pathTo(v)</code> 从 v 沿 <code>edgeTo</code> 逐步回溯，直到到达 s（s 的 <code>edgeTo</code> 为 null），因此得到的路径是反向的；把每条边插入链表表头，就能得到正确的顺序。幻灯片给出的是 tinyEWD 以 s = 0 为源点的最短路径树：</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>edgeTo[]</th>
+<th>distTo[]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>null</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>5→1 0.32</td>
+<td>1.05</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0→2 0.26</td>
+<td>0.26</td>
+</tr>
+<tr>
+<td>3</td>
+<td>7→3 0.39</td>
+<td>0.99</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0→4 0.38</td>
+<td>0.38</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4→5 0.35</td>
+<td>0.73</td>
+</tr>
+<tr>
+<td>6</td>
+<td>3→6 0.52</td>
+<td>1.51</td>
+</tr>
+<tr>
+<td>7</td>
+<td>2→7 0.34</td>
+<td>0.60</td>
+</tr>
+</tbody></table>
+<p>例如到 6 的路径反向读出为：3→6、7→3、2→7、0→2，因此 0→2→7→3→6 = 0.26 + 0.34 + 0.39 + 0.52 = 1.51。</p>
+<h2 id="4-边松弛">4. 边松弛</h2>
+<p>两种算法都建立在同一个操作之上（幻灯片 13–16）。<strong>松弛边 e = v→w</strong> 时，检验经过 v 再走 v→w 能否得到一条比目前已知最好结果更短的、到达 w 的路径；若能，就更新 w 的距离估计：</p>
+<ul>
+<li><code>distTo[v]</code> 是从 s 到 v 的最短<strong>已知</strong>路径长度；</li>
+<li><code>distTo[w]</code> 是从 s 到 w 的最短<strong>已知</strong>路径长度；</li>
+<li><code>edgeTo[w]</code> 是该已知路径上到达 w 的最后一条边；</li>
+<li>若 e = v→w 得到一条更短的、到达 w 的路径，则更新 <code>distTo[w]</code> 与 <code>edgeTo[w]</code>。</li>
+</ul>
+<div class="code-wrap has-bar"><div class="code-bar"><span class="code-lang">C++</span><button type="button" class="code-copy-btn is-text" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制</span></button></div><pre data-language="cpp" class="shiki dark-plus" style="background-color:#1E1E1E;color:#D4D4D4" tabindex="0"><code><span class="line"><span style="color:#569CD6">void</span><span style="color:#DCDCAA"> relax</span><span style="color:#D4D4D4">(</span><span style="color:#569CD6">const</span><span style="color:#4EC9B0"> DirectedEdge</span><span style="color:#569CD6">&#x26;</span><span style="color:#9CDCFE"> e</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> v</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">e</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">from</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"><span style="color:#569CD6">    int</span><span style="color:#9CDCFE"> w</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">e</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">to</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"><span style="color:#569CD6">    double</span><span style="color:#9CDCFE"> newDist</span><span style="color:#D4D4D4"> = </span><span style="color:#9CDCFE">distTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">v</span><span style="color:#D4D4D4">] + </span><span style="color:#9CDCFE">e</span><span style="color:#D4D4D4">.</span><span style="color:#DCDCAA">weight</span><span style="color:#D4D4D4">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#C586C0">    if</span><span style="color:#D4D4D4"> (</span><span style="color:#9CDCFE">distTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] > </span><span style="color:#9CDCFE">newDist</span><span style="color:#D4D4D4">) {</span></span>
+<span class="line"><span style="color:#9CDCFE">        distTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] = </span><span style="color:#9CDCFE">newDist</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#9CDCFE">        edgeTo</span><span style="color:#D4D4D4">[</span><span style="color:#9CDCFE">w</span><span style="color:#D4D4D4">] = </span><span style="color:#9CDCFE">e</span><span style="color:#D4D4D4">;</span></span>
+<span class="line"><span style="color:#D4D4D4">    }</span></span>
+<span class="line"><span style="color:#D4D4D4">}</span></span></code></pre></div>
+<p>幻灯片的图示：distTo[v] = 3.1，v→w 的权值为 1.3，distTo[w] = 3.3。由于 3.1 + 1.3 = 4.4 &gt; 3.3，<strong>v→w 不符合松弛条件</strong>：松弛它不会改变任何结果。若 distTo[w] 原先大于 4.4，那么 w 的估计值会降到 4.4，且 edgeTo[w] 会变为 v→w。</p>
+<p>令 distTo[s] = 0、其余所有 distTo = ∞。松弛只会降低 distTo，绝不会升高它。当<strong>再也没有边可以松弛</strong>——即对每条边 v→w 都有 distTo[w] ≤ distTo[v] + weight(v→w)——时，distTo 的值就是最短距离。Dijkstra 与 Bellman-Ford 的区别仅在于它们松弛边的顺序不同。</p>
+<blockquote>
+<p>📘 <strong>课外补充</strong>：algs4 还定义了<em>顶点松弛</em>：松弛从某顶点 v 出发的每条边。Dijkstra 每次从优先队列中取出一个顶点时，做的正是这件事。</p>
+</blockquote>
+<h2 id="5-dijkstra-算法">5. Dijkstra 算法</h2>
+<h3 id="51-算法">5.1 算法</h3>
+<p><strong>按与 s 的距离从小到大的顺序考虑顶点</strong>（即不在树中、distTo 最小的顶点），<strong>把它加入树中，并松弛从它出发的所有边</strong>：</p>
+<ol>
+<li>distTo[s] = 0，其余所有 distTo = ∞。</li>
+<li>重复：取出 distTo 最小的非树顶点 v；把 v 加入树（它的 distTo 此时已是最终值）；松弛每条 v→w 边。</li>
+<li>当所有顶点都在树中，或没有任何非树顶点的 distTo 为有限值（其余顶点不可达）时停止。</li>
+</ol>
+<p>幻灯片在下面这个有向图上从 s = 0 运行该算法（幻灯片 18–50）。可以用下方的控件逐步执行（演示获得焦点时，← / → 键可用）：</p>
+<pre data-language="viz" data-viz="shortest-path"><code>{&quot;title&quot;: &quot;幻灯片 18–50：从 0 出发的 Dijkstra&quot;, &quot;edges&quot;: &quot;0-&gt;1:5, 0-&gt;4:9, 0-&gt;7:8, 1-&gt;2:12, 1-&gt;3:15, 1-&gt;7:4, 2-&gt;3:3, 2-&gt;6:11, 3-&gt;6:9, 4-&gt;5:4, 4-&gt;6:20, 4-&gt;7:5, 5-&gt;2:1, 5-&gt;6:13, 7-&gt;5:6, 7-&gt;2:7&quot;, &quot;algo&quot;: &quot;dijkstra&quot;, &quot;path&quot;: 6, &quot;layout&quot;: &quot;0:0,0.8 1:1.7,0 3:4,0 7:1.7,1.3 2:3.3,1.3 5:2.2,2.3 4:0,3.1 6:5,3.1&quot;, &quot;interactive&quot;: true}</code></pre><p>顶点按以下顺序加入树：0（0）、1（5）、7（8）、4（9）、5（13）、2（14）、3（17）、6（25）。途中被覆盖的值：distTo[2] 从 17（1→2）变为 15（7→2），再变为 14（5→2）；distTo[3] 从 20（1→3）变为 17（2→3）；distTo[6] 从 29（4→6）变为 26（5→6），再变为 25（2→6）。最终的表格与最短路径树如下：</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>distTo[]</th>
+<th>edgeTo[]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>0.0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>1</td>
+<td>5.0</td>
+<td>0→1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>14.0</td>
+<td>5→2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>17.0</td>
+<td>2→3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>9.0</td>
+<td>0→4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>13.0</td>
+<td>4→5</td>
+</tr>
+<tr>
+<td>6</td>
+<td>25.0</td>
+<td>2→6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>8.0</td>
+<td>0→7</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>📝 <strong>练习</strong>：<a href="#73-%E6%B4%BB%E5%8A%A8-1%E8%BF%90%E8%A1%8C-dijkstra-%E7%AE%97%E6%B3%95%E5%B9%BB%E7%81%AF%E7%89%87-53">活动 1</a> 手动运行 Dijkstra 算法。</p>
+</blockquote>
+<h3 id="52-哪种数据结构存放顶点">5.2 哪种数据结构存放顶点？</h3>
+<p>幻灯片的问题是：为了提高效率，应该用什么数据结构存放顶点，其中存放什么？<strong>最小堆</strong>（<strong>索引最小堆</strong>，作为优先队列）用来取出下一个待处理的顶点：<strong>键 = distTo，值 = 顶点编号</strong>。当松弛使 distTo[w] 降低时，若 w 尚不在堆中就插入它，若已在堆中就降低其键值（<em>decrease-key</em>）；索引（顶点 → 堆中位置）使 decrease-key 能够找到 w 并将其上浮。</p>
+<p><strong>只想求到单个终点 t 的路径？</strong> 一旦 t 从堆中弹出就停止：此时它的距离已是最终值。</p>
+<blockquote>
+<p>📘 <strong>课外补充</strong>：若没有 decrease-key，&quot;惰性&quot;版本会用新的键值把 w 再压入堆中，并在过期副本出堆时跳过已在树中的顶点（Thornton 的伪代码就是这样写的）。这样堆中最多会有 E 个条目，但复杂度仍是 O(E log V)，因为 log E ≤ 2 log V。</p>
+</blockquote>
+<h3 id="53-运行时间">5.3 运行时间</h3>
+<p>以下内容来自幻灯片对 <a href="#74-%E6%B4%BB%E5%8A%A8-2%E6%97%B6%E9%97%B4%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%B9%BB%E7%81%AF%E7%89%87-55">活动 2</a> 的解答：</p>
+<ul>
+<li>运行时间<strong>取决于优先队列的实现</strong>。使用<strong>二叉堆</strong>时：空间为 O(V)，插入、删除最小值和 decrease-key 的代价都是 <strong>log V</strong>。每当找到更短的路径就需要一次 decrease-key；所有 E 条边都会被松弛。</li>
+<li>删除最小值的总代价为 <strong>O(V log V)</strong>（每个顶点只会离开堆一次）；边松弛的总代价为 <strong>O(E log V)</strong>（每次松弛都可能降低一个键值）。</li>
+<li>一般最坏情况为 <strong>O(E log V + V log V)</strong>；假设图是连通的（E ≥ V − 1），最坏情况的简写为 <strong>O(E log V)</strong>。</li>
+</ul>
+<blockquote>
+<p>📘 <strong>课外补充</strong>：若以无序数组作为优先队列，删除最小值为 O(V)，decrease-key 为 O(1)，因此 Dijkstra 的代价为 O(V²)。对于稠密图（E 接近 V²），这比堆的 O(E log V) 更好。（algs4 §4.4）</p>
+</blockquote>
+<h3 id="54-不允许负权">5.4 不允许负权</h3>
+<p><strong>关键限制：Dijkstra 无法处理负权边。</strong> 一旦某个顶点被弹出，Dijkstra 就不会再访问它，因此即使之后出现的负权边能使通往它的路径变得更短，它的距离也无法更新。</p>
+<p>例子：0→1（2）、0→2（5）、2→1（−4）、1→3（3）。Dijkstra 先弹出 0，然后弹出 1（2）并松弛 1→3（distTo[3] = 5），再弹出 2（5）：松弛 2→1 会把 1 的距离变为 1，但 1 已经是最终值，且 1→3 不会再被松弛。Dijkstra 对顶点 3 给出 5；而真正的最短路径 0→2→1→3 代价为 4（Bellman-Ford 能找到它）。</p>
+<blockquote>
+<p>💡 <strong>关键洞见</strong>：Dijkstra 之所以正确，是因为在非负权的情况下，顶点从堆中弹出的顺序是距离递增的：之后发现的任何路径都会经过一个至少同样远的顶点，而加上非负权不可能让路径变短。</p>
+</blockquote>
+<h3 id="55-练习">5.5 练习</h3>
+<h4 id="作业-8第-6-题">作业 8，第 6 题</h4>
+<p>从顶点 A 出发，在这个带权有向图上运行 Dijkstra 算法。</p>
+<pre data-language="viz" data-viz="shortest-path"><code>{&quot;edges&quot;: &quot;0-&gt;1:2, 0-&gt;2:7, 0-&gt;4:12, 1-&gt;3:2, 2-&gt;1:3, 2-&gt;3:1, 2-&gt;4:2, 3-&gt;5:2, 4-&gt;0:4, 4-&gt;6:7, 5-&gt;6:2, 6-&gt;3:1&quot;, &quot;names&quot;: &quot;A B C D E F G&quot;, &quot;layout&quot;: &quot;0:0,1 1:1,0 2:1.6,1.2 3:3,1.2 4:1.6,2.3 5:3,2.3 6:2.3,3.2&quot;, &quot;figure&quot;: true}</code></pre><details>
+<summary>解答</summary>
+
+<p>顶点按（距离）从堆中弹出的顺序为：A 0、B 2、D 4、F 6、C 7、G 8、E 9。</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>distTo</th>
+<th>edgeTo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>B</td>
+<td>2</td>
+<td>A→B</td>
+</tr>
+<tr>
+<td>C</td>
+<td>7</td>
+<td>A→C</td>
+</tr>
+<tr>
+<td>D</td>
+<td>4</td>
+<td>B→D</td>
+</tr>
+<tr>
+<td>E</td>
+<td><del>12</del> 9</td>
+<td><del>A→E</del> C→E</td>
+</tr>
+<tr>
+<td>F</td>
+<td>6</td>
+<td>D→F</td>
+</tr>
+<tr>
+<td>G</td>
+<td>8</td>
+<td>F→G</td>
+</tr>
+</tbody></table>
+<p>只有 E 被覆盖过：A→E 先设为 12，随后 C（在 7 时弹出）松弛 C→E，得到 9。C→B（10）和 C→D（8）都不能改进 B（2）或 D（4）；G→D（9）也不能改进 D；E→A 和 E→G 出现得太晚，不会产生影响。</p>
+<pre data-language="viz" data-viz="shortest-path"><code>{&quot;title&quot;: &quot;作业 8 第 6 题：从 A 出发的 Dijkstra&quot;, &quot;edges&quot;: &quot;0-&gt;1:2, 0-&gt;2:7, 0-&gt;4:12, 1-&gt;3:2, 2-&gt;1:3, 2-&gt;3:1, 2-&gt;4:2, 3-&gt;5:2, 4-&gt;0:4, 4-&gt;6:7, 5-&gt;6:2, 6-&gt;3:1&quot;, &quot;names&quot;: &quot;A B C D E F G&quot;, &quot;algo&quot;: &quot;dijkstra&quot;, &quot;layout&quot;: &quot;0:0,1 1:1,0 2:1.6,1.2 3:3,1.2 4:1.6,2.3 5:3,2.3 6:2.3,3.2&quot;}</code></pre></details>
+
+<h2 id="6-bellman-ford-算法">6. Bellman-Ford 算法</h2>
+<h3 id="61-算法">6.1 算法</h3>
+<p>幻灯片 58：</p>
+<ul>
+<li>对每个顶点 v，distTo[v] = ∞；</li>
+<li>对每个顶点 v，edgeTo[v] = null；</li>
+<li>distTo[s] = 0；</li>
+<li><strong>重复 V − 1 次：松弛所有边。</strong></li>
+</ul>
+<p><strong>每一轮中，边可以按任意顺序松弛。</strong> 顺序改变的是中间的表格，而不是最终的距离。幻灯片的演示（幻灯片 59–105）在上面的 Dijkstra 图上运行该算法，每一轮都按以下顺序松弛边：0→1 0→4 0→7 1→2 1→3 1→7 2→3 2→6 3→6 4→5 4→6 4→7 5→2 5→6 7→5 7→2。</p>
+<pre data-language="viz" data-viz="shortest-path"><code>{&quot;title&quot;: &quot;幻灯片 59–105：从 0 出发的 Bellman-Ford&quot;, &quot;edges&quot;: &quot;0-&gt;1:5, 0-&gt;4:9, 0-&gt;7:8, 1-&gt;2:12, 1-&gt;3:15, 1-&gt;7:4, 2-&gt;3:3, 2-&gt;6:11, 3-&gt;6:9, 4-&gt;5:4, 4-&gt;6:20, 4-&gt;7:5, 5-&gt;2:1, 5-&gt;6:13, 7-&gt;5:6, 7-&gt;2:7&quot;, &quot;algo&quot;: &quot;bellman-ford&quot;, &quot;path&quot;: 6, &quot;layout&quot;: &quot;0:0,0.8 1:1.7,0 3:4,0 7:1.7,1.3 2:3.3,1.3 5:2.2,2.3 4:0,3.1 6:5,3.1&quot;, &quot;interactive&quot;: true}</code></pre><p>具体过程（幻灯片把第一轮称为&quot;第 0 轮&quot;）：</p>
+<table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 轮</td>
+<td>1 = 5（0→1），4 = 9（0→4），7 = 8（0→7），2 = 17（1→2），3 = 20（1→3），6 = 28（2→6），5 = 13（4→5），2 = 14（5→2），6 = 26（5→6）</td>
+</tr>
+<tr>
+<td>第 2 轮</td>
+<td>3 = 17（2→3），6 = 25（2→6）——&quot;2→3 在第 1 轮成功松弛，而第 0 轮没有&quot;：2→3 在顺序中排在 5→2 之前，因此更新后的 distTo[2] 要晚一轮才能传到 3</td>
+</tr>
+<tr>
+<td>第 3 轮</td>
+<td>没有任何变化 → 停止</td>
+</tr>
+</tbody></table>
+<p>最终的 distTo / edgeTo 与最短路径树，和 Dijkstra 的结果相同（<a href="#51-%E7%AE%97%E6%B3%95">§5.1</a>）。</p>
+<blockquote>
+<p>📝 <strong>练习</strong>：<a href="#75-%E6%B4%BB%E5%8A%A8-3%E8%BF%90%E8%A1%8C-bellman-ford%E5%B9%BB%E7%81%AF%E7%89%87-108">活动 3</a> 在含负权边的图上运行 Bellman-Ford。</p>
+</blockquote>
+<h3 id="62-为什么需要-v--1-轮以及额外的一轮">6.2 为什么需要 V − 1 轮，以及额外的一轮</h3>
+<p>Bellman-Ford 小结（幻灯片 106）：</p>
+<ul>
+<li>若某一轮没有任何更新，可以<strong>提前停止</strong>。</li>
+<li>两个顶点之间的任何简单路径至多有 <strong>V − 1 条边</strong>。</li>
+<li>每一轮都保证沿每条最短路径<strong>再确定一跳</strong>：第 k 轮之后，最短路径至多有 k 条边的每个顶点，其 distTo 都已是最终值。</li>
+<li>因此最坏情况下需要 <strong>V − 1 轮</strong>。</li>
+<li>通常我们会再多运行<strong>一轮（共 V 轮）</strong>：如果此时仍有值在变化，则说明存在从 s 可达的<strong>负权环</strong>（<a href="#76-%E9%97%AE%E9%A2%98%E5%86%8D%E5%A4%9A%E8%BF%AD%E4%BB%A3%E4%B8%80%E8%BD%AE%E8%AF%B4%E6%98%8E%E4%BB%80%E4%B9%88%E5%B9%BB%E7%81%AF%E7%89%87-106">幻灯片问题</a>）。</li>
+</ul>
+<p><strong>负权环</strong>是权值之和为负数的有向环。存在负权环时，&quot;最短路径&quot;就失去了意义：绕环多走一圈总会让路径更短，因此从其可达的任何顶点都不存在最短路径。</p>
+<blockquote>
+<p>⚠️ <strong>易错点</strong>：在<strong>无向图</strong>中，每条边都可以双向通行，因此一条负权边 u–v 本身就构成负权环（u→v→u 的代价是该负权的两倍）。Bellman-Ford 在无向图上无法给出最短路径。</p>
+</blockquote>
+<h3 id="63-bellman-ford-与-dijkstra-的比较">6.3 Bellman-Ford 与 Dijkstra 的比较</h3>
+<p>幻灯片 107：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dijkstra</th>
+<th>Bellman-Ford</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最坏时间</td>
+<td>O(E log V)</td>
+<td>O(E · V)</td>
+</tr>
+<tr>
+<td>额外空间</td>
+<td>O(V)</td>
+<td>O(V)</td>
+</tr>
+<tr>
+<td>图中可以有环</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>负权边</td>
+<td><strong>不允许</strong></td>
+<td><strong>允许</strong>，只要没有任何环的权值之和为负</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>📘 <strong>课外补充</strong>：algs4 中实用的 Bellman-Ford 会维护一个 FIFO 队列，其中保存上一轮中 distTo 发生了变化的顶点，并且只松弛这些顶点的出边，因为其他边不可能导致任何变化。最坏情况同样是 O(EV)，但通常要快得多。</p>
+</blockquote>
+<h2 id="7-课堂活动含解答">7. 课堂活动（含解答）</h2>
+<h3 id="71-问题导航软件使用哪种变体幻灯片-6">7.1 问题：导航软件使用哪种变体？（幻灯片 6）</h3>
+<p>单源、单汇、源-汇或全源对：导航软件通常使用哪一种（或哪些）变体？</p>
+<details>
+<summary>解答</summary>
+
+<p><strong>源-汇</strong>：一次行程从你所在的位置（s）到你要去的位置（t）。若权值非负（距离或行程时间），则从 s 运行 Dijkstra，并在 t 从堆中弹出时立即停止（<a href="#52-%E5%93%AA%E7%A7%8D%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%AD%98%E6%94%BE%E9%A1%B6%E7%82%B9">§5.2</a>）。</p>
+</details>
+
+<p><a href="#1-%E5%B8%A6%E6%9D%83%E6%9C%89%E5%90%91%E5%9B%BE%E4%B8%8E%E6%9C%80%E7%9F%AD%E8%B7%AF%E5%BE%84">返回 §1</a></p>
+<h3 id="72-问题哪种数据结构存放顶点幻灯片-51">7.2 问题：哪种数据结构存放顶点？（幻灯片 51）</h3>
+<p>为了提高效率，你会用什么数据结构（DS）存放顶点？该数据结构中存放了什么，又是怎样存放的？</p>
+<details>
+<summary>解答</summary>
+
+<p><strong>索引最小堆</strong>（最小优先队列）：键 = distTo，值 = 顶点编号。delMin 给出下一个要加入树的顶点；decrease-key 更新 distTo 下降了的顶点。每次操作的代价都是 O(log V)。若只求到单个终点，则在它被弹出后即可停止。</p>
+</details>
+
+<p><a href="#52-%E5%93%AA%E7%A7%8D%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E5%AD%98%E6%94%BE%E9%A1%B6%E7%82%B9">返回 §5.2</a></p>
+<h3 id="73-活动-1运行-dijkstra-算法幻灯片-53">7.3 活动 1：运行 Dijkstra 算法（幻灯片 53）</h3>
+<p>以顶点 0 为起点，在以下图上运行 Dijkstra 算法。</p>
+<pre data-language="viz" data-viz="shortest-path"><code>{&quot;edges&quot;: &quot;0-&gt;1:8, 0-&gt;3:5, 0-&gt;2:2, 1-&gt;5:13, 3-&gt;1:2, 3-&gt;5:6, 2-&gt;3:2, 2-&gt;4:5, 3-&gt;4:1, 3-&gt;6:3, 4-&gt;6:1, 5-&gt;7:3, 5-&gt;6:2, 6-&gt;7:6&quot;, &quot;layout&quot;: &quot;0:0,1.2 1:1.5,0 3:2.5,1.2 2:1.5,2.4 5:3.6,0 4:3.6,2.4 7:5,0.6 6:5,1.8&quot;, &quot;figure&quot;: true}</code></pre><table>
+<thead>
+<tr>
+<th>v</th>
+<th>distTo[]</th>
+<th>edgeTo[]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>0</td>
+<td>-</td>
+</tr>
+<tr>
+<td>1</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<details>
+<summary>解答</summary>
+
+<p>弹出顺序（距离）：0（0）、2（2）、3（4）、4（5）、1（6）、6（6）、5（10）、7（12）。下表为幻灯片的表格，被覆盖的旧值划掉：</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>distTo[]</th>
+<th>edgeTo[]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>1</td>
+<td><del>8</del> 6</td>
+<td><del>0→1</del> 3→1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>0→2</td>
+</tr>
+<tr>
+<td>3</td>
+<td><del>5</del> 4</td>
+<td><del>0→3</del> 2→3</td>
+</tr>
+<tr>
+<td>4</td>
+<td><del>7</del> 5</td>
+<td><del>2→4</del> 3→4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>10</td>
+<td>3→5</td>
+</tr>
+<tr>
+<td>6</td>
+<td><del>7</del> 6</td>
+<td><del>3→6</del> 4→6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>12</td>
+<td>6→7</td>
+</tr>
+</tbody></table>
+<p>捷径经过 2 和 3：0→2→3（4）优于 0→3（5），而 3 随后又改进了 1、4 和 6。1 和 6 都是 6（谁先弹出都可以）。1→5（19）、5→7（13）和 5→6（12）都没有带来任何改进。</p>
+<pre data-language="viz" data-viz="shortest-path"><code>{&quot;title&quot;: &quot;活动 1：从 0 出发的 Dijkstra&quot;, &quot;edges&quot;: &quot;0-&gt;1:8, 0-&gt;3:5, 0-&gt;2:2, 1-&gt;5:13, 3-&gt;1:2, 3-&gt;5:6, 2-&gt;3:2, 2-&gt;4:5, 3-&gt;4:1, 3-&gt;6:3, 4-&gt;6:1, 5-&gt;7:3, 5-&gt;6:2, 6-&gt;7:6&quot;, &quot;algo&quot;: &quot;dijkstra&quot;, &quot;path&quot;: 7, &quot;layout&quot;: &quot;0:0,1.2 1:1.5,0 3:2.5,1.2 2:1.5,2.4 5:3.6,0 4:3.6,2.4 7:5,0.6 6:5,1.8&quot;}</code></pre></details>
+
+<p><a href="#51-%E7%AE%97%E6%B3%95">返回 §5.1</a></p>
+<h3 id="74-活动-2时间复杂度幻灯片-55">7.4 活动 2：时间复杂度（幻灯片 55）</h3>
+<p>Dijkstra 算法的时间复杂度是多少？为什么 Dijkstra 无法处理负权边？</p>
+<details>
+<summary>解答</summary>
+
+<p><strong>O(E log V + V log V)</strong>，对于连通图写作 <strong>O(E log V)</strong>（使用二叉堆）：V 次删除最小值（O(V log V)），以及 E 次松弛，每次松弛都可能降低一个键值（O(E log V)）；空间为 O(V)。</p>
+<p>负权边：一旦某个顶点被弹出，Dijkstra 就不会再访问它，因此之后才出现的负权边即使能产生更短的路径，也无法修正该顶点的距离（<a href="#54-%E4%B8%8D%E5%85%81%E8%AE%B8%E8%B4%9F%E6%9D%83">§5.4</a>）。</p>
+</details>
+
+<p><a href="#53-%E8%BF%90%E8%A1%8C%E6%97%B6%E9%97%B4">返回 §5.3</a></p>
+<h3 id="75-活动-3运行-bellman-ford幻灯片-108">7.5 活动 3：运行 Bellman-Ford（幻灯片 108）</h3>
+<p>以顶点 1 为起点，在以下图上运行 Bellman-Ford 算法。边按幻灯片上的顺序列出（格式为 <code>from to weight</code>）：1 2 10 · 3 2 1 · 3 4 1 · 4 5 3 · 5 6 −1 · 7 6 −1 · 8 7 1 · 1 8 8 · 7 2 −4 · 2 6 2 · 6 3 −2 · 9 5 −10 · 9 4 7。</p>
+<pre data-language="viz" data-viz="shortest-path"><code>{&quot;edges&quot;: &quot;0-&gt;1:10, 2-&gt;1:1, 2-&gt;3:1, 3-&gt;4:3, 4-&gt;5:-1, 6-&gt;5:-1, 7-&gt;6:1, 0-&gt;7:8, 6-&gt;1:-4, 1-&gt;5:2, 5-&gt;2:-2, 8-&gt;4:-10, 8-&gt;3:7&quot;, &quot;names&quot;: &quot;1 2 3 4 5 6 7 8 9&quot;, &quot;layout&quot;: &quot;0:1,0 1:2.6,0 2:3.6,1 3:3.6,2.2 4:2.6,3.2 5:1,3.2 6:0,2.2 7:0,1 8:4.6,3.4&quot;, &quot;figure&quot;: true}</code></pre><details>
+<summary>解答</summary>
+
+<p>幻灯片的解答按列出的顺序，在每一轮中松弛所有边。下表为每轮之后的结果（粗体为该轮设定该值时所用的边的数值，即本轮的更新）：</p>
+<table>
+<thead>
+<tr>
+<th>v</th>
+<th>第 1 轮</th>
+<th>第 2 轮</th>
+<th>第 3 轮</th>
+<th>第 4 轮</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>10 (1→2)</td>
+<td><strong>5</strong> (7→2)</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>10 (6→3)</td>
+<td><strong>5</strong> (6→3)</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>∞</td>
+<td>11 (3→4)</td>
+<td><strong>6</strong> (3→4)</td>
+<td>6</td>
+</tr>
+<tr>
+<td>5</td>
+<td>∞</td>
+<td>14 (4→5)</td>
+<td><strong>9</strong> (4→5)</td>
+<td>9</td>
+</tr>
+<tr>
+<td>6</td>
+<td>12 (2→6)</td>
+<td><strong>7</strong> (2→6)</td>
+<td>7</td>
+<td>7</td>
+</tr>
+<tr>
+<td>7</td>
+<td>∞</td>
+<td>9 (8→7)</td>
+<td>9</td>
+<td>9</td>
+</tr>
+<tr>
+<td>8</td>
+<td>8 (1→8)</td>
+<td>8</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>9</td>
+<td>∞</td>
+<td>∞</td>
+<td>∞</td>
+<td>∞</td>
+</tr>
+</tbody></table>
+<p>第 4 轮没有任何变化，因此<strong>提前停止</strong>（V = 9 时最多允许 8 轮，再加上第 9 轮的检查）。</p>
+<ul>
+<li>同一轮内，顺序很重要。在第 1 轮中，8→7 排在 1→8 <strong>之前</strong>，因此松弛 8→7 时 7 仍为 ∞，要到第 2 轮才被设定。而 2→6 以及之后的 6→3 排在 1→2 之后，因此 6 和 3 都在第 1 轮中被设定。</li>
+<li>这里允许负权边：不存在负权环（环 2→6→3→2 的代价为 2 − 2 + 1 = 1）。</li>
+<li>9 没有入边，因此保持为 ∞，它的 −10 边永远不会产生影响。</li>
+</ul>
+<p>从 1 出发的最终最短路径：2 = 5（1→8→7→2），3 = 5，4 = 6，5 = 9，6 = 7，7 = 9，8 = 8。</p>
+<p>演示使用相同的边顺序（<code>order: &quot;input&quot;</code>），每一步对应一轮：</p>
+<pre data-language="viz" data-viz="shortest-path"><code>{&quot;title&quot;: &quot;活动 3：从 1 出发的 Bellman-Ford&quot;, &quot;edges&quot;: &quot;0-&gt;1:10, 2-&gt;1:1, 2-&gt;3:1, 3-&gt;4:3, 4-&gt;5:-1, 6-&gt;5:-1, 7-&gt;6:1, 0-&gt;7:8, 6-&gt;1:-4, 1-&gt;5:2, 5-&gt;2:-2, 8-&gt;4:-10, 8-&gt;3:7&quot;, &quot;names&quot;: &quot;1 2 3 4 5 6 7 8 9&quot;, &quot;algo&quot;: &quot;bellman-ford&quot;, &quot;order&quot;: &quot;input&quot;, &quot;detail&quot;: &quot;pass&quot;, &quot;layout&quot;: &quot;0:1,0 1:2.6,0 2:3.6,1 3:3.6,2.2 4:2.6,3.2 5:1,3.2 6:0,2.2 7:0,1 8:4.6,3.4&quot;}</code></pre></details>
+
+<p><a href="#61-%E7%AE%97%E6%B3%95">返回 §6.1</a></p>
+<h3 id="76-问题再多迭代一轮说明什么幻灯片-106">7.6 问题：再多迭代一轮说明什么？（幻灯片 106）</h3>
+<p>通常 Bellman-Ford 会再多运行一轮（总共 V 轮）。多运行的这一轮说明了什么？</p>
+<details>
+<summary>解答</summary>
+
+<p>是否存在从 s 可达的<strong>负权环</strong>。V − 1 轮之后，每条简单最短路径都已确定；若第 V 轮仍然降低了某个 distTo，则说明存在一条有 V 条或更多边的更短路径，而只有负权环才会导致这种情况。若第 V 轮没有任何变化，则距离已是最终值。</p>
+</details>
+
+<p><a href="#62-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81-v--1-%E8%BD%AE%E4%BB%A5%E5%8F%8A%E9%A2%9D%E5%A4%96%E7%9A%84%E4%B8%80%E8%BD%AE">返回 §6.2</a></p>
+<h2 id="8-速查表与五条必记要点">8. 速查表与五条必记要点</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dijkstra</th>
+<th>Bellman-Ford</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>思路</td>
+<td>弹出距离最近的非树顶点，并松弛其边</td>
+<td>松弛所有边，共 V − 1 轮</td>
+</tr>
+<tr>
+<td>数据结构</td>
+<td>索引最小堆（键 = distTo）</td>
+<td>除 distTo / edgeTo 外无需其他结构</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>O(E log V + V log V) → O(E log V)</td>
+<td>O(E · V)</td>
+</tr>
+<tr>
+<td>额外空间</td>
+<td>O(V)</td>
+<td>O(V)</td>
+</tr>
+<tr>
+<td>负权</td>
+<td>不允许</td>
+<td>允许，除非存在负权环（由第 V 轮发现）</td>
+</tr>
+<tr>
+<td>提前停止</td>
+<td>目标被弹出后</td>
+<td>某一轮没有任何变化时</td>
+</tr>
+</tbody></table>
+<p><strong>必记的 5 条要点</strong></p>
+<ol>
+<li><code>relax(v→w)</code>：若 distTo[v] + weight &lt; distTo[w]，则设置 distTo[w] 与 edgeTo[w]；两种算法只是松弛边的顺序不同。</li>
+<li>Dijkstra 从索引最小堆中按 distTo 递增的顺序弹出顶点（键 = distTo，值 = 顶点），被弹出的顶点即为最终值。</li>
+<li>使用二叉堆时 Dijkstra 为 O(E log V)，且它无法处理负权边，因为它不会重新访问已弹出的顶点。</li>
+<li>Bellman-Ford 将所有边松弛 V − 1 次（每轮内的顺序任意，但顺序会改变中间表格），一轮没有变化就提前停止；第 V 轮若仍有变化，则说明存在负权环；复杂度为 O(EV)。</li>
+<li>手动追踪时，保留被覆盖的旧 distTo / edgeTo 值（划掉即可），并从 t 沿 edgeTo 反向回溯以读出路径。</li>
+</ol>
+</article><span hidden data-pagefind-meta="title[data-v]" data-v="最短路径：Dijkstra 与 Bellman-Ford" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-meta="label[data-v]" data-v="第 18 讲" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="lang[data-v]" data-v="zh-CN" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="kind[data-v]" data-v="unit" data-astro-cid-gxyjxt6l></span><span hidden data-pagefind-filter="unit[data-v]" data-v="18" data-astro-cid-gxyjxt6l></span></div><nav class="note-pager" aria-label="笔记翻页" data-astro-cid-gxyjxt6l><a class="card interactive pager-card pager-prev" href="/notes/ics-46/lec-17/zh-CN/" rel="prev" data-astro-cid-gxyjxt6l><span class="pager-dir" data-astro-cid-gxyjxt6l><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>上一篇 · 第 17 讲</span><span class="pager-title" data-astro-cid-gxyjxt6l>图的搜索：DFS 与 BFS</span></a><a class="card interactive pager-card pager-next" href="/notes/ics-46/" data-astro-cid-gxyjxt6l><span class="pager-dir" data-astro-cid-gxyjxt6l>课程主页<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span><span class="pager-title" data-astro-cid-gxyjxt6l>ICS 46 · Data Structure Implementation and Analysis</span></a></nav><p class="pager-hint" data-astro-cid-gxyjxt6l>快捷键<span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>[</kbd> 上一篇</span><span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>]</kbd> 下一篇</span><span data-astro-cid-gxyjxt6l><kbd data-astro-cid-gxyjxt6l>L</kbd> 切换语言</span></p></div></section></main><div id="toc-sidebar" hidden data-astro-cid-gxyjxt6l><div class="toc-marks" id="toc-marks" data-astro-cid-gxyjxt6l><div class="toc-marks-icon" title="目录" data-astro-cid-gxyjxt6l>≡</div><div class="toc-marks-track" id="toc-marks-track" data-astro-cid-gxyjxt6l></div></div><div class="toc-panel" id="toc-panel" data-astro-cid-gxyjxt6l></div></div><button id="back-to-top" aria-label="Back to top" data-astro-cid-gxyjxt6l><svg viewBox="0 0 24 24" data-astro-cid-gxyjxt6l><polyline points="18 15 12 9 6 15" data-astro-cid-gxyjxt6l></polyline></svg>顶部</button><script type="module" src="/_astro/NoteReader.astro_astro_type_script_index_0_lang.Bwdc0EPG.js"></script><footer class="foot"><span>© 2026 Kazuha Hub · Kazuha Mo</span><span>Email: <a href="mailto:kazuhak@uci.edu">kazuhak@uci.edu</a> · <a href="https://github.com/KKazuhaK" target="_blank" rel="noopener">GitHub</a></span></footer></div><script src="/assets/js/bento.js" defer></script><script src="/assets/js/chat-widget.js" defer></script></body></html>
