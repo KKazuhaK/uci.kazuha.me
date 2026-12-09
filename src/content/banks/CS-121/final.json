@@ -102,6 +102,78 @@
    }
   }
  ],
+ "sources": [
+  {
+   "id": "quiz1",
+   "label": {
+    "en-US": "Quiz 1 (2026)",
+    "zh-CN": "Quiz 1（2026）"
+   },
+   "match": [
+    "Quiz 1 '26"
+   ]
+  },
+  {
+   "id": "quiz2",
+   "label": {
+    "en-US": "Quiz 2 (2026)",
+    "zh-CN": "Quiz 2（2026）"
+   },
+   "match": [
+    "Quiz 2 '26"
+   ]
+  },
+  {
+   "id": "quiz3",
+   "label": {
+    "en-US": "Quiz 3 (2026)",
+    "zh-CN": "Quiz 3（2026）"
+   },
+   "match": [
+    "Quiz 3 '26"
+   ]
+  },
+  {
+   "id": "quiz4",
+   "label": {
+    "en-US": "Quiz 4 (2026)",
+    "zh-CN": "Quiz 4（2026）"
+   },
+   "match": [
+    "Quiz 4 '26"
+   ]
+  },
+  {
+   "id": "past-quiz4",
+   "label": {
+    "en-US": "Earlier Quiz 4",
+    "zh-CN": "往年 Quiz 4"
+   },
+   "match": [
+    "Past Quiz 4"
+   ]
+  },
+  {
+   "id": "past-quizzes",
+   "label": {
+    "en-US": "Other past quizzes",
+    "zh-CN": "往年小测"
+   },
+   "match": [
+    "Past quizzes"
+   ]
+  },
+  {
+   "id": "past-final",
+   "label": {
+    "en-US": "Last year's final",
+    "zh-CN": "去年期末"
+   },
+   "match": [
+    "Past final"
+   ]
+  }
+ ],
  "questions": [
   {
    "id": "q1-1",
